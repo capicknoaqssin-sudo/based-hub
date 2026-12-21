@@ -280,6 +280,7 @@ local VECTOR3 = {
   end,
 }
 VECTOR3.zero = VECTOR3.new(0, 0, 0)
+local VECTOR2 = { new = function(x, y) return { X = x or 0, Y = y or 0 } end }
 local CFRAME = {
   new = function() return { Position = VECTOR3.zero } end,
   Angles = function() return {} end,
@@ -396,6 +397,7 @@ local function makeEnv(opts)
   local uis = { InputBegan = newSignal("InputBegan") }
   local repl = newInstance("ReplicatedStorage")
   local services = { Players = playersSvc, HttpService = httpSvc, UserInputService = uis, ReplicatedStorage = repl }
+  if opts.noVirtualUser then services.VirtualUser = false end
   local function getService(name)
     local s = services[name]
     if s == nil then s = newInstance(name) services[name] = s end
@@ -497,7 +499,7 @@ local function loadInto(env, runner)
   return runner(
     env.task, env.warn, env.game, env.workspace, ENUM, VECTOR3, CFRAME, UDIM2, COLOR3,
     env.getgenv, env.loadstring, env.isfile, env.readfile, env.writefile, env.require,
-    env.setthreadidentity, env.firesignal, env.getconnections, env.osMock)
+    env.setthreadidentity, env.firesignal, env.getconnections, env.osMock, VECTOR2)
 end
 
 -- ---------------------------------------------------------------- tiny test framework

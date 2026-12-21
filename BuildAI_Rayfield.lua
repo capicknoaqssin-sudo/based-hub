@@ -2403,6 +2403,7 @@ local function farmPage(hub)
     session:toggle({ id = "buildai.yield", label = "Pause while you play", desc = "Steps aside while you move or click.", default = false })
     session:slider({ id = "buildai.yieldFor", label = "Pause for", desc = "After your last key or click.", min = 2, max = 60, step = 1, default = 6, suffix = " s" })
     session:slider({ id = "buildai.settle", label = "Step wait", desc = "After each move, before acting.", min = 0, max = 0.5, step = 0.02, default = 0.12, suffix = " s" })
+    session:toggle({ id = "buildai.antiAfk", label = "Anti idle kick", desc = "Keeps you in the server when idle: one controller tap a minute, only after 50 s without input.", default = true })
     local log = page:section({ title = "What it did", icon = "list" })
     local lines = {}
     for i = 1, 8 do lines[i] = log:note({ icon = "check", text = "" }) end
@@ -2426,8 +2427,9 @@ local function start(hub)
   Config.define("buildai.closeWindows", table.clone(BA.WINDOW_DEFAULT))
   Config.define("buildai.leaveMine", true)
   Config.define("buildai.popupDelay", 0)
+  Config.define("buildai.antiAfk", true) -- revision (anti-AFK): o pulso fica mais abaixo em start(); toggle na aba Farm > Session
   BA.O = Config.mirror({ yield = "buildai.yield", yieldFor = "buildai.yieldFor", settle = "buildai.settle", closePopups = "buildai.closePopups",
-    closeWindows = "buildai.closeWindows", leaveMine = "buildai.leaveMine", popupDelay = "buildai.popupDelay" })
+    closeWindows = "buildai.closeWindows", leaveMine = "buildai.leaveMine", popupDelay = "buildai.popupDelay", antiAfk = "buildai.antiAfk" })
   local MOVES = { [Enum.KeyCode.W] = true, [Enum.KeyCode.A] = true, [Enum.KeyCode.S] = true, [Enum.KeyCode.D] = true, [Enum.KeyCode.Space] = true }
   B.connect(S.UserInputService.InputBegan, function(input, processed)
     local kind = input.UserInputType
@@ -2439,6 +2441,29 @@ local function start(hub)
       BA.played = os.clock()
     end
   end, "buildai.played")
+  -- Anti idle kick (revision): sem input do jogador por 50 s (e 55 s desde o último
+  -- pulso), um toque de controle via VirtualUser - serviço padrão do Roblox, sem
+  -- nenhuma API de executor - reseta o timer de idle do servidor. Não move o
+  -- personagem, então não atrapalha o ponto onde a farm trabalha. Sem VirtualUser
+  -- disponível, fica quieto (um único fault no primeiro pulso falho).
+  local antiAfkLastPulse, antiAfkWarned = -math.huge, false
+  Motion.every(function()
+    local O = BA.O
+    if not (O and O.antiAfk) then return end
+    local now = os.clock()
+    if now - antiAfkLastPulse < 55 then return end
+    local idleSince = math.max(BA.touched or -math.huge, BA.played or -math.huge)
+    if now - idleSince < 50 then return end
+    antiAfkLastPulse = now
+    local vu = S.VirtualUser
+    if not vu then return end
+    local okCapture = pcall(function() vu:CaptureController() end)
+    local okClick = pcall(function() vu:ClickButton2(Vector2.new()) end)
+    if not okCapture and not okClick and not antiAfkWarned then
+      antiAfkWarned = true
+      B.fault("buildai.antiAfk", "VirtualUser unavailable; anti idle kick stays off")
+    end
+  end, 0.2, "buildai.antiAfk")
   task.spawn(function()
     while B.alive do
       B.try("buildai.windows", sweepWindows)

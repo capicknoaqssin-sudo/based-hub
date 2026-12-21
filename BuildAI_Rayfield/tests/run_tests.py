@@ -30,7 +30,7 @@ ROOT = HERE.parents[1]
 WRAPPER_PARAMS = (
     "task, warn, game, workspace, Enum, Vector3, CFrame, UDim2, Color3, "
     "getgenv, loadstring, isfile, readfile, writefile, require, "
-    "setthreadidentity, firesignal, getconnections, os"
+    "setthreadidentity, firesignal, getconnections, os, Vector2"
 )
 
 

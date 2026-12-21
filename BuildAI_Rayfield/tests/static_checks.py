@@ -127,6 +127,10 @@ farm_fixes = {
 for label, needle in farm_fixes.items():
     check(needle in SRC, f"farm fix present: {label}")
 
+check('"buildai.antiAfk"' in SRC and "CaptureController" in SRC and "ClickButton2(Vector2.new())" in SRC,
+      "anti-AFK: config + pulso via VirtualUser (serviço padrão do Roblox) presentes")
+check("buildai.antiAfk" in SRC and 'label = "Anti idle kick"' in SRC,
+      "anti-AFK: toggle visível na seção Session")
 check("Open another" not in SRC.split("CrateRevealController")[1].split("}")[0] if "CrateRevealController" in SRC else False,
       "crate reveal still only ever presses Done (never the Robux 'Open another')")
 

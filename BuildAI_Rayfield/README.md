@@ -53,6 +53,21 @@ parada por completo antes de a nova montar a janela).
 - Toggle de desenvolvimento já existente: `getgenv().BUILDAI_FORCE = true`
   pula a checagem de place/universe.
 
+## Anti idle kick (anti-AFK)
+
+Toggle **Farm › Session › Anti idle kick**, ligado por padrão. A cada 5 s ele
+confere há quanto tempo você não deu nenhum input (tecla, clique ou toque —
+os mesmos sinais que o "Pause while you play" usa): se forem **50 s ou mais**
+sem input e já tiverem passado **55 s** desde o último pulso, ele manda um
+toque de controle pelo `VirtualUser` (serviço padrão do Roblox, sem API de
+executor), que reseta o timer de idle do servidor. O personagem **não se
+move**, então nada atrapalha o ponto onde a farm trabalha. Se o jogador voltar
+a mexer, nenhum pulso acontece. Sem `VirtualUser` disponível, ele fica quieto
+(um único aviso no console). Desligue o toggle se preferir não ter isso.
+
+Limite conhecido: isso não persiste após teleport (ver "Requisitos e limites"
+acima) — rode o script de novo no novo lugar, como o resto da farm.
+
 ## Segurança — o que mudou e o que não mudou
 
 - **Rayfield pinado por commit** (imutável) em vez da branch móvel
@@ -84,7 +99,7 @@ Pré-requisito: um binário Luau. Sem CMake dá para compilar do código-fonte
 
 ```
 python3 BuildAI_Rayfield/tests/run_tests.py
-# 26 testes simulados (config, Motion, janela, ciclo de vida, correções da farm)
+# 28 testes simulados (config, Motion, janela, ciclo de vida, correções da farm)
 # + checagens estáticas de arquitetura/segurança
 
 python3 BuildAI_Rayfield/benchmarks/run_benchmarks.py --orig /caminho/para/BuildAI_Rayfield.txt
@@ -115,7 +130,7 @@ BuildAI_Rayfield/
   CHANGELOG.md                  # changelog detalhado da revisão
   tests/
     harness_mocks.lua           # ambiente simulado (relógio virtual, task, Rayfield mock...)
-    test_main.lua               # 26 testes
+    test_main.lua               # 28 testes
     run_tests.py                # monta o programa e roda com o binário Luau
     static_checks.py            # invariantes estáticas (pin, whitelist, sem APIs novas)
     fixtures/                   # (gitignored) original p/ benchmark local, se quiser

@@ -497,4 +497,45 @@ test("farm fixes: BA.tries sweep bounds growth, retryAll resets the counter", fu
   eq(countKeys(BA.tries), 0)
 end)
 
+
+test("anti-AFK: ligado por padrão; pulsa só após 50 s sem input; respeita o toggle", function()
+  local env = freshScenario()
+  local vu = { captures = 0, clicks = 0 }
+  function vu:CaptureController() self.captures += 1 end
+  function vu:ClickButton2(v) self.clicks += 1 check(v ~= nil and v.X == 0, "pulso com Vector2") end
+  env.services.VirtualUser = vu
+  loadInto(env, __runRevised)
+  local internals = env.genv.__BuildAIRayfieldInternals
+  eq(internals.Config.get("buildai.antiAfk"), true, "anti-AFK ligado por padrão")
+  eq(internals.B.BuildAI.O.antiAfk, true, "espelho BA.O reflete o padrão")
+  step(6)
+  eq(vu.clicks, 1, "sem nenhum input: primeiro pulso no primeiro tick")
+  eq(vu.captures, 1)
+  step(50)
+  eq(vu.clicks, 2, "segundo pulso após o cooldown de 55 s")
+  -- jogador mexeu (toque): touched atualiza e o pulso é adiado
+  env.uis.InputBegan:Fire({ UserInputType = ENUM.UserInputType.Touch }, false)
+  step(30)
+  eq(vu.clicks, 2, "com input recente, nenhum pulso")
+  -- desligado pelo toggle: mesmo idle há muito tempo, nada acontece
+  internals.B.BuildAI.touched = VIRTUAL.now - 200
+  internals.Config.set("buildai.antiAfk", false)
+  step(10)
+  eq(vu.clicks, 2, "toggle desligado: sem pulsos")
+  -- religado: volta a pulsar assim que o cooldown de 55s do pulso anterior
+  -- (t=55) vence, no tick de t=110
+  internals.Config.set("buildai.antiAfk", true)
+  step(20)
+  eq(vu.clicks, 3, "toggle religado: pulso volta")
+  noThreadErrors()
+end)
+
+test("anti-AFK: sem VirtualUser fica quieto (sem erros de thread)", function()
+  local env = freshScenario({ noVirtualUser = true })
+  loadInto(env, __runRevised)
+  step(12)
+  eq(env.genv.__BuildAIRayfieldInternals.Config.get("buildai.antiAfk"), true)
+  noThreadErrors()
+end)
+
 runTests()

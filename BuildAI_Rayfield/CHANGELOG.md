@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 26 testes simulados + checagens estáticas + benchmarks
+- Validação: 28 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -231,6 +231,21 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   botão de Robux) e a checagem de place/universe: inalterados, com testes.
 - Sem alegação de "undetectable"/evasão: nada foi adicionado nesse sentido.
 
+## Anti-AFK (adendo pós-revisão)
+
+- **AFK1. Anti idle kick.** Novo toggle **Farm › Session › Anti idle kick**
+  (`buildai.antiAfk`, padrão **ligado**), espelhado em `BA.O.antiAfk`. Um job
+  `Motion.every` de 0,2 Hz confere o tempo desde o último input registrado
+  pelo listener existente (`BA.touched`/`BA.played`, os mesmos do "Pause
+  while you play"): com **50 s ou mais** sem input e **55 s+** desde o último
+  pulso, envia um toque via `VirtualUser:CaptureController()` +
+  `ClickButton2(Vector2.new())` — serviço padrão do Roblox, **sem API nova de
+  executor** e sem mover o personagem. Com o jogador ativo, nada acontece;
+  desligando o toggle, nada acontece; sem `VirtualUser`, um único fault e
+  silêncio dali em diante. Custo quando ocioso: uma comparação a cada 5 s.
+  Testes: `anti-AFK: ligado por padrão...` (padrão, pulsos em t=0/55s, adiamento
+  com input recente, liga/desliga) e `anti-AFK: sem VirtualUser fica quieto`.
+
 ## Compatibilidade
 
 - Mesmo arquivo de config, mesmos ids de config, mesmas abas/seções/ordem,
@@ -245,7 +260,7 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
 
 ## Validação entregue
 
-- `tests/run_tests.py`: **26 testes** simulados (relógio virtual determinístico)
+- `tests/run_tests.py`: **28 testes** simulados (relógio virtual determinístico)
   cobrindo util, schema de config, listeners, Motion (dedupe/drift/backoff/
   clamp), visibilidade, elementos ponta a ponta com semântica `:Set` do
   Rayfield pinado, construção de página com erro, ciclo de vida/stop,
