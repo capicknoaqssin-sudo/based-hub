@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "orig_supplied": true,
+    "luau": "/tmp/luau-src/luau-0.751/build/release/luau",
+    "note": "Simulated logic counts on a virtual clock (see BENCHMARKS.md). Not on-device timings."
+  },
+  "results": {
+    "hidden_rev_visible_finds_10s": 515,
+    "hidden_rev_hidden_finds_10s": 330,
+    "hidden_rev_guarded_finds_avoided": 185,
+    "hidden_orig_visible_finds_10s": 515,
+    "hidden_orig_hidden_finds_10s": 515,
+    "hidden_orig_guarded_finds_avoided": 0,
+    "saveafterstop_rev_writes": 0,
+    "saveafterstop_orig_writes": 1,
+    "motion_drift_orig_mean_period": 0.7,
+    "motion_drift_rev_mean_period": 0.5,
+    "motion_dedupe_orig_ticks_2_5s": 12,
+    "motion_dedupe_rev_ticks_2_5s": 6,
+    "motion_fail_orig_ticks_20s": 21,
+    "motion_fail_rev_ticks_20s": 4,
+    "machine_orig_forward_deser": 450,
+    "machine_rev_forward_deser": 450,
+    "machine_orig_reverse_deser": 400,
+    "machine_rev_reverse_deser": 64,
+    "config_hotAt_rev_config_value": 39,
+    "config_hotAt_orig_element_value": 39,
+    "config_hotAt_orig_element_found": 1
+  }
+}
