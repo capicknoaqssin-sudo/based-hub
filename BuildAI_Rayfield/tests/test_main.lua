@@ -735,4 +735,159 @@ test("DesertHall gate agrees across premises, technicians and electrician withou
   eq(X.jobs()[1].id, "DesertLoop1")
 end)
 
+test("LOOP4 manual install is opt-in and outside Full auto", function()
+  local _, internals = loadFresh()
+  local BA, C = internals.B.BuildAI, internals.Config
+  eq(C.get("buildai.manualInstall"), false)
+  eq(C.get("buildai.manualShare"), 50)
+  BA.preset(true)
+  eq(C.get("buildai.manualInstall"), false)
+  C.set("buildai.manualInstall", true)
+  BA.preset(false)
+  eq(C.get("buildai.manualInstall"), false, "Stop disables the opt-in switch")
+end)
+
+test("LOOP4 bay partition stays stable and technicians skip manual guards", function()
+  local _, internals = loadFresh()
+  local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
+  local bays = { { bay = "C2", live = true }, { bay = "A1", live = true }, { bay = "B1", live = true }, { bay = "A2", live = true } }
+  eq(D.manualOwn("A1", bays, 50), true)
+  eq(D.manualOwn("A2", bays, 50), true)
+  eq(D.manualOwn("B1", bays, 50), false)
+  eq(D.manualOwn("A1", bays, 0), false)
+  D.O = { technicians = true, manualInstall = true, manualShare = 50, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return bays end
+  D.bestKind = function() return "Liquid" end
+  D.kindPrice = function() return 1 end
+  BA.cash = function() return 100 end
+  BA.scan = function() return { racks = { { bay = "B1", bolted = false } }, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  D.manual_["C2"] = os.clock()
+  local part
+  for _, p in ipairs(BA.parts) do if p.id == "desert" then part = p end end
+  local job = part.want()
+  check(job == nil or not string.find(job.name, "A1", 1, true), "technicians cannot take a reserved manual bay")
+  check(job == nil or not string.find(job.name, "A2", 1, true), "technicians cannot take a reserved manual bay")
+  check(job == nil or not string.find(job.name, "B1", 1, true), "assigned rack blocks the bay")
+  check(job == nil or not string.find(job.name, "C2", 1, true), "manual guard blocks technician")
+end)
+
+test("LOOP4 manual candidate excludes taken, ordered and assigned bays", function()
+  local _, internals = loadFresh()
+  local D = internals.B.BuildAI.desert
+  local bays = { { bay = "A1", live = true, taken = true }, { bay = "A2", live = true }, { bay = "A3", live = true } }
+  D.ordered_.A3 = os.clock()
+  local W = { racks = { { bay = "A2", bolted = false } } }
+  eq(D.manualCandidate(W, bays, 100), nil)
+  D.ordered_.A3 = nil
+  eq(D.manualCandidate(W, bays, 100).bay, "A3")
+end)
+
+test("LOOP4 manual purchase respects cash reserve and only missing stock", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  BA.price = function(id) return id == "Rack" and 40 or 20 end
+  BA.cash = function() return 100 end
+  local recipe = { needs = { Rack = 1, Case = 2 } }
+  local W = { racks = {}, machines = {}, loose = { { id = "Case", state = "Loose" } }, boxes = {}, packs = {}, leadBoxes = {} }
+  local missing, price = D.manualMissing(W, recipe, { bay = "A1" })
+  eq(missing.Rack, 1) eq(missing.Case, 1) eq(price, 60)
+  eq(D.manualAffordable(price, { desertKeep = 50 }), false)
+  eq(D.manualAffordable(price, { desertKeep = 40 }), true)
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 50 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "Datacenter" end
+  D.manualRecipe = function() return recipe end
+  BA.scan = function() return W end
+  K.rackIn = function() return nil end
+  local buys = 0
+  BA.buy = function() buys += 1 return true end
+  eq(D.manualJob(), nil, "insufficient spendable cash yields no job")
+  eq(buys, 0, "insufficient cash never reaches ShopIntent")
+  check(string.find(D.manualReason or "", "Keep back", 1, true) ~= nil)
+end)
+
+test("LOOP4 liquid manual install waits for the selected pod loop", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "C1", pod = 3, live = true } } end
+  D.manualRecipe = function() return { kind = "Liquid", liquid = true, needs = { Rack = 1 } } end
+  D.bestManualKind = function() return "Liquid" end
+  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  K.loopLive = function() return false end
+  BA.cash = function() return 100 end
+  BA.price = function() return 1 end
+  eq(D.manualJob(), nil)
+  check(string.find(D.manualReason or "", "pod 3", 1, true) ~= nil)
+  K.loopLive = function() return true end
+  check(D.manualJob() ~= nil, "live loop unblocks manual assembly")
+end)
+
+test("LOOP4 manual failure backs off and keeps its bay guarded", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "Datacenter" end
+  D.manualRecipe = function() return { kind = "Datacenter", liquid = false, rack = "Rack", needs = { Rack = 1 } } end
+  BA.scan = function() return { lot = {}, racks = {}, machines = {}, loose = { { id = "Rack", uid = "r1", state = "Loose" } }, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  BA.cash = function() return 100 end
+  BA.price = function() return 1 end
+  K.bolt = function() return false end
+  D.manualStep = function() return false, "mock bolt refused" end
+  local job = D.manualJob()
+  check(job ~= nil)
+  job.run()
+  check(D.manual_.A1 ~= nil)
+  check(string.find(D.manualReason or "", "mock bolt refused", 1, true) ~= nil)
+  eq(D.manualJob(), nil, "failed step waits before retry")
+end)
+
+test("LOOP4 manual assembly uses bolt, cord, fit, rail, leads and power in order", function()
+  local _, internals = loadFresh()
+  local BA, D, K, R, G = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks,
+    internals.B.BuildAI.runner, internals.B.BuildAI.rigs
+  local order = {}
+  local looseRack = { uid = "r1", state = "Loose", model = {} }
+  local bay = { bay = "A1" }
+  K.standBy = function() end
+  BA.take = function() return true end
+  BA.call = function(_, action)
+    eq(action, "PutDown")
+    order[#order + 1] = "bolt"
+    return true
+  end
+  BA.note = function() end
+  check(K.bolt({ lot = {} }, looseRack, bay, { CFrame = { Position = {} } }, true))
+  local rack = { uid = "r1", id = "Rack", bolted = true, bay = "A1", pduLive = false, uplinked = false, liquid = false }
+  local machine = { uid = "m1", id = "Case", state = "Loose", racked = false, running = false, model = {} }
+  local part = { uid = "p1", id = "Cpu", state = "Loose" }
+  local socket = { Path = "Board/Cpu", Part = nil }
+  local W = { racks = { rack }, machines = { machine }, loose = { part }, used = {}, covered = {} }
+  local recipe = { rack = "Rack", nodeCase = "Case", nodeCount = 1, nodeParts = { { Socket = "Board/Cpu", Part = "Cpu" } } }
+  K.rackIn = function() return rack end
+  K.cordRack = function() order[#order + 1] = "cord" K.corded += 1 rack.pduLive = true end
+  K.uplink = function() order[#order + 1] = "uplink" K.uplinked += 1 rack.uplinked = true end
+  BA.machineOf = function() return {} end
+  BA.sockets = function() return { socket } end
+  G.doFit = function() order[#order + 1] = "fit" socket.Part = true return true end
+  K.nodeReady = function() return true end
+  K.railFor = function(_, _, onlyBay) eq(onlyBay, "A1") return rack, 1 end
+  K.rackNode = function() order[#order + 1] = "rail" K.racked += 1 machine.racked = true machine.bay = "A1" end
+  R.wire = function(_, _, kind) order[#order + 1] = kind return true end
+  BA.powerOn = function() order[#order + 1] = "power" machine.running = true return true end
+  for _ = 1, 5 do check(D.manualStep(W, bay, recipe)) end
+  listEq(order, { "bolt", "cord", "fit", "rail", "uplink", "Power", "Net", "power" })
+end)
+
 runTests()
