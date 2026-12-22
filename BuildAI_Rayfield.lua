@@ -2341,6 +2341,7 @@ end
 BA.FULL = {}
 function BA.preset(on)
   for _, id in ipairs(BA.FULL) do Config.set("buildai." .. id, on == true) end
+  if not on then Config.set("buildai.cosmeticFill", false) end
 end
 function BA.full(id) BA.FULL[#BA.FULL + 1] = id end
 
@@ -5207,14 +5208,20 @@ function K.railFor(W, machine)
   for _, rack in ipairs(W.racks) do
     if rack.bolted and (rack.liquid == true) == (machine.liquid == true) then
       local used, free = 0, nil
+      local cosmetic = BA.rigs and BA.rigs.cosmetic
       for rail = 1, rack.railCount do
-        if rack.rails[rail] then used += 1 elseif not free then free = rail end
+        local reserved = cosmetic and cosmetic.target and cosmetic.rackUid == rack.uid and cosmetic.rail == rail
+        if rack.rails[rail] then used += 1
+        elseif not reserved or cosmetic.target == machine.uid then
+          if not free or reserved then free = rail end
+        end
       end
       if free then
         local room = rack.circuit and runner.room(W, rack.circuit) or 10800 * runner.SHARE
         if room >= draw then
           -- (power first, then network: a node on a rack with no uplink earns nothing)
-          local score = (rack.pduLive and 100 or 0) + (rack.uplinked and 50 or 0) + used
+          local ownRail = cosmetic and cosmetic.target == machine.uid and cosmetic.rackUid == rack.uid and cosmetic.rail == free
+          local score = (ownRail and 1000 or 0) + (rack.pduLive and 100 or 0) + (rack.uplinked and 50 or 0) + used
           if not best or score > bestScore then best, bestRail, bestScore = rack, free, score end
         end
       end
@@ -7795,6 +7802,7 @@ function G.spare(W, O)
   local stockFit = G.bestFit(W)
   local wanted = G.reserved(W)
   local cosmeticWanted = G.cosmeticWanted(W)
+  local cosmeticKept = {}
   if G.lastPlan then
     for id in pairs(G.lastPlan.buys) do wanted[id] = true end
   end
@@ -7806,8 +7814,11 @@ function G.spare(W, O)
     -- (a part it swapped out, after "Sell after"; any other part lying unused two minutes, the same way: the floor
     -- is kept clear)
     -- (a locked part, from a test, a gift or Robux, cannot be sold: Balancing.Core.SellLock)
+    local cosmeticProtected = part.id and not wanted[part.id] and part.state == "Loose"
+      and (cosmeticKept[part.id] or 0) < (cosmeticWanted[part.id] or 0)
+    if cosmeticProtected then cosmeticKept[part.id] = (cosmeticKept[part.id] or 0) + 1 end
     if part.state == "Loose" and part.id and FIT[part.kind] and O.sellKinds[part.kind] and not wanted[part.id]
-      and not cosmeticWanted[part.id] and not part.locked then
+      and not cosmeticProtected and not part.locked then
       local seen = G.firstLoose[part.uid]
       local wait = G.swapped[part.uid] and (O.sellAfter or 12) or math.max(O.sellIdle or 30, O.sellAfter or 12)
       if not seen then
@@ -7913,18 +7924,22 @@ G.swapped = {}
 
 -- Optional cosmetic maintenance: one complete server at a time, after gainful work.
 -- These parts fill unused slots but do not add compute to a node already at its RAM requirement.
-G.cosmetic = { target = nil, since = 0, fitted = 0, ordered = 0, wait = 0, failed = {} }
+G.cosmetic = { target = nil, rackUid = nil, rail = nil, since = 0, fitted = 0, ordered = 0, wait = 0, failed = {} }
 local COSMETIC_PARTS = { Ram = "Ram128", Storage = "DriveSled" }
 local COSMETIC_ORDER = { "Ram128", "DriveSled" }
+local cosmeticCache = setmetatable({}, { __mode = "k" })
 function G.cosmeticNeeds(m)
+  if not m then return {} end
+  local cached = cosmeticCache[m]
+  if cached then return cached end
   local needs = {}
-  if not m then return needs end
   for _, socket in ipairs(BA.sockets(m)) do
     local id = COSMETIC_PARTS[socket.Kind]
     if id and not socket.Part and BA.with(m, socket.Path, id) then
       needs[id] = (needs[id] or 0) + 1
     end
   end
+  cosmeticCache[m] = needs
   return needs
 end
 function G.cosmeticWanted(W)
@@ -7989,7 +8004,7 @@ function G.cosmeticWant(W, O)
     C.target = nil
     return nil
   end
-  if C.target and not (machine and machine.server and machine.placed and not G.retired[C.target]) then C.target = nil machine = nil end
+  if C.target and not (machine and machine.server and machine.placed and not G.retired[C.target]) then C.target = nil C.rackUid = nil C.rail = nil machine = nil end
   if not machine then
     for _, entry in ipairs(W.machines) do
       if entry.server and entry.racked and entry.running and not G.retired[entry.uid]
@@ -8056,6 +8071,7 @@ function G.cosmeticWant(W, O)
     if K and not (K.refused[machine.uid .. "/off"] and os.clock() - K.refused[machine.uid .. "/off"] < 90) then
       return { score = 18, name = "Take one server out to fill its slots", run = function()
         C.target, C.since = machine.uid, os.clock()
+        C.rackUid, C.rail = machine.rack and machine.rack.uid, machine.rail
         K.unrack(W, machine)
       end }
     end
@@ -8071,11 +8087,6 @@ local function want()
   local W = BA.W
   if not (O and W and W.lot) then return nil end
   G.covered = W.covered
-  -- Once a server is out of its rack, finish its maintenance before starting more work.
-  if G.cosmetic.target then
-    local urgent = G.cosmeticWant(W, O)
-    if urgent and urgent.score >= 50 then return urgent end
-  end
   -- a delivery: opened where it landed
   -- (a box with another thing on it is opened after that thing is off it: the top one first. What stands on a pallet or in
   -- a container does not cover it: that is cut open first, BA.scan)
@@ -8150,6 +8161,11 @@ local function want()
     if fit then
       return { score = 55, name = "Fit " .. BA.name(fit.part.id), run = function() G.doFit(BA.scan(), fit) end }
     end
+  end
+  -- Complete an active cosmetic job after gainful fitting has had its turn.
+  if G.cosmetic.target then
+    local urgent = G.cosmeticWant(W, O)
+    if urgent and urgent.score >= 50 then return urgent end
   end
   -- spares sold, a batch at a time, before any buying: a part swapped out is junk the moment the better one is in
   -- (2026-12-18: one part every 5 s at the lowest score, offered after buying, so parts piled up on the floor)
