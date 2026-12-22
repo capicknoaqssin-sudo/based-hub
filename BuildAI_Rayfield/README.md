@@ -53,6 +53,23 @@ parada por completo antes de a nova montar a janela).
 - Toggle de desenvolvimento já existente: `getgenv().BUILDAI_FORCE = true`
   pula a checagem de place/universe.
 
+## Montagem manual no Desert Hall (LOOP4)
+
+Em **Rewards › The desert**, **Order racks** mantém os técnicos. **Install
+servers by hand** (`buildai.manualInstall`, desligado por padrão) reserva baias
+para o script comprar peças e montar racks e nós com as ações já usadas na rua.
+**Bays done by hand** (`buildai.manualShare`, 0–100%, padrão 50%) escolhe a
+fração das baias por nome, de modo estável; os técnicos usam as demais. **Full
+auto** não liga a montagem manual, e **Stop** a desliga.
+
+O script respeita **Keep back** antes de comprar as peças que faltam. Baias
+líquidas aguardam o loop do pod ficar vivo; pedidos e recusas aparecem na nota
+da seção. É preciso estar no lote do deserto para encaixar as peças. A interface
+da loja indica entrega ao site ativo, mas a chegada e o parafuso no deserto não
+foram validados em uma compra ao vivo: se uma entrega não aparecer no scan do
+deserto, a montagem para e pede o registro de `Economy.Orders` e dos objetos
+dos dois lotes. Não há ganho de velocidade medido.
+
 ## Anti idle kick (anti-AFK)
 
 Toggle **Farm › Session › Anti idle kick**, ligado por padrão. A cada 5 s ele

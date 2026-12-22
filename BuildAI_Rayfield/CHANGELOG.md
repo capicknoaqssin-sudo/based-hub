@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 36 testes simulados + checagens estáticas + benchmarks
+- Validação: 43 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -313,6 +313,20 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   Seis testes simulados cobrem pod certo, baia atribuída, loop já vivo,
   fallback/rua, status remoto e gate.
   Nenhum ganho em aparelho foi medido.
+
+- **LOOP4. Instalação manual opcional no Desert Hall.** `manualInstall` começa
+  desligado e fica fora de Full auto; `manualShare` reserva uma fração fixa das
+  baias por nome. Técnicos ignoram essa fração e o guard de 600 s; a montagem
+  ignora baias tomadas, atribuídas ou com pedido recente. A receita de Staff é
+  expandida em gabinete e peças da classe, sem exigir HandBuilt, mantendo o
+  gate de Gen 8 para GenB e o limite de caixa de `desertKeep`. O fluxo usa
+  `BA.scan(lot)` sem tocar no scan da rua, compra apenas faltas, abre caixas e
+  reutiliza as ações de rack, cabos, encaixe, conexão e energia. Recusas recuam
+  45 s e aparecem na nota do deserto. A loja mostra entrega ao site ativo,
+  mas a chegada e o encaixe no deserto ainda precisam de confirmação ao vivo;
+  se uma entrega não aparecer ali, o fluxo para e pede os logs dos dois lotes.
+  Sete testes novos cobrem configuração, exclusão de baias, caixa, loop,
+  sequência física e recuo; 43 testes e checagens estáticas passam.
 
 ## Compatibilidade
 
