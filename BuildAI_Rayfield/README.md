@@ -63,8 +63,9 @@ fração das baias por nome, de modo estável; os técnicos usam as demais. **Fu
 auto** não liga a montagem manual, e **Stop** a desliga.
 
 O script respeita **Keep back** antes de comprar as peças que faltam. Baias
-líquidas aguardam o loop do pod ficar vivo; pedidos e recusas aparecem na nota
-da seção. É preciso estar no lote do deserto para encaixar as peças. A interface
+líquidas pedem o loop do pod ao eletricista e aguardam que ele fique vivo;
+pedidos e recusas aparecem na nota da seção. É preciso estar no lote do
+deserto para encaixar as peças. A interface
 da loja indica entrega ao site ativo, mas a chegada e o parafuso no deserto não
 foram validados em uma compra ao vivo: se uma entrega não aparecer no scan do
 deserto, a montagem para e pede o registro de `Economy.Orders` e dos objetos

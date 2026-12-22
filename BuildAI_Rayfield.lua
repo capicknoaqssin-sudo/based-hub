@@ -2940,7 +2940,25 @@ function D.loopPod()
       if type(rack.bay) == "string" and rack.bay ~= "" then assigned[rack.bay] = true else unassigned = true end
     end
   end
-  if not waiting then return nil end
+  if not waiting then
+    -- A reserved manual liquid bay is itself demand for the electrician. Without a loose rack,
+    -- a 100% manual share would otherwise wait for a loop that X.nextJob never sees.
+    if D.O and D.O.manualInstall then
+      local target = D.manualCandidate(W, bays, D.O.manualShare)
+      local kind = target and D.bestManualKind(W, target)
+      local recipe = kind and D.manualRecipe(kind)
+      if target and recipe and recipe.liquid and not K.loopLive(W, target) then
+        local drop = K.dropOf(W, target)
+        local plug = drop and W.used[drop.key .. "/" .. drop.id]
+        if not (K.bayOk(target.bay) and drop and (not plug or (plug.cable and plug.cable.id == "RackCord"))) then
+          return nil, "Manual desert bay " .. target.bay .. " has no usable power drop; inspect Building.Taps and Cables."
+        end
+        if target.pod then return target.pod end
+        return nil, "Manual desert bay " .. target.bay .. " has no Pod attribute; inspect Building.RackBays."
+      end
+    end
+    return nil
+  end
   local function usable(bay)
     if not (bay.live and K.bayOk(bay.bay) and not K.rackIn(W, bay.bay)) then return false end
     local drop = K.dropOf(W, bay)

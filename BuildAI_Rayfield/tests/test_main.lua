@@ -812,7 +812,7 @@ end)
 
 test("LOOP4 liquid manual install waits for the selected pod loop", function()
   local _, internals = loadFresh()
-  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  local BA, D, K, X = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks, internals.B.BuildAI.extra
   D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
   D.hallBuilt = function() return true end
   D.lot = function() return {} end
@@ -822,10 +822,22 @@ test("LOOP4 liquid manual install waits for the selected pod loop", function()
   BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
   K.rackIn = function() return nil end
   K.loopLive = function() return false end
+  K.bayOk = function() return true end
+  K.dropOf = function() return { key = "tap", id = "Power" } end
   BA.cash = function() return 100 end
   BA.price = function() return 1 end
   eq(D.manualJob(), nil)
   check(string.find(D.manualReason or "", "pod 3", 1, true) ~= nil)
+  eq(D.loopPod(), 3, "a manual liquid reservation must create loop demand even before a rack arrives")
+  BA.W = { racks = {} }
+  BA.rigs = { limits = {} }
+  BA.tier = function() return "BigWarehouse" end
+  K.loopPod = function() return nil end
+  X.jobs = function() return {
+    { id = "DesertLoop3", ready = false, price = 2, job = { Premises = "DesertHall", Requires = { "DesertPod3" } } },
+    { id = "DesertPod3", ready = true, price = 1, job = { Premises = "DesertHall", Requires = {} } },
+  }, {} end
+  eq(X.nextJob({ jobShare = 0.5, jobsAlways = false }).id, "DesertPod3")
   K.loopLive = function() return true end
   check(D.manualJob() ~= nil, "live loop unblocks manual assembly")
 end)

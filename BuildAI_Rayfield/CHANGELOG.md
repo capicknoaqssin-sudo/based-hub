@@ -322,7 +322,9 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   gate de Gen 8 para GenB e o limite de caixa de `desertKeep`. O fluxo usa
   `BA.scan(lot)` sem tocar no scan da rua, compra apenas faltas, abre caixas e
   reutiliza as ações de rack, cabos, encaixe, conexão e energia. Recusas recuam
-  45 s e aparecem na nota do deserto. A loja mostra entrega ao site ativo,
+  45 s e aparecem na nota do deserto. Uma baia manual líquida reservada também
+  sinaliza seu pod ao eletricista antes de haver rack solto, evitando espera
+  circular com `manualShare=100`. A loja mostra entrega ao site ativo,
   mas a chegada e o encaixe no deserto ainda precisam de confirmação ao vivo;
   se uma entrega não aparecer ali, o fluxo para e pede os logs dos dois lotes.
   Sete testes novos cobrem configuração, exclusão de baias, caixa, loop,
