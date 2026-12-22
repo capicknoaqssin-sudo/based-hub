@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 43 testes simulados + checagens estáticas + benchmarks
+- Validação: 44 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -325,8 +325,10 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   45 s e aparecem na nota do deserto. A loja mostra entrega ao site ativo,
   mas a chegada e o encaixe no deserto ainda precisam de confirmação ao vivo;
   se uma entrega não aparecer ali, o fluxo para e pede os logs dos dois lotes.
-  Sete testes novos cobrem configuração, exclusão de baias, caixa, loop,
-  sequência física e recuo; 43 testes e checagens estáticas passam.
+  Correção pós-revisão: `D.loopPod` sinaliza o pod de baia manual vazia
+  (receita líquida) ao electrician, evitando espera circular com share alto.
+  Oito testes novos cobrem configuração, exclusão de baias, caixa, loop,
+  sequência física, recuo e a regressão do pod manual vazio; 44 testes e checagens estáticas passam.
 
 ## Compatibilidade
 

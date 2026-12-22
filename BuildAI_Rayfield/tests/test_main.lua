@@ -830,6 +830,41 @@ test("LOOP4 liquid manual install waits for the selected pod loop", function()
   check(D.manualJob() ~= nil, "live loop unblocks manual assembly")
 end)
 
+test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", function()
+  local _, internals = loadFresh()
+  local BA, D, K, X = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks, internals.B.BuildAI.extra
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "C1", pod = 3, live = true } } end
+  D.bestManualKind = function() return "Liquid" end
+  D.manualRecipe = function() return { kind = "Liquid", liquid = true, needs = { Rack = 1 } } end
+  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  K.bayOk = function() return true end
+  K.dropOf = function() return { key = "tap", id = "Power" } end
+  K.loopLive = function() return false end
+  BA.cash = function() return 1000000000 end
+  BA.price = function() return 1 end
+  BA.W = { racks = {} }
+  BA.rigs = { limits = {} }
+  BA.tier = function() return "BigWarehouse" end
+  X.jobs = function() return {
+    { id = "DesertLoop3", ready = false, price = 750000000, job = { Name = "Pod 3 liquid loop", Premises = "DesertHall", Requires = { "DesertPod3" } } },
+    { id = "DesertPod3", ready = true, price = 100000000, job = { Name = "Pod 3 wiring", Premises = "DesertHall", Requires = {} } },
+  }, {} end
+  eq(D.loopPod(), 3, "empty manual liquid bay must signal its pod to the electrician")
+  eq(D.manualJob(), nil, "manual still waits until the loop is live")
+  local job = X.nextJob({ jobShare = 0.5, jobsAlways = false })
+  eq(job and job.id, "DesertPod3", "electrician receives the pod prerequisite order")
+  D.O.manualInstall = false
+  eq(D.loopPod(), nil, "toggle off: no manual signal")
+  D.O.manualInstall = true
+  D.bestManualKind = function() return "Datacenter" end
+  D.manualRecipe = function() return { kind = "Datacenter", liquid = false, needs = { Rack = 1 } } end
+  eq(D.loopPod(), nil, "non-liquid manual kind needs no loop order")
+end)
+
 test("LOOP4 manual failure backs off and keeps its bay guarded", function()
   local _, internals = loadFresh()
   local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks

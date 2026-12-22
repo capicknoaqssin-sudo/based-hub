@@ -2923,6 +2923,32 @@ function D.loopPod()
   local W = BA.scan(lot)
   local K = BA.racks
   local bays = D.bays()
+  local function usable(bay)
+    if not (bay.live and K.bayOk(bay.bay) and not K.rackIn(W, bay.bay)) then return false end
+    local drop = K.dropOf(W, bay)
+    local plug = drop and W.used[drop.key .. "/" .. drop.id]
+    return drop ~= nil and (not plug or (plug.cable and plug.cable.id == "RackCord"))
+  end
+  -- An empty manual bay still needs its pod's loop ordered first: the electrician
+  -- only learns the pod from here, and manualJob will not install a liquid rack
+  -- without a live loop. Without this signal the two wait on each other for ever.
+  local function manualPod()
+    local O = D.O
+    if not (O and O.manualInstall and not BA.help) then return nil end
+    local bay = D.manualCandidate(W, bays, O.manualShare)
+    if not bay then
+      for _, entry in ipairs(bays) do
+        if D.manualWork_[entry.bay] and entry.pod and entry.pod > 0 and usable(entry) and not K.loopLive(W, entry) then bay = entry break end
+      end
+    end
+    if not (bay and bay.pod and bay.pod > 0 and usable(bay) and not K.loopLive(W, bay)) then return nil end
+    local kind = D.manualWork_[bay.bay] and D.manualWork_[bay.bay].kind or nil
+    local blocked
+    if not kind then kind, blocked = D.bestManualKind(W, bay) end
+    local recipe = kind and D.manualRecipe(kind)
+    if recipe and recipe.liquid then return bay.pod end
+    return nil, blocked
+  end
   for _, rack in ipairs(W.racks) do
     if rack.liquid and rack.bolted then
       for _, bay in ipairs(bays) do
@@ -2940,12 +2966,10 @@ function D.loopPod()
       if type(rack.bay) == "string" and rack.bay ~= "" then assigned[rack.bay] = true else unassigned = true end
     end
   end
-  if not waiting then return nil end
-  local function usable(bay)
-    if not (bay.live and K.bayOk(bay.bay) and not K.rackIn(W, bay.bay)) then return false end
-    local drop = K.dropOf(W, bay)
-    local plug = drop and W.used[drop.key .. "/" .. drop.id]
-    return drop ~= nil and (not plug or (plug.cable and plug.cable.id == "RackCord"))
+  if not waiting then
+    local mpod, mblocked = manualPod()
+    if mpod then return mpod end
+    return nil, mblocked
   end
   local pod, reason, servedAssigned
   -- StaffIntent gives its rack a Bay before it is bolted; another pod cannot serve it.
@@ -2973,7 +2997,9 @@ function D.loopPod()
     end
   end
   if pod then return pod end
-  return nil, reason or (not servedAssigned and "Desert liquid rack is waiting, but no usable bay/drop was found; inspect Desert Building.Taps and Cables." or nil)
+  local mpod, mblocked = manualPod()
+  if mpod then return mpod end
+  return nil, reason or mblocked or (not servedAssigned and "Desert liquid rack is waiting, but no usable bay/drop was found; inspect Desert Building.Taps and Cables." or nil)
 end
 -- the strongest rack kind the technicians may set up now (its class built by hand once, the generation shipped)
 function D.bestKind()
