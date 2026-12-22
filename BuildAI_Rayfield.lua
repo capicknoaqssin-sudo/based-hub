@@ -7521,7 +7521,7 @@ end
 -- the most compute per dollar first; the best one the cash covers is bought. When none is covered it waits and saves,
 -- unless saving would take longer than "Longest wait": then the best lesser plan the cash covers. Nothing that only adds
 -- compute is bought while the paid TF is at the model's cap and the next model cannot train here (it would earn
--- nothing): the cash goes to the move.
+-- nothing): the cash goes to the move. Repairs that restore an incomplete machine stay eligible.
 function G.choose(W, O)
   local candidates = G.candidates(W, O)
   -- (where a server node can be built, no new tower or frame: a node gives more per place, per watt of heat, and per
@@ -7546,7 +7546,12 @@ function G.choose(W, O)
   G.hold = nil
   if O.holdAtCap ~= false and waits and econ.cap > 0 and econ.paid >= econ.cap * 0.999 then
     G.hold = waitsFor
-    candidates = {}
+    -- Repairs still restore missing cards, RAM or boot parts; only expansion waits for the move.
+    local repairs = {}
+    for _, candidate in ipairs(candidates) do
+      if candidate.repair then repairs[#repairs + 1] = candidate end
+    end
+    candidates = repairs
   end
   local limits = {}
   local heatBlocked, bayBlocked, roomBlocked
