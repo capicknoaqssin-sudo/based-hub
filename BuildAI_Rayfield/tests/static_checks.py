@@ -131,6 +131,10 @@ check('"buildai.antiAfk"' in SRC and "CaptureController" in SRC and "ClickButton
       "anti-AFK: config + pulso via VirtualUser (serviço padrão do Roblox) presentes")
 check('on its rail", { tf = before, draw = select(3, value(m)) }, machine, nil, { repair = true }' in SRC,
       "cap repairs: hot-swap node finish on its rail carries the repair flag")
+check("loopByName" in SRC and "liquid loop" in SRC,
+      "liquid loop: fallback to the listing name when hardcoded job ids miss")
+check("electrician: saving for %s %s" in SRC and "electrician job: " in SRC,
+      "liquid loop: saving/refusal surfaced in the Growing status line")
 check("if G.hold and not (best and best.repair) then" in SRC,
       "cap repairs: shop status does not mask a repair plan as Saving")
 check("cosmeticFill = false" in SRC and 'label = "Fill empty server RAM and drives"' in SRC,

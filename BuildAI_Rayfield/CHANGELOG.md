@@ -273,6 +273,19 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   checagens estáticas verde no arquivo migrado (o caminho cosmetic, desligado
   por padrão, não é exercitado pelos mocks).
 
+## Adendo liquid loop (pós-PR2)
+
+- **LOOP1. Pedido do liquid loop do pod.** O job do eletricista só era
+  encontrado pelos ids fixos da versão 676 do Balancing (`Loop1`/`Pod1`/...);
+  se o jogo renomear o job, o loop nunca era pedido e o motivo ficava
+  invisível (`savingFor`/`jobRefusal` guardados mas nunca exibidos). Agora
+  `X.nextJob` tem fallback pelo nome da listagem ("Pod N liquid loop", o texto
+  que o jogo mostra) nos caminhos do pod boltado e do limite `loop`, sempre
+  só entre jobs prontos do tier atual; e a linha Growing mostra
+  "electrician: saving for ..." e "electrician job: <recusa>". Continua
+  exigindo o toggle **Hire the electrician** ligado (ou Full auto), job pronto
+  (Requires) e caixa >= preço. Sem API nova.
+
 ## Compatibilidade
 
 - Mesmo arquivo de config, mesmos ids de config, mesmas abas/seções/ordem,

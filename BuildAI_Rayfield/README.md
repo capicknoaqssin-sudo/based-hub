@@ -71,7 +71,9 @@ acima) — rode o script de novo no novo lugar, como o resto da farm.
 ## Reparos no cap e slots cosméticos (PR #2 migrado)
 
 Com **Save at the cap** ligado, a expansão continua pausada no cap do modelo,
-mas planos marcados como reparo (máquina que não boota, lenta por RAM/ar, nó
+O **liquid loop** do pod é pedido pela parte do eletricista: só com
+**Hire the electrician** ligado (Farm › Growing) ou Full auto, com caixa pro
+preço do job. Mas planos marcados como reparo (máquina que não boota, lenta por RAM/ar, nó
 faltando peças) seguem elegíveis — e a linha da aba Loja mostra esse plano em
 vez de só "Saving...".
 

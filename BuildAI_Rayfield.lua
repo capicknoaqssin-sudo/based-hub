@@ -3237,6 +3237,17 @@ function X.nextJob(O)
   local function affordable(entry)
     return entry.price <= BA.cash() and entry.price <= BA.cash() * (1 - share) + entry.price * share
   end
+  local function loopByName(wantPod)
+    local best, bestPod
+    for _, entry in pairs(ready) do
+      local nm = string.lower(tostring(entry.job.Name or ""))
+      if nm:find("liquid loop", 1, true) then
+        local n = tonumber(nm:match("pod (%d+)")) or math.huge
+        if (not wantPod or n == wantPod) and (not bestPod or n < bestPod) then best, bestPod = entry, n end
+      end
+    end
+    return best
+  end
   -- (a liquid rack already bolted in a pod with no live coolant: that pod's own loop first, and the wiring it needs)
   local racks, W = BA.racks, BA.W
   local pod = racks and W and racks.loopPod(W)
@@ -3249,6 +3260,12 @@ function X.nextJob(O)
         return nil
       end
     end
+    local byName = loopByName(pod)
+    if byName then
+      if affordable(byName) then return byName end
+      X.savingFor = byName
+      return nil
+    end
   end
   for _, why in ipairs({ "loop", "bays", "heat", "power", "outlets", "network" }) do
     if (limits[why] or 0) > 0 or (why == "heat" and rigs and rigs.heatBlocked) then
@@ -3258,6 +3275,14 @@ function X.nextJob(O)
           if affordable(entry) then return entry end
           -- (the answer is known and not affordable yet: saved for, nothing cheaper is bought in its place)
           X.savingFor = entry
+          return nil
+        end
+      end
+      if why == "loop" then
+        local byName = loopByName(nil)
+        if byName then
+          if affordable(byName) then return byName end
+          X.savingFor = byName
           return nil
         end
       end
@@ -3487,6 +3512,8 @@ local function cards(page)
     if tier then parts[#parts + 1] = string.format("next: %s %s", BA.tierName(tier), BA.cashText(X.movePrice(tier))) end
     local jobs = X.jobs()
     if jobs[1] then parts[#parts + 1] = string.format("electrician: %s %s", tostring(jobs[1].job.Name or jobs[1].id), BA.cashText(jobs[1].price)) end
+    if X.O and X.O.electrician and X.savingFor then parts[#parts + 1] = string.format("electrician: saving for %s %s", tostring(X.savingFor.job.Name or X.savingFor.id), BA.cashText(X.savingFor.price)) end
+    if X.O and X.O.electrician and X.jobRefusal then parts[#parts + 1] = "electrician job: " .. X.jobRefusal end
     if X.moveRefusal then parts[#parts + 1] = "move: " .. X.moveRefusal end
     moving.set(table.concat(parts, "  ·  "))
   end, 2, "buildai.moveLine")
