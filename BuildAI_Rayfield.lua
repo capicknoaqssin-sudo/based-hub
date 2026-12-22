@@ -2341,6 +2341,7 @@ end
 BA.FULL = {}
 function BA.preset(on)
   for _, id in ipairs(BA.FULL) do Config.set("buildai." .. id, on == true) end
+  if not on then Config.set("buildai.cosmeticFill", false) end
 end
 function BA.full(id) BA.FULL[#BA.FULL + 1] = id end
 
@@ -5189,6 +5190,10 @@ function K.nodeReady(W, machine)
     local hotOnly = not std.boots and std.cards and std.ram and std.air and G.HOT_NEEDS[std.need or ""] == true
     if not hotOnly then return false end
   end
+  -- A cosmetic node stays on the floor until its queued RAM and drives have been fitted.
+  local cosmetic = G.cosmetic
+  if cosmetic and cosmetic.target == machine.uid and G.O and G.O.cosmeticFill
+    and os.clock() - cosmetic.since < 300 and next(G.cosmeticNeeds(m)) then return false end
   -- (a part on hand it would still take: that first)
   local fit = G.bestFit(W)
   if fit and fit.machine.uid == machine.uid then return false end
@@ -5203,14 +5208,20 @@ function K.railFor(W, machine)
   for _, rack in ipairs(W.racks) do
     if rack.bolted and (rack.liquid == true) == (machine.liquid == true) then
       local used, free = 0, nil
+      local cosmetic = BA.rigs and BA.rigs.cosmetic
       for rail = 1, rack.railCount do
-        if rack.rails[rail] then used += 1 elseif not free then free = rail end
+        local reserved = cosmetic and cosmetic.target and cosmetic.rackUid == rack.uid and cosmetic.rail == rail
+        if rack.rails[rail] then used += 1
+        elseif not reserved or cosmetic.target == machine.uid then
+          if not free or reserved then free = rail end
+        end
       end
       if free then
         local room = rack.circuit and runner.room(W, rack.circuit) or 10800 * runner.SHARE
         if room >= draw then
           -- (power first, then network: a node on a rack with no uplink earns nothing)
-          local score = (rack.pduLive and 100 or 0) + (rack.uplinked and 50 or 0) + used
+          local ownRail = cosmetic and cosmetic.target == machine.uid and cosmetic.rackUid == rack.uid and cosmetic.rail == free
+          local score = (ownRail and 1000 or 0) + (rack.pduLive and 100 or 0) + (rack.uplinked and 50 or 0) + used
           if not best or score > bestScore then best, bestRail, bestScore = rack, free, score end
         end
       end
@@ -7521,7 +7532,7 @@ end
 -- the most compute per dollar first; the best one the cash covers is bought. When none is covered it waits and saves,
 -- unless saving would take longer than "Longest wait": then the best lesser plan the cash covers. Nothing that only adds
 -- compute is bought while the paid TF is at the model's cap and the next model cannot train here (it would earn
--- nothing): the cash goes to the move.
+-- nothing): the cash goes to the move. Repairs that restore an incomplete machine stay eligible.
 function G.choose(W, O)
   local candidates = G.candidates(W, O)
   -- (where a server node can be built, no new tower or frame: a node gives more per place, per watt of heat, and per
@@ -7546,7 +7557,12 @@ function G.choose(W, O)
   G.hold = nil
   if O.holdAtCap ~= false and waits and econ.cap > 0 and econ.paid >= econ.cap * 0.999 then
     G.hold = waitsFor
-    candidates = {}
+    -- Repairs still restore missing cards, RAM or boot parts; only expansion waits for the move.
+    local repairs = {}
+    for _, candidate in ipairs(candidates) do
+      if candidate.repair then repairs[#repairs + 1] = candidate end
+    end
+    candidates = repairs
   end
   local limits = {}
   local heatBlocked, bayBlocked, roomBlocked
@@ -7785,6 +7801,8 @@ end
 function G.spare(W, O)
   local stockFit = G.bestFit(W)
   local wanted = G.reserved(W)
+  local cosmeticWanted = G.cosmeticWanted(W)
+  local cosmeticKept = {}
   if G.lastPlan then
     for id in pairs(G.lastPlan.buys) do wanted[id] = true end
   end
@@ -7796,7 +7814,11 @@ function G.spare(W, O)
     -- (a part it swapped out, after "Sell after"; any other part lying unused two minutes, the same way: the floor
     -- is kept clear)
     -- (a locked part, from a test, a gift or Robux, cannot be sold: Balancing.Core.SellLock)
-    if part.state == "Loose" and part.id and FIT[part.kind] and O.sellKinds[part.kind] and not wanted[part.id] and not part.locked then
+    local cosmeticProtected = part.id and not wanted[part.id] and part.state == "Loose"
+      and (cosmeticKept[part.id] or 0) < (cosmeticWanted[part.id] or 0)
+    if cosmeticProtected then cosmeticKept[part.id] = (cosmeticKept[part.id] or 0) + 1 end
+    if part.state == "Loose" and part.id and FIT[part.kind] and O.sellKinds[part.kind] and not wanted[part.id]
+      and not cosmeticProtected and not part.locked then
       local seen = G.firstLoose[part.uid]
       local wait = G.swapped[part.uid] and (O.sellAfter or 12) or math.max(O.sellIdle or 30, O.sellAfter or 12)
       if not seen then
@@ -7851,6 +7873,8 @@ function G.wanted(W)
   -- and bought again)
   local plan = G.newDesign(stock, G.nextCase())
   for _, id in pairs(plan and plan.added or {}) do out[id] = (out[id] or 0) + 1 end
+  -- Keep RAM and drives destined for empty server sockets while the cosmetic option is on.
+  for id, count in pairs(G.cosmeticWanted(W)) do out[id] = (out[id] or 0) + count end
   -- (and what was bought in the last ten minutes, kept with the settings so a reload does not forget it)
   local now = os.time()
   for _, buy in ipairs(Config.get("buildai.recentBuys") or {}) do
@@ -7898,11 +7922,171 @@ G.boughtAt = {}
 -- (the parts the fitter took out of a machine for a better one: the only ones ever sold)
 G.swapped = {}
 
+-- Optional cosmetic maintenance: one complete server at a time, after gainful work.
+-- These parts fill unused slots but do not add compute to a node already at its RAM requirement.
+G.cosmetic = { target = nil, rackUid = nil, rail = nil, since = 0, fitted = 0, ordered = 0, wait = 0, failed = {} }
+local COSMETIC_PARTS = { Ram = "Ram128", Storage = "DriveSled" }
+local COSMETIC_ORDER = { "Ram128", "DriveSled" }
+local cosmeticCache = setmetatable({}, { __mode = "k" })
+function G.cosmeticNeeds(m)
+  if not m then return {} end
+  local cached = cosmeticCache[m]
+  if cached then return cached end
+  local needs = {}
+  for _, socket in ipairs(BA.sockets(m)) do
+    local id = COSMETIC_PARTS[socket.Kind]
+    if id and not socket.Part and BA.with(m, socket.Path, id) then
+      needs[id] = (needs[id] or 0) + 1
+    end
+  end
+  cosmeticCache[m] = needs
+  return needs
+end
+function G.cosmeticWanted(W)
+  local wanted = {}
+  if not (G.O and G.O.cosmeticFill) then return wanted end
+  for _, machine in ipairs(W.machines) do
+    if machine.server and not G.retired[machine.uid] then
+      for id, count in pairs(G.cosmeticNeeds(BA.machineOf(machine.model))) do
+        wanted[id] = (wanted[id] or 0) + count
+      end
+    end
+  end
+  return wanted
+end
+local function cosmeticHand(W)
+  local have = BA.packed(W, true)
+  for _, part in ipairs(W.loose) do
+    if part.state == "Loose" and part.id then have[part.id] = (have[part.id] or 0) + 1 end
+  end
+  return have
+end
+local function cosmeticMissing(needs)
+  for _, count in pairs(needs) do if count > 0 then return true end end
+  return false
+end
+local function cosmeticNeedsRail(m)
+  for _, socket in ipairs(BA.sockets(m)) do
+    local id = COSMETIC_PARTS[socket.Kind]
+    if id and not socket.Part and socket.HotSwap ~= true and BA.with(m, socket.Path, id) then return true end
+  end
+  return false
+end
+local function cosmeticFit(W, machine, m)
+  for _, socket in ipairs(BA.sockets(m)) do
+    local id = COSMETIC_PARTS[socket.Kind]
+    if id and not socket.Part and (not machine.racked or socket.HotSwap == true) and BA.with(m, socket.Path, id) then
+      for _, part in ipairs(W.loose) do
+        local refused = G.refused[part.uid]
+        if part.id == id and part.state == "Loose" and not (G.covered or {})[part.uid]
+          and not (refused and os.clock() - refused < 30) then
+          return { score = 54, name = "Fill an empty server slot with " .. BA.name(id), run = function()
+            if G.doFit(W, { machine = machine, part = part, path = socket.Path }) then G.cosmetic.fitted += 1 end
+          end }
+        end
+      end
+    end
+  end
+end
+function G.cosmeticWant(W, O)
+  local C = G.cosmetic
+  local machine = C.target and W.byUid[C.target]
+  if not O.cosmeticFill then
+    if machine and machine.server and not machine.racked and BA.racks then
+      local rack, rail = BA.racks.railFor(W, machine)
+      if rack then
+        return { score = 59, name = "Return the server to its rack", run = function()
+          BA.racks.rackNode(W, machine, rack, rail)
+        end }
+      end
+      return nil
+    end
+    C.target = nil
+    return nil
+  end
+  if C.target and not (machine and machine.server and machine.placed and not G.retired[C.target]) then C.target = nil C.rackUid = nil C.rail = nil machine = nil end
+  if not machine then
+    for _, entry in ipairs(W.machines) do
+      if entry.server and entry.racked and entry.running and not G.retired[entry.uid]
+        and not (C.failed[entry.uid] and os.clock() < C.failed[entry.uid]) then
+        local m = BA.machineOf(entry.model)
+        if G.standard(m).ok and cosmeticMissing(G.cosmeticNeeds(m)) then machine = entry break end
+      end
+    end
+  end
+  if not machine then return nil end
+  local m = BA.machineOf(machine.model)
+  local needs = G.cosmeticNeeds(m)
+  local age = C.target == machine.uid and os.clock() - C.since or 0
+  if C.target == machine.uid and machine.racked and age > 300 then
+    C.failed[machine.uid], C.target = os.clock() + 600, nil
+    return nil
+  end
+  local K = BA.racks
+  if C.target == machine.uid and not machine.racked and (not cosmeticMissing(needs) or age > 300) then
+    local rack, rail
+    if K then rack, rail = K.railFor(W, machine) end
+    if rack then
+      return { score = 59, name = "Return the finished server to its rack", run = function()
+        K.rackNode(W, machine, rack, rail)
+        if age > 300 and cosmeticMissing(needs) then C.failed[machine.uid] = os.clock() + 600 end
+      end }
+    end
+    return nil
+  end
+  if C.target == machine.uid and machine.racked and not cosmeticMissing(needs) then
+    if machine.running then C.target = nil return nil end
+    if machine.need == "" then
+      return { score = 61, name = "Switch the finished server on", run = function()
+        BA.powerOn(machine)
+      end }
+    end
+    if age > 300 then C.failed[machine.uid] = os.clock() + 600 C.target = nil end
+    return nil
+  end
+  local stock, hand = G.stock(W), cosmeticHand(W)
+  for _, id in ipairs(COSMETIC_ORDER) do
+    local short = (needs[id] or 0) - (stock[id] or 0)
+    if short > 0 and BA.buyable(id) and BA.may("Order") and BA.orderRoom() > 0
+      and BA.cash() * (1 - (O.reserve or 0) / 100) >= BA.price(id) * short and os.clock() >= C.wait then
+      return { score = C.target and not machine.racked and 60 or 12, name = "Order " .. BA.name(id) .. " for empty server slots", run = function()
+        local ok, _, _, got = BA.buy(id, math.min(short, 50))
+        if ok then C.ordered += got or 0 else C.wait = os.clock() + 30 end
+      end }
+    end
+  end
+  for _, id in ipairs(COSMETIC_ORDER) do
+    if (needs[id] or 0) > (hand[id] or 0) then
+      for _, box in ipairs(W.boxes) do
+        if box.contains == id and box.state == "Loose" and not box.enclosed and not (G.covered or {})[box.uid] then
+          return { score = C.target and not machine.racked and 60 or 18, name = "Open cosmetic server parts", run = function() BA.openBox(box) end }
+        end
+      end
+      return nil
+    end
+  end
+  if machine.racked and cosmeticNeedsRail(m) then
+    local phase = BA.subject():GetAttribute("TrainPhase")
+    if phase == "Stretch" or phase == "Test" then return nil end
+    if K and not (K.refused[machine.uid .. "/off"] and os.clock() - K.refused[machine.uid .. "/off"] < 90) then
+      return { score = 18, name = "Take one server out to fill its slots", run = function()
+        C.target, C.since = machine.uid, os.clock()
+        C.rackUid, C.rail = machine.rack and machine.rack.uid, machine.rail
+        K.unrack(W, machine)
+      end }
+    end
+    return nil
+  end
+  if not C.target then C.target, C.since = machine.uid, os.clock() end
+  return cosmeticFit(W, machine, m)
+end
+
 -- ---------------------------------------------------------------- the jobs
 local function want()
   local O = G.O
   local W = BA.W
   if not (O and W and W.lot) then return nil end
+  G.covered = W.covered
   -- a delivery: opened where it landed
   -- (a box with another thing on it is opened after that thing is off it: the top one first. What stands on a pallet or in
   -- a container does not cover it: that is cut open first, BA.scan)
@@ -7977,6 +8161,11 @@ local function want()
     if fit then
       return { score = 55, name = "Fit " .. BA.name(fit.part.id), run = function() G.doFit(BA.scan(), fit) end }
     end
+  end
+  -- Complete an active cosmetic job after gainful fitting has had its turn.
+  if G.cosmetic.target then
+    local urgent = G.cosmeticWant(W, O)
+    if urgent and urgent.score >= 50 then return urgent end
   end
   -- spares sold, a batch at a time, before any buying: a part swapped out is junk the moment the better one is in
   -- (2026-12-18: one part every 5 s at the lowest score, offered after buying, so parts piled up on the floor)
@@ -8117,7 +8306,7 @@ local function want()
       end }
     end
   end
-  return nil
+  return G.cosmeticWant(W, O)
 end
 
 G.KINDS = { { "Gpu", "Graphics cards" }, { "Ram", "Memory" }, { "Psu", "Power supplies" }, { "Fan", "Fans" },
@@ -8130,7 +8319,7 @@ G.SELL_KINDS = { { "Gpu", "Graphics cards" }, { "Ram", "Memory" }, { "Psu", "Pow
 local function start(hub)
   local defaults = { open = false, tidy = false, fit = false, place = false, buy = false, newMachines = true, sell = false, reserve = 3, patience = 0.75,
     heatShare = 0.95, sellAfter = 3, bestPart = true, bestOnly = true, maxWait = 10, prebuilt = true, prebuiltMinutes = 5, fullBuilds = true,
-    holdAtCap = true, inFlight = 3, batch = 8, sellIdle = 15, prebuiltAlways = false }
+    holdAtCap = true, inFlight = 3, batch = 8, sellIdle = 15, prebuiltAlways = false, cosmeticFill = false }
   local map = {}
   for id, default in pairs(defaults) do
     Config.define("buildai." .. id, default)
@@ -8215,6 +8404,7 @@ local function shopCards(page)
   buy:toggle({ id = "buildai.prebuiltAlways", label = "Always ready-built", desc = "Every node it can, ready-built, whatever the markup.", default = false })
   buy:slider({ id = "buildai.prebuiltMinutes", label = "Ready-built within", desc = "When its markup is under this much income.", min = 0, max = 30, step = 1, default = 5, suffix = " min" })
   buy:toggle({ id = "buildai.holdAtCap", label = "Save at the cap", desc = "No compute the model cannot be paid for.", default = true })
+  buy:toggle({ id = "buildai.cosmeticFill", label = "Fill empty server RAM and drives", desc = "Appearance only: buys 128 GB ECC RAM and drives, one server at a time. No extra TF.", default = false })
   buy:slider({ id = "buildai.inFlight", label = "Orders at once", min = 1, max = 10, step = 1, default = 3 })
   buy:slider({ id = "buildai.reserve", label = "Keep back", desc = "Cash never spent (the power bill comes out of it).", min = 0, max = 90, step = 1, default = 3, suffix = "%" })
   buy:slider({ id = "buildai.heatShare", label = "Heat used", desc = "Share of what the room sheds.", min = 0.5, max = 1.2, step = 0.05, default = 0.95 })
@@ -8233,7 +8423,7 @@ local function shopCards(page)
     end
     local limits = {}
     for why, count in pairs(G.limits or {}) do limits[#limits + 1] = string.format("%s %d", why, count) end
-    line.set(string.format("Bought %d plans  ·  options %d", G.bought, G.candidateCount or 0) .. (#limits > 0 and ("  ·  held back by " .. table.concat(limits, ", ")) or ""))
+    line.set(string.format("Bought %d plans  ·  cosmetic RAM/drives %d fitted, %d ordered  ·  options %d", G.bought, G.cosmetic.fitted, G.cosmetic.ordered, G.candidateCount or 0) .. (#limits > 0 and ("  ·  held back by " .. table.concat(limits, ", ")) or ""))
   end, 1, "buildai.shopLine")
   local sell = page:section({ title = "Selling", icon = "coins", desc = "Half the price back for parts nothing uses." })
   sell:toggle({ id = "buildai.sell", label = "Sell what it swaps out", desc = "A better part goes in, the old one is sold.", default = false })
