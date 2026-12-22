@@ -29,6 +29,18 @@ menu), has the same tabs and settings: Settings › Menu style, or the menu at t
 Flight starts switched on: hold **Space** on the ground to charge, let go to launch. Every key
 can be changed in the hub (Keys tab, or right-click a toggle).
 
+## Build an AI, Rayfield edition
+
+A standalone `BuildAI_Rayfield.lua` (repo root) runs just the Build an AI farm
+above in a Rayfield window, made for the phone. The Rayfield library is pinned
+to a verifiable commit, settings are validated on load, and the window's status
+lines only recompute while it is visible. Load it inside the Build an AI game
+with `loadstring(game:HttpGet("https://raw.githubusercontent.com/capicknoaqssin-sudo/based-hub/main/BuildAI_Rayfield.lua"))()`,
+then open the Farm tab. See [`BuildAI_Rayfield/README.md`](BuildAI_Rayfield/README.md)
+for requirements and limits, [`BuildAI_Rayfield/REVIEW.md`](BuildAI_Rayfield/REVIEW.md)
+for the full architecture/performance/security review, and
+[`BuildAI_Rayfield/CHANGELOG.md`](BuildAI_Rayfield/CHANGELOG.md) for every change.
+
 ## What is in it
 
 - **Combat**: aim assist with its own field of view, smoothing, lead and target rules; a triggerbot.
