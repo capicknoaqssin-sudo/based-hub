@@ -117,7 +117,7 @@ Pré-requisito: um binário Luau. Sem CMake dá para compilar do código-fonte
 
 ```
 python3 BuildAI_Rayfield/tests/run_tests.py
-# 30 testes simulados (config, Motion, janela, ciclo de vida, correções da farm)
+# 36 testes simulados (config, Motion, janela, ciclo de vida, correções da farm)
 # + checagens estáticas de arquitetura/segurança
 
 python3 BuildAI_Rayfield/benchmarks/run_benchmarks.py --orig /caminho/para/BuildAI_Rayfield.txt
@@ -148,7 +148,7 @@ BuildAI_Rayfield/
   CHANGELOG.md                  # changelog detalhado da revisão
   tests/
     harness_mocks.lua           # ambiente simulado (relógio virtual, task, Rayfield mock...)
-    test_main.lua               # 30 testes
+    test_main.lua               # 36 testes
     run_tests.py                # monta o programa e roda com o binário Luau
     static_checks.py            # invariantes estáticas (pin, whitelist, sem APIs novas)
     fixtures/                   # (gitignored) original p/ benchmark local, se quiser
