@@ -129,6 +129,14 @@ for label, needle in farm_fixes.items():
 
 check('"buildai.antiAfk"' in SRC and "CaptureController" in SRC and "ClickButton2(Vector2.new())" in SRC,
       "anti-AFK: config + pulso via VirtualUser (serviço padrão do Roblox) presentes")
+check('on its rail", { tf = before, draw = select(3, value(m)) }, machine, nil, { repair = true }' in SRC,
+      "cap repairs: hot-swap node finish on its rail carries the repair flag")
+check("if G.hold and not (best and best.repair) then" in SRC,
+      "cap repairs: shop status does not mask a repair plan as Saving")
+check("cosmeticFill = false" in SRC and 'label = "Fill empty server RAM and drives"' in SRC,
+      "cosmetic fill: opt-in toggle, default off")
+check("C.rackUid, C.rail = nil, nil" in SRC,
+      "cosmetic fill: stale rail reservation cleared when a new target is picked")
 check("buildai.antiAfk" in SRC and 'label = "Anti idle kick"' in SRC,
       "anti-AFK: toggle visível na seção Session")
 check("Open another" not in SRC.split("CrateRevealController")[1].split("}")[0] if "CrateRevealController" in SRC else False,

@@ -246,6 +246,33 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   Testes: `anti-AFK: ligado por padrão...` (padrão, pulsos em t=0/55s, adiamento
   com input recente, liga/desliga) e `anti-AFK: sem VirtualUser fica quieto`.
 
+## Adendo PR #2 migrado (reparos no cap + cosmetic fill)
+
+- **CAP1. Reparos elegíveis no cap.** `G.choose` deixou de esvaziar os
+  candidatos no cap do modelo: filtra para `candidate.repair` (a flag já
+  copiada por `finish()`), então máquina que não boota, lenta por RAM/ar e nó
+  faltando peças continuam reparáveis; máquina nova e upgrade seguem pausados
+  para a mudança. Correções aplicadas junto da migração: o finish hot-swap
+  "on its rail" agora marca `repair = true` (antes ficava fora do filtro); a
+  linha de status da Loja não mascara mais o melhor reparo como "Saving..."
+  (`G.hold and not (best and best.repair)`); descrição do toggle atualizada.
+- **COS1. Fill empty server RAM and drives (opt-in).** Novo toggle
+  `buildai.cosmeticFill`, padrão **desligado**, fora do Full auto e desligado
+  pelo preset **Stop**. `G.cosmeticWant` cuida de um servidor por vez: espera
+  estoque/pedidos pendentes (sem compra duplicada), não tira do rack em
+  Stretch/Test, reserva o rail original (`K.nodeReady`/`K.railFor`), encaixa
+  via `G.doFit`, devolve ao rack e religa; timeout de 300 s e falha de 600 s
+  evitam loop. `G.spare`/`G.spares`/`G.wanted` protegem só a quantidade
+  necessária contra a venda automática, e a linha da Loja mostra os contadores
+  fitted/ordered. Correção da migração: ao escolher um alvo novo limpa a
+  reserva de rail antiga (`C.rackUid/C.rail = nil`). Limite herdado do PR: o
+  ciclo compra/encaixe foi compilado no cliente e simulado via `Seat` em 32
+  Corbel N4, mas **não foi executado ao vivo** — manter desligado até um teste
+  em um servidor. Nenhuma API nova (mesmos intents de compra/fit/power).
+- Validação após a migração: suíte existente de 28 testes simulados +
+  checagens estáticas verde no arquivo migrado (o caminho cosmetic, desligado
+  por padrão, não é exercitado pelos mocks).
+
 ## Compatibilidade
 
 - Mesmo arquivo de config, mesmos ids de config, mesmas abas/seções/ordem,

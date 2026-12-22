@@ -68,6 +68,22 @@ a mexer, nenhum pulso acontece. Sem `VirtualUser` disponível, ele fica quieto
 Limite conhecido: isso não persiste após teleport (ver "Requisitos e limites"
 acima) — rode o script de novo no novo lugar, como o resto da farm.
 
+## Reparos no cap e slots cosméticos (PR #2 migrado)
+
+Com **Save at the cap** ligado, a expansão continua pausada no cap do modelo,
+mas planos marcados como reparo (máquina que não boota, lenta por RAM/ar, nó
+faltando peças) seguem elegíveis — e a linha da aba Loja mostra esse plano em
+vez de só "Saving...".
+
+**Fill empty server RAM and drives** (aba Loja › Buying, desligado por padrão
+e fora do Full auto) preenche slots vazios de RAM 128 GB ECC e DriveSled em
+servidores completos, um por vez, sem TF extra: usa estoque e pedidos pendentes
+para não comprar duplicado, reserva o rail original, devolve o servidor ao rack
+e o religa. O botão **Stop** (preset off) desliga a opção e tenta devolver o
+servidor em manutenção. Ressalva: o ciclo completo foi validado no PR por
+compilação no cliente + simulação de `Seat` em 32 Corbel N4, mas ainda não foi
+executado ao vivo de ponta a ponta — ligue só se topar esse teste inicial.
+
 ## Segurança — o que mudou e o que não mudou
 
 - **Rayfield pinado por commit** (imutável) em vez da branch móvel

@@ -7171,7 +7171,7 @@ function G.candidates(W, O)
     if m and hotOnly then
       local plan = newPlan(m, stock)
       local before = select(2, value(m))
-      if support(plan, true) then finish(plan, "Finish " .. tostring(machine.title or "a node") .. " on its rail", { tf = before, draw = select(3, value(m)) }, machine) end
+      if support(plan, true) then finish(plan, "Finish " .. tostring(machine.title or "a node") .. " on its rail", { tf = before, draw = select(3, value(m)) }, machine, nil, { repair = true }) end
       m = nil
     end
     if m and machine.server then
@@ -8077,7 +8077,10 @@ function G.cosmeticWant(W, O)
     end
     return nil
   end
-  if not C.target then C.target, C.since = machine.uid, os.clock() end
+  if not C.target then
+    C.target, C.since = machine.uid, os.clock()
+    C.rackUid, C.rail = nil, nil
+  end
   return cosmeticFit(W, machine, m)
 end
 
@@ -8403,7 +8406,7 @@ local function shopCards(page)
   buy:toggle({ id = "buildai.prebuilt", label = "Buy nodes ready-built", desc = "Built and tested, in a minute.", default = true })
   buy:toggle({ id = "buildai.prebuiltAlways", label = "Always ready-built", desc = "Every node it can, ready-built, whatever the markup.", default = false })
   buy:slider({ id = "buildai.prebuiltMinutes", label = "Ready-built within", desc = "When its markup is under this much income.", min = 0, max = 30, step = 1, default = 5, suffix = " min" })
-  buy:toggle({ id = "buildai.holdAtCap", label = "Save at the cap", desc = "No compute the model cannot be paid for.", default = true })
+  buy:toggle({ id = "buildai.holdAtCap", label = "Save at the cap", desc = "Pause expansion at the cap; repairs still run.", default = true })
   buy:toggle({ id = "buildai.cosmeticFill", label = "Fill empty server RAM and drives", desc = "Appearance only: buys 128 GB ECC RAM and drives, one server at a time. No extra TF.", default = false })
   buy:slider({ id = "buildai.inFlight", label = "Orders at once", min = 1, max = 10, step = 1, default = 3 })
   buy:slider({ id = "buildai.reserve", label = "Keep back", desc = "Cash never spent (the power bill comes out of it).", min = 0, max = 90, step = 1, default = 3, suffix = "%" })
@@ -8413,7 +8416,7 @@ local function shopCards(page)
   Motion.every(function()
     if not (line.frame.Parent and Window.anyOpen()) then return end
     local best = G.best
-    if G.hold then
+    if G.hold and not (best and best.repair) then
       next_.set(string.format("Saving for the %s: the model is paid in full here.", BA.tierName(G.hold == "max" and BA.tier() or G.hold)))
     elseif best then
       local saving = G.plan == nil and G.waitMinutes and string.format(", saving ~%s", util.duration and util.duration(G.waitMinutes * 60) or (math.ceil(G.waitMinutes) .. " min")) or ""
