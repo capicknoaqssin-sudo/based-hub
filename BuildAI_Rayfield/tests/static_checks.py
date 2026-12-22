@@ -131,6 +131,12 @@ check('"buildai.antiAfk"' in SRC and "CaptureController" in SRC and "ClickButton
       "anti-AFK: config + pulso via VirtualUser (serviço padrão do Roblox) presentes")
 check('on its rail", { tf = before, draw = select(3, value(m)) }, machine, nil, { repair = true }' in SRC,
       "cap repairs: hot-swap node finish on its rail carries the repair flag")
+check("return out, done" in SRC,
+      "electrician: X.jobs returns its done set (Chiller1 gate needs it)")
+check("Liquid racks cannot be bolted until a pod loop is live" in SRC,
+      "liquid loop: waiting (unbolted) liquid racks also trigger loopPod")
+check("Chiller1 is unavailable in Services" in SRC and "has no available liquid-loop job" in SRC,
+      "electrician: blocked reasons for chiller/loop are surfaced, not silent")
 check("loopByName" in SRC and "liquid loop" in SRC,
       "liquid loop: fallback to the listing name when hardcoded job ids miss")
 check("electrician: saving for %s %s" in SRC and "electrician job: " in SRC,

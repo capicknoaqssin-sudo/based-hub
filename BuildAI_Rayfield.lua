@@ -3211,7 +3211,7 @@ function X.jobs()
       out[#out + 1] = { id = id, job = job, ready = ready, price = tonumber(job.Price) or math.huge }
     end
   end
-  return out
+  return out, done
 end
 -- The jobs that answer what holds the farm back, in the order they help (Balancing.Core.Contractor.Jobs, version 676):
 -- a liquid rack with no pod loop live wants the loop; full bays want the next pod's wiring (or the small warehouse's
@@ -3229,9 +3229,26 @@ X.ANSWERS = {
 function X.nextJob(O)
   local rigs = BA.rigs
   local limits = rigs and rigs.limits or {}
-  local ready = {}
-  for _, entry in ipairs(X.jobs()) do
-    if entry.ready then ready[entry.id] = entry end
+  local jobs, done = X.jobs()
+  local available = {}
+  for _, entry in ipairs(jobs) do
+    available[entry.id] = entry
+  end
+  X.savingFor, X.jobBlocked = nil, nil
+  -- (a job whose Requires are not done yet resolves to the first ready prerequisite:
+  -- the chain is bought in order, never skipped)
+  local function readyFor(id, seen)
+    local entry = available[id]
+    if not entry then return nil end
+    if entry.ready then return entry end
+    seen = seen or {}
+    if seen[id] then return nil end
+    seen[id] = true
+    for _, needed in ipairs(type(entry.job.Requires) == "table" and entry.job.Requires or {}) do
+      local prerequisite = readyFor(needed, seen)
+      if prerequisite then return prerequisite end
+    end
+    return nil
   end
   local share = O.jobShare or 0.5
   local function affordable(entry)
@@ -3239,21 +3256,35 @@ function X.nextJob(O)
   end
   local function loopByName(wantPod)
     local best, bestPod
-    for _, entry in pairs(ready) do
+    for _, entry in pairs(available) do
       local nm = string.lower(tostring(entry.job.Name or ""))
       if nm:find("liquid loop", 1, true) then
         local n = tonumber(nm:match("pod (%d+)")) or math.huge
-        if (not wantPod or n == wantPod) and (not bestPod or n < bestPod) then best, bestPod = entry, n end
+        local prerequisite = readyFor(entry.id)
+        if prerequisite and (not wantPod or n == wantPod) and (not bestPod or n < bestPod) then best, bestPod = prerequisite, n end
       end
     end
     return best
+  end
+  -- The first roof chiller gates Big Warehouse heat: when heat is what holds the rigs
+  -- back it comes before liquid-loop spending; if Services has no usable chiller
+  -- job, say so in the status line instead of idling silently.
+  if BA.tier() == "BigWarehouse" and not (done and done.Chiller1)
+    and ((limits.heat or 0) > 0 or (rigs and rigs.heatBlocked)) then
+    local firstChiller = readyFor("Chiller1")
+    if firstChiller then
+      if affordable(firstChiller) then return firstChiller end
+      X.savingFor = firstChiller
+      return nil
+    end
+    X.jobBlocked = "Chiller1 is unavailable in Services; check Contractor.Jobs, Requires and Premises.Upgrades."
   end
   -- (a liquid rack already bolted in a pod with no live coolant: that pod's own loop first, and the wiring it needs)
   local racks, W = BA.racks, BA.W
   local pod = racks and W and racks.loopPod(W)
   if pod then
     for _, id in ipairs({ "Loop" .. pod, "DesertLoop" .. pod, "Pod" .. pod, "DesertPod" .. pod }) do
-      local entry = ready[id]
+      local entry = readyFor(id)
       if entry then
         if affordable(entry) then return entry end
         X.savingFor = entry
@@ -3266,11 +3297,12 @@ function X.nextJob(O)
       X.savingFor = byName
       return nil
     end
+    X.jobBlocked = string.format("Pod %s has no available liquid-loop job; check Services, premises and prerequisites.", tostring(pod))
   end
   for _, why in ipairs({ "loop", "bays", "heat", "power", "outlets", "network" }) do
     if (limits[why] or 0) > 0 or (why == "heat" and rigs and rigs.heatBlocked) then
       for _, id in ipairs(X.ANSWERS[why]) do
-        local entry = ready[id]
+        local entry = readyFor(id)
         if entry then
           if affordable(entry) then return entry end
           -- (the answer is known and not affordable yet: saved for, nothing cheaper is bought in its place)
@@ -3288,14 +3320,14 @@ function X.nextJob(O)
       end
     end
   end
-  X.savingFor = nil
   if not O.jobsAlways then return nil end
   -- ("Hire for every job" takes a tenth of the cash at most, so never what the next machines are bought with: 2026-12-19
   -- two chillers nobody needed cost ten liquid nodes. All of it only when nothing more can be bought here)
   local waiting = not (rigs and rigs.hold)
   local best
-  for _, entry in pairs(ready) do
-    if affordable(entry) and (not waiting or entry.price <= BA.cash() * 0.1) and (not best or entry.price < best.price) then best = entry end
+  for id in pairs(available) do
+    local entry = readyFor(id)
+    if entry and affordable(entry) and (not waiting or entry.price <= BA.cash() * 0.1) and (not best or entry.price < best.price) then best = entry end
   end
   return best
 end
@@ -3513,6 +3545,7 @@ local function cards(page)
     local jobs = X.jobs()
     if jobs[1] then parts[#parts + 1] = string.format("electrician: %s %s", tostring(jobs[1].job.Name or jobs[1].id), BA.cashText(jobs[1].price)) end
     if X.O and X.O.electrician and X.savingFor then parts[#parts + 1] = string.format("electrician: saving for %s %s", tostring(X.savingFor.job.Name or X.savingFor.id), BA.cashText(X.savingFor.price)) end
+    if X.O and X.O.electrician and X.jobBlocked then parts[#parts + 1] = X.jobBlocked end
     if X.O and X.O.electrician and X.jobRefusal then parts[#parts + 1] = "electrician job: " .. X.jobRefusal end
     if X.moveRefusal then parts[#parts + 1] = "move: " .. X.moveRefusal end
     moving.set(table.concat(parts, "  ·  "))
@@ -5365,7 +5398,7 @@ function K.plumbRack(W, rack)
   end
   wait(why)
 end
--- The pod whose liquid loop a liquid rack already bolted down waits for (its coolant tap is not there or not live), or nil
+-- The pod whose liquid loop a bolted or waiting liquid rack needs (its coolant tap is not live), or nil
 function K.loopPod(W)
   for _, rack in ipairs(W.racks) do
     if rack.bolted and rack.liquid then
@@ -5374,7 +5407,25 @@ function K.loopPod(W)
       end
     end
   end
-  return nil
+  -- Liquid racks cannot be bolted until a pod loop is live, so also inspect racks waiting on the floor.
+  local waiting = false
+  for _, rack in ipairs(W.racks) do
+    if rack.liquid and not rack.bolted and not rack.enclosed and (rack.state == "Loose" or rack.state == "Held") then waiting = true break end
+  end
+  if not waiting then return nil end
+  local pod
+  for _, bay in ipairs(K.bays(W)) do
+    if bay.live and K.bayOk(bay.bay) and not K.rackIn(W, bay.bay) then
+      local drop = K.dropOf(W, bay)
+      local plug = drop and W.used[drop.key .. "/" .. drop.id]
+      if drop and (plug == nil or (plug.cable and plug.cable.id == "RackCord")) then
+        if K.loopLive(W, bay) then return nil end
+        local number = tonumber(bay.part:GetAttribute("Pod"))
+        if number and (not pod or number < pod) then pod = number end
+      end
+    end
+  end
+  return pod
 end
 -- Rolls a rack into a bay: taken, the body stood in front of the bay, set down on the bay's own frame (it bolts). Refused
 -- there ("Obstructed", "BayTaken", "NoBay"): that bay is left alone a while and, the rack still in the hands, the next one is

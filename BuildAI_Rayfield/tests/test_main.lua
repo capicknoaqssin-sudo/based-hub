@@ -538,4 +538,87 @@ test("anti-AFK: sem VirtualUser fica quieto (sem erros de thread)", function()
   noThreadErrors()
 end)
 
+
+test("liquid loop: live-loop bay with occupied drop does not block the next pod", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  local K = BA.racks
+  check(K ~= nil, "racks part exposed")
+  local function fakePart(pod)
+    return { GetAttribute = function(_, k) return k == "Pod" and pod or nil end }
+  end
+  K.bayOk = function() return true end
+  K.rackIn = function() return nil end
+  K.loopLive = function(_, bay) return bay._live == true end
+  K.dropOf = function(_, bay) return bay._drop end
+  local bays = {
+    { bay = "A1", live = true, part = fakePart(1), _live = true, _drop = { key = "drop1", id = "P1" } },
+    { bay = "A2", live = true, part = fakePart(2), _live = false, _drop = { key = "drop2", id = "P1" } },
+  }
+  K.bays = function() return bays end
+  -- original behaviour first: a bolted liquid rack in a dead-loop bay names its pod
+  eq(K.loopPod({ racks = { { liquid = true, bolted = true, bay = "A2" } }, used = {} }), 2, "bolted rack path unchanged")
+  -- a liquid rack cannot bolt until a loop is live: it waits on the floor. Bay A1 has a
+  -- live loop but its drop is occupied by a non-RackCord plug, so it cannot take the rack;
+  -- the next pod without a loop is the one that must be ordered.
+  local W = { racks = { { liquid = true, bolted = false, enclosed = false, state = "Loose" } },
+    used = { ["drop1/P1"] = { cable = { id = "PatchPower" } } } }
+  eq(K.loopPod(W), 2, "occupied drop on the live-loop bay is skipped, next pod wins")
+  -- drop free: the waiting rack can bolt into A1, so no loop order is needed at all
+  W.used["drop1/P1"] = nil
+  eq(K.loopPod(W), nil, "usable live-loop bay: no loop to order")
+  noThreadErrors()
+end)
+
+test("electrician: Requires chain resolves, missing Chiller1 is explained, done chiller stays quiet", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  local X = BA.extra
+  check(X ~= nil and X.nextJob ~= nil, "extra part exposed")
+  local cash = 10000000
+  BA.cash = function() return cash end
+  BA.tier = function() return "BigWarehouse" end
+  BA.topPremises = function() return "BigWarehouse" end
+  BA.W = BA.W or {}
+  BA.racks.loopPod = function() return 2 end
+  BA.rigs.limits = { heat = 1 }
+  BA.rigs.heatBlocked = nil
+  local function setup(contractor, upgrades)
+    BA.bal = function() return contractor end
+    BA.data = function() return { Premises = { Tier = "BigWarehouse", Upgrades = upgrades or {} } } end
+  end
+  -- Chiller1 exists in Services but for the wrong premises, so X.jobs filters it out.
+  -- Heat is blocked: the farm must say so via jobBlocked, and still order the loop chain
+  -- (Loop2 Requires Pod2 -> the ready prerequisite Pod2 is returned, never skipped).
+  setup({ Order = { "Chiller1", "Pod2", "Loop2" }, Jobs = {
+    Chiller1 = { Name = "Roof chiller 1", Premises = "SmallWarehouse", Price = 5000000, Requires = {} },
+    Pod2 = { Name = "Pod 2 wiring", Premises = "BigWarehouse", Price = 100, Requires = {} },
+    Loop2 = { Name = "Pod 2 liquid loop", Premises = "BigWarehouse", Price = 200, Requires = { "Pod2" } },
+  }})
+  local job = X.nextJob({ jobShare = 0.5 })
+  check(job ~= nil and job.id == "Pod2", "Requires chain resolves to the ready prerequisite")
+  check(X.jobBlocked ~= nil and string.find(X.jobBlocked, "Chiller1", 1, true) ~= nil,
+    "missing Chiller1 service is explained in jobBlocked, not silent")
+  eq(X.savingFor, nil, "nothing is being saved for while a prerequisite returns")
+  -- Chiller1 done: the gate goes quiet (regression: X.jobs must return its done set).
+  setup({ Order = { "Chiller1", "Pod2", "Loop2" }, Jobs = {
+    Chiller1 = { Name = "Roof chiller 1", Premises = "BigWarehouse", Price = 5000000, Requires = {} },
+    Pod2 = { Name = "Pod 2 wiring", Premises = "BigWarehouse", Price = 100, Requires = {} },
+    Loop2 = { Name = "Pod 2 liquid loop", Premises = "BigWarehouse", Price = 200, Requires = { "Pod2" } },
+  }}, { Chiller1 = true })
+  job = X.nextJob({ jobShare = 0.5 })
+  check(job ~= nil and job.id == "Pod2", "chain still resolves after the chiller")
+  eq(X.jobBlocked, nil, "done Chiller1 sets no blocked reason")
+  -- prerequisite unaffordable: savingFor names it (shown in Growing since LOOP1).
+  cash = 50
+  setup({ Order = { "Chiller1", "Pod2", "Loop2" }, Jobs = {
+    Chiller1 = { Name = "Roof chiller 1", Premises = "SmallWarehouse", Price = 5000000, Requires = {} },
+    Pod2 = { Name = "Pod 2 wiring", Premises = "BigWarehouse", Price = 100, Requires = {} },
+    Loop2 = { Name = "Pod 2 liquid loop", Premises = "BigWarehouse", Price = 200, Requires = { "Pod2" } },
+  }})
+  eq(X.nextJob({ jobShare = 0.5 }), nil, "unaffordable prerequisite: nothing ordered")
+  check(X.savingFor ~= nil and X.savingFor.id == "Pod2", "savingFor names the prerequisite")
+  noThreadErrors()
+end)
+
 runTests()

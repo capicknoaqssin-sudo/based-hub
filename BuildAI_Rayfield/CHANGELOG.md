@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 28 testes simulados + checagens estáticas + benchmarks
+- Validação: 30 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -286,6 +286,21 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   exigindo o toggle **Hire the electrician** ligado (ou Full auto), job pronto
   (Requires) e caixa >= preço. Sem API nova.
 
+- **LOOP2. Cadeia de Requires, rack esperando e motivo do chiller.** Três
+  correções na mesma área: (1) `X.nextJob` resolve cadeias de `Requires` —
+  um job ainda não-pronto resolve pro primeiro pré-requisito pronto
+  (`readyFor`), então Loop→Pod→drop é comprado em ordem em vez de invisível;
+  (2) `K.loopPod` também olha racks líquidos **esperando no chão** (eles não
+  boltam antes do loop viver): usa os mesmos critérios de baia útil do
+  `K.freeBay` (live, bayOk, drop livre ou só RackCord) — baia com loop vivo
+  mas drop ocupado por outro plug é pulada e o próximo pod sem loop vence;
+  baia com loop vivo e drop livre dispensa o pedido; (3) `X.jobs` agora
+  retorna também o conjunto `done`, e com calor segurando a Big Warehouse o
+  primeiro chiller tem prioridade com motivo visível (`X.jobBlocked` na
+  linha Growing) quando o serviço não está utilizável — sem chiller feito,
+  sem mensagem falsa. Continua exigindo electrician ligado, job pronto e
+  caixa; sem API nova. Testes novos cobrem os três casos (mocks).
+
 ## Compatibilidade
 
 - Mesmo arquivo de config, mesmos ids de config, mesmas abas/seções/ordem,
@@ -300,7 +315,7 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
 
 ## Validação entregue
 
-- `tests/run_tests.py`: **28 testes** simulados (relógio virtual determinístico)
+- `tests/run_tests.py`: **30 testes** simulados (relógio virtual determinístico)
   cobrindo util, schema de config, listeners, Motion (dedupe/drift/backoff/
   clamp), visibilidade, elementos ponta a ponta com semântica `:Set` do
   Rayfield pinado, construção de página com erro, ciclo de vida/stop,
