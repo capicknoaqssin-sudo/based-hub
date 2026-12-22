@@ -621,4 +621,118 @@ test("electrician: Requires chain resolves, missing Chiller1 is explained, done 
   noThreadErrors()
 end)
 
+test("desert liquid rack requests its own pod loop through Requires", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  local D, K, X = BA.desert, BA.racks, BA.extra
+  local street = { lot = nil, racks = {} }
+  BA.W = street
+  BA.scan({ FindFirstChild = function() return nil end })
+  eq(BA.W, street, "inspecting a desert lot must preserve the street scan")
+  local lot = {}
+  local desertRack = { liquid = true, bolted = false, state = "Loose" }
+  D.lot = function() return lot end
+  D.bays = function() return { { bay = "C1", pod = 3, live = true, circuit = 9 } } end
+  BA.scan = function(actual)
+    eq(actual, lot)
+    return { lot = lot, racks = { desertRack }, used = {} }
+  end
+  K.bayOk = function() return true end
+  K.rackIn = function() return nil end
+  K.dropOf = function() return { key = "tap", id = "Power" } end
+  K.loopLive = function() return false end
+  BA.tier = function() return "BigWarehouse" end
+  BA.rigs = { limits = {} }
+  BA.cash = function() return 1000000000 end
+  X.jobs = function() return {
+    { id = "DesertLoop3", ready = false, price = 750000000, job = { Name = "Pod 3 liquid loop", Premises = "DesertHall", Requires = { "DesertPod3" } } },
+    { id = "DesertPod3", ready = true, price = 100000000, job = { Name = "Pod 3 wiring", Premises = "DesertHall", Requires = {} } },
+  }, {} end
+  local job = X.nextJob({ jobShare = 0.5, jobsAlways = false })
+  eq(job and job.id, "DesertPod3", "the desert pod's prerequisite must be ordered")
+  desertRack.bolted, desertRack.bay = true, "C1"
+  eq(D.loopPod(), 3, "a bolted liquid rack still identifies its own desert pod")
+end)
+
+test("desert technician rack keeps its assigned bay despite another live pod", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.lot = function() return {} end
+  D.bays = function() return {
+    { bay = "A1", pod = 1, live = true },
+    { bay = "C1", pod = 3, live = true },
+  } end
+  BA.scan = function() return { racks = { { liquid = true, bolted = false, state = "Loose", bay = "C1" } }, used = {} } end
+  K.bayOk = function() return true end
+  K.rackIn = function() return nil end
+  K.dropOf = function(_, bay) return { key = bay.bay, id = "Power" } end
+  K.loopLive = function(_, bay) return bay.bay == "A1" end
+  eq(D.loopPod(), 3, "a live loop in A1 cannot serve a rack assigned to C1")
+end)
+
+test("desert live loop with a free drop does not request a loop", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  local D, K, X = BA.desert, BA.racks, BA.extra
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", pod = 1, live = true, circuit = 1 } } end
+  BA.scan = function() return { racks = { { liquid = true, bolted = false, state = "Loose" } }, used = {} } end
+  K.bayOk = function() return true end
+  K.rackIn = function() return nil end
+  K.dropOf = function() return { key = "tap", id = "Power" } end
+  K.loopLive = function() return true end
+  BA.W = { racks = {} }
+  BA.rigs = { limits = {} }
+  BA.tier = function() return "BigWarehouse" end
+  X.jobs = function() return { { id = "DesertLoop1", ready = true, price = 1, job = { Name = "Pod 1 liquid loop", Premises = "DesertHall", Requires = {} } } }, {} end
+  eq(X.nextJob({ jobsAlways = false }), nil, "a usable live loop needs no order")
+end)
+
+test("street Loop1 and desert name fallback remain available", function()
+  local _, internals = loadFresh()
+  local BA, X = internals.B.BuildAI, internals.B.BuildAI.extra
+  BA.W = { racks = {} }
+  BA.rigs = { limits = {} }
+  BA.cash = function() return 1000000000 end
+  BA.tier = function() return "BigWarehouse" end
+  BA.racks.loopPod = function() return 1 end
+  BA.desert.loopPod = function() error("street loop must not scan the desert") end
+  X.jobs = function() return { { id = "Loop1", ready = true, price = 1, job = { Name = "Pod 1 liquid loop", Premises = "BigWarehouse", Requires = {} } } }, {} end
+  eq(X.nextJob({ jobsAlways = false }).id, "Loop1")
+  BA.racks.loopPod = function() return nil end
+  BA.desert.loopPod = function() return 3 end
+  X.jobs = function() return { { id = "RenamedLoop", ready = true, price = 1, job = { Name = "Pod 3 liquid loop", Premises = "DesertHall", Requires = {} } } }, {} end
+  eq(X.nextJob({ jobsAlways = false }).id, "RenamedLoop", "desert fallback must use the job's name")
+end)
+
+test("empty street scan explains distance while remote jobs remain eligible", function()
+  local env, internals, R = loadFresh()
+  local BA, B = internals.B.BuildAI, internals.B
+  local doing = findElement(R, 1, 1, "paragraph", "Now")
+  BA.W = { lot = nil, racks = {}, machines = {}, hosts = {} }
+  BA.status = nil
+  BA.lot = function() return nil end
+  env.player:SetAttribute("DataLoaded", true)
+  B.humanoid = function() return { Health = 100 } end
+  B.root = function() return {} end
+  eq(BA.ready(), true, "remote desert and electrician jobs must not require the street lot")
+  step(2.2)
+  check(string.find(doing.Content or "", "street lot", 1, true) ~= nil, "the status must explain the missing street scan")
+  check(string.find(doing.Content or "", "Idle", 1, true) == nil, "the status must not be silent Idle")
+end)
+
+test("DesertHall gate agrees across premises, technicians and electrician without Build balancing", function()
+  local _, internals = loadFresh()
+  local BA, D, X = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.extra
+  BA.data = function() return { Sites = { Desert = { Build = { Phase = 7 }, Premises = { Upgrades = {} } } }, Premises = { Upgrades = {} } } end
+  BA.bal = function(name)
+    if name == "Contractor" then return { Order = { "DesertLoop1" }, Jobs = { DesertLoop1 = { Premises = "DesertHall", Price = 1, Requires = {} } } } end
+    return nil
+  end
+  BA.tier = function() return "BigWarehouse" end
+  eq(D.hallBuilt(), true)
+  eq(BA.topPremises(), "DesertHall")
+  eq(X.jobs()[1].id, "DesertLoop1")
+end)
+
 runTests()

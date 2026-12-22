@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 30 testes simulados + checagens estáticas + benchmarks
+- Validação: 36 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -301,6 +301,19 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   sem mensagem falsa. Continua exigindo electrician ligado, job pronto e
   caixa; sem API nova. Testes novos cobrem os três casos (mocks).
 
+- **LOOP3. Loop do Desert Hall e status longe da rua.** O eletricista agora
+  inspeciona também os racks líquidos do lote do deserto, sem substituir o scan
+  da rua, e escolhe DesertLoop/DesertPod pelo atributo Pod da baia. Respeita a
+  baia já atribuída pelo StaffIntent mesmo antes de o rack ser parafusado. Mantém
+  Requires, fallback pelo nome, savingFor e motivo visível quando falta uma
+  baia, pod ou serviço. O loop de jobs continua quando o lote da rua não está
+  carregado; Farm > Your lab explica a distância em vez de mostrar Idle.
+  Premises, técnicos e Services usam a mesma regra de hall concluído,
+  inclusive o fallback de sete fases quando Build não está disponível.
+  Seis testes simulados cobrem pod certo, baia atribuída, loop já vivo,
+  fallback/rua, status remoto e gate.
+  Nenhum ganho em aparelho foi medido.
+
 ## Compatibilidade
 
 - Mesmo arquivo de config, mesmos ids de config, mesmas abas/seções/ordem,
@@ -315,7 +328,7 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
 
 ## Validação entregue
 
-- `tests/run_tests.py`: **30 testes** simulados (relógio virtual determinístico)
+- `tests/run_tests.py`: **36 testes** simulados (relógio virtual determinístico)
   cobrindo util, schema de config, listeners, Motion (dedupe/drift/backoff/
   clamp), visibilidade, elementos ponta a ponta com semântica `:Set` do
   Rayfield pinado, construção de página com erro, ciclo de vida/stop,

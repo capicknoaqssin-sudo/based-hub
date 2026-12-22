@@ -1081,7 +1081,6 @@ function BA.ready()
   if B.LP:GetAttribute("DataLoaded") ~= true then return false, "data" end
   local humanoid = B.humanoid()
   if not humanoid or humanoid.Health <= 0 or not B.root() then return false, "body" end
-  if not BA.lot() then return false, "lot" end
   return true
 end
 
@@ -1121,13 +1120,17 @@ local PREMISES_ORDER = { "Garage", "Apartment", "SmallWarehouse", "BigWarehouse"
 function BA.topPremises()
   -- (a mate's lot: its own premises, as the store reckons them for a helper)
   if BA.help then return BA.tier() end
+  if BA.hallBuilt() then return "DesertHall" end
+  return BA.tier()
+end
+-- One rule for the hall's completion, shared by premises, technicians and Services.
+function BA.hallBuilt()
   local data = BA.data()
   local desert = data and type(data.Sites) == "table" and data.Sites.Desert
   local build = type(desert) == "table" and desert.Build
   local phases = BA.bal("Build")
   local all = phases and type(phases.Phases) == "table" and #phases.Phases or 7
-  if type(build) == "table" and (tonumber(build.Phase) or 0) >= all then return "DesertHall" end
-  return BA.tier()
+  return type(build) == "table" and all > 0 and (tonumber(build.Phase) or 0) >= all
 end
 function BA.unlockContext()
   local help = BA.help
@@ -1444,12 +1447,13 @@ local function portsOf(host, into, owner)
 end
 
 -- One look at everything on the lot. Cheap enough for every tick (a garage holds tens of things, a hall hundreds).
-function BA.scan()
-  local lot = BA.lot()
+function BA.scan(lot)
+  local street = lot == nil
+  lot = lot or BA.lot()
   local W = { lot = lot, at = os.clock(), byUid = {}, machines = {}, loose = {}, boxes = {}, empties = {}, devices = {}, held = {},
     cables = {}, plugs = {}, used = {}, ports = {}, hosts = {}, doors = {}, racks = {}, panel = nil, bin = nil,
     packs = {}, leadBoxes = {}, decks = {}, covered = {} }
-  if not lot then return W end
+  if not lot then BA.W = W return W end
   local me = B.LP.UserId
   local objects = lot:FindFirstChild("Objects")
   local function note(model, top)
@@ -1625,7 +1629,7 @@ function BA.scan()
       end
     end
   end
-  BA.W = W
+  if street then BA.W = W end
   return W
 end
 
@@ -2362,7 +2366,9 @@ local function farmPage(hub)
       if not (line.frame.Parent and Window.anyOpen()) then return end
       line.set(statusLine())
       local what = BA.job and ("Now: " .. BA.job .. ". ") or ""
-      doing.set(what .. (BA.status or "Idle."))
+      local W = BA.W
+      local away = W and (not W.lot or (#(W.hosts or {}) == 0 and #(W.racks or {}) == 0 and #(W.machines or {}) == 0))
+      doing.set(what .. (not BA.job and away and "Away from the street lot — travel back; desert orders continue." or (BA.status or "Idle.")))
     end, 0.5, "buildai.status")
     extend("farm", page)
     local mate = page:section({ title = "Help a mate", icon = "users", desc = "Their lot, their cash, what they allow." })
@@ -2841,7 +2847,7 @@ function D.phases()
   return build and type(build.Phases) == "table" and build.Phases or {}
 end
 function D.phase() return tonumber(D.build().Phase) or 0 end
-function D.hallBuilt() return D.phase() >= #D.phases() and #D.phases() > 0 end
+function D.hallBuilt() return BA.hallBuilt() end
 
 -- ---------------------------------------------------------------- the crew
 -- The crew for the next phase: the biggest whose whole wage for that phase, with its materials and "Keep back", the
@@ -2898,10 +2904,73 @@ function D.bays()
   local out = {}
   for _, part in ipairs(folder and folder:GetChildren() or {}) do
     local bay = part:GetAttribute("Bay")
-    if type(bay) == "string" then out[#out + 1] = { bay = bay, row = part:GetAttribute("Row"), live = part:GetAttribute("Live") ~= false, taken = taken[bay] == true } end
+    if type(bay) == "string" then out[#out + 1] = { bay = bay, row = part:GetAttribute("Row"), pod = tonumber(part:GetAttribute("Pod")),
+      circuit = part:GetAttribute("Circuit"), part = part, live = part:GetAttribute("Live") ~= false, taken = taken[bay] == true } end
   end
   table.sort(out, function(a, b) return a.bay < b.bay end)
   return out
+end
+-- StaffIntent racks live in the desert lot, outside BA.W's street scan.
+function D.loopPod()
+  local lot = D.lot()
+  if not lot then
+    if D.hallBuilt() then return nil, "Desert lot is not loaded; check workspace.Desert.Lots and OwnerUserId." end
+    return nil
+  end
+  local W = BA.scan(lot)
+  local K = BA.racks
+  local bays = D.bays()
+  for _, rack in ipairs(W.racks) do
+    if rack.liquid and rack.bolted then
+      for _, bay in ipairs(bays) do
+        if bay.bay == rack.bay and not K.loopLive(W, bay) then
+          if bay.pod then return bay.pod end
+          return nil, "Desert rack bay " .. tostring(bay.bay) .. " has no Pod attribute; inspect Building.RackBays."
+        end
+      end
+    end
+  end
+  local waiting, unassigned, assigned = false, false, {}
+  for _, rack in ipairs(W.racks) do
+    if rack.liquid and not rack.bolted and not rack.enclosed and (rack.state == "Loose" or rack.state == "Held") then
+      waiting = true
+      if type(rack.bay) == "string" and rack.bay ~= "" then assigned[rack.bay] = true else unassigned = true end
+    end
+  end
+  if not waiting then return nil end
+  local function usable(bay)
+    if not (bay.live and K.bayOk(bay.bay) and not K.rackIn(W, bay.bay)) then return false end
+    local drop = K.dropOf(W, bay)
+    local plug = drop and W.used[drop.key .. "/" .. drop.id]
+    return drop ~= nil and (not plug or (plug.cable and plug.cable.id == "RackCord"))
+  end
+  local pod, reason, servedAssigned
+  -- StaffIntent gives its rack a Bay before it is bolted; another pod cannot serve it.
+  for _, bay in ipairs(bays) do
+    if assigned[bay.bay] and usable(bay) then
+      if K.loopLive(W, bay) then servedAssigned = true
+      elseif bay.pod and bay.pod > 0 then
+        if not pod or bay.pod < pod then pod = bay.pod end
+      else
+        reason = "Desert rack bay " .. tostring(bay.bay) .. " has no Pod attribute; inspect Building.RackBays."
+      end
+    end
+  end
+  if pod then return pod end
+  if unassigned then
+    for _, bay in ipairs(bays) do
+      if usable(bay) then
+        if K.loopLive(W, bay) then return nil end
+        if bay.pod and bay.pod > 0 then
+          if not pod or bay.pod < pod then pod = bay.pod end
+        else
+          reason = "Desert rack bay " .. tostring(bay.bay) .. " has no Pod attribute; inspect Building.RackBays."
+        end
+      end
+    end
+  end
+  if pod then return pod end
+  return nil, reason or (not servedAssigned and "Desert liquid rack is waiting, but no usable bay/drop was found; inspect Desert Building.Taps and Cables." or nil)
 end
 -- the strongest rack kind the technicians may set up now (its class built by hand once, the generation shipped)
 function D.bestKind()
@@ -3254,11 +3323,11 @@ function X.nextJob(O)
   local function affordable(entry)
     return entry.price <= BA.cash() and entry.price <= BA.cash() * (1 - share) + entry.price * share
   end
-  local function loopByName(wantPod)
+  local function loopByName(wantPod, premises)
     local best, bestPod
     for _, entry in pairs(available) do
       local nm = string.lower(tostring(entry.job.Name or ""))
-      if nm:find("liquid loop", 1, true) then
+      if nm:find("liquid loop", 1, true) and (not premises or entry.job.Premises == premises) then
         local n = tonumber(nm:match("pod (%d+)")) or math.huge
         local prerequisite = readyFor(entry.id)
         if prerequisite and (not wantPod or n == wantPod) and (not bestPod or n < bestPod) then best, bestPod = prerequisite, n end
@@ -3279,11 +3348,18 @@ function X.nextJob(O)
     end
     X.jobBlocked = "Chiller1 is unavailable in Services; check Contractor.Jobs, Requires and Premises.Upgrades."
   end
-  -- (a liquid rack already bolted in a pod with no live coolant: that pod's own loop first, and the wiring it needs)
+  -- A street or desert liquid rack needs its own pod's loop and prerequisite wiring.
   local racks, W = BA.racks, BA.W
   local pod = racks and W and racks.loopPod(W)
+  local desert, desertBlocked = false, nil
+  if not pod and BA.desert then
+    pod, desertBlocked = BA.desert.loopPod()
+    desert = pod ~= nil
+  end
   if pod then
-    for _, id in ipairs({ "Loop" .. pod, "DesertLoop" .. pod, "Pod" .. pod, "DesertPod" .. pod }) do
+    local ids = desert and { "DesertLoop" .. pod, "DesertPod" .. pod }
+      or { "Loop" .. pod, "DesertLoop" .. pod, "Pod" .. pod, "DesertPod" .. pod }
+    for _, id in ipairs(ids) do
       local entry = readyFor(id)
       if entry then
         if affordable(entry) then return entry end
@@ -3291,13 +3367,16 @@ function X.nextJob(O)
         return nil
       end
     end
-    local byName = loopByName(pod)
+    local byName = loopByName(pod, desert and "DesertHall" or nil)
     if byName then
       if affordable(byName) then return byName end
       X.savingFor = byName
       return nil
     end
-    X.jobBlocked = string.format("Pod %s has no available liquid-loop job; check Services, premises and prerequisites.", tostring(pod))
+    X.jobBlocked = string.format("%s pod %s has no available liquid-loop job; check Services, premises and prerequisites.",
+      desert and "Desert" or "Street", tostring(pod))
+  elseif desertBlocked then
+    X.jobBlocked = desertBlocked
   end
   for _, why in ipairs({ "loop", "bays", "heat", "power", "outlets", "network" }) do
     if (limits[why] or 0) > 0 or (why == "heat" and rigs and rigs.heatBlocked) then
