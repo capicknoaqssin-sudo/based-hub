@@ -1349,4 +1349,30 @@ test("manual bulk plans twenty ready-built nodes for five eligible bays without 
   eq(missing.RackR4L, 4)
 end)
 
+test("bulk fiber in boxes is accounted for before any node is wired", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  local lot = {}
+  local W = { lot = lot, cables = {}, devices = {}, leadBoxes = {}, boxes = {}, packs = {} }
+  BA.activeLot = function() return lot end
+  BA.scan = function() return W end
+  BA.shop = function() return {} end
+  BA.cable = function(id) return id == "FiberLead" end
+  BA.coming = function() return {} end
+  local ok, log = BA.mayBuy("FiberLead", 20)
+  check(ok)
+  for i = 1, 20 do log.times[i] = log.at - 100 end
+  W.leadBoxes = { { contains = "FiberLead", count = 20 } }
+  eq(BA.purchaseStock(W, "FiberLead"), 20)
+  check(BA.mayBuy("FiberLead", 1), "unused bulk stock must not trip the old installation-ratio guard")
+  W.leadBoxes = { { contains = "FiberLead", count = 19 } }
+  W.cables = { { id = "FiberLead", ends = { { state = "Plugged" }, { state = "Loose" } } } }
+  eq(BA.purchaseStock(W, "FiberLead"), 20, "partially connected fiber is still inventory")
+  W.leadBoxes, W.cables = {}, {}
+  local allowed = BA.mayBuy("FiberLead", 1)
+  eq(allowed, false, "unaccounted shipments still trigger the purchase safeguard")
+  W.leadBoxes = { { contains = "FiberLead", count = 20 } }
+  check(BA.mayBuy("FiberLead", 1), "visible late delivery releases the local hold")
+end)
+
 runTests()

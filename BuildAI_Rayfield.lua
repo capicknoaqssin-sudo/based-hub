@@ -1985,11 +1985,9 @@ function BA.breaker(circuit)
 end
 -- An order from the store: for this player's lot, or, helping a mate, for the mate's lot (paid by the mate, delivered
 -- to the mate's door: the store's own fourth argument is the owner's UserId). Never while the mate has orders off.
--- Leads, devices, crates and ready-built nodes are ordered one at a time: one comes loose, two or more come in a lead
--- box, on a pallet, or in a truck's container (Shared.Core.Bulk.Plan). Four leads or more are one order, a box: the shop
--- takes twelve orders at once (Economy.Delivery.MaxPending), and the wiring takes leads out of their box.
--- And nothing is ordered for ever: six or more of a lead or a device bought over a minute and a half ago (they land in
--- 20 s) and not half of them in use is not what is missing; it is not ordered again for ten minutes (BA.stopped).
+-- Orders may contain several units. Bulk deliveries can be in lead boxes, pallets or containers.
+-- Protect against repeated purchases only when delivered inventory cannot be accounted for, not merely because
+-- wiring has not caught up with the bulk shipment. Keep the protection scoped to the active lot.
 -- ok, the order, the refusal's text, how many were ordered
 -- The orders the shop still takes now (twelve on their way at most, Economy.Delivery.MaxPending)
 function BA.orderRoom()
@@ -2001,44 +1999,48 @@ function BA.orderRoom()
 end
 BA.ledger = {}
 BA.stopped = {}
-local function inUse(W, id)
+-- Count physical stock whether installed, loose, partially wired or still packed.
+function BA.purchaseStock(W, id)
   local count = 0
-  for _, cable in ipairs(W.cables) do
-    if cable.id == id then
-      local both = cable.ends[1] ~= nil
-      for _, plug in ipairs(cable.ends) do
-        if plug.state ~= "Plugged" then both = false end
-      end
-      if both then count += 1 end
-    end
+  for _, cable in ipairs(W.cables or {}) do
+    if cable.id == id and not cable.device and not cable.fixed then count += 1 end
   end
-  for _, device in ipairs(W.devices) do
-    if device.kind == id and device.feed and device.feed.state == "Plugged" then count += 1 end
+  for _, device in ipairs(W.devices or {}) do
+    if device.id == id or device.kind == id then count += 1 end
   end
-  return count
+  for _, box in ipairs(W.leadBoxes or {}) do
+    if box.contains == id then count += box.count end
+  end
+  return count + (BA.packed(W)[id] or 0)
 end
 function BA.mayBuy(id, count)
   local item = BA.shop()[id]
   if not (BA.cable(id) or (item and item.Source == "Device")) then return true end
   local now = os.clock()
-  if BA.stopped[id] and now < BA.stopped[id] then return false end
   local activeLot = BA.activeLot()
-  local W = BA.W
-  if activeLot and (not W or W.lot ~= activeLot) then W = BA.scan(activeLot) end
-  W = W or BA.scan()
+  local W = activeLot and BA.scan(activeLot) or BA.W or BA.scan()
+  local stock = BA.purchaseStock(W, id)
   local log = BA.ledger[id]
+  local stopped = BA.stopped[id]
+  if stopped and stopped.lot == W.lot and now < stopped.untilAt then
+    if stock <= stopped.stock then return false end
+    -- A late shipment has become visible: allow the actual shortage to be checked again.
+    BA.stopped[id] = nil
+  end
   if not log or log.lot ~= W.lot or now - log.at > 600 then
-    log = { at = now, times = {}, used = inUse(W, id), lot = W.lot }
+    log = { at = now, times = {}, stock = stock, lot = W.lot }
     BA.ledger[id] = log
   end
-  local used, landed = inUse(W, id) - log.used, 0
+  local landed = 0
   for _, at in ipairs(log.times) do
     if now - at > 90 then landed += 1 end
   end
-  if landed >= 6 and used < landed / 2 then
-    BA.stopped[id] = now + 600
+  local visible = math.max(0, stock - log.stock)
+  local coming = (BA.coming()[id] or 0)
+  if landed >= 6 and visible + coming < landed / 2 then
+    BA.stopped[id] = { untilAt = now + 600, lot = W.lot, stock = stock }
     BA.ledger[id] = nil
-    BA.note(string.format("Stopped buying %s: %d came and %d went in use. Something else is missing.", BA.name(id), landed, math.max(0, used)))
+    BA.note(string.format("Paused %s orders: %d ordered, %d visible and %d still coming. Check delivery stock.", BA.name(id), landed, visible, coming))
     return false
   end
   return true, log
@@ -2178,7 +2180,7 @@ function BA.retryAll()
   table.clear(BA.ledger)
   local G, K, R = BA.rigs, BA.racks, BA.runner
   for _, part in ipairs({ G or {}, K or {}, R or {}, BA.layout or {}, BA.checks or {}, BA.desert or {} }) do
-    for _, name in ipairs({ "wait", "refused", "fails", "blocked", "noReach", "idBad", "bad", "failed", "bayBad", "since" }) do
+    for _, name in ipairs({ "wait", "refused", "fails", "blocked", "noReach", "idBad", "bad", "failed", "bayBad", "since", "manualShopWait_" }) do
       if type(part[name]) == "table" then table.clear(part[name]) end
     end
   end
@@ -3374,8 +3376,18 @@ function D.manualBuyLead(bay, id)
   if not BA.buyable(id) or not D.manualAffordable(BA.price(id), D.O or {}) or BA.orderRoom() < 1 then
     return manualFail(bay, "missing " .. id .. "; shop locked, reserve or order limit")
   end
+  D.manualShopWait_ = D.manualShopWait_ or {}
+  if os.clock() < (D.manualShopWait_[id] or 0) then
+    D.manualReason = "Bay " .. bay.bay .. ": waiting to recheck " .. id .. " delivery stock"
+    D.wait.manual = os.clock() + 1
+    return false
+  end
   local ok, value, why = BA.buy(id, 1)
-  if not ok then return manualFail(bay, "could not order " .. id .. ": " .. tostring(why or value)) end
+  if not ok then
+    D.manualShopWait_[id] = os.clock() + (value == "Stopped" and 30 or 8)
+    return manualFail(bay, "could not order " .. id .. ": " .. tostring(why or value))
+  end
+  D.manualShopWait_[id] = nil
   pending[id] = os.clock()
   D.manualReason = "Bay " .. bay.bay .. ": ordered " .. id
   D.wait.manual = os.clock() + 1
@@ -3649,6 +3661,14 @@ function D.manualJob(W)
     if not rackOnBay.pduLive and BA.spareLeads(W, "RackCord") > 0 then service = true end
     if rackOnBay.pduLive and rackOnBay.liquid and not (W.used or {})[rackOnBay.uid .. "/CoolIn"]
       and BA.racks.loopLive(W, bay) and BA.spareLeads(W, "CoolantHose") > 0 then service = true end
+    if rackOnBay.pduLive and (not rackOnBay.liquid or (W.used or {})[rackOnBay.uid .. "/CoolIn"]) then
+      for _, machine in ipairs(W.machines or {}) do
+        if machine.racked and machine.bay == bay.bay and not machine.running then
+          local net = D.manualNetKind(W, machine, recipe)
+          if net == "Fiber" and BA.spareLeads(W, "FiberLead") > 0 then service = true break end
+        end
+      end
+    end
   end
   if not physical and not service and not D.manualAffordable(price, O) then
     local budget = BA.cash() * (1 - (O.desertKeep or 10) / 100)
@@ -3712,7 +3732,10 @@ function D.manualJob(W)
         opened = true
       end
     end
-    if opened then BA.note("Opened desert deliveries for bay " .. bay.bay .. ".") end
+    if opened then
+      BA.note("Opened desert deliveries for bay " .. bay.bay .. ".")
+      return -- rescan newly accessible stock before buying again
+    end
     local ids = {}
     for id in pairs(orderMissing) do ids[#ids + 1] = id end
     table.sort(ids, function(a, b)
@@ -3724,17 +3747,22 @@ function D.manualJob(W)
     end)
     local budget = BA.cash() * (1 - (O.desertKeep or 10) / 100)
     local coming = BA.coming()
+    D.manualShopWait_ = D.manualShopWait_ or {}
     for _, id in ipairs(ids) do
-      if not pending[id] then
+      if not pending[id] and os.clock() >= (D.manualShopWait_[id] or 0) then
         local amount = math.min(math.max(0, orderMissing[id] - (coming[id] or 0)), math.floor(budget / math.max(1, BA.price(id))), BA.maxBuyQuantity())
         if amount > 0 and BA.buyable(id) and BA.orderRoom() > 0 then
           local ok, value, text, bought = BA.buy(id, amount)
-          if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
-          bought = tonumber(bought) or amount
-          if bought <= 0 then return manualFail(bay, "Shop confirmed no units of " .. id) end
-          budget -= bought * BA.price(id)
-          pending[id] = { at = os.clock(), missing = orderMissing[id], remaining = bought, bulk = bulkBays > 1 }
-          BA.note(string.format("Manual bulk: bought %d %s for up to %d bays (starting %s).", bought, id, bulkBays, bay.bay))
+          bought = ok and (tonumber(bought) or amount) or 0
+          if bought <= 0 then
+            D.manualShopWait_[id] = os.clock() + (value == "Stopped" and 30 or 8)
+            BA.note("Manual shop: " .. id .. " deferred (" .. tostring(text or value) .. "); continuing other supplies.")
+          else
+            D.manualShopWait_[id] = nil
+            budget -= bought * BA.price(id)
+            pending[id] = { at = os.clock(), missing = orderMissing[id], remaining = bought, bulk = bulkBays > 1 }
+            BA.note(string.format("Manual bulk: bought %d %s for up to %d bays (starting %s).", bought, id, bulkBays, bay.bay))
+          end
         end
       end
     end
