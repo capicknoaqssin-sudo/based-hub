@@ -1751,8 +1751,13 @@ function BA.holding()
 end
 -- A free spot on the floor near a point: for setting a thing down. Spots that were refused are skipped a while.
 local refusedSpots = {}
+function BA.activeLot()
+  local data = BA.data()
+  if data and data.At == "Desert" and not BA.help then return BA.desertLot() end
+  return BA.lot()
+end
 function BA.floorSpot(near, size)
-  local lot = BA.lot()
+  local lot = BA.activeLot()
   local root = B.root()
   near = near or (root and root.Position)
   if not (lot and near) then return nil end
@@ -1803,7 +1808,7 @@ function BA.putDown(near)
   if layout and held.model and held.kind ~= "Rack" and body then
     local size = layout.sizeOf(held.model)
     local spot = BA.floorSpot(near or body.Position, size + Vector3.new(0.4, 0, 0.4))
-    local F = spot and layout.frame(BA.lot())
+    local F = spot and layout.frame(BA.activeLot())
     if spot and F then
       local cf = CFrame.new(spot.X, spot.Y + size.Y / 2 + 0.02, spot.Z) * F.frame.Rotation
       if layout.putAt(held, cf, size) then return true end
@@ -2153,7 +2158,7 @@ function BA.retryAll()
   table.clear(BA.stopped)
   table.clear(BA.ledger)
   local G, K, R = BA.rigs, BA.racks, BA.runner
-  for _, part in ipairs({ G or {}, K or {}, R or {}, BA.layout or {}, BA.checks or {} }) do
+  for _, part in ipairs({ G or {}, K or {}, R or {}, BA.layout or {}, BA.checks or {}, BA.desert or {} }) do
     for _, name in ipairs({ "wait", "refused", "fails", "blocked", "noReach", "idBad", "bad", "failed", "bayBad", "since" }) do
       if type(part[name]) == "table" then table.clear(part[name]) end
     end
@@ -2163,10 +2168,16 @@ function BA.paused()
   local O = BA.O
   return O ~= nil and O.yield == true and os.clock() - (BA.played or -math.huge) < (O.yieldFor or 6)
 end
+function BA.manualDesertActive()
+  local D, data = BA.desert, BA.data()
+  return not BA.help and D and D.O and D.O.manualInstall and data and data.At == "Desert"
+end
 local function pick()
   local best
+  local manualDesert = BA.manualDesertActive()
   for _, part in ipairs(BA.parts) do
-    if part.want then
+    -- The street's urgent jobs used to pull the character away from manual desert work.
+    if part.want and (not manualDesert or part.id == "desert" or part.id == "extra") then
       BA.dueHit = nil
       local ok, job = pcall(part.want)
       B.identity()
@@ -2957,10 +2968,13 @@ function D.loopPod()
     local bay = D.manualCandidate(W, bays, O.manualShare)
     if not bay then
       for _, entry in ipairs(bays) do
-        if D.manualWork_[entry.bay] and entry.pod and entry.pod > 0 and usable(entry) and not K.loopLive(W, entry) then bay = entry break end
+        if entry.pod and entry.pod > 0 and not entry.taken and not K.rackIn(W, entry.bay)
+          and (D.manualWork_[entry.bay] or D.manualOwn(entry.bay, bays, O.manualShare))
+          and not K.loopLive(W, entry) then bay = entry break end
       end
     end
-    if not (bay and bay.pod and bay.pod > 0 and usable(bay) and not K.loopLive(W, bay)) then return nil end
+    -- A missing drop is itself a pod-wiring prerequisite, not a reason to suppress the loop request.
+    if not (bay and bay.pod and bay.pod > 0 and not K.rackIn(W, bay.bay) and not K.loopLive(W, bay)) then return nil end
     local kind = D.manualWork_[bay.bay] and D.manualWork_[bay.bay].kind or nil
     local blocked
     if not kind then kind, blocked = D.bestManualKind(W, bay) end
@@ -3149,7 +3163,7 @@ end
 -- Staff recipes include ready-built nodes: the manual path buys them whole (never
 -- case/socket parts separately). A locked ready-built excludes the kind in
 -- bestManualKind via the buyable check on missing parts.
-function D.manualRecipe(kind)
+function D.manualRecipe(kind, forceParts)
   local staff = BA.bal("Staff")
   local row = staff and staff.Kinds and staff.Kinds[kind]
   local items = BA.bal("Shop")
@@ -3174,9 +3188,17 @@ function D.manualRecipe(kind)
         chassis = known and known.case
       end
       if type(chassis) ~= "string" or chassis == "" then return nil, "Missing chassis for " .. tostring(id) end
-      recipe.nodeItem, recipe.nodeCase, recipe.nodeParts = id, chassis, {}
+      recipe.readyItem, recipe.nodeCase = id, chassis
       recipe.nodeCount += count
-      add(id, count)
+      -- HandBuilt gates ready-built A8/E8. Build from the actual class parts until unlocked.
+      if (forceParts or not BA.buyable(id)) and class and type(class.Parts) == "table" and #class.Parts > 0 then
+        recipe.nodeItem, recipe.nodeParts = chassis, class.Parts
+        add(chassis, count)
+        for _, part in ipairs(class.Parts) do add(part.Part, count) end
+      else
+        recipe.nodeItem, recipe.nodeParts = id, {}
+        add(id, count)
+      end
     else
       add(id, count)
       local part = BA.row(id)
@@ -3192,7 +3214,7 @@ function D.manualRecipe(kind)
 end
 function D.bestManualKind(W, bay, rackId)
   local staff = BA.bal("Staff")
-  local best, bestTf, blocked
+  local best, bestTf, blocked, bestStock
   for _, kind in ipairs(staff and staff.KindOrder or {}) do
     local row = staff.Kinds and staff.Kinds[kind]
     local recipe, why = row and D.manualRecipe(kind)
@@ -3208,14 +3230,21 @@ function D.bestManualKind(W, bay, rackId)
         if not BA.buyable(id) then open = false blocked = blocked or (id .. " is not buyable; print Shop.Items[" .. id .. "]") break end
       end
     end
-    if open and (not best or (row.TF or 0) > bestTf) then
-      best, bestTf = kind, row.TF or 0
+    local stock = 0
+    if open and W and bay then
+      for _, machine in ipairs(W.machines or {}) do
+        if D.manualNodeMatches(machine, recipe) and (D.manualNodeUnassigned(machine) or machine.bay == bay.bay) then stock += 1 end
+      end
+    end
+    if open and (not best or stock > bestStock or (stock == bestStock and (row.TF or 0) > bestTf)) then
+      best, bestTf, bestStock = kind, row.TF or 0, stock
     end
   end
   return best, blocked
 end
 function D.manualNodeMatches(machine, recipe)
   return (recipe.nodeCase ~= nil and machine.id == recipe.nodeCase) or (recipe.nodeItem ~= nil and machine.id == recipe.nodeItem)
+    or (recipe.readyItem ~= nil and machine.id == recipe.readyItem)
 end
 function D.manualNodeUnassigned(machine)
   return not machine.racked and (machine.bay == nil or machine.bay == "")
@@ -3233,17 +3262,21 @@ function D.manualMissing(W, recipe, bay)
       -- Convert delivered chassis back to the shop SKU for inventory accounting.
       add(recipe.nodeItem or recipe.nodeCase)
       if machine.bay == bay.bay then own[machine.uid] = true end
-      local sockets = {}
-      for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
-      for _, part in ipairs(recipe.nodeParts or {}) do
-        local socket = sockets[part.Socket]
-        if socket and socket.Part then add(part.Part) end
+      if #(recipe.nodeParts or {}) > 0 then
+        local sockets = {}
+        for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
+        for _, part in ipairs(recipe.nodeParts or {}) do
+          local socket = sockets[part.Socket]
+          if socket and socket.Part and (type(socket.Part) ~= "table" or socket.Part.Id == part.Part) then add(part.Part) end
+        end
       end
     end
   end
   for _, part in ipairs(W.loose or {}) do if part.state == "Loose" then add(part.id) end end
   for id, count in pairs(BA.packed(W)) do add(id, count) end
-  for _, box in ipairs(W.leadBoxes or {}) do add(box.contains, box.count) end
+  for _, box in ipairs(W.leadBoxes or {}) do
+    if not BA.cable(box.contains) then add(box.contains, box.count) end
+  end
   for _, cable in ipairs(W.cables or {}) do
     local used = false
     for _, plug in ipairs(cable.ends or {}) do
@@ -3266,21 +3299,24 @@ function D.manualAffordable(price, O)
 end
 local function manualFail(bay, reason)
   D.manualReason = "Bay " .. bay.bay .. ": " .. tostring(reason)
-  D.wait.manual = os.clock() + 45
+  D.wait.manual = os.clock() + 4
   BA.note("Manual desert install: " .. D.manualReason .. ".")
   return false
 end
 -- Exactly one supported physical step per job. The desert scan remains local and never replaces BA.W.
-function D.manualStep(W, bay, recipe)
+function D.manualStep(W, bay, recipe, physicalOnly)
   local K, R, G = BA.racks, BA.runner, BA.rigs
   local rack = K.rackIn(W, bay.bay)
   if not rack then
     local loose
     for _, entry in ipairs(W.racks or {}) do
       if entry.id == recipe.rack and not entry.bolted and not entry.enclosed and (entry.state == "Loose" or entry.state == "Held")
-        and (not entry.bay or entry.bay == bay.bay) then loose = entry break end
+        and (not entry.bay or entry.bay == "" or entry.bay == bay.bay) then loose = entry break end
     end
-    if not loose then return manualFail(bay, "rack delivery is not on the desert lot") end
+    if not loose then
+      if physicalOnly then return nil, "waiting for rack delivery" end
+      return manualFail(bay, "rack delivery is not on the desert lot")
+    end
     local marker
     for _, entry in ipairs(K.bays(W)) do if entry.bay == bay.bay then marker = entry break end end
     local view = BA.controller("RackView")
@@ -3292,6 +3328,7 @@ function D.manualStep(W, bay, recipe)
     if not K.bolt(W, loose, marker, spot, true) then return manualFail(bay, "rack bolt refused; inspect the last PartIntent PutDown result") end
     return true
   end
+  if physicalOnly then return D.manualPlaceNode(W, bay, recipe, rack) end
   if not rack.pduLive then
     local before = K.corded
     K.cordRack(W, rack)
@@ -3329,41 +3366,150 @@ function D.manualStep(W, bay, recipe)
     BA.note("Manual desert bay " .. bay.bay .. " is complete.")
     return true
   end
+  local placed, reason = D.manualPlaceNode(W, bay, recipe, rack)
+  if placed == nil then return manualFail(bay, reason) end
+  return placed
+end
+-- Rack.CanRack only requires a bolted compatible rack and a free rail.
+function D.manualPlaceNode(W, bay, recipe, rack)
+  local K, G = BA.racks, BA.rigs
+  local reason = "waiting for accessible " .. tostring(recipe.nodeCase) .. " chassis"
   for _, machine in ipairs(W.machines or {}) do
     if D.manualNodeMatches(machine, recipe) and not machine.racked and (D.manualNodeUnassigned(machine) or machine.bay == bay.bay)
       and (machine.state == "Loose" or (machine.state == "Held" and machine.owner == B.LP.UserId))
       and not machine.enclosed and not (W.covered or {})[machine.uid] then
-      local sockets = {}
-      for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
-      for _, part in ipairs(recipe.nodeParts or {}) do
-        local socket = sockets[part.Socket]
-        if not socket then return manualFail(bay, "socket " .. tostring(part.Socket) .. " is absent; print Machine.Sockets") end
-        if not socket.Part then
-          for _, loose in ipairs(W.loose or {}) do
-            if loose.id == part.Part and loose.state == "Loose" and not loose.enclosed and not (W.covered or {})[loose.uid] then
-              if G.doFit(W, { machine = machine, part = loose, path = part.Socket }) then return true end
-              return manualFail(bay, "part " .. part.Part .. " would not seat")
+      local sockets, incomplete = {}, false
+      if #(recipe.nodeParts or {}) > 0 then
+        for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
+        for _, part in ipairs(recipe.nodeParts) do
+          local socket = sockets[part.Socket]
+          if socket and (not socket.Part or (type(socket.Part) == "table" and socket.Part.Id ~= part.Part)) then
+            incomplete = true
+            reason = "waiting for " .. tostring(part.Part) .. " (" .. tostring(part.Socket) .. ")"
+            for _, loose in ipairs(W.loose or {}) do
+              if loose.id == part.Part and loose.state == "Loose" and not loose.enclosed and not (W.covered or {})[loose.uid] then
+                if G.doFit(W, { machine = machine, part = loose, path = part.Socket, out = socket.Part }) then return true end
+                return manualFail(bay, "part " .. tostring(part.Part) .. " would not seat")
+              end
             end
+          elseif not socket then
+            incomplete = true
           end
-          return manualFail(bay, "part " .. part.Part .. " is not loose on the desert lot")
         end
       end
-      if not K.nodeReady(W, machine) then return manualFail(bay, "assembled node is not ready; print its Need and Machine.Sockets") end
-      local chosen, rail = K.railFor(W, machine, bay.bay)
-      if not (chosen and rail) then return manualFail(bay, "the selected rack has no free powered rail") end
-      local before = K.racked
-      K.rackNode(W, machine, chosen, rail)
-      if K.racked == before then return manualFail(bay, "node would not rack") end
-      return true
+      if not incomplete and K.nodeReady(W, machine) then
+        local chosen, rail = K.railFor(W, machine, bay.bay)
+        if not chosen and not rack.pduLive and rack.bolted and (rack.liquid == true) == (machine.liquid == true) then
+          for i = 1, (rack.railCount or 4) do
+            if not (rack.rails or {})[i] then chosen, rail = rack, i break end
+          end
+        end
+        if chosen and rail then
+          local before = K.racked
+          K.rackNode(W, machine, chosen, rail)
+          if K.racked == before then return manualFail(bay, "node would not rack") end
+          return true
+        end
+        reason = "no free compatible rail in " .. bay.bay
+      elseif not incomplete then
+        reason = "node is not ready; Need=" .. tostring(machine.need)
+      end
     end
   end
-  return manualFail(bay, "no accessible " .. tostring(recipe.nodeCase) .. " chassis (" .. tostring(recipe.nodeItem or recipe.nodeCase) .. ") on the desert lot")
+  return nil, reason
+end
+function D.manualPhysicalReady(W, bay, recipe)
+  local K = BA.racks
+  local rack = K.rackIn(W, bay.bay)
+  if not rack then
+    for _, entry in ipairs(W.racks or {}) do
+      if entry.id == recipe.rack and not entry.bolted and not entry.enclosed and (entry.state == "Loose" or entry.state == "Held")
+        and (not entry.bay or entry.bay == "" or entry.bay == bay.bay) then
+        if not K.bayOk(bay.bay) then return false end
+        if recipe.liquid and not K.loopLive(W, bay) then return false end
+        return K.dropOf(W, bay) ~= nil
+      end
+    end
+  else
+    for _, machine in ipairs(W.machines or {}) do
+      if D.manualNodeMatches(machine, recipe) and not machine.racked and (D.manualNodeUnassigned(machine) or machine.bay == bay.bay)
+        and not machine.enclosed and not (W.covered or {})[machine.uid] then
+        if K.nodeReady(W, machine) then return true end
+        if #(recipe.nodeParts or {}) > 0 then
+          local needs, sockets = {}, {}
+          for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
+          for _, part in ipairs(recipe.nodeParts) do
+            local socket = sockets[part.Socket]
+            if socket and (not socket.Part or (type(socket.Part) == "table" and socket.Part.Id ~= part.Part)) then needs[part.Part] = true end
+          end
+          for _, part in ipairs(W.loose or {}) do
+            if needs[part.id] and part.state == "Loose" and not part.enclosed and not (W.covered or {})[part.uid] then return true end
+          end
+        end
+      end
+    end
+  end
+  return false
+end
+function D.manualUpgradeJob(W, bays, O)
+  local K = BA.racks
+  local staff = BA.bal("Staff")
+  if not staff or not staff.Kinds then return nil end
+  local phase = BA.subject():GetAttribute("TrainPhase")
+  if phase == "Stretch" or phase == "Test" then return nil end
+  local best
+  for _, kind in ipairs(staff.KindOrder or {}) do
+    local row = staff.Kinds[kind]
+    local recipe = (kind ~= "GenB" or BA.gen() >= 8) and D.manualRecipe(kind)
+    if row and recipe then
+      for _, incoming in ipairs(W.machines or {}) do
+        if D.manualNodeMatches(incoming, recipe) and D.manualNodeUnassigned(incoming)
+          and incoming.state == "Loose" and not incoming.enclosed and not (W.covered or {})[incoming.uid]
+          and K.nodeReady(W, incoming) then
+          for _, bay in ipairs(bays) do
+            local rack = K.rackIn(W, bay.bay)
+            if D.manualOwn(bay.bay, bays, O.manualShare) and rack and rack.id == recipe.rack and rack.pduLive
+              and (not recipe.fiber or D.fiberLit(W, bay)) then
+              for _, old in ipairs(W.machines or {}) do
+                if old.racked and old.bay == bay.bay and not D.manualNodeMatches(old, recipe) then
+                  local oldTF = select(1, BA.rate(BA.machineOf(old.model))) or 0
+                  local newTF = select(1, BA.rate(BA.machineOf(incoming.model))) or 0
+                  if newTF > oldTF and oldTF > 0 and (not best or newTF - oldTF > best.gain) then
+                    best = { bay = bay, rack = rack, old = old, new = incoming, recipe = recipe, kind = kind, gain = newTF - oldTF }
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  if not best then return nil end
+  return { score = 73, name = "Upgrade manual bay " .. best.bay.bay, run = function()
+    BA.noJudge = true
+    D.wait.manual = os.clock() + 2
+    local before = K.unracked
+    K.unrack(W, best.old)
+    if K.unracked == before then return manualFail(best.bay, "old node would not leave the rail") end
+    D.manual_[best.bay.bay] = os.clock()
+    D.manualWork_[best.bay.bay] = { kind = best.kind, recipe = best.recipe }
+    task.wait(0.15)
+    local fresh = BA.scan(W.lot)
+    local replacement = fresh.byUid and fresh.byUid[best.new.uid] or nil
+    local rack = K.rackIn(fresh, best.bay.bay)
+    if replacement and rack and not replacement.racked then
+      local selected, rail = K.railFor(fresh, replacement, best.bay.bay)
+      if selected and rail then K.rackNode(fresh, replacement, selected, rail) end
+    end
+    D.manualReason = "Upgrading " .. best.bay.bay .. " by hand; old node retained"
+  end }
 end
 function D.manualJob(W)
   local O = D.O
   if not (O and O.manualInstall and D.hallBuilt()) or BA.help then return nil end
   local lot = (W and W.lot) or D.lot()
-  if not lot then D.manualReason = "Desert lot is not loaded; print workspace.Desert.Lots owner and Building.RackBays" return nil end
+  if not lot then D.manualReason = "Desert lot is not loaded; check owner and Building.RackBays" return nil end
   local at = BA.data() and BA.data().At
   if at and at ~= "Desert" then D.manualReason = "Travel to the desert to install servers by hand" return nil end
   W = W or BA.scan(lot)
@@ -3379,25 +3525,79 @@ function D.manualJob(W)
     end
   end
   bay = bay or D.manualCandidate(W, bays, O.manualShare)
-  if not bay then D.manualReason = "No free manual bay; check bay share, assignments and Staff orders" return nil end
+  if not bay then
+    if os.clock() >= (D.wait.manual or 0) then
+      local upgrade = D.manualUpgradeJob(W, bays, O)
+      if upgrade then return upgrade end
+    end
+    D.manualReason = "No free manual bay; waiting for a compatible higher-tier node to upgrade"
+    return nil
+  end
   local kind, blocked
-  if D.manualWork_[bay.bay] then kind = D.manualWork_[bay.bay].kind else kind, blocked = D.bestManualKind(W, bay) end
-  local recipe, why = kind and D.manualRecipe(kind)
+  local work = D.manualWork_[bay.bay]
+  if work then kind = work.kind else kind, blocked = D.bestManualKind(W, bay) end
+  local recipe, why = work and work.recipe or (kind and D.manualRecipe(kind))
+  if recipe and not (work and work.recipe) and #(recipe.nodeParts or {}) == 0 then
+    for _, machine in ipairs(W.machines or {}) do
+      if D.manualNodeMatches(machine, recipe) and D.manualNodeUnassigned(machine) and not BA.racks.nodeReady(W, machine) then
+        local partsRecipe = D.manualRecipe(kind, true)
+        if partsRecipe and #(partsRecipe.nodeParts or {}) > 0 then recipe = partsRecipe end
+        break
+      end
+    end
+  end
   if not recipe then D.manualReason = blocked or why or "No manual Staff recipe is available; print Staff.Kinds and Shop.Prebuilt.Items" return nil end
   if recipe.fiber and not D.fiberLit(W, bay) then
     D.manualReason = "Bay " .. bay.bay .. " waits for fiber in row " .. tostring(D.fiberRow(bay) or "?") .. ": lay it from a fiber drum"
     return nil
   end
   local missing, price = D.manualMissing(W, recipe, bay)
-  if not D.manualAffordable(price, O) then
-    D.manualReason = "Bay " .. bay.bay .. " needs " .. BA.cashText(price) .. " in missing parts after Keep back"
-    return nil
+  local physical = D.manualPhysicalReady(W, bay, recipe)
+  local service = false
+  local rackOnBay = BA.racks.rackIn(W, bay.bay)
+  if rackOnBay then
+    if not rackOnBay.pduLive and BA.spareLeads(W, "RackCord") > 0 then service = true end
+    if rackOnBay.pduLive and rackOnBay.liquid and not (W.used or {})[rackOnBay.uid .. "/CoolIn"]
+      and BA.racks.loopLive(W, bay) and BA.spareLeads(W, "CoolantHose") > 0 then service = true end
+  end
+  if not physical and not service and not D.manualAffordable(price, O) then
+    local budget = BA.cash() * (1 - (O.desertKeep or 10) / 100)
+    local canBuy = false
+    for id in pairs(missing) do
+      if BA.buyable(id) and BA.price(id) <= budget then canBuy = true break end
+    end
+    if not canBuy then
+      D.manualReason = "Bay " .. bay.bay .. " needs " .. BA.cashText(price) .. " in missing parts after Keep back"
+      return nil
+    end
   end
   if os.clock() < (D.wait.manual or 0) then return nil end
-  return { score = 31, name = "Install " .. kind .. " in desert bay " .. bay.bay, run = function()
+  return { score = (physical or service) and 74 or 30, name = "Install " .. kind .. " in desert bay " .. bay.bay, run = function()
+    BA.noJudge = true -- street-only scheduler signature cannot measure desert progress
     D.manual_[bay.bay] = D.manual_[bay.bay] or os.clock()
-    D.manualWork_[bay.bay] = { kind = kind }
-    D.wait.manual = os.clock() + 1
+    D.manualWork_[bay.bay] = { kind = kind, recipe = recipe }
+    D.wait.manual = os.clock() + 0.3
+    if physical then
+      local progressedAny = false
+      for _ = 1, 6 do
+        local fresh = BA.scan(W.lot)
+        local progressed, reason = D.manualStep(fresh, bay, recipe, true)
+        if progressed == false then return end
+        if not progressed then
+          D.manualReason = "Bay " .. bay.bay .. ": " .. tostring(reason or "waiting for parts")
+          break
+        end
+        progressedAny = true
+        D.manualReason = "Bay " .. bay.bay .. ": building by hand"
+        task.wait(0.15)
+        if not D.manualPhysicalReady(BA.scan(W.lot), bay, recipe) then break end
+      end
+      if progressedAny then return end -- refresh stock before orders
+    end
+    if service then
+      local worked = D.manualStep(BA.scan(W.lot), bay, recipe)
+      if worked then return end
+    end
     local pending = D.manualPending_[bay.bay] or {}
     D.manualPending_[bay.bay] = pending
     for id, record in pairs(pending) do
@@ -3425,33 +3625,44 @@ function D.manualJob(W)
     if opened then BA.note("Opened desert deliveries for bay " .. bay.bay .. ".") end
     local ids = {}
     for id in pairs(missing) do ids[#ids + 1] = id end
-    table.sort(ids)
+    table.sort(ids, function(a, b)
+      if a == recipe.rack then return b ~= recipe.rack end
+      if b == recipe.rack then return false end
+      if a == recipe.nodeItem then return b ~= recipe.nodeItem end
+      if b == recipe.nodeItem then return false end
+      return a < b
+    end)
+    local budget = BA.cash() * (1 - (O.desertKeep or 10) / 100)
+    local coming = BA.coming()
     for _, id in ipairs(ids) do
       if not pending[id] then
-        if not BA.buyable(id) then return manualFail(bay, id .. " is locked in Shop; print Shop.Items[" .. id .. "]") end
-        local ok, value, text, bought = BA.buy(id, missing[id])
-        if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
-        bought = tonumber(bought) or missing[id]
-        if bought <= 0 then return manualFail(bay, "Shop confirmed no units of " .. id) end
-        pending[id] = { at = os.clock(), missing = missing[id], remaining = bought }
-        BA.note(string.format("Manual desert install: bought %d %s for bay %s.", bought, id, bay.bay))
+        local amount = math.min(math.max(0, missing[id] - (coming[id] or 0)), math.floor(budget / math.max(1, BA.price(id))))
+        if amount > 0 and BA.buyable(id) and BA.orderRoom() > 0 then
+          local ok, value, text, bought = BA.buy(id, amount)
+          if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
+          bought = tonumber(bought) or amount
+          if bought <= 0 then return manualFail(bay, "Shop confirmed no units of " .. id) end
+          budget -= bought * BA.price(id)
+          pending[id] = { at = os.clock(), missing = missing[id], remaining = bought }
+          BA.note(string.format("Manual desert install: bought %d %s for bay %s.", bought, id, bay.bay))
+        end
       end
     end
-    if next(pending) ~= nil then
+    if next(pending) ~= nil or next(missing) ~= nil then
       -- deliveries still coming: poll again shortly, nothing to assemble yet
-      D.manualReason = "Bay " .. bay.bay .. " waiting for deliveries on the desert lot"
-      D.wait.manual = os.clock() + 6
+      D.manualReason = next(pending) and ("Bay " .. bay.bay .. " waiting for deliveries; mounting available parts") or ("Bay " .. bay.bay .. " waiting for stock, shop unlock or cash")
+      D.wait.manual = os.clock() + 1
       return
     end
     if opened then return end
     D.manualReason = nil
     -- assemble in one run: rescan between steps so each step sees the last one land
     local steps = 0
-    while steps < 40 do
+    while steps < 6 do
       local W2 = BA.scan(W.lot)
       if recipe.liquid and not BA.racks.loopLive(W2, bay) then
         local rack = BA.racks.rackIn(W2, bay.bay)
-        if rack and rack.bolted then
+        if not rack or rack.bolted then
           D.manualReason = "Bay " .. bay.bay .. " waits for desert pod " .. tostring(bay.pod or "?") .. " liquid loop (Electrician)"
           D.wait.manual = os.clock() + 6
           return
@@ -3463,6 +3674,7 @@ function D.manualJob(W)
         return
       end
       steps += 1
+      task.wait(0.15)
       if not D.manualWork_[bay.bay] then break end
     end
   end }
@@ -3550,70 +3762,39 @@ local function want()
   end
   -- 4) manual bays and technicians share the hall but never the same bay.
   local W
-  if O.manualInstall or O.technicians then
+  if O.manualInstall then
     local lot = D.lot()
     W = lot and BA.scan(lot) or nil
   end
   local manual = D.manualJob(W)
   if manual then return manual end
-  -- The technicians set up the strongest rack they may, one order per free bay.
-  if O.technicians and D.hallBuilt() and due("order", 6) then
-    local bays = D.bays()
-    W = W or { racks = {} }
-    D.fiberNote = nil
-    for _, bay in ipairs(bays) do
-      local assigned = false
-      for _, rack in ipairs(W.racks) do if rack.bay == bay.bay then assigned = true break end end
-      if bay.live and not bay.taken and not assigned and not BA.racks.rackIn(W, bay.bay)
-        and not (O.manualInstall and D.manualOwn(bay.bay, bays, O.manualShare)) and not D.manualGuard(bay.bay, W)
-        and not (D.ordered_[bay.bay] and os.clock() - D.ordered_[bay.bay] < 300) then
-        local kind = D.kindForBay(W, bay)
-        if kind and BA.cash() * (1 - (O.desertKeep or 10) / 100) >= D.kindPrice(kind) then
-          return { score = 30, name = "Order a " .. kind .. " rack for bay " .. bay.bay, run = function()
-            D.ordered_[bay.bay] = os.clock()
-            local ok, value, text = BA.call("StaffIntent", "Order", { Bay = bay.bay, Kind = kind })
-            if ok then
-              D.ordered += 1
-              BA.note(string.format("Technicians: a %s rack ordered for bay %s.", kind, bay.bay))
-            else
-              D.refusal = tostring(text or value)
-              if value == "NoFiber" then D.fiberNote = "Row " .. tostring(D.fiberRow(bay) or "?") .. " has no fiber yet: lay it from a fiber drum" end
-              -- (a kind its row cannot take yet, a fiber row not laid: the next kind down for a while)
-              if value == "NoFiber" or value == "PartLocked" or value == "Locked" then D.noKind[kind] = os.clock() end
-              D.wait.order = os.clock() + 30
-            end
-          end }
-        elseif not kind and not D.fiberNote then
-          local global = D.bestKind()
-          local staff = BA.bal("Staff")
-          local grow = global and staff and staff.Kinds and staff.Kinds[global]
-          if grow and grow.Fiber and not D.fiberLit(W, bay) then
-            D.fiberNote = global .. " waits for fiber in row " .. tostring(D.fiberRow(bay) or "?") .. ": lay it from a fiber drum"
-          end
-        end
-      end
-    end
-  end
+  -- Manual build fork: no StaffIntent Order jobs.
   return nil
 end
 D.ordered_ = {}
 
 local function start(hub)
-  local defaults = { land = false, build = false, technicians = false, manualInstall = false, manualShare = 50, desertKeep = 10, crewMax = 32 }
+  local defaults = { land = false, build = false, technicians = false, manualInstall = false, manualShare = 100, desertKeep = 10, crewMax = 32 }
   local map = {}
   for id, default in pairs(defaults) do
     Config.define("buildai." .. id, default)
     map[id] = "buildai." .. id
   end
   D.O = Config.mirror(map)
-  for _, id in ipairs({ "land", "build", "technicians" }) do BA.full(id) end
+  for _, id in ipairs({ "land", "build", "manualInstall" }) do BA.full(id) end
+  Config.set("buildai.technicians", false)
+  Config.define("buildai.manualPriorityV1", false)
+  if Config.get("buildai.manualPriorityV1") ~= true then
+    Config.set("buildai.manualShare", 100)
+    Config.set("buildai.manualPriorityV1", true)
+  end
   -- (2026-12-16: came after Full auto; a farm already on Full auto gets them on once)
   -- ("Auto buy" is the shop part's, which starts after this one: defined here first, or its saved value reads as nil)
   Config.define("buildai.buy", false)
   Config.define("buildai.desertV2", false)
   if Config.get("buildai.desertV2") ~= true then
     if Config.get("buildai.buy") == true then
-      for _, id in ipairs({ "land", "build", "technicians" }) do Config.set("buildai." .. id, true) end
+      for _, id in ipairs({ "land", "build", "manualInstall" }) do Config.set("buildai." .. id, true) end
     end
     Config.set("buildai.desertV2", true)
   end
@@ -3623,9 +3804,9 @@ local function cards(page)
   local desert = page:section({ title = "The desert", icon = "map", desc = "The land, the blueprints, the hall, its racks." })
   desert:toggle({ id = "buildai.land", label = "Land and architect", desc = "Buys the land, hires the architect.", default = false })
   desert:toggle({ id = "buildai.build", label = "Build the hall", desc = "Starts each phase with the biggest crew it pays for.", default = false })
-  desert:toggle({ id = "buildai.technicians", label = "Order racks", desc = "Technicians fill the hall's bays.", default = false })
-  desert:toggle({ id = "buildai.manualInstall", label = "Install servers by hand", desc = "Buys parts and builds in reserved desert bays; technicians skip them. Full auto leaves this off.", default = false })
-  desert:slider({ id = "buildai.manualShare", label = "Bays done by hand (%)", min = 0, max = 100, step = 1, default = 50, suffix = "%" })
+  -- Technician orders are intentionally disabled in this manual-build fork.
+  desert:toggle({ id = "buildai.manualInstall", label = "Install servers by hand", desc = "Bolts racks, builds and installs nodes as parts arrive; no technician orders.", default = false })
+  desert:slider({ id = "buildai.manualShare", label = "Bays done by hand (%)", min = 0, max = 100, step = 1, default = 100, suffix = "%" })
   desert:slider({ id = "buildai.crewMax", label = "Largest crew", min = 4, max = 32, step = 4, default = 32 })
   desert:slider({ id = "buildai.desertKeep", label = "Keep back", desc = "Cash the desert never spends.", min = 0, max = 50, step = 1, default = 10, suffix = "%" })
   local line = desert:note({ icon = "map", text = "" })
@@ -3642,10 +3823,10 @@ local function cards(page)
       local phase = D.phases()[D.phase() + 1]
       parts[#parts + 1] = string.format("Phase %d of %d: %s", D.phase() + 1, #D.phases(), tostring(phase and phase.Name or "?"))
     else
-      parts[#parts + 1] = string.format("The hall stands  ·  racks ordered %d", D.ordered)
+      parts[#parts + 1] = "The hall stands  ·  manual installation only"
     end
     if D.manualReason and D.O and D.O.manualInstall then parts[#parts + 1] = D.manualReason end
-    if D.fiberNote and D.O and D.O.technicians then parts[#parts + 1] = D.fiberNote end
+    if D.fiberNote then parts[#parts + 1] = D.fiberNote end
     if D.refusal then parts[#parts + 1] = "last: " .. D.refusal end
     line.set(table.concat(parts, "  ·  "))
   end, 2, "buildai.desertLine")
@@ -3835,7 +4016,7 @@ function X.nextJob(O)
   -- The first roof chiller gates Big Warehouse heat: when heat is what holds the rigs
   -- back it comes before liquid-loop spending; if Services has no usable chiller
   -- job, say so in the status line instead of idling silently.
-  if BA.tier() == "BigWarehouse" and not (done and done.Chiller1)
+  if not BA.manualDesertActive() and BA.tier() == "BigWarehouse" and not (done and done.Chiller1)
     and ((limits.heat or 0) > 0 or (rigs and rigs.heatBlocked)) then
     local firstChiller = readyFor("Chiller1")
     if firstChiller then
@@ -3847,11 +4028,17 @@ function X.nextJob(O)
   end
   -- A street or desert liquid rack needs its own pod's loop and prerequisite wiring.
   local racks, W = BA.racks, BA.W
-  local pod = racks and W and racks.loopPod(W)
-  local desert, desertBlocked = false, nil
-  if not pod and BA.desert then
+  local pod, desertBlocked
+  local desert = false
+  if BA.manualDesertActive() and BA.desert then
     pod, desertBlocked = BA.desert.loopPod()
     desert = pod ~= nil
+  else
+    pod = racks and W and racks.loopPod(W)
+    if not pod and BA.desert then
+      pod, desertBlocked = BA.desert.loopPod()
+      desert = pod ~= nil
+    end
   end
   if pod then
     local ids = desert and { "DesertLoop" .. pod, "DesertPod" .. pod }
@@ -3976,6 +4163,8 @@ end
 local function want()
   local O = X.O
   if not O then return nil end
+  local manualDesert = BA.manualDesertActive()
+  if not manualDesert then
   -- (contracts are this player's own: not while helping a mate)
   if O.contracts and not BA.help and due("deals", 4) then
     local job = contractJob(O)
@@ -4032,7 +4221,9 @@ local function want()
       end
     end }
   end
-  if O.electrician and BA.may("Electrician") and due("job", 8) then
+  end -- skip street extras while manual desert construction is active
+  local requiredPod = manualDesert and BA.desert.loopPod()
+  if (O.electrician or requiredPod) and (not manualDesert or requiredPod) and BA.may("Electrician") and due("job", 8) then
     local job = X.nextJob(O)
     if job then
       return { score = 33, name = "Hire the electrician: " .. tostring(job.job.Name or job.id), run = function()
@@ -7243,7 +7434,7 @@ function G.doFit(W, fit)
   local function putBack()
     if not fit.out then return end
     G.swapped[fit.out.Uid] = nil
-    local back = BA.scan().byUid[fit.out.Uid]
+    local back = BA.scan(W.lot).byUid[fit.out.Uid]
     if back and back.state == "Loose" and BA.take(back) then
       if not BA.seat(fit.out.Uid, fit.machine, fit.path) then BA.putDown(fit.machine.pos) end
     end

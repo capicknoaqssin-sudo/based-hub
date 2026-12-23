@@ -735,19 +735,20 @@ test("DesertHall gate agrees across premises, technicians and electrician withou
   eq(X.jobs()[1].id, "DesertLoop1")
 end)
 
-test("LOOP4 manual install is opt-in and outside Full auto", function()
+test("manual-only desert preset uses all bays and never technicians", function()
   local _, internals = loadFresh()
   local BA, C = internals.B.BuildAI, internals.Config
   eq(C.get("buildai.manualInstall"), false)
-  eq(C.get("buildai.manualShare"), 50)
+  eq(C.get("buildai.manualShare"), 100)
   BA.preset(true)
-  eq(C.get("buildai.manualInstall"), false)
+  eq(C.get("buildai.manualInstall"), true)
+  eq(C.get("buildai.technicians"), false)
   C.set("buildai.manualInstall", true)
   BA.preset(false)
   eq(C.get("buildai.manualInstall"), false, "Stop disables the opt-in switch")
 end)
 
-test("LOOP4 bay partition stays stable and technicians skip manual guards", function()
+test("manual bay partition stays stable and technician orders are disabled", function()
   local _, internals = loadFresh()
   local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
   local bays = { { bay = "C2", live = true }, { bay = "A1", live = true }, { bay = "B1", live = true }, { bay = "A2", live = true } }
@@ -770,10 +771,7 @@ test("LOOP4 bay partition stays stable and technicians skip manual guards", func
   local part
   for _, p in ipairs(BA.parts) do if p.id == "desert" then part = p end end
   local job = part.want()
-  check(job ~= nil and string.find(job.name, "A1", 1, true), "technicians take the non-manual bay")
-  check(not string.find(job.name, "A2", 1, true), "technicians cannot take a reserved manual bay")
-  check(job == nil or not string.find(job.name, "B1", 1, true), "assigned rack blocks the bay")
-  check(job == nil or not string.find(job.name, "C2", 1, true), "manual guard blocks technician")
+  check(job == nil or not string.find(job.name, "Order a", 1, true), "saved technician setting cannot create an order")
 end)
 
 test("LOOP4 manual candidate excludes taken, ordered and assigned bays", function()
@@ -808,7 +806,8 @@ test("LOOP4 manual purchase respects cash reserve and only missing stock", funct
   K.rackIn = function() return nil end
   local buys = 0
   BA.buy = function() buys += 1 return true end
-  eq(D.manualJob(), nil, "insufficient spendable cash yields no job")
+  BA.cash = function() return 10 end
+  eq(D.manualJob(), nil, "insufficient spendable cash for even one item yields no job")
   eq(buys, 0, "insufficient cash never reaches ShopIntent")
   check(string.find(D.manualReason or "", "Keep back", 1, true) ~= nil)
 end)
@@ -1017,11 +1016,11 @@ test("LOOP4 fiber kinds only go to lit rows (technicians and manual)", function(
   for _, p in ipairs(BA.parts) do if p.id == "desert" then part = p end end
   D.bays = function() return { { bay = "A1", pod = 1, live = true, row = "A" }, { bay = "B1", pod = 2, live = true, row = "B" } } end
   local job = part.want()
-  check(job ~= nil and string.find(job.name, "GenA", 1, true) and string.find(job.name, "A1", 1, true), "technicians order GenA in the lit row")
+  eq(job, nil, "technician orders disabled even on a lit row")
   D.bays = function() return { { bay = "B1", pod = 2, live = true, row = "B" } } end
   D.wait.order = nil
   job = part.want()
-  check(job ~= nil and string.find(job.name, "Liquid", 1, true), "technicians fall back to Liquid in a dark row")
+  eq(job, nil, "technician orders disabled on dark rows too")
   D.manualRecipe = function(kind) return { kind = kind, liquid = kind == "Liquid", fiber = kind == "GenA", needs = { Rack = 1 } } end
   BA.buyable = function() return true end
   BA.price = function() return 1 end
@@ -1190,6 +1189,68 @@ test("manual pending stock remembers each partially delivered node", function()
   D.manualJob().run()
   eq(bought, 4)
   eq(D.manualPending_.A1.NodeL8Built, nil)
+end)
+
+test("manual priority mounts delivered hardware while another order is pending", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "GenA" end
+  local recipe = { kind = "GenA", rack = "RackR4L", nodeItem = "NodeGenABuilt", nodeCase = "NodeGenA", nodeCount = 4,
+    needs = { RackR4L = 1, NodeGenABuilt = 4, CoolantHose = 1 } }
+  D.manualRecipe = function() return recipe end
+  local W = { racks = {}, machines = {}, loose = {}, packs = {}, boxes = {}, leadBoxes = {}, cables = {}, used = {} }
+  BA.scan = function() return W end
+  K.rackIn = function() return nil end
+  BA.cash = function() return 1000 end
+  BA.price = function() return 1 end
+  BA.buyable = function() return true end
+  D.manualPhysicalReady = function() return true end
+  D.manualPending_.A1 = { CoolantHose = { at = os.clock(), missing = 1, remaining = 1 } }
+  local mounted, bought = 0, 0
+  D.manualStep = function(_, _, _, physicalOnly)
+    check(physicalOnly, "physical path selected before pending check")
+    mounted += 1
+    D.manualPhysicalReady = function() return false end
+    return true
+  end
+  BA.buy = function() bought += 1 return true end
+  local job = D.manualJob()
+  eq(job.score, 74)
+  job.run()
+  eq(mounted, 1)
+  eq(bought, 0)
+  check(D.manualPending_.A1.CoolantHose ~= nil)
+end)
+
+test("A8 and E8 manual recipes build locked chassis from actual class parts", function()
+  local _, internals = loadFresh()
+  local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
+  BA.bal = function(name)
+    if name == "Staff" then return { Kinds = {
+      GenA = { Rack = "RackR4L", Chassis = "NodeGenA", Parts = { RackR4L = 1, NodeGenABuilt = 4 } },
+      GenB = { Rack = "RackR4L", Chassis = "NodeGenB", Parts = { RackR4L = 1, NodeGenBBuilt = 4 } }
+    } } end
+    if name == "Shop" then return { Prebuilt = { Items = { NodeGenABuilt = { Class = "GenANode" }, NodeGenBBuilt = { Class = "GenBNode" } } } } end
+    if name == "Machines" then return { Classes = {
+      GenANode = { Case = "NodeGenA", Parts = { { Socket = "Gpu1", Part = "GpuGenA" } } },
+      GenBNode = { Case = "NodeGenB", Parts = { { Socket = "Gpu1", Part = "GpuGenB" } } },
+    } } end
+    return nil
+  end
+  BA.buyable = function(id) return id ~= "NodeGenABuilt" and id ~= "NodeGenBBuilt" end
+  local a, b = D.manualRecipe("GenA"), D.manualRecipe("GenB")
+  eq(a.nodeItem, "NodeGenA")
+  eq(a.needs.GpuGenA, 4)
+  eq(b.nodeItem, "NodeGenB")
+  eq(b.needs.GpuGenB, 4)
+  BA.buyable = function() return true end
+  b = D.manualRecipe("GenB")
+  eq(b.nodeItem, "NodeGenBBuilt")
+  eq(b.needs.GpuGenB, nil, "ready built does not purchase GPUs again")
 end)
 
 runTests()
