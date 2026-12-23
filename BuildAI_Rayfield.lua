@@ -3127,12 +3127,20 @@ end
 function D.manualResume(W, bays, share)
   local K = BA.racks
   for _, bay in ipairs(bays or {}) do
-    if D.manualOwn(bay.bay, bays, share) and bay.live and not bay.taken then
+    if D.manualOwn(bay.bay, bays, share) and bay.live
+      and not (D.ordered_[bay.bay] and os.clock() - D.ordered_[bay.bay] < 300) then
       local rack = K and K.rackIn(W, bay.bay)
       if rack then
-        local kind = D.bestManualKind(W, bay)
+        local kind = D.bestManualKind(W, bay, rack.id)
         local recipe = kind and D.manualRecipe(kind)
-        if recipe and recipe.rack == rack.id then return bay, kind end
+        if recipe and recipe.rack == rack.id then
+          local running = 0
+          for _, machine in ipairs(W.machines or {}) do
+            if machine.racked and machine.bay == bay.bay and machine.running then running += 1 end
+          end
+          local complete = recipe.nodeCount and running >= recipe.nodeCount and rack.pduLive and rack.uplinked
+          if not complete then return bay, kind end
+        end
       end
     end
   end
@@ -3147,7 +3155,7 @@ function D.manualRecipe(kind)
   local items = BA.bal("Shop")
   items = items and items.Prebuilt and items.Prebuilt.Items or {}
   if not (row and type(row.Parts) == "table") then return nil, "Staff recipe for " .. tostring(kind) .. " is unavailable" end
-  local recipe = { kind = kind, needs = {}, nodeCount = 0 }
+  local recipe = { kind = kind, needs = {}, nodeCount = 0, rack = row.Rack }
   local function add(id, count) recipe.needs[id] = (recipe.needs[id] or 0) + count end
   for id, amount in pairs(row.Parts) do
     local count = tonumber(amount)
@@ -3155,8 +3163,19 @@ function D.manualRecipe(kind)
     local item = items[id]
     if item and item.Class then
       -- ready-built node is bought whole and slid in: never buy its case/socket parts separately
-      if recipe.nodeCase and recipe.nodeCase ~= id then return nil, "Mixed node classes in " .. tostring(kind) end
-      recipe.nodeCase, recipe.nodeParts, recipe.nodeCount = id, {}, recipe.nodeCount + count
+      if recipe.nodeItem and recipe.nodeItem ~= id then return nil, "Mixed node classes in " .. tostring(kind) end
+      -- The shop SKU is NodeL8Built/NodeBuilt/etc. The delivered model's PartId
+      -- is the chassis (Staff.Chassis / Machines.Classes[Class].Case), not the SKU.
+      local machines = BA.bal("Machines")
+      local class = machines and machines.Classes and machines.Classes[item.Class]
+      local chassis = row.Chassis or (class and class.Case)
+      if not chassis and BA.classes then
+        local known = BA.classes()[item.Class]
+        chassis = known and known.case
+      end
+      if type(chassis) ~= "string" or chassis == "" then return nil, "Missing chassis for " .. tostring(id) end
+      recipe.nodeItem, recipe.nodeCase, recipe.nodeParts = id, chassis, {}
+      recipe.nodeCount += count
       add(id, count)
     else
       add(id, count)
@@ -3171,14 +3190,14 @@ function D.manualRecipe(kind)
   recipe.fiber = row.Fiber == true
   return recipe
 end
-function D.bestManualKind(W, bay)
+function D.bestManualKind(W, bay, rackId)
   local staff = BA.bal("Staff")
   local best, bestTf, blocked
   for _, kind in ipairs(staff and staff.KindOrder or {}) do
     local row = staff.Kinds and staff.Kinds[kind]
     local recipe, why = row and D.manualRecipe(kind)
     if why then blocked = blocked or why end
-    local open = recipe and (kind ~= "GenB" or BA.gen() >= 8)
+    local open = recipe and (not rackId or recipe.rack == rackId) and (kind ~= "GenB" or BA.gen() >= 8)
     if open and row and row.Fiber and W and bay and not D.fiberLit(W, bay) then
       open = false
       blocked = blocked or ("row " .. tostring(D.fiberRow(bay) or "?") .. " has no fiber yet; lay it from a fiber drum")
@@ -3195,6 +3214,12 @@ function D.bestManualKind(W, bay)
   end
   return best, blocked
 end
+function D.manualNodeMatches(machine, recipe)
+  return (recipe.nodeCase ~= nil and machine.id == recipe.nodeCase) or (recipe.nodeItem ~= nil and machine.id == recipe.nodeItem)
+end
+function D.manualNodeUnassigned(machine)
+  return not machine.racked and (machine.bay == nil or machine.bay == "")
+end
 function D.manualMissing(W, recipe, bay)
   local have, missing = {}, {}
   local function add(id, count) if id then have[id] = (have[id] or 0) + (count or 1) end end
@@ -3204,8 +3229,9 @@ function D.manualMissing(W, recipe, bay)
     if not rack.bolted and not rack.enclosed and (rack.state == "Loose" or rack.state == "Held") then add(rack.id) end
   end
   for _, machine in ipairs(W.machines or {}) do
-    if machine.id == recipe.nodeCase and (machine.bay == bay.bay or (not machine.racked and not machine.bay)) then
-      add(machine.id)
+    if D.manualNodeMatches(machine, recipe) and (machine.bay == bay.bay or D.manualNodeUnassigned(machine)) then
+      -- Convert delivered chassis back to the shop SKU for inventory accounting.
+      add(recipe.nodeItem or recipe.nodeCase)
       if machine.bay == bay.bay then own[machine.uid] = true end
       local sockets = {}
       for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
@@ -3299,13 +3325,14 @@ function D.manualStep(W, bay, recipe)
     end
   end
   if count >= recipe.nodeCount then
-    D.manualWork_[bay.bay], D.manualReason = nil, nil
+    D.manualWork_[bay.bay], D.manualPending_[bay.bay], D.manualReason = nil, nil, nil
     BA.note("Manual desert bay " .. bay.bay .. " is complete.")
     return true
   end
   for _, machine in ipairs(W.machines or {}) do
-    if machine.id == recipe.nodeCase and not machine.racked and (not machine.bay or machine.bay == bay.bay)
-      and machine.state == "Loose" and not machine.enclosed and not (W.covered or {})[machine.uid] then
+    if D.manualNodeMatches(machine, recipe) and not machine.racked and (D.manualNodeUnassigned(machine) or machine.bay == bay.bay)
+      and (machine.state == "Loose" or (machine.state == "Held" and machine.owner == B.LP.UserId))
+      and not machine.enclosed and not (W.covered or {})[machine.uid] then
       local sockets = {}
       for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
       for _, part in ipairs(recipe.nodeParts or {}) do
@@ -3330,7 +3357,7 @@ function D.manualStep(W, bay, recipe)
       return true
     end
   end
-  return manualFail(bay, "node case delivery is not on the desert lot")
+  return manualFail(bay, "no accessible " .. tostring(recipe.nodeCase) .. " chassis (" .. tostring(recipe.nodeItem or recipe.nodeCase) .. ") on the desert lot")
 end
 function D.manualJob(W)
   local O = D.O
@@ -3375,7 +3402,12 @@ function D.manualJob(W)
     D.manualPending_[bay.bay] = pending
     for id, record in pairs(pending) do
       if record then
-        if (missing[id] or 0) < record.missing then pending[id] = nil
+        local nowMissing = missing[id] or 0
+        local arrived = math.max(0, record.missing - nowMissing)
+        record.remaining = math.max(0, (record.remaining or record.missing) - arrived)
+        record.missing = nowMissing
+        if arrived > 0 then record.at = os.clock() end
+        if nowMissing == 0 or record.remaining == 0 then pending[id] = nil
         elseif os.clock() - record.at >= 180 then
           pending[id] = nil
           return manualFail(bay, "waiting for " .. id .. " on the desert lot; if delivered elsewhere, print Economy.Orders and both lots' Objects")
@@ -3397,10 +3429,12 @@ function D.manualJob(W)
     for _, id in ipairs(ids) do
       if not pending[id] then
         if not BA.buyable(id) then return manualFail(bay, id .. " is locked in Shop; print Shop.Items[" .. id .. "]") end
-        local ok, value, text = BA.buy(id, missing[id])
+        local ok, value, text, bought = BA.buy(id, missing[id])
         if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
-        pending[id] = { at = os.clock(), missing = missing[id] }
-        BA.note(string.format("Manual desert install: bought %d %s for bay %s.", missing[id], id, bay.bay))
+        bought = tonumber(bought) or missing[id]
+        if bought <= 0 then return manualFail(bay, "Shop confirmed no units of " .. id) end
+        pending[id] = { at = os.clock(), missing = missing[id], remaining = bought }
+        BA.note(string.format("Manual desert install: bought %d %s for bay %s.", bought, id, bay.bay))
       end
     end
     if next(pending) ~= nil then

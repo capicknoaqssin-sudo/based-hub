@@ -884,7 +884,7 @@ end)
 test("LOOP4 manual resume retakes a bolted rack bay after reload", function()
   local _, internals = loadFresh()
   local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
-  local bays = { { bay = "A1", live = true }, { bay = "A2", live = true } }
+  local bays = { { bay = "A1", live = true }, { bay = "A2", live = true, taken = true } }
   local W = { racks = { { id = "RackR4L", uid = "r1", bolted = true, bay = "A2" } },
     machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, cables = {}, used = {} }
   D.manualRecipe = function(kind) return { kind = kind, rack = "RackR4L", needs = { RackR4L = 1 } } end
@@ -926,7 +926,8 @@ test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
   BA.buyable = function(id) return id == "NodeGenABuilt" end
   local recipe = D.manualRecipe("GenA")
   check(recipe ~= nil)
-  eq(recipe.nodeCase, "NodeGenABuilt", "ready-built node is bought whole")
+  eq(recipe.nodeItem, "NodeGenABuilt", "ready-built node is bought whole")
+  eq(recipe.nodeCase, "NodeGenA", "the delivered model uses its chassis ID")
   eq(recipe.needs.NodeGenABuilt, 4)
   eq(recipe.needs.NodeGenA, nil, "case is not bought separately")
   eq(recipe.nodeParts[1], nil, "no socket parts to assemble")
@@ -934,7 +935,8 @@ test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
   eq(recipe.fiber, true)
   BA.buyable = function() return false end
   local locked = D.manualRecipe("GenA")
-  eq(locked.nodeCase, "NodeGenABuilt", "recipe still buys the ready-built whole")
+  eq(locked.nodeItem, "NodeGenABuilt", "recipe still buys the ready-built whole")
+  eq(locked.nodeCase, "NodeGenA")
   eq(locked.needs.NodeGenABuilt, 4)
   eq(locked.needs.NodeGenA, nil, "never buys case and socket parts separately")
   BA.data = function() return { Sites = { Desert = { FiberRows = "A" } } } end
@@ -950,7 +952,7 @@ test("LOOP4 manual buys every missing item in one run", function()
   D.lot = function() return {} end
   D.bays = function() return { { bay = "A1", live = true } } end
   D.bestManualKind = function() return "GenA" end
-  D.manualRecipe = function() return { kind = "GenA", liquid = false, rack = "RackR4L", nodeCase = "NodeGenABuilt", nodeCount = 4, needs = { RackR4L = 1, NodeGenABuilt = 4 } } end
+  D.manualRecipe = function() return { kind = "GenA", liquid = false, rack = "RackR4L", nodeItem = "NodeGenABuilt", nodeCase = "NodeGenA", nodeCount = 4, needs = { RackR4L = 1, NodeGenABuilt = 4 } } end
   BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
   K.rackIn = function() return nil end
   BA.cash = function() return 1000000000 end
@@ -1120,6 +1122,72 @@ test("LOOP4 manual assembly uses bolt, cord, fit, rail, leads and power in order
   BA.powerOn = function() order[#order + 1] = "power" machine.running = true return true end
   for _ = 1, 5 do check(D.manualStep(W, bay, recipe)) end
   listEq(order, { "bolt", "cord", "fit", "rail", "uplink", "Power", "Net", "power" })
+end)
+
+test("manual ready-built delivery uses chassis, not SKU, for stock and rail", function()
+  local _, internals = loadFresh()
+  local BA, D, K, R = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks, internals.B.BuildAI.runner
+  BA.bal = function(name)
+    if name == "Staff" then return { Kinds = { Liquid = { Rack = "RackR4L", Chassis = "NodeL8", Parts = { RackR4L = 1, NodeL8Built = 4 } } } } end
+    if name == "Shop" then return { Prebuilt = { Items = { NodeL8Built = { Class = "LiquidNode" } } } } end
+    return nil
+  end
+  BA.row = function(id) return id == "RackR4L" and { Kind = "Rack", Liquid = true } or {} end
+  BA.price = function() return 1 end
+  local recipe = D.manualRecipe("Liquid")
+  eq(recipe.nodeItem, "NodeL8Built")
+  eq(recipe.nodeCase, "NodeL8")
+  local bay = { bay = "A1", live = true, taken = true }
+  local rack = { uid = "rack", id = "RackR4L", bay = "A1", bolted = true, pduLive = true, liquid = false, uplinked = true }
+  local W = { racks = { rack }, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, cables = {}, used = {}, covered = {} }
+  for i = 1, 4 do
+    W.machines[i] = { id = "NodeL8", uid = "node" .. i, state = "Loose", racked = false, model = {}, bay = "" }
+  end
+  local missing = D.manualMissing(W, recipe, bay)
+  eq(missing.NodeL8Built, nil, "four delivered chassis count as four purchased nodes")
+  eq(missing.NodeL8, nil, "chassis never appears as a purchase")
+  BA.machineOf = function() return {} end
+  BA.sockets = function() return {} end
+  K.nodeReady = function() return true end
+  K.railFor = function(_, machine, name) eq(name, "A1") return rack, 1 end
+  local installed
+  K.rackNode = function(_, machine) installed = machine.uid K.racked += 1 end
+  check(D.manualStep(W, bay, recipe), "delivered chassis reaches the rack action")
+  eq(installed, "node1")
+end)
+
+test("manual pending stock remembers each partially delivered node", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "Liquid" end
+  D.manualRecipe = function() return { kind = "Liquid", nodeItem = "NodeL8Built", nodeCase = "NodeL8", needs = { NodeL8Built = 4 }, nodeCount = 4 } end
+  local W = { racks = {}, machines = {}, loose = {}, packs = {}, boxes = {}, leadBoxes = {}, cables = {}, used = {} }
+  BA.scan = function() return W end
+  K.rackIn = function() return nil end
+  BA.cash = function() return 1000 end
+  BA.price = function() return 1 end
+  BA.buyable = function() return true end
+  local bought = 0
+  BA.buy = function(_, count) bought += count return true, nil, nil, count end
+  D.manualStep = function(_, bay) D.manualWork_[bay.bay] = nil return true end
+  D.manualJob().run()
+  eq(bought, 4)
+  for i = 1, 3 do
+    W.machines[i] = { id = "NodeL8", uid = "node" .. i, state = "Loose", model = {} }
+    D.wait.manual = 0
+    D.manualJob().run()
+    eq(bought, 4, "in-flight units must not be purchased twice")
+    eq(D.manualPending_.A1.NodeL8Built.remaining, 4 - i)
+  end
+  W.machines[4] = { id = "NodeL8", uid = "node4", state = "Loose", model = {} }
+  D.wait.manual = 0
+  D.manualJob().run()
+  eq(bought, 4)
+  eq(D.manualPending_.A1.NodeL8Built, nil)
 end)
 
 runTests()
