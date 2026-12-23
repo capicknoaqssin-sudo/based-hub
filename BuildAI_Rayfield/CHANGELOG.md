@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 49 testes simulados + checagens estáticas + benchmarks
+- Validação: 50 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -345,7 +345,12 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   Quarta correção: a compra manual pede todos os itens que faltam de uma vez
   (todas as ids, contagem cheia, uma rodada) em vez de um id por entrega, e a
   montagem roda em sequência com rescan entre passos na mesma execução.
-  49 testes e checagens estáticas passam.
+  Quinta correção: BA.holding varre o lote do deserto quando o jogador está
+  lá — a varredura da rua não enxergava o item segurado no deserto, então
+  take/put-down da montagem manual julgavam as mãos sempre vazias (o cabo
+  tirado da caixa era mandado pegar de novo estando na mão) e a montagem
+  parava com as peças no chão depois da compra.
+  50 testes e checagens estáticas passam.
 
 ## Compatibilidade
 

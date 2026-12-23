@@ -1357,6 +1357,15 @@ function BA.lot()
   end
   return nil
 end
+-- The player's desert lot (workspace.Desert.Lots), where manual installs happen. BA.lot() is always the street.
+function BA.desertLot()
+  local folder = workspace:FindFirstChild("Desert")
+  local lots = folder and folder:FindFirstChild("Lots")
+  for _, lot in ipairs(lots and lots:GetChildren() or {}) do
+    if lot:GetAttribute("OwnerUserId") == B.LP.UserId then return lot end
+  end
+  return nil
+end
 -- What a box is, by its part id (Balancing.Core.Bulk.Roles): "Pack" (parts of one kind in one carton, they come out one
 -- at a time), "LeadBox" (leads or small devices), "Pallet", "Container"; nil for a plain box.
 -- From the small warehouse up, two or more of one thing in one order come packed so (Shared.Core.Bulk.Plan). Measured
@@ -1727,6 +1736,16 @@ local function partIntentFor(entry)
 end
 -- What is in the hands now (the save's word for it, re-read).
 function BA.holding()
+  -- (at the desert the held thing stands on that lot: the street scan cannot see it, so take/put-down
+  --  in a manual install misjudged the hands — a cord end taken from its box was sent to be taken again)
+  local data = BA.data()
+  if data and data.At == "Desert" then
+    local lot = BA.desertLot()
+    if lot then
+      local W = BA.scan(lot)
+      return W.held[1], W
+    end
+  end
   local W = BA.scan()
   return W.held[1], W
 end

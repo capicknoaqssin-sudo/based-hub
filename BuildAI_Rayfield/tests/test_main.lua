@@ -881,6 +881,22 @@ test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", fu
   eq(D.loopPod(), nil, "non-liquid manual kind needs no loop order")
 end)
 
+test("BA.holding sees the held item on the desert lot", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  local STREET, DESERT = {}, {}
+  BA.scan = function(lot)
+    if lot == DESERT then return { held = { { uid = "cord1" } } } end
+    return { held = {} }
+  end
+  BA.desertLot = function() return DESERT end
+  BA.data = function() return { At = "Desert" } end
+  local held = BA.holding()
+  check(held and held.uid == "cord1", "desert scan reports the held cord end")
+  BA.data = function() return { At = "Street" } end
+  eq(BA.holding(), nil, "away from the desert the street scan still rules")
+end)
+
 test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
   local _, internals = loadFresh()
   local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
