@@ -1134,6 +1134,8 @@ test("manual ready-built delivery uses chassis, not SKU, for stock and rail", fu
   end
   BA.row = function(id) return id == "RackR4L" and { Kind = "Rack", Liquid = true } or {} end
   BA.price = function() return 1 end
+  BA.machineOf = function() return {} end
+  BA.sockets = function() return {} end
   local recipe = D.manualRecipe("Liquid")
   eq(recipe.nodeItem, "NodeL8Built")
   eq(recipe.nodeCase, "NodeL8")
@@ -1146,8 +1148,6 @@ test("manual ready-built delivery uses chassis, not SKU, for stock and rail", fu
   local missing = D.manualMissing(W, recipe, bay)
   eq(missing.NodeL8Built, nil, "four delivered chassis count as four purchased nodes")
   eq(missing.NodeL8, nil, "chassis never appears as a purchase")
-  BA.machineOf = function() return {} end
-  BA.sockets = function() return {} end
   K.nodeReady = function() return true end
   K.railFor = function(_, machine, name) eq(name, "A1") return rack, 1 end
   local installed
@@ -1167,6 +1167,8 @@ test("manual pending stock remembers each partially delivered node", function()
   D.manualRecipe = function() return { kind = "Liquid", nodeItem = "NodeL8Built", nodeCase = "NodeL8", needs = { NodeL8Built = 4 }, nodeCount = 4 } end
   local W = { racks = {}, machines = {}, loose = {}, packs = {}, boxes = {}, leadBoxes = {}, cables = {}, used = {} }
   BA.scan = function() return W end
+  BA.machineOf = function() return {} end
+  BA.sockets = function() return {} end
   K.rackIn = function() return nil end
   BA.cash = function() return 1000 end
   BA.price = function() return 1 end

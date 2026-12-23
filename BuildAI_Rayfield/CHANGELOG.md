@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 51 testes simulados + checagens estáticas + benchmarks
+- Validação: 53 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -352,7 +352,12 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   parava com as peças no chão depois da compra. E a retomada: baia manual
   com rack já parafusado (reload no meio da montagem) é retomada e terminada
   em vez de ignorada como ocupada.
-  51 testes e checagens estáticas passam.
+  Sexta correção: o SKU comprado e o chassis entregue são IDs diferentes
+  (compra NodeGenABuilt, o modelo chega como NodeGenA — Staff.Chassis /
+  Machines.Classes[].Case); a receita manual separa nodeItem (compra) de
+  nodeCase (chassis no chão/na baia), conta o estoque pelo chassis e não
+  recompra unidades em trânsito quando a entrega vem parcial.
+  53 testes e checagens estáticas passam.
 
 ## Compatibilidade
 
