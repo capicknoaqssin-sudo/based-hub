@@ -3152,7 +3152,7 @@ function D.manualResume(W, bays, share)
           for _, machine in ipairs(W.machines or {}) do
             if machine.racked and machine.bay == bay.bay and machine.running then running += 1 end
           end
-          local complete = recipe.nodeCount and running >= recipe.nodeCount and rack.pduLive and rack.uplinked
+          local complete = recipe.nodeCount and running >= recipe.nodeCount and rack.pduLive and (recipe.fiber or rack.uplinked)
           if not complete then return bay, kind end
         end
       end
@@ -3304,6 +3304,33 @@ local function manualFail(bay, reason)
   return false
 end
 -- Exactly one supported physical step per job. The desert scan remains local and never replaces BA.W.
+function D.manualNetKind(W, machine, recipe)
+  -- GenA/GenB chassis use a direct FiberLead to the hall FDrop, not rack Ethernet.
+  local row = BA.row(machine.id)
+  if row and row.NetPort == "Fiber" then return "Fiber" end
+  if W.ports and BA.runner.sinkOf(W, machine, "Fiber") then return "Fiber" end
+  if W.ports and BA.runner.sinkOf(W, machine, "Net") then return "Net" end
+  return recipe.fiber and "Fiber" or "Net"
+end
+function D.manualBuyLead(bay, id)
+  if not id then return false end
+  local pending = D.manualLeadPending_ or {}
+  D.manualLeadPending_ = pending
+  if (BA.coming()[id] or 0) > 0 or (pending[id] and os.clock() - pending[id] < 45) then
+    D.manualReason = "Bay " .. bay.bay .. ": waiting for " .. id
+    D.wait.manual = os.clock() + 1
+    return false
+  end
+  if not BA.buyable(id) or not D.manualAffordable(BA.price(id), D.O or {}) or BA.orderRoom() < 1 then
+    return manualFail(bay, "missing " .. id .. "; shop locked, reserve or order limit")
+  end
+  local ok, value, why = BA.buy(id, 1)
+  if not ok then return manualFail(bay, "could not order " .. id .. ": " .. tostring(why or value)) end
+  pending[id] = os.clock()
+  D.manualReason = "Bay " .. bay.bay .. ": ordered " .. id
+  D.wait.manual = os.clock() + 1
+  return false
+end
 function D.manualStep(W, bay, recipe, physicalOnly)
   local K, R, G = BA.racks, BA.runner, BA.rigs
   local rack = K.rackIn(W, bay.bay)
@@ -3341,19 +3368,31 @@ function D.manualStep(W, bay, recipe, physicalOnly)
     if K.plumbed == before then return manualFail(bay, "coolant hose failed or is missing") end
     return true
   end
-  local count = 0
-  for _, machine in ipairs(W.machines or {}) do if machine.racked and machine.bay == bay.bay then count += 1 end end
-  if count > 0 and not rack.uplinked then
+  local count, needsEthernet = 0, false
+  for _, machine in ipairs(W.machines or {}) do
+    if machine.racked and machine.bay == bay.bay then
+      count += 1
+      if D.manualNetKind(W, machine, recipe) == "Net" then needsEthernet = true end
+    end
+  end
+  if needsEthernet and not rack.uplinked then
     local before = K.uplinked
-    K.uplink(W, rack.model, rack.uid, { "Up1", "Up2" })
-    if K.uplinked == before then return manualFail(bay, "rack uplink failed or has no free router port") end
+    local _, why, needed = K.uplink(W, rack.model, rack.uid, { "Up1", "Up2" })
+    if K.uplinked == before then
+      if needed then return D.manualBuyLead(bay, needed) end
+      return manualFail(bay, "rack uplink: " .. tostring(why or "no free/reachable router port"))
+    end
     return true
   end
   for _, machine in ipairs(W.machines or {}) do
     if machine.racked and machine.bay == bay.bay then
-      for _, kind in ipairs({ "Power", "Net" }) do
+      for _, kind in ipairs({ "Power", D.manualNetKind(W, machine, recipe) }) do
         local ok, why = R.wire(W, machine, kind)
-        if not ok then return manualFail(bay, "node " .. kind .. " lead: " .. tostring(why)) end
+        if not ok then
+          local waiting = R.waiting and R.waiting[machine.uid .. "/" .. kind]
+          if why == "nolead" and waiting then return D.manualBuyLead(bay, waiting.id) end
+          return manualFail(bay, "node " .. kind .. " lead: " .. tostring(why))
+        end
       end
       if not machine.running then
         if not BA.powerOn(machine) then return manualFail(bay, "node power refused; Need=" .. tostring(machine.need)) end
@@ -6398,9 +6437,10 @@ function K.uplink(W, owner, uid, inlets)
     K.refused[key] = nil
     BA.note("Uplinked to the router.")
   end
-  local function wait(why)
+  local function wait(why, needed)
     K.refused[key] = os.clock()
     if why then BA.note("Uplink: " .. tostring(why) .. ".") end
+    return false, why, needed
   end
   for pass = 1, 2 do
     local sink, stuck
@@ -6473,9 +6513,10 @@ function K.uplink(W, owner, uid, inlets)
           end
         end
         if ok == nil then
-          K.short[distance <= 11 and "NetLead" or "NetLeadLong"] = true
+          local needed = distance <= 11 and "NetLead" or "NetLeadLong"
+          K.short[needed] = true
           BA.noJudge = true
-          return wait()
+          return wait("missing reachable cable " .. needed, needed)
         end
       end
       if ok then return done() end
@@ -9432,8 +9473,15 @@ function R.room(W, circuitId)
 end
 -- A source port a machine may use: a rack's PDU and switch ports for its own nodes only (`opts.only`), never for
 -- towers; a device's ports once its cord is in (a power source needs a circuit it can be traced to).
+function R.fiberSourceMatches(port, opts)
+  if not (opts and opts.fiberBay) then return true end
+  if port.type ~= "Fiber" or port.rack then return false end
+  local bay = port.owner:GetAttribute("Bay") or string.match(port.owner.Name or "", "^FDrop(%u%d+)$")
+  return bay == nil or bay == opts.fiberBay
+end
 function R.usable(W, port, opts)
   if not (port.role == "Source" and free(W, port) and port.attachment.Parent) then return false end
+  if not R.fiberSourceMatches(port, opts) then return false end
   if opts and opts.only ~= nil then
     -- (false: a node not on a rail yet, nothing to plug into)
     if port.owner ~= opts.only then return false end
@@ -9450,7 +9498,7 @@ function R.usable(W, port, opts)
     -- Balancing.Core.Cables.SwitchText. A machine plugged into one that is not stood without network for good)
     if port.type == "Net" and device.kind == "NetSwitch" and not R.uplinked(W, device) then return false end
   end
-  if port.type ~= "Net" and not R.circuitOfPort(W, port) then return false end
+  if port.type ~= "Net" and port.type ~= "Fiber" and not R.circuitOfPort(W, port) then return false end
   return true
 end
 -- a network switch whose Up port has a lead in it, plugged at the far end too
@@ -9491,7 +9539,7 @@ function R.sourceFor(W, kind, from, length, draw, opts)
       local distance = (port.attachment.WorldPosition - from).Magnitude
       if distance <= (length or 12) - 0.5 then
         local score = -distance
-        if kind ~= "Net" then
+        if kind ~= "Net" and kind ~= "Fiber" then
           local room, circuit = R.room(W, R.circuitOfPort(W, port))
           if circuit then
             -- (never onto a circuit that cannot carry it: it trips the moment the machine comes on. The machine waits
@@ -9508,7 +9556,8 @@ function R.sourceFor(W, kind, from, length, draw, opts)
   return best
 end
 -- what a machine may plug into: a node its own rack only
-function R.optsFor(machine)
+function R.optsFor(machine, kind)
+  if kind == "Fiber" then return { fiberBay = machine and machine.bay } end -- direct hall fiber drop, not rack switch
   if machine and machine.server then
     return { only = machine.rack and machine.rack.model or false }
   end
@@ -9554,10 +9603,11 @@ end
 local LEADS = { Power = { true, "PatchPower", "PowerLead" }, Net = { true, "PatchNet", "NetLead" } }
 local FLOOR_LEADS = { Power = { "PowerLead", "PowerLeadLong" }, Net = { "NetLead", "NetLeadLong" } }
 local function leadIds(machine, kind)
+  if kind == "Fiber" then return { "FiberLead" } end
   if machine.server then return { LEADS[kind][2], LEADS[kind][3] } end
   return FLOOR_LEADS[kind]
 end
-local LENGTHS = { PatchPower = 4, PatchNet = 8, PowerLead = 12, NetLead = 12, PowerLeadLong = 24, NetLeadLong = 24 }
+local LENGTHS = { PatchPower = 4, PatchNet = 8, PowerLead = 12, NetLead = 12, PowerLeadLong = 24, NetLeadLong = 24, FiberLead = 9 }
 local function lengthOf(id)
   local row = BA.cable(id)
   return tonumber(row and row.Length) or LENGTHS[id] or 12
@@ -9601,7 +9651,7 @@ function wireOnce(W, machine, kind)
   local sink = R.sinkOf(W, machine, kind)
   if not sink then return false, "noport" end
   local draw = select(2, BA.rate(BA.machineOf(machine.model))) or 0
-  local opts = R.optsFor(machine)
+  local opts = R.optsFor(machine, kind)
   local plug, far = R.leadAt(W, machine, sink.id)
   if plug and far and far.state == "Plugged" then return true end
   if plug and far then
@@ -9644,7 +9694,7 @@ function wireOnce(W, machine, kind)
       for _, plugEnd in ipairs(lead.ends) do
         if plugEnd.state == "Plugged" and plugEnd.port then
           local port = portOf(W, plugEnd.port)
-          if port and port.role == "Source" and (not opts or opts.only == nil or port.owner == opts.only) and (opts or not port.rack) then inSource = plugEnd end
+          if port and port.role == "Source" and R.fiberSourceMatches(port, opts) and (not opts or opts.only == nil or port.owner == opts.only) and (opts or not port.rack) then inSource = plugEnd end
         elseif plugEnd.state == "Loose" or plugEnd.state == "Held" then
           loose = plugEnd
         end
@@ -9764,7 +9814,7 @@ function R.wireable(W, machine, kind)
   if BA.rigs and not BA.rigs.placedWell(W, machine) then return false end
   local plug = R.leadAt(W, machine, sink.id)
   if plug then return true end
-  local opts = R.optsFor(machine)
+  local opts = R.optsFor(machine, kind)
   local at = sink.attachment.WorldPosition
   for _, lead in ipairs(W.cables) do
     if lead.type == kind and not lead.device then

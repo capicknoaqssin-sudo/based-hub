@@ -1253,4 +1253,43 @@ test("A8 and E8 manual recipes build locked chassis from actual class parts", fu
   eq(b.needs.GpuGenB, nil, "ready built does not purchase GPUs again")
 end)
 
+test("fiber A8 and E8 use direct hall fiber rather than rack Ethernet uplink", function()
+  local _, internals = loadFresh()
+  local BA, D, K, R = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks, internals.B.BuildAI.runner
+  BA.row = function(id) return { NetPort = "Fiber" } end
+  local rack = { uid = "rack", id = "RackR4L", bay = "A1", bolted = true, pduLive = true, liquid = true, uplinked = false }
+  local node = { uid = "node", id = "NodeGenA", bay = "A1", racked = true, running = false, model = {} }
+  local W = { racks = { rack }, machines = { node }, used = { ["rack/CoolIn"] = true } }
+  K.rackIn = function() return rack end
+  K.uplink = function() error("fiber node must not trigger Ethernet uplink") end
+  local wired = {}
+  R.wire = function(_, _, kind) wired[#wired + 1] = kind return true end
+  BA.powerOn = function() node.running = true return true end
+  check(D.manualStep(W, { bay = "A1" }, { fiber = true, nodeCount = 1 }))
+  listEq(wired, { "Power", "Fiber" })
+  check(node.running)
+  eq(R.optsFor(node, "Fiber").fiberBay, "A1", "fiber uses the corresponding hall drop")
+end)
+
+test("manual missing uplink lead is ordered once, not delegated to street shop", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  local rack = { uid = "rack", bay = "A1", bolted = true, pduLive = true, liquid = false, uplinked = false }
+  local node = { uid = "node", id = "NodeN4", bay = "A1", racked = true, running = false, model = {} }
+  local W = { racks = { rack }, machines = { node }, used = {} }
+  K.rackIn = function() return rack end
+  K.uplink = function() return false, "missing cable", "NetLeadLong" end
+  BA.buyable = function() return true end
+  BA.price = function() return 1 end
+  BA.cash = function() return 100 end
+  BA.coming = function() return {} end
+  BA.orderRoom = function() return 12 end
+  local bought = 0
+  BA.buy = function(id, n) eq(id, "NetLeadLong") bought += n return true end
+  D.O = { desertKeep = 10 }
+  D.manualStep(W, { bay = "A1" }, { fiber = false, nodeCount = 1 })
+  D.manualStep(W, { bay = "A1" }, { fiber = false, nodeCount = 1 })
+  eq(bought, 1)
+end)
+
 runTests()
