@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 44 testes simulados + checagens estáticas + benchmarks
+- Validação: 46 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -327,8 +327,15 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   se uma entrega não aparecer ali, o fluxo para e pede os logs dos dois lotes.
   Correção pós-revisão: `D.loopPod` sinaliza o pod de baia manual vazia
   (receita líquida) ao electrician, evitando espera circular com share alto.
-  Oito testes novos cobrem configuração, exclusão de baias, caixa, loop,
-  sequência física, recuo e a regressão do pod manual vazio; 44 testes e checagens estáticas passam.
+  Segunda correção: fibra conferida por fileira (`Sites.Desert.FiberRows`) —
+  kinds de fibra (GenA/GenB) só vão para fileiras acesas, com fallback por baia
+  e motivo visível; entrega manual pendente é sondada a cada 6 s por até 180 s
+  em vez de falhar em 45 s, compra a quantidade que falta de uma vez, a
+  partição de baias é intercalada (não um bloco prefixo) e manual+technicians
+  compartilham um scan só por avaliação. Dez testes novos cobrem configuração,
+  exclusão de baias, caixa, loop, sequência física, recuo, a regressão do pod
+  manual vazio, fibra por fileira e o poll de entrega; 46 testes e checagens
+  estáticas passam.
 
 ## Compatibilidade
 

@@ -3025,15 +3025,63 @@ function D.kindPrice(kind)
   for id, count in pairs(row and type(row.Parts) == "table" and row.Parts or {}) do total += BA.price(id) * (tonumber(count) or 1) end
   return total
 end
+-- Row fiber, encoded in save data Sites.Desert.FiberRows as row letters
+-- (Balancing.Core.FiberRows: bay "C1" is row "C"). Fiber kinds (GenA/GenB)
+-- only go in rows whose fiber is lit; the server refuses the rest NoFiber.
+function D.fiberRow(bay)
+  if type(bay) == "table" then
+    if type(bay.row) == "string" and bay.row ~= "" then return bay.row end
+    if type(bay.bay) == "string" then return string.match(bay.bay, "^(%u)%d+$") end
+  elseif type(bay) == "string" then
+    return string.match(bay, "^(%u)%d+$")
+  end
+  return nil
+end
+function D.fiberLit(W, bay)
+  local row = D.fiberRow(bay)
+  if not row then return false end
+  local data = BA.data()
+  local desert = data and type(data.Sites) == "table" and data.Sites.Desert
+  local encoded = desert and desert.FiberRows
+  if type(encoded) ~= "string" then
+    local lot = W and W.lot
+    if lot and type(lot.GetAttribute) == "function" then
+      local ok, v = pcall(function() return lot:GetAttribute("FiberRows") end)
+      if ok then encoded = v end
+    end
+  end
+  return type(encoded) == "string" and string.find(encoded, row, 1, true) ~= nil
+end
+-- The strongest technician kind this bay may take: hand-built unlocked, not in
+-- NoFiber/PartLocked backoff, and (for fiber kinds) in a lit row.
+function D.kindForBay(W, bay)
+  local staff = BA.bal("Staff")
+  if not staff then return nil end
+  local data = BA.data()
+  local hand = data and type(data.HandBuilt) == "table" and data.HandBuilt or {}
+  local CLASS = { Datacenter = "RackNode", Liquid = "LiquidNode", GenA = "GenANode", GenB = "GenBNode" }
+  local best, bestTf
+  for _, kind in ipairs(staff.KindOrder or {}) do
+    local row = staff.Kinds and staff.Kinds[kind]
+    local open = row and hand[CLASS[kind] or ""] and not (D.noKind[kind] and os.clock() - D.noKind[kind] < 600)
+    if kind == "GenB" and BA.gen() < 8 then open = false end
+    if open and row.Fiber and not D.fiberLit(W, bay) then open = false end
+    if open and (not best or (row.TF or 0) > bestTf) then best, bestTf = kind, row.TF or 0 end
+  end
+  return best
+end
 
--- Manual installation owns a fixed prefix of the bay names. Occupancy never changes the partition.
+-- Manual installation owns an evenly spread share of the bay names. Occupancy never changes the partition.
 D.manual_, D.manualWork_, D.manualPending_ = {}, {}, {}
 function D.manualOwn(name, bays, share)
   local names = {}
   for _, bay in ipairs(bays or {}) do names[#names + 1] = bay.bay end
   table.sort(names)
-  local limit = math.floor(#names * math.clamp(tonumber(share) or 0, 0, 100) / 100)
-  for index = 1, limit do if names[index] == name then return true end end
+  local shareN = math.clamp(tonumber(share) or 0, 0, 100)
+  for index, bayName in ipairs(names) do
+    -- Evenly spread share (Bresenham), stable while occupancy changes: not one prefix block.
+    if bayName == name then return math.floor(index * shareN / 100) > math.floor((index - 1) * shareN / 100) end
+  end
   return false
 end
 function D.manualGuard(name, W)
@@ -3085,6 +3133,7 @@ function D.manualRecipe(kind)
     return nil, "Staff recipe lacks a rack or node class; print Staff.Kinds[" .. tostring(kind) .. "].Parts"
   end
   recipe.liquid = (BA.row(recipe.rack) or {}).Liquid == true
+  recipe.fiber = row.Fiber == true
   return recipe
 end
 function D.bestManualKind(W, bay)
@@ -3095,6 +3144,10 @@ function D.bestManualKind(W, bay)
     local recipe, why = row and D.manualRecipe(kind)
     if why then blocked = blocked or why end
     local open = recipe and (kind ~= "GenB" or BA.gen() >= 8)
+    if open and row and row.Fiber and W and bay and not D.fiberLit(W, bay) then
+      open = false
+      blocked = blocked or ("row " .. tostring(D.fiberRow(bay) or "?") .. " has no fiber yet; lay it from a fiber drum")
+    end
     if open and W and bay then
       local missing = D.manualMissing(W, recipe, bay)
       for id in pairs(missing) do
@@ -3244,14 +3297,15 @@ function D.manualStep(W, bay, recipe)
   end
   return manualFail(bay, "node case delivery is not on the desert lot")
 end
-function D.manualJob()
+function D.manualJob(W)
   local O = D.O
   if not (O and O.manualInstall and D.hallBuilt()) or BA.help then return nil end
-  local lot = D.lot()
+  local lot = (W and W.lot) or D.lot()
   if not lot then D.manualReason = "Desert lot is not loaded; print workspace.Desert.Lots owner and Building.RackBays" return nil end
   local at = BA.data() and BA.data().At
   if at and at ~= "Desert" then D.manualReason = "Travel to the desert to install servers by hand" return nil end
-  local W, bays = BA.scan(lot), D.bays()
+  W = W or BA.scan(lot)
+  local bays = D.bays()
   local bay
   for _, entry in ipairs(bays) do if D.manualWork_[entry.bay] and D.manualGuard(entry.bay, W) then bay = entry break end end
   bay = bay or D.manualCandidate(W, bays, O.manualShare)
@@ -3262,6 +3316,10 @@ function D.manualJob()
   if not recipe then D.manualReason = blocked or why or "No manual Staff recipe is available; print Staff.Kinds and Shop.Prebuilt.Items" return nil end
   if recipe.liquid and not BA.racks.loopLive(W, bay) then
     D.manualReason = "Bay " .. bay.bay .. " waits for desert pod " .. tostring(bay.pod or "?") .. " liquid loop (Electrician)"
+    return nil
+  end
+  if recipe.fiber and not D.fiberLit(W, bay) then
+    D.manualReason = "Bay " .. bay.bay .. " waits for fiber in row " .. tostring(D.fiberRow(bay) or "?") .. ": lay it from a fiber drum"
     return nil
   end
   local missing, price = D.manualMissing(W, recipe, bay)
@@ -3279,7 +3337,15 @@ function D.manualJob()
     for id, record in pairs(pending) do
       if record then
         if (missing[id] or 0) < record.missing then pending[id] = nil
-        else return manualFail(bay, "waiting for " .. id .. " on the desert lot; if delivered elsewhere, print Economy.Orders and both lots' Objects") end
+        elseif os.clock() - record.at < 180 then
+          -- delivery still on its way: poll short instead of failing the bay for 45 s
+          D.manualReason = "Bay " .. bay.bay .. " waiting for " .. id .. " delivery on the desert lot"
+          D.wait.manual = os.clock() + 6
+          return
+        else
+          pending[id] = nil
+          return manualFail(bay, "waiting for " .. id .. " on the desert lot; if delivered elsewhere, print Economy.Orders and both lots' Objects")
+        end
       end
     end
     for _, box in ipairs(W.boxes or {}) do
@@ -3303,11 +3369,11 @@ function D.manualJob()
           return
         end
       end
-      local ok, value, text = BA.buy(id, 1)
+      local ok, value, text = BA.buy(id, missing[id])
       if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
       pending[id] = { at = os.clock(), missing = missing[id] }
       D.manualReason = "Bay " .. bay.bay .. " waiting for " .. id .. " delivery on the desert lot"
-      BA.note("Manual desert install: bought one " .. id .. ".")
+      BA.note(string.format("Manual desert install: bought %d %s for bay %s.", missing[id], id, bay.bay))
       return
     end
     D.manualReason = nil
@@ -3397,22 +3463,26 @@ local function want()
     end
   end
   -- 4) manual bays and technicians share the hall but never the same bay.
-  local manual = D.manualJob()
+  local W
+  if O.manualInstall or O.technicians then
+    local lot = D.lot()
+    W = lot and BA.scan(lot) or nil
+  end
+  local manual = D.manualJob(W)
   if manual then return manual end
   -- The technicians set up the strongest rack they may, one order per free bay.
   if O.technicians and D.hallBuilt() and due("order", 6) then
-    local kind = D.bestKind()
-    local price = kind and D.kindPrice(kind) or math.huge
-    if kind and BA.cash() * (1 - (O.desertKeep or 10) / 100) >= price then
-      local bays = D.bays()
-      local lot = D.lot()
-      local W = lot and BA.scan(lot) or { racks = {} }
-      for _, bay in ipairs(bays) do
-        local assigned = false
-        for _, rack in ipairs(W.racks) do if rack.bay == bay.bay then assigned = true break end end
-        if bay.live and not bay.taken and not assigned and not BA.racks.rackIn(W, bay.bay)
-          and not (O.manualInstall and D.manualOwn(bay.bay, bays, O.manualShare)) and not D.manualGuard(bay.bay, W)
-          and not (D.ordered_[bay.bay] and os.clock() - D.ordered_[bay.bay] < 300) then
+    local bays = D.bays()
+    W = W or { racks = {} }
+    D.fiberNote = nil
+    for _, bay in ipairs(bays) do
+      local assigned = false
+      for _, rack in ipairs(W.racks) do if rack.bay == bay.bay then assigned = true break end end
+      if bay.live and not bay.taken and not assigned and not BA.racks.rackIn(W, bay.bay)
+        and not (O.manualInstall and D.manualOwn(bay.bay, bays, O.manualShare)) and not D.manualGuard(bay.bay, W)
+        and not (D.ordered_[bay.bay] and os.clock() - D.ordered_[bay.bay] < 300) then
+        local kind = D.kindForBay(W, bay)
+        if kind and BA.cash() * (1 - (O.desertKeep or 10) / 100) >= D.kindPrice(kind) then
           return { score = 30, name = "Order a " .. kind .. " rack for bay " .. bay.bay, run = function()
             D.ordered_[bay.bay] = os.clock()
             local ok, value, text = BA.call("StaffIntent", "Order", { Bay = bay.bay, Kind = kind })
@@ -3421,11 +3491,19 @@ local function want()
               BA.note(string.format("Technicians: a %s rack ordered for bay %s.", kind, bay.bay))
             else
               D.refusal = tostring(text or value)
+              if value == "NoFiber" then D.fiberNote = "Row " .. tostring(D.fiberRow(bay) or "?") .. " has no fiber yet: lay it from a fiber drum" end
               -- (a kind its row cannot take yet, a fiber row not laid: the next kind down for a while)
               if value == "NoFiber" or value == "PartLocked" or value == "Locked" then D.noKind[kind] = os.clock() end
               D.wait.order = os.clock() + 30
             end
           end }
+        elseif not kind and not D.fiberNote then
+          local global = D.bestKind()
+          local staff = BA.bal("Staff")
+          local grow = global and staff and staff.Kinds and staff.Kinds[global]
+          if grow and grow.Fiber and not D.fiberLit(W, bay) then
+            D.fiberNote = global .. " waits for fiber in row " .. tostring(D.fiberRow(bay) or "?") .. ": lay it from a fiber drum"
+          end
         end
       end
     end
@@ -3481,6 +3559,7 @@ local function cards(page)
       parts[#parts + 1] = string.format("The hall stands  ·  racks ordered %d", D.ordered)
     end
     if D.manualReason and D.O and D.O.manualInstall then parts[#parts + 1] = D.manualReason end
+    if D.fiberNote and D.O and D.O.technicians then parts[#parts + 1] = D.fiberNote end
     if D.refusal then parts[#parts + 1] = "last: " .. D.refusal end
     line.set(table.concat(parts, "  ·  "))
   end, 2, "buildai.desertLine")

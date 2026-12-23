@@ -751,15 +751,18 @@ test("LOOP4 bay partition stays stable and technicians skip manual guards", func
   local _, internals = loadFresh()
   local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
   local bays = { { bay = "C2", live = true }, { bay = "A1", live = true }, { bay = "B1", live = true }, { bay = "A2", live = true } }
-  eq(D.manualOwn("A1", bays, 50), true)
+  eq(D.manualOwn("A1", bays, 50), false, "share spreads evenly, not a prefix block")
   eq(D.manualOwn("A2", bays, 50), true)
   eq(D.manualOwn("B1", bays, 50), false)
+  eq(D.manualOwn("C2", bays, 50), true)
   eq(D.manualOwn("A1", bays, 0), false)
+  eq(D.manualOwn("A1", bays, 100), true)
   D.O = { technicians = true, manualInstall = true, manualShare = 50, desertKeep = 0 }
   D.hallBuilt = function() return true end
   D.lot = function() return {} end
   D.bays = function() return bays end
   D.bestKind = function() return "Liquid" end
+  D.kindForBay = function() return "Liquid" end
   D.kindPrice = function() return 1 end
   BA.cash = function() return 100 end
   BA.scan = function() return { racks = { { bay = "B1", bolted = false } }, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
@@ -767,8 +770,8 @@ test("LOOP4 bay partition stays stable and technicians skip manual guards", func
   local part
   for _, p in ipairs(BA.parts) do if p.id == "desert" then part = p end end
   local job = part.want()
-  check(job == nil or not string.find(job.name, "A1", 1, true), "technicians cannot take a reserved manual bay")
-  check(job == nil or not string.find(job.name, "A2", 1, true), "technicians cannot take a reserved manual bay")
+  check(job ~= nil and string.find(job.name, "A1", 1, true), "technicians take the non-manual bay")
+  check(not string.find(job.name, "A2", 1, true), "technicians cannot take a reserved manual bay")
   check(job == nil or not string.find(job.name, "B1", 1, true), "assigned rack blocks the bay")
   check(job == nil or not string.find(job.name, "C2", 1, true), "manual guard blocks technician")
 end)
@@ -863,6 +866,77 @@ test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", fu
   D.bestManualKind = function() return "Datacenter" end
   D.manualRecipe = function() return { kind = "Datacenter", liquid = false, needs = { Rack = 1 } } end
   eq(D.loopPod(), nil, "non-liquid manual kind needs no loop order")
+end)
+
+test("LOOP4 fiber kinds only go to lit rows (technicians and manual)", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  BA.data = function() return { At = "Street", HandBuilt = { LiquidNode = true, GenANode = true }, Sites = { Desert = { FiberRows = "A" } } } end
+  BA.bal = function(name)
+    if name == "Staff" then return { KindOrder = { "Liquid", "GenA" }, Kinds = { Liquid = { TF = 51200, Parts = {} }, GenA = { TF = 102400, Fiber = true, Parts = {} } } } end
+    return nil
+  end
+  eq(D.fiberRow({ bay = "C12" }), "C")
+  eq(D.fiberLit(nil, { bay = "A1", row = "A" }), true)
+  eq(D.fiberLit(nil, { bay = "B1", row = "B" }), false)
+  eq(D.kindForBay(nil, { bay = "A1", row = "A" }), "GenA", "lit row takes the fiber kind")
+  eq(D.kindForBay(nil, { bay = "B1", row = "B" }), "Liquid", "dark row falls back to the non-fiber kind")
+  D.O = { technicians = true, manualInstall = false, manualShare = 50, desertKeep = 0 }
+  D.kindPrice = function() return 1 end
+  BA.cash = function() return 100 end
+  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  local part
+  for _, p in ipairs(BA.parts) do if p.id == "desert" then part = p end end
+  D.bays = function() return { { bay = "A1", pod = 1, live = true, row = "A" }, { bay = "B1", pod = 2, live = true, row = "B" } } end
+  local job = part.want()
+  check(job ~= nil and string.find(job.name, "GenA", 1, true) and string.find(job.name, "A1", 1, true), "technicians order GenA in the lit row")
+  D.bays = function() return { { bay = "B1", pod = 2, live = true, row = "B" } } end
+  D.wait.order = nil
+  job = part.want()
+  check(job ~= nil and string.find(job.name, "Liquid", 1, true), "technicians fall back to Liquid in a dark row")
+  D.manualRecipe = function(kind) return { kind = kind, liquid = kind == "Liquid", fiber = kind == "GenA", needs = { Rack = 1 } } end
+  BA.buyable = function() return true end
+  BA.price = function() return 1 end
+  local W = { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} }
+  eq(D.bestManualKind(W, { bay = "A1", row = "A" }), "GenA")
+  eq(D.bestManualKind(W, { bay = "B1", row = "B" }), "Liquid", "manual skips GenA on a dark row")
+end)
+
+test("LOOP4 manual delivery pending polls short, then fails late", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "Datacenter" end
+  D.manualRecipe = function() return { kind = "Datacenter", liquid = false, rack = "Rack", needs = { Rack = 2 } } end
+  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  BA.cash = function() return 100 end
+  BA.price = function() return 1 end
+  BA.buyable = function() return true end
+  local bought
+  BA.buy = function(id, count) bought = { id = id, count = count } return true end
+  local job = D.manualJob()
+  check(job ~= nil)
+  job.run()
+  eq(bought and bought.count, 2, "buys the full missing count at once")
+  D.wait.manual = 0
+  local job2 = D.manualJob()
+  check(job2 ~= nil)
+  job2.run()
+  check(D.wait.manual < os.clock() + 45, "fresh pending delivery polls short")
+  check(string.find(D.manualReason or "", "waiting for Rack", 1, true) ~= nil)
+  D.manualPending_.A1.Rack.at = os.clock() - 999
+  D.wait.manual = 0
+  local job3 = D.manualJob()
+  check(job3 ~= nil)
+  job3.run()
+  check(string.find(D.manualReason or "", "delivered elsewhere", 1, true) ~= nil, "stale pending delivery fails with backoff")
 end)
 
 test("LOOP4 manual failure backs off and keeps its bay guarded", function()
