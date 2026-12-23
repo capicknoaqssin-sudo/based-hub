@@ -1,0 +1,176 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cables = require(ReplicatedStorage.Balancing.Core.Cables)
+local Bulk = require(ReplicatedStorage.Balancing.Core.Bulk)
+local u15 = {}
+u15.PartId = "Box_" .. Bulk.LeadBox.Box
+
+function u15.Is(a1) -- Line: 57; upvalues: u15 (val)
+    return a1 == u15.PartId
+end
+
+function u15.What(a1) -- Line: 61; upvalues: Cables (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    if type(Cables.Cables[a1]) == "table" then
+        return "Lead"
+    end
+
+    local v1 = Cables.Devices[a1]
+
+    if type(v1) == "table" and (v1.Hands or 1) == 1 then
+        return "Device"
+    end
+
+    return nil
+end
+
+function u15.Holds(a1) -- Line: 75; upvalues: u15 (val), Bulk (val)
+    local v1 = u15.What(a1)
+
+    if v1 == "Lead" then
+        local ById = Bulk.LeadBox.ById
+        return ById and ById[a1] or Bulk.LeadBox.Holds
+    end
+
+    if v1 == "Device" then
+        return Bulk.DeviceBox.Holds
+    end
+
+    return 0
+end
+
+function u15.Count(a1) -- Line: 86
+    local v1 = if type(a1) ~= "table" then nil else tonumber(a1.Count)
+
+    if v1 and v1 == v1 and not (v1 < 0) then
+        return (math.floor(v1))
+    end
+
+    return 0
+end
+
+function u15.Kind(a1) -- Line: 94; upvalues: u15 (val)
+    if (u15.Count(a1)) <= 0 then
+        return nil
+    end
+
+    local Contains = a1.Contains
+
+    if type(Contains) == "string" and Contains ~= "" then
+        return Contains
+    end
+
+    return nil
+end
+
+function u15.CanPut(a1, a2) -- Line: 102; upvalues: u15 (val)
+    if not u15.What(a2) then
+        return false, "NoPack"
+    end
+
+    local v1 = u15.Kind(a1)
+
+    if v1 and v1 ~= a2 then
+        return false, "WrongLead"
+    end
+
+    local v2 = u15.Count(a1)
+
+    if u15.Holds(a2) <= v2 then
+        return false, "LeadBoxFull"
+    end
+
+    return true, nil
+end
+
+function u15.Room(a1, a2) -- Line: 116; upvalues: u15 (val)
+    if not u15.CanPut(a1, a2) then
+        return 0
+    end
+
+    return (u15.Holds(a2)) - u15.Count(a1)
+end
+
+function u15.CanTake(a1) -- Line: 123; upvalues: u15 (val)
+    local v1 = u15.Kind(a1)
+
+    if not v1 then
+        return false, "BoxEmpty"
+    end
+
+    if not u15.What(v1) then
+        return false, "NoPack"
+    end
+
+    return true, nil
+end
+
+function u15.Lead(a1) -- Line: 134; upvalues: u15 (val), Cables (val)
+    local v1 = u15.Kind(a1)
+
+    if v1 then
+        return Cables.Cables[v1]
+    end
+
+    return nil
+end
+
+function u15.Pick(a1, a2) -- Line: 139; upvalues: u15 (val); types: a1: table
+    local v1
+    local v2, v3 = a1, a2
+
+    for i = #a1, 1, -1 do
+        v1 = u15.Lead(v2[i])
+
+        if v1 and v1.Type == v3 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u15.Near(a1, a2, a3, a4) -- Line: 149; types: a1: table, a3: number, a4: number
+    local At, v1, v2, v3, v4
+    local v5 = {}
+    local v6 = nil
+    local v7 = nil
+    local v8, v9, v10 = a4, a2, a3
+
+    for i, j in a1, v6, v7 do
+        At = j.At
+
+        if type(At) == "table" or typeof(At) == "Vector3" then
+            v1 = At.X - v9.X
+            v2 = At.Y - v9.Y
+            v3 = At.Z - v9.Z
+            v4 = math.sqrt(v1 * v1 + v2 * v2 + v3 * v3)
+
+            if v4 <= v10 then
+                table.insert(
+                    v5,
+                    {Candidate = j, Distance = v4}
+                )
+            end
+        end
+    end
+
+    table.sort(
+        v5,
+        function(a1, a2) -- Line: 161
+            return a1.Distance < a2.Distance
+        end
+    )
+
+    local v11 = {}
+
+    for k = 1, (math.min(#v5, (math.max(v8, 0)))) do
+        v11[k] = v5[k].Candidate
+    end
+
+    return v11
+end
+
+return u15

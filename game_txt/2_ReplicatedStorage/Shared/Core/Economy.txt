@@ -1,0 +1,682 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Economy = require(ReplicatedStorage.Balancing.Core.Economy)
+local Shop = require(ReplicatedStorage.Balancing.Core.Shop)
+local Hardware = require(ReplicatedStorage.Balancing.Core.Hardware)
+local Cables = require(ReplicatedStorage.Balancing.Core.Cables)
+local Fiber = require(ReplicatedStorage.Balancing.Core.Fiber)
+local Training = require(ReplicatedStorage.Balancing.Core.Training)
+local PowerGrid = require(ReplicatedStorage.Shared.Core.PowerGrid)
+local Machine = require(ReplicatedStorage.Shared.Core.Machine)
+local Machines = require(ReplicatedStorage.Balancing.Core.Machines)
+local Prebuilt = require(ReplicatedStorage.Shared.Core.Prebuilt)
+local Bulk = require(ReplicatedStorage.Shared.Core.Bulk)
+local Decor = require(ReplicatedStorage.Balancing.Core.Decor)
+
+function build(a1) -- Line: 111; upvalues: Fiber (val), Bulk (val), Decor (val), build (val)
+    local Cables_3, Devices_2, Forms, Id, MaxSeconds, PriceAs_2, PriceAs_4, Unlock, Unlock_2, Unlock_3, Unlock_4,
+        Unlock_5, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local Economy = a1.Economy
+    local Shop = a1.Shop
+    local Hardware = a1.Hardware
+    local Cables = a1.Cables
+    local Training = a1.Training
+    local PowerGrid = a1.PowerGrid
+    local Machine = a1.Machine
+    local Prebuilt = a1.Prebuilt
+    local u1507 = {Hardware = Hardware, Shop = Shop, Machines = a1.Machines}
+    local u1509 = {}
+    local u1511 = {}
+
+    for i, j in Training.Generations do
+        u1511[j.Gen] = j
+    end
+
+    local u1513 = {}
+
+    for k, n in Shop.PremisesOrder do
+        u1513[n] = k
+    end
+
+    local u1515 = {}
+    local u1517 = {}
+    local v13 = nil
+
+    local function add(a1, a2) -- Line: 143; upvalues: Shop (val), u1515 (val)
+        local Unlock = Shop.Unlocks[a2.Id] or a2.Unlock or {}
+        a2.Unlock = Unlock
+        a2.Group = a1.Id
+        u1515[a2.Id] = a2
+
+        if not a2.Exclusive then
+            table.insert(a1.Items, a2)
+        end
+    end
+
+    local function addBuilt(a1, a2)
+        -- Line: 156
+        -- upvalues: Prebuilt (val), u1507 (val), Economy (val), Shop (val), u1515 (val)
+        -- types: a2: string
+        local v1 = Prebuilt.Item(a2, u1507)
+        local v2 = if not v1 then nil else Prebuilt.Price(v1.Class, u1507)
+
+        if v1 and v2 then
+            local v3 = {
+                Source = "Built",
+                Kind = "Built",
+                Id = a2,
+                Name = v1.Name,
+                Price = v2,
+                Unlock = v1.Unlock,
+            }
+            local BuiltSeconds = Economy.Delivery.BuiltSeconds or Economy.Delivery.MaxSeconds
+            v3.Seconds = BuiltSeconds
+            v3.Class = v1.Class
+            v3.Parts = Prebuilt.Parts(v1.Class, u1507)
+            local v4 = true
+
+            if v1.Exclusive ~= true then
+                v4 = nil
+            end
+
+            v3.Exclusive = v4
+            v3.Row = v1
+            local Unlock = Shop.Unlocks[v3.Id] or v3.Unlock or {}
+            v3.Unlock = Unlock
+            v3.Group = a1.Id
+            u1515[v3.Id] = v3
+
+            if not v3.Exclusive then
+                table.insert(a1.Items, v3)
+            end
+        end
+    end
+
+    local v14 = {}
+    local v15 = nil
+    local v16 = nil
+
+    for m, i5 in Shop.Groups, v15, v16 do
+        Forms = i5.Forms or {}
+        v2 = nil
+        v3 = nil
+
+        for i6, i7 in Forms, v2, v3 do
+            Id = v14[i7] or i5.Id
+            v14[i7] = Id
+        end
+    end
+
+    v15 = nil
+    v16 = nil
+
+    for i8, i9 in Shop.Groups, v15, v16 do
+        v1 = {Id = i9.Id, Name = i9.Name}
+        v1.Items = {}
+        v2 = {}
+
+        for i10, i11 in i9.Kinds or {} do
+            v2[i11] = true
+        end
+
+        v4 = nil
+        v5 = nil
+
+        for i12, i13 in Hardware.Parts, v4, v5 do
+            v9 = if i13.Form == nil then nil else v14[i13.Form]
+            v10 = if not v9 then v2[i13.Kind] == true else v9 == i9.Id
+            v9 = false
+
+            if i13.Kind == Fiber.Kind then
+                v9 = not Fiber.HandLaid
+            end
+
+            if v10 and i13.Sold ~= false and not v9 then
+                v11 = {
+                    Source = "Part",
+                    Id = i13.Id,
+                    Kind = i13.Kind,
+                    Name = i13.Name,
+                    Tier = i13.Tier,
+                    Price = i13.Price,
+                    Unlock = i13.Unlock,
+                    Box = i13.Box,
+                }
+                MaxSeconds = Economy.Delivery.SecondsByBox[i13.Box]
+                    or Economy.Delivery.MaxSeconds
+                v11.Seconds = MaxSeconds
+                v12 = true
+
+                if i13.Exclusive ~= true then
+                    v12 = nil
+                end
+
+                v11.Exclusive = v12
+                v11.Row = i13
+                Unlock_5 = Shop.Unlocks[v11.Id] or v11.Unlock or {}
+                v11.Unlock = Unlock_5
+                v11.Group = v1.Id
+                u1515[v11.Id] = v11
+
+                if not v11.Exclusive then
+                    table.insert(v1.Items, v11)
+                end
+            end
+        end
+
+        Devices_2 = i9.Devices or {}
+        v4 = nil
+        v5 = nil
+
+        for i14, i15 in Devices_2, v4, v5 do
+            v2 = Cables.Devices[i15]
+
+            if v2 and Shop.Prices[i15] then
+                v9 = {
+                    Source = "Device",
+                    Id = i15,
+                    Kind = v2.Kind,
+                    Name = v2.Name,
+                    Price = Shop.Prices[i15],
+                    Seconds = Economy.Delivery.LooseSeconds,
+                    Row = v2,
+                }
+                Unlock_4 = Shop.Unlocks[v9.Id] or v9.Unlock or {}
+                v9.Unlock = Unlock_4
+                v9.Group = v1.Id
+                u1515[v9.Id] = v9
+
+                if not v9.Exclusive then
+                    table.insert(v1.Items, v9)
+                end
+            end
+        end
+
+        Cables_3 = i9.Cables or {}
+        v4 = nil
+        v5 = nil
+
+        for i16, i17 in Cables_3, v4, v5 do
+            v9 = Cables.Cables[i17]
+
+            if v9 and Shop.Prices[i17] then
+                v10 = {
+                    Source = "Cable",
+                    Kind = "Cable",
+                    Id = i17,
+                    Name = v9.Name,
+                    Price = Shop.Prices[i17],
+                    Seconds = Economy.Delivery.LooseSeconds,
+                }
+                v11 = true
+
+                if v9.Exclusive ~= true then
+                    v11 = nil
+                end
+
+                v10.Exclusive = v11
+                v10.Row = v9
+                Unlock_3 = Shop.Unlocks[v10.Id] or v10.Unlock or {}
+                v10.Unlock = Unlock_3
+                v10.Group = v1.Id
+                u1515[v10.Id] = v10
+
+                if not v10.Exclusive then
+                    table.insert(v1.Items, v10)
+                end
+            end
+        end
+
+        for i18, i19 in i9.Built or {} do
+            addBuilt(v1, i19)
+        end
+
+        if i9.Built then
+            v13 = v13 or v1
+        end
+
+        table.insert(u1517, v1)
+    end
+
+    v14 = {}
+
+    for i20, i21 in Shop.Prebuilt and Shop.Prebuilt.Items or {} do
+        if i21.Exclusive == true and not u1515[i20] then
+            table.insert(v14, i20)
+        end
+    end
+
+    table.sort(v14)
+
+    v15 = nil
+    v16 = nil
+
+    for i22, i23 in v14, v15, v16 do
+        addBuilt(v13 or u1517[#u1517], i23)
+    end
+
+    local v17 = nil
+
+    for i24, i25 in Shop.Groups do
+        if i25.Cables and #i25.Cables > 0 then
+            v17 = u1517[i24]
+            break
+        end
+    end
+
+    v13 = {}
+
+    for i26, i27 in Cables.Cables or {} do
+        if type(i27) == "table" and i27.Exclusive == true and not u1515[i26] then
+            table.insert(v13, i26)
+        end
+    end
+
+    table.sort(v13)
+
+    v15 = nil
+    v16 = nil
+
+    for i28, i29 in v13, v15, v16 do
+        v7 = Cables.Cables[i29]
+        v2 = Shop.Prices[if type(v7.PriceAs) ~= "string" then i29 else v7.PriceAs]
+
+        if type(v2) == "number" then
+            if v17 or u1517[#u1517] then
+                v3 = v17 or u1517[#u1517]
+                v4 = {
+                    Source = "Cable",
+                    Kind = "Cable",
+                    Exclusive = true,
+                    Id = i29,
+                    Name = v7.Name,
+                    Price = v2,
+                    PriceId = PriceAs_4,
+                    Seconds = Economy.Delivery.LooseSeconds,
+                    Row = v7,
+                }
+                Unlock_2 = Shop.Unlocks[v4.Id] or v4.Unlock or {}
+                v4.Unlock = Unlock_2
+                v4.Group = v3.Id
+                u1515[v4.Id] = v4
+
+                if not v4.Exclusive then
+                    table.insert(v3.Items, v4)
+                end
+            end
+        end
+    end
+
+    local v18 = nil
+
+    for i30, i31 in Shop.Groups do
+        if i31.Devices and #i31.Devices > 0 then
+            v18 = u1517[i30]
+            break
+        end
+    end
+
+    v15 = {}
+
+    for i32, i33 in Cables.Devices or {} do
+        if type(i33) == "table" and i33.Exclusive == true and not u1515[i32] then
+            table.insert(v15, i32)
+        end
+    end
+
+    table.sort(v15)
+
+    local v19 = nil
+    local v20 = nil
+
+    for i34, i35 in v15, v19, v20 do
+        v3 = Cables.Devices[i35]
+        v5 = Shop.Prices[if type(v3.PriceAs) ~= "string" then i35 else v3.PriceAs]
+
+        if type(v5) == "number" then
+            if v18 or u1517[#u1517] then
+                v6 = v18 or u1517[#u1517]
+                v8 = {
+                    Source = "Device",
+                    Exclusive = true,
+                    Id = i35,
+                    Kind = v3.Kind,
+                    Name = v3.Name,
+                    Price = v5,
+                    PriceId = PriceAs_2,
+                    Seconds = Economy.Delivery.LooseSeconds,
+                    Row = v3,
+                }
+                Unlock = Shop.Unlocks[v8.Id] or v8.Unlock or {}
+                v8.Unlock = Unlock
+                v8.Group = v6.Id
+                u1515[v8.Id] = v8
+
+                if not v8.Exclusive then
+                    table.insert(v6.Items, v8)
+                end
+            end
+        end
+    end
+
+    function u1509.Catalogue() -- Line: 355; upvalues: u1517 (val)
+        return u1517
+    end
+
+    function u1509.Reprice() -- Line: 362; upvalues: u1515 (val), Prebuilt (val), u1507 (val), Shop (val)
+        local Price
+        local v1 = nil
+        local v2 = nil
+
+        for i, j in u1515, v1, v2 do
+            if j.Source == "Part" then
+                j.Price = j.Row.Price
+            elseif j.Source ~= "Built" then
+                j.Price = Shop.Prices[j.PriceId or i]
+            else
+                Price = Prebuilt.Price(j.Class, u1507) or j.Price
+                j.Price = Price
+            end
+        end
+    end
+
+    function u1509.Item(a1) -- Line: 375; upvalues: u1515 (val)
+        if type(a1) == "string" then
+            return u1515[a1]
+        end
+
+        return nil
+    end
+
+    local function itemOf(a1) -- Line: 379; upvalues: u1509 (val)
+        if type(a1) == "table" then
+            return a1
+        end
+
+        return (u1509.Item(a1))
+    end
+
+    function u1509.Text(a1, ...) -- Line: 385; upvalues: Economy (val), u1509 (val); types: a1: string
+        local v1 = Economy.Text[a1] or a1
+
+        if 0 < (select("#", ...)) then
+            return string.format(v1, ...)
+        end
+
+        if a1 == "BadQuantity" then
+            return string.format(v1, u1509.MaxQuantity(nil))
+        end
+
+        return v1
+    end
+
+    function u1509.Round(a1) -- Line: 397; types: a1: number
+        return math.floor(a1 * 100 + 0.5) / 100
+    end
+
+    function u1509.MaxQuantity(a1) -- Line: 403; upvalues: Bulk (upval), Economy (val)
+        return Bulk.MaxQuantity(a1, Economy.Delivery)
+    end
+
+    function u1509.Unlocked(a1, a2)
+        -- Line: 407
+        -- upvalues: u1509 (val), Training (val), u1511 (val), u1513 (val), Shop (val), Economy (val)
+        local HandBuilt_2, LockedHandBuiltBy, v1, v2
+
+        if not (if type(a1) ~= "table" then u1509.Item(a1) else a1) then
+            return false, "UnknownItem", u1509.Text("UnknownItem")
+        end
+
+        local Unlock = v1.Unlock
+        local Gen_2 = if type(a2) ~= "table" then
+            Training.NoModel
+        else
+            if type(a2.Gen) ~= "number" then Training.NoModel else a2.Gen
+
+        if Unlock.Gen and Gen_2 < Unlock.Gen then
+            v2 = u1511[Unlock.Gen]
+            local Text = u1509.Text
+            local Gen_3 = Unlock.Gen
+
+            return false, "Locked", Text("LockedGen", Gen_3, if not v2 then "?" else v2.Name)
+        end
+
+        if not Unlock.Premises then
+            if Unlock.HandBuilt then
+                HandBuilt_2 = false
+
+                if type(a2) == "table" then
+                    HandBuilt_2 = false
+
+                    if type(a2.HandBuilt) == "table" then
+                        HandBuilt_2 = a2.HandBuilt
+                    end
+                end
+
+                if HandBuilt_2 and HandBuilt_2[Unlock.HandBuilt] then
+                    return true
+                end
+
+                LockedHandBuiltBy = Economy.Text.LockedHandBuiltBy
+                    and Economy.Text.LockedHandBuiltBy[Unlock.HandBuilt]
+
+                return false, "Locked", LockedHandBuiltBy or u1509.Text("LockedHandBuilt")
+            end
+
+            return true
+        end
+
+        v1 = not (type(a2) ~= "table") and u1513[a2.Premises]
+            or u1513[Shop.DefaultPremises] or 1
+        v2 = u1513[Unlock.Premises]
+
+        if v2 and not (v1 < v2) then
+            if not Unlock.HandBuilt then
+                return true
+            end
+
+            HandBuilt_2 = false
+
+            if type(a2) == "table" then
+                HandBuilt_2 = false
+
+                if type(a2.HandBuilt) == "table" then
+                    HandBuilt_2 = a2.HandBuilt
+                end
+            end
+
+            if HandBuilt_2 and HandBuilt_2[Unlock.HandBuilt] then
+                return true
+            end
+
+            LockedHandBuiltBy = Economy.Text.LockedHandBuiltBy
+                and Economy.Text.LockedHandBuiltBy[Unlock.HandBuilt]
+
+            return false, "Locked", LockedHandBuiltBy or u1509.Text("LockedHandBuilt")
+        end
+
+        local Text_2 = u1509.Text
+        local Premises = Shop.PremisesNames[Unlock.Premises] or Unlock.Premises
+
+        return false, "Locked", Text_2("LockedPremises", Premises)
+    end
+
+    function u1509.CanBuy(a1, a2, a3) -- Line: 444; upvalues: u1509 (val), Economy (val)
+        local v1 = u1509.Item(a1)
+
+        if not v1 then
+            return false, "UnknownItem", u1509.Text("UnknownItem")
+        end
+
+        if v1.Exclusive then
+            return false, "Unavailable", u1509.Text("ShopOnly")
+        end
+
+        local v2 = u1509.MaxQuantity(if type(a3) ~= "table" then nil else a3.Premises)
+
+        if type(a2) == "number" and a2 % 1 == 0 and not (a2 < 1) and not (v2 < a2) then
+            local v3, v4, v5 = u1509.Unlocked(v1, a3)
+
+            if not v3 then
+                return false, v4, v5
+            end
+
+            if Economy.Delivery.MaxPending <= (a3.Pending or 0) then
+                return false, "TooManyOrders", u1509.Text("TooManyOrders")
+            end
+
+            v5 = u1509.Round(v1.Price * a2)
+
+            if (a3.Cash or 0) < v5 then
+                return false, "CantAfford", u1509.Text("CantAfford")
+            end
+
+            return true, v5, v1
+        end
+
+        return false, "BadQuantity", u1509.Text("BadQuantity", v2)
+    end
+
+    function u1509.DeliverySeconds(a1, a2)
+        -- Line: 470
+        -- upvalues: u1509 (val), Economy (val), Bulk (upval)
+        -- types: a2: number?
+        local v1 = if type(a1) ~= "table" then u1509.Item(a1) else a1
+        local Seconds = if not v1 then Economy.Delivery.MaxSeconds else v1.Seconds
+
+        return Seconds * Bulk.TimeFactor(a2 or 1, Economy.Delivery.SizeFactor)
+    end
+
+    function u1509.Uses(a1) -- Line: 481; upvalues: Machine (val), Decor (upval)
+        local v1 = if type(a1) ~= "string" then nil else Machine.Part(a1)
+
+        if v1 and v1.Kind == Decor.Kind and 1 < Decor.Uses then
+            return Decor.Uses
+        end
+
+        return 1
+    end
+
+    function u1509.SellPrice(a1) -- Line: 488; upvalues: Machine (val), u1509 (val), u1515 (val), Economy (val)
+        local v1 = if type(a1) ~= "string" then nil else Machine.Part(a1)
+        local Price = if not v1 then nil else v1.Price
+
+        if type(Price) == "number" then
+            Price = Price / u1509.Uses(a1)
+        end
+
+        if not v1 then
+            local v2 = if type(a1) ~= "string" then nil else u1515[a1]
+
+            if v2 then
+                if v2.Source == "Device" or v2.Source == "Cable" then
+                    Price = v2.Price
+                    local Bag = if type(v2.Row) ~= "table" then nil else v2.Row.Bag
+
+                    if type(Price) == "number" and type(Bag) == "number" and Bag > 1 then
+                        Price = Price / Bag
+                    end
+                end
+            end
+        end
+
+        if type(Price) ~= "number" then
+            return 0
+        end
+
+        return u1509.Round(Price * (if not v1 then Economy.SellBack else if type(v1.SellBack) ~= "number" then Economy.SellBack else v1.SellBack))
+    end
+
+    function u1509.SellPriceOf(a1) -- Line: 519; upvalues: u1509 (val); types: a1: table
+        local v1 = 0
+
+        for i, j in a1 do
+            v1 = v1 + u1509.SellPrice(j)
+        end
+
+        return u1509.Round(v1)
+    end
+
+    function u1509.MachineParts(a1) -- Line: 527; upvalues: Machine (val)
+        local v1 = {}
+
+        if type(a1) == "table" and type(a1.Case) == "table" then
+            table.insert(v1, a1.Case.Id)
+
+            for i, j in Machine.Sockets(a1) do
+                if j.Part then
+                    table.insert(v1, j.Part.Id)
+                end
+            end
+
+            return v1
+        end
+
+        return v1
+    end
+
+    function u1509.Bill(a1) -- Line: 543; upvalues: PowerGrid (val); types: a1: number
+        return PowerGrid.Cost(math.max(a1, 0), 1)
+    end
+
+    function u1509.BillPerMinute(a1) -- Line: 547; upvalues: PowerGrid (val); types: a1: number
+        return PowerGrid.Cost(math.max(a1, 0), 60)
+    end
+
+    function u1509.DebtFloor(a1) -- Line: 551; upvalues: u1509 (val), Economy (val); types: a1: number
+        return -u1509.BillPerMinute(a1) * Economy.Bill.DebtMinutes
+    end
+
+    function u1509.Payback(a1, a2) -- Line: 557; upvalues: u1509 (val), u1511 (val); types: a2: number
+        local v1 = u1509.Item(a1)
+        local Row = v1 and v1.Row
+        local v2 = u1511[a2]
+
+        if Row and v2 and type(Row.Compute) == "number" and 0 < v1.Price then
+            local v3 = Row.Compute * v2.PayPerTF
+            v2 = v3 - u1509.BillPerMinute(Row.Watts or 0)
+
+            if not (v2 <= 0) then
+                return v1.Price / v2, v1.Price / v3
+            end
+
+            local v4 = nil
+
+            if v3 > 0 then
+                return v4, v1.Price / v3
+            end
+
+            return v4, nil
+        end
+
+        return nil, nil
+    end
+
+    function u1509.NewSave() -- Line: 574; upvalues: Economy (val)
+        return {OrderSeq = 0, Cash = Economy.StartingCash, Orders = {}}
+    end
+
+    function u1509.With(a1_2) -- Line: 582; upvalues: a1 (val), build (upval)
+        local v1 = table.clone(a1)
+
+        for i, j in a1_2 do
+            v1[i] = j
+        end
+
+        return build(v1)
+    end
+
+    return u1509
+end
+
+return (build({
+    Economy = Economy,
+    Shop = Shop,
+    Hardware = Hardware,
+    Cables = Cables,
+    Training = Training,
+    PowerGrid = PowerGrid,
+    Machine = Machine,
+    Machines = Machines,
+    Prebuilt = Prebuilt,
+}))

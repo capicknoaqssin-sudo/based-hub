@@ -1,0 +1,238 @@
+local u1 = newproxy()
+local u3 = newproxy()
+local RunService = game:GetService("RunService")
+
+local function GetObjectCleanupFunction(a1, a2) -- Line: 10; upvalues: u1 (val), u3 (val)
+    local v1 = typeof(a1)
+
+    if v1 == "function" then
+        return u1
+    end
+
+    if v1 == "thread" then
+        return u3
+    end
+
+    if a2 then
+        return a2
+    end
+
+    if v1 == "Instance" then
+        return "Destroy"
+    end
+
+    if v1 == "RBXScriptConnection" then
+        return "Disconnect"
+    end
+
+    if v1 == "table" then
+        if typeof(a1.Destroy) == "function" then
+            return "Destroy"
+        end
+
+        if typeof(a1.Disconnect) == "function" then
+            return "Disconnect"
+        end
+    end
+
+    error("Failed to get cleanup function for object " .. v1 .. ": " .. tostring(a1), 3)
+end
+
+local function AssertPromiseLike(a1) -- Line: 34
+    if type(a1) ~= "table"
+        or type(a1.getStatus) ~= "function"
+        or type(a1.finally) ~= "function"
+        or type(a1.cancel) ~= "function" then
+        error("Did not receive a Promise as an argument", 3)
+    end
+end
+
+local u11 = {}
+u11.__index = u11
+
+function u11.new() -- Line: 57; upvalues: u11 (val)
+    local v1 = setmetatable(
+        {},
+        u11
+    )
+    v1._objects = {}
+    v1._cleaning = false
+
+    return v1
+end
+
+function u11.Extend(a1) -- Line: 83; upvalues: u11 (val)
+    if a1._cleaning then
+        error("Cannot call trove:Extend() while cleaning", 2)
+    end
+
+    return a1:Construct(u11)
+end
+
+function u11:Clone(a2) -- Line: 94; types: self: table, a2: userdata
+    if self._cleaning then
+        error("Cannot call trove:Clone() while cleaning", 2)
+    end
+
+    return self:Add((a2:Clone()))
+end
+
+function u11:Construct(a2, ...) -- Line: 134
+    if self._cleaning then
+        error("Cannot call trove:Construct() while cleaning", 2)
+    end
+
+    local v1 = nil
+    local v2 = type(a2)
+
+    if v2 == "table" then
+        v1 = a2.new(...)
+    elseif v2 == "function" then
+        v1 = a2(...)
+    end
+
+    return self:Add(v1)
+end
+
+function u11:Connect(a2, a3) -- Line: 163
+    if self._cleaning then
+        error("Cannot call trove:Connect() while cleaning", 2)
+    end
+
+    return self:Add((a2:Connect(a3)))
+end
+
+function u11:BindToRenderStep(a2, a3, a4)
+    -- Line: 183
+    -- upvalues: RunService (val)
+    -- types: self: table, a2: string, a3: number, a4: function
+    if self._cleaning then
+        error("Cannot call trove:BindToRenderStep() while cleaning", 2)
+    end
+
+    RunService:BindToRenderStep(a2, a3, a4)
+
+    self:Add(function() -- Line: 188; upvalues: RunService (upval), a2 (val)
+        RunService:UnbindFromRenderStep(a2)
+    end)
+end
+
+function u11.AddPromise(a1, a2) -- Line: 216
+    if a1._cleaning then
+        error("Cannot call trove:AddPromise() while cleaning", 2)
+    end
+
+    if type(a2) ~= "table"
+        or type(a2.getStatus) ~= "function"
+        or type(a2.finally) ~= "function"
+        or type(a2.cancel) ~= "function" then
+        error("Did not receive a Promise as an argument", 3)
+    end
+
+    if a2:getStatus() == "Started" then
+        a2:finally(function() -- Line: 222; upvalues: a1 (val), a2 (val)
+            if a1._cleaning then
+                return
+            end
+
+            a1:_findAndRemoveFromObjects(a2, false)
+        end)
+
+        a1:Add(a2, "cancel")
+    end
+
+    return a2
+end
+
+function u11:Add(a2, a3) -- Line: 281; upvalues: GetObjectCleanupFunction (val); types: self: table, a3: string?
+    if self._cleaning then
+        error("Cannot call trove:Add() while cleaning", 2)
+    end
+
+    table.insert(
+        self._objects,
+        {a2, (GetObjectCleanupFunction(a2, a3))}
+    )
+
+    return a2
+end
+
+function u11.Remove(a1, a2) -- Line: 300
+    if a1._cleaning then
+        error("Cannot call trove:Remove() while cleaning", 2)
+    end
+
+    return a1:_findAndRemoveFromObjects(a2, true)
+end
+
+function u11:Clean() -- Line: 313
+    if self._cleaning then
+        return
+    end
+
+    self._cleaning = true
+
+    for i, j in self._objects do
+        self:_cleanupObject(j[1], j[2])
+    end
+
+    table.clear(self._objects)
+
+    self._cleaning = false
+end
+
+function u11:_findAndRemoveFromObjects(a2, a3) -- Line: 325; types: self: table, a3: boolean
+    local v1
+    local _objects = self._objects
+
+    for i, v in ipairs(_objects) do
+        if v[1] == a2 then
+            v1 = #_objects
+            _objects[i] = _objects[v1]
+            _objects[v1] = nil
+
+            if a3 then
+                self:_cleanupObject(v[1], v[2])
+            end
+
+            return true
+        end
+    end
+
+    return false
+end
+
+function u11._cleanupObject(a1, a2, a3) -- Line: 341; upvalues: u1 (val), u3 (val)
+    if a3 == u1 then
+        a2()
+        return
+    end
+
+    if a3 == u3 then
+        coroutine.close(a2)
+        return
+    end
+
+    a2[a3](a2)
+end
+
+function u11.AttachToInstance(a1, a2) -- Line: 364; types: a1: table, a2: userdata
+    if a1._cleaning then
+        error("Cannot call trove:AttachToInstance() while cleaning", 2)
+    elseif not a2:IsDescendantOf(game) then
+        error("Instance is not a descendant of the game hierarchy", 2)
+    end
+
+    return a1:Connect(
+        a2.Destroying,
+        function() -- Line: 370; upvalues: a1 (val)
+            a1:Destroy()
+        end
+    )
+end
+
+function u11:Destroy() -- Line: 378
+    self:Clean()
+end
+
+return u11

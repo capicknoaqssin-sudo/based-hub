@@ -1,0 +1,333 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {}
+local u6 = {Warned = {}}
+
+local function data(a1) -- Line: 58; upvalues: u6 (val), ReplicatedStorage (val)
+    if type(a1) == "table" and type(a1.Marks) == "table" then
+        return a1
+    end
+
+    if not u6.Data then
+        local success, err = pcall(function() -- Line: 63; upvalues: ReplicatedStorage (upval)
+            local Balancing = ReplicatedStorage:WaitForChild("Balancing", 10)
+            local Core = Balancing and Balancing:WaitForChild("Core", 10)
+            local v1 = Core and Core:WaitForChild("Suppliers", 10)
+
+            if v1 then
+                return (require(v1))
+            end
+
+            return nil
+        end)
+        u6.Data = if not success or type(err) ~= "table" then {Marks = {}} else err
+    end
+
+    return u6.Data
+end
+
+local function rgb(a1, a2) -- Line: 74; types: a2: CFrame
+    if type(a1) == "table" and type(a1[1]) == "number" then
+        return Color3.fromRGB(a1[1], a1[2] or 0, a1[3] or 0)
+    end
+
+    return a2
+end
+
+local function warnOnce(a1, a2, a3) -- Line: 81; upvalues: u6 (val); types: a1: userdata, a2: string, a3: string
+    local v1 = a1.Name .. "|" .. a2
+
+    if not u6.Warned[v1] then
+        u6.Warned[v1] = true
+        warn((("[SupplierMarks] %*: no %* for the mark %*: not drawn"):format(a1.Name, a3, a2)))
+    end
+end
+
+local function scaleOf(a1) -- Line: 89; types: a1: userdata
+    if a1:IsA("Model") then
+        local success, err = pcall(function() -- Line: 91; upvalues: a1 (val)
+            return a1:GetScale()
+        end)
+
+        if success and type(err) == "number" and err > 0 then
+            return err
+        end
+    end
+
+    return 1
+end
+
+local function point(a1, a2) -- Line: 101; types: a1: userdata, a2: string
+    local v1 = a1:FindFirstChild("Mark_" .. a2, true)
+
+    if v1 and v1:IsA("Attachment") then
+        return v1
+    end
+
+    return nil
+end
+
+local function tint(a1, a2) -- Line: 106; types: a1: userdata, a2: string
+    local v1 = a1:FindFirstChild("Tint_" .. a2, true)
+
+    if v1 and v1:IsA("BasePart") then
+        return v1
+    end
+
+    return nil
+end
+
+function u5.Clear(a1) -- Line: 111; types: a1: userdata
+    local Attribute
+
+    if not a1 then
+        return
+    end
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            if string.sub(j.Name, 1, 5) ~= "Flaw_" then
+                Attribute = j:GetAttribute("SoundColor")
+
+                if typeof(Attribute) == "Color3" then
+                    j.Color = Attribute
+                    j:SetAttribute("SoundColor", nil)
+                end
+            else
+                j:Destroy()
+            end
+        end
+    end
+end
+
+function u5.Has(a1, a2, a3) -- Line: 130; upvalues: data (val); types: a1: userdata, a2: string
+    if a1 and type(a2) == "string" then
+        local v1
+        local v2 = data(a3).Marks[a2]
+
+        if type(v2) ~= "table" then
+            return false
+        end
+
+        if v2.Draw == "Tint" then
+            v1 = a1:FindFirstChild("Tint_" .. a2, true)
+            return (if not v1 then nil else if not v1:IsA("BasePart") then nil else v1) ~= nil
+        end
+
+        if v2.Draw ~= "Decal" and v2.Draw ~= "Part" then
+            return false
+        end
+
+        v1 = a1:FindFirstChild("Mark_" .. a2, true)
+
+        return (if not v1 then nil else if not v1:IsA("Attachment") then nil else v1) ~= nil
+    end
+
+    return false
+end
+
+local function thin(a1, a2, a3, a4, a5, a6)
+    -- Line: 146
+    -- types: a1: string, a2: vector, a3: userdata, a4: CFrame, a5: userdata, a6: userdata
+    local Part = Instance.new("Part")
+    Part.Name = a1
+    Part.Size = a2
+    Part.Color = a4
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.TopSurface = Enum.SurfaceType.Smooth
+    Part.BottomSurface = Enum.SurfaceType.Smooth
+    Part.Anchored = false
+    Part.Massless = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = a3
+    local WeldConstraint = Instance.new("WeldConstraint")
+    WeldConstraint.Part0 = a5
+    WeldConstraint.Part1 = Part
+    WeldConstraint.Parent = Part
+    Part.Parent = a6
+
+    return Part
+end
+
+local function printBars(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 179
+    -- upvalues: thin (val)
+    -- types: a1: string, a2: userdata, a3: userdata, a4: number, a5: number, a7: number
+    local v1, v2
+    local v3 = math.max(1, (math.floor((tonumber(a6.Bars)) or 5)))
+    local v4 = a4 / v3
+    local Colour = a6.Colour
+    local v5 = Color3.new(0, 0, 0)
+    local v6 = if type(Colour) ~= "table" or type(Colour[1]) ~= "number" then
+        v5
+    else
+        Color3.fromRGB(Colour[1], Colour[2] or 0, Colour[3] or 0)
+    local v7 = a7 * 0.002
+
+    for i = 1, v3 do
+        v1 = v4 * (if i % 3 ~= 1 then 0.32 else 0.6)
+        v2 = a3 * CFrame.new(-a4 / 2 + (i - 0.5) * v4, v7 / 2 + a7 * 0.002, 0)
+
+        thin("Flaw_" .. a1, Vector3.new(math.max(v1, 0.001), v7, (math.max(a5, 0.001))), v2, v6, a2, a2)
+    end
+end
+
+local function drawPart(a1, a2, a3, a4)
+    -- Line: 199
+    -- upvalues: u6 (val), printBars (val), thin (val)
+    -- types: a1: userdata, a2: string, a4: number
+    local v1, v2
+    local v3 = a1:FindFirstChild("Mark_" .. a2, true)
+    local v4 = if not v3 then nil else if not v3:IsA("Attachment") then nil else v3
+    local Parent = v4 and v4.Parent
+
+    if v4 and Parent and Parent:IsA("BasePart") then
+        local Under = a3.Under
+
+        if type(Under) == "table" then
+            if Under.Colour then
+                if Parent:GetAttribute("SoundColor") == nil then
+                    Parent:SetAttribute("SoundColor", Parent.Color)
+                end
+
+                local Colour = Under.Colour
+                local Color_2 = Parent.Color
+                Parent.Color = if type(Colour) ~= "table" or type(Colour[1]) ~= "number" then
+                    Color_2
+                else
+                    Color3.fromRGB(Colour[1], Colour[2] or 0, Colour[3] or 0)
+            end
+
+            local Print = Under.Print
+
+            if type(Print) == "table" then
+                local v5 = not (type(Print.At) ~= "table") and Print.At[1] or 0
+                local v6 = not (type(Print.At) ~= "table") and Print.At[2] or 0
+
+                printBars(a2, Parent, Parent.CFrame * CFrame.new(Parent.Size.X * v5, Parent.Size.Y / 2, Parent.Size.Z * v6), Parent.Size.X * (Print.Width or 0.3), Parent.Size.Z * (Print.Length or 0.5), Print, a4)
+            end
+        end
+
+        local Size = a3.Size or {0.1, 0.01, 0.1}
+        v2 = Vector3.new(math.max((Size[1] or 0.1) * a4, 0.001), math.max((Size[2] or 0.01) * a4, 0.001), (math.max((Size[3] or 0.1) * a4, 0.001)))
+        local Shift_2 = not (type(a3.Shift) ~= "table") and a3.Shift or {0, 0}
+        local v7 = v4.WorldCFrame
+            * CFrame.new((Shift_2[1] or 0) * a4, 0, (Shift_2[2] or 0) * a4)
+            * CFrame.Angles(0, math.rad((tonumber(a3.Turn)) or 0), 0)
+            * CFrame.new(0, v2.Y / 2 + a4 * 0.002, 0)
+        local Colour_2 = a3.Colour
+        local v8 = Color3.new(0, 0, 0)
+        local v9 = if type(Colour_2) ~= "table" or type(Colour_2[1]) ~= "number" then
+            v8
+        else
+            Color3.fromRGB(Colour_2[1], Colour_2[2] or 0, Colour_2[3] or 0)
+        v1 = thin("Flaw_" .. a2, v2, v7, v9, Parent, Parent)
+
+        if type(a3.Image) == "number" and 0 < a3.Image then
+            local Decal = Instance.new("Decal")
+            Decal.Face = Enum.NormalId.Top
+            Decal.Texture = "rbxassetid://" .. a3.Image
+            Decal.Parent = v1
+            v1.Transparency = 1
+        end
+
+        if type(a3.Print) == "table" then
+            printBars(a2, v1, v1.CFrame * CFrame.new(0, v2.Y / 2, 0), (a3.Print.Width or 0.1) * a4, (a3.Print.Length or 0.05) * a4, a3.Print, a4)
+        end
+
+        return
+    end
+
+    v1 = "Mark_" .. a2
+    v2 = a1.Name .. "|" .. a2
+
+    if not u6.Warned[v2] then
+        u6.Warned[v2] = true
+        warn((("[SupplierMarks] %*: no %* for the mark %*: not drawn"):format(a1.Name, v1, a2)))
+    end
+end
+
+local function drawTint(a1, a2, a3) -- Line: 257; upvalues: u6 (val); types: a1: userdata, a2: string
+    local v1
+    local v2 = a1:FindFirstChild("Tint_" .. a2, true)
+
+    if not (if not v2 then nil else if not v2:IsA("BasePart") then nil else v2) then
+        v2 = "Tint_" .. a2
+        local v3 = a1.Name .. "|" .. a2
+
+        if not u6.Warned[v3] then
+            u6.Warned[v3] = true
+            warn((("[SupplierMarks] %*: no %* for the mark %*: not drawn"):format(a1.Name, v2, a2)))
+        end
+
+        return
+    end
+
+    if v1:GetAttribute("SoundColor") == nil then
+        v1:SetAttribute("SoundColor", v1.Color)
+    end
+
+    local Colour = a3.Colour
+    local Color_2 = v1.Color
+    v1.Color = if type(Colour) ~= "table" or type(Colour[1]) ~= "number" then
+        Color_2
+    else
+        Color3.fromRGB(Colour[1], Colour[2] or 0, Colour[3] or 0)
+end
+
+function u5.Apply(a1, a2, a3)
+    -- Line: 269
+    -- upvalues: u5 (val), data (val), drawTint (val), drawPart (val)
+    -- types: a1: userdata, a2: table?
+    local v1, v2
+
+    if not a1 then
+        return
+    end
+
+    u5.Clear(a1)
+
+    if type(a2) ~= "table" then
+        return
+    end
+
+    local Marks = data(a3).Marks
+
+    if not a1:IsA("Model") then
+        v2 = 1
+    else
+        local success, err = pcall(function() -- Line: 91; upvalues: a1 (val)
+            return a1:GetScale()
+        end)
+        v2 = if not success then
+            1
+        else
+            if type(err) ~= "number" then 1 else if not (err > 0) then 1 else err
+    end
+
+    local v3 = {}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a2, v4, v5 do
+        v1 = false
+
+        if type(j) == "string" then
+            v1 = Marks[j]
+        end
+
+        if type(v1) == "table" and not v3[j] then
+            v3[j] = true
+
+            if v1.Draw == "Tint" then
+                drawTint(a1, j, v1)
+            elseif v1.Draw == "Decal" or v1.Draw == "Part" then
+                drawPart(a1, j, v1, v2)
+            end
+        end
+    end
+end
+
+return u5

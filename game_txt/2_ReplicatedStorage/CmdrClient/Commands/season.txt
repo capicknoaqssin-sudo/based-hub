@@ -1,0 +1,24 @@
+return {
+    Name = "season",
+    Description = "The seasonal pass: give | bytes | progress | tier <n>, day <n|+1>, premium <on|off>, finish <play|easy|medium|long|bonus|id>, roll, swap reset, unlock, reset, end [after|off], show.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "give | bytes | progress | tier | day | premium | finish | roll | swap | unlock | reset | end | show",
+        },
+        {
+            Type = "string",
+            Name = "value",
+            Description = "the number, on | off, the slot or mission id, +1, after | off, reset (swap); or the player for verbs with no value",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "player",
+            Description = "me (default), a name or a unique prefix",
+            Optional = true,
+        },
+    },
+}

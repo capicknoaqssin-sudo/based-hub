@@ -1,0 +1,128 @@
+local v1 = {}
+local fromRGB = Color3.fromRGB
+v1.Makers = {
+    Stanza = {
+        Name = "STANZA",
+        Spaced = true,
+        Color = fromRGB(46, 66, 98),
+        Ink = fromRGB(232, 237, 245),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium),
+    },
+    Plinth = {
+        Name = "PLINTH",
+        Color = fromRGB(30, 122, 90),
+        Ink = fromRGB(236, 248, 240),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
+    },
+    Quill = {
+        Name = "Quill",
+        Color = fromRGB(104, 72, 190),
+        Ink = fromRGB(244, 240, 255),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic),
+    },
+    Gale = {
+        Name = "GALE",
+        Spaced = true,
+        Color = fromRGB(34, 138, 200),
+        Ink = fromRGB(240, 248, 255),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic),
+    },
+    Tally = {
+        Name = "TALLY",
+        Color = fromRGB(196, 50, 44),
+        Ink = fromRGB(255, 242, 236),
+        Font = Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Bold),
+    },
+    Varro = {
+        Name = "VARRO",
+        Color = fromRGB(30, 32, 38),
+        Ink = fromRGB(206, 211, 219),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy, Enum.FontStyle.Italic),
+    },
+    Hearth = {
+        Name = "HEARTH",
+        Color = fromRGB(222, 112, 30),
+        Ink = fromRGB(255, 246, 232),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
+    },
+    Burrow = {
+        Name = "BURROW",
+        Color = fromRGB(198, 156, 38),
+        Ink = fromRGB(36, 28, 10),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.ExtraBold),
+    },
+    Emberline = {
+        Name = "Emberline",
+        Color = fromRGB(232, 150, 70),
+        Ink = fromRGB(46, 24, 8),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.SemiBold, Enum.FontStyle.Italic),
+    },
+    Lumen = {
+        Name = "LUMEN",
+        Spaced = true,
+        Color = fromRGB(0, 150, 160),
+        Ink = fromRGB(232, 252, 255),
+        Font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
+    },
+}
+v1.ByKind = {
+    Case = "Stanza",
+    Motherboard = "Plinth",
+    Cpu = "Quill",
+    Cooler = "Gale",
+    Fan = "Gale",
+    Ram = "Tally",
+    Gpu = "Varro",
+    Psu = "Hearth",
+    Storage = "Burrow",
+    Decor = "Emberline",
+    Fiber = "Lumen",
+}
+v1.Sizes = {
+    Box_Carton = {Tape = 0.25, Tab = 0.195, Rim = 0.041, FlapPrint = true},
+    Box_Small = {Tape = 0.31, Tab = 0.282, Rim = 0.048, FlapPrint = true},
+    Box_Medium = {Tape = 0.33, Tab = 0.295, Rim = 0.05, FlapPrint = true},
+    Box_Large = {Tape = 0.37, Tab = 0.447, Rim = 0.053, FlapPrint = false},
+}
+v1.Tape = {
+    Text = 0.5,
+    Every = 0.9,
+    Transparency = 0,
+    Shade = 0.92,
+    EndMargin = 0.012,
+}
+v1.FlapPrint = {
+    Height = 0.13,
+    Width = 0.8,
+    Front = 0.18,
+    Transparency = 0.05,
+    Darken = 0.4,
+}
+v1.Sticker = {
+    Band = 0.3,
+    Pad = 0.035,
+    Mark = 0.66,
+    Photo = 0.42,
+    PhotoHeight = 0.86,
+    PhotoInset = 0.06,
+    Name = 0.4,
+    Code = 0.3,
+    CodeWidth = 0.55,
+    CodeBars = 11,
+    LightInfluence = 0.7,
+    Paper = fromRGB(243, 241, 234),
+    Ink = fromRGB(32, 30, 28),
+    Muted = fromRGB(110, 104, 96),
+    PhotoTile = fromRGB(226, 230, 237),
+    NameFont = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.ExtraBold),
+}
+v1.Gui = {
+    StickerPixels = 260,
+    PrintPixels = 90,
+    MaxDistance = 70,
+    LightInfluence = 1,
+    CharWidth = 0.72,
+    Prefix = "BoxLook",
+}
+
+return v1

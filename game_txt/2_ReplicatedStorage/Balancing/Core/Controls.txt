@@ -1,0 +1,102 @@
+return {
+    Menu = {Pad = Enum.KeyCode.DPadRight},
+    Text = {
+        Devices = {
+            {Id = "Keyboard", Label = "KEYBOARD"},
+            {Id = "Gamepad", Label = "GAMEPAD"},
+            {Id = "Touch", Label = "TOUCH"},
+        },
+    },
+    Sections = {
+        Keyboard = {
+            {
+                Title = "GENERAL",
+                Column = 1,
+                Rows = {
+                    {Key = "W A S D", Action = "Walk"},
+                    {Key = "SPACE", Action = "Jump"},
+                    {Key = "MOUSE", Action = "Look around"},
+                    {Key = "Y", Action = "Free the cursor"},
+                    {Key = "M", Action = "Settings"},
+                    {Key = "N", Action = "What's new"},
+                    {Key = "TAB", Action = "Player list"},
+                },
+            },
+            {
+                Title = "HANDS",
+                Column = 2,
+                Rows = {
+                    {Bind = "Grab"},
+                    {Bind = "Use"},
+                    {Bind = "Focus"},
+                    {Bind = "Turn"},
+                    {Key = "SCROLL", Action = "Push out, pull in"},
+                },
+            },
+            {
+                Title = "SHORTCUTS",
+                Column = 2,
+                Rows = {
+                    {Bind = "OpenShop"},
+                    {Bind = "OpenTerminal"},
+                    {Bind = "OpenBrowser"},
+                    {Bind = "OpenSeason"},
+                },
+            },
+        },
+        Gamepad = {
+            {
+                Title = "GENERAL",
+                Column = 1,
+                Rows = {
+                    {Key = "L-STICK", Action = "Walk"},
+                    {Key = "A", Action = "Jump"},
+                    {Key = "R-STICK", Action = "Look around"},
+                    {Key = "D-PAD UP", Action = "Settings"},
+                    {Key = "D-PAD RIGHT", Action = "Controls"},
+                    {Key = "Y", Action = "What's new"},
+                },
+            },
+            {
+                Title = "HANDS",
+                Column = 2,
+                Rows = {
+                    {Bind = "Grab"},
+                    {Bind = "Use"},
+                    {Bind = "Focus"},
+                    {Bind = "Turn"},
+                    {Key = "R-STICK", Action = "Turn it, with the turn button held"},
+                },
+            },
+            {
+                Title = "SHORTCUTS",
+                Column = 2,
+                Rows = {
+                    {Bind = "OpenShop"},
+                    {Bind = "OpenTerminal"},
+                    {Bind = "OpenBrowser"},
+                    {Bind = "OpenSeason"},
+                },
+            },
+        },
+        Touch = {
+            {
+                Title = "GENERAL",
+                Column = 1,
+                Rows = {
+                    {Label = "Thumbstick", Action = "Walk"},
+                    {Label = "Drag", Action = "Look around"},
+                    {Label = "SETTINGS", Action = "Top of the screen"},
+                },
+            },
+            {
+                Title = "HANDS",
+                Column = 2,
+                Rows = {
+                    {Label = "Screen centre", Action = "Aim"},
+                    {Label = "Round buttons", Action = "Pick up, use, put down"},
+                },
+            },
+        },
+    },
+}

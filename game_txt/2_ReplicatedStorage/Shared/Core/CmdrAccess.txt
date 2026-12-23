@@ -1,0 +1,33 @@
+local RunService = game:GetService("RunService")
+local u5 = {GroupId = 442996774, MinRank = 200, DeniedMessage = "You don't have permission to run this command."}
+u5.ServerKey = if not RunService:IsServer() then nil else table.freeze({})
+
+function u5.Check(a1, a2) -- Line: 42; upvalues: RunService (val), u5 (val); types: a1: userdata?
+    if RunService:IsStudio() then
+        return nil
+    end
+
+    if a2 ~= nil and u5.ServerKey ~= nil then
+        local ServerKey = u5.ServerKey
+
+        if rawequal(a2, ServerKey) then
+            return nil
+        end
+    end
+
+    if not a1 then
+        return u5.DeniedMessage
+    end
+
+    local success, err = pcall(function() -- Line: 55; upvalues: a1 (val), u5 (upval)
+        return a1:GetRankInGroup(u5.GroupId)
+    end)
+
+    if success and not (err < u5.MinRank) then
+        return nil
+    end
+
+    return u5.DeniedMessage
+end
+
+return u5

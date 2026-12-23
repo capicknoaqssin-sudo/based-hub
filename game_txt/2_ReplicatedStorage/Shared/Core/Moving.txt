@@ -1,0 +1,105 @@
+local build
+
+function build(a1) -- Line: 44; upvalues: build (val)
+    local u1 = {Data = a1}
+    local u2 = {Stretch = true, Test = true}
+
+    function u1.Rank(a1_2) -- Line: 51; upvalues: a1 (val)
+        if type(a1_2) ~= "string" then
+            return nil
+        end
+
+        return table.find(a1.Order, a1_2)
+    end
+
+    function u1.Next(a1_2) -- Line: 58; upvalues: u1 (val), a1 (val)
+        local v1 = u1.Rank(a1_2)
+
+        if v1 then
+            return a1.Order[v1 + 1]
+        end
+
+        return nil
+    end
+
+    function u1.Price(a1_2) -- Line: 63; upvalues: a1 (val)
+        local v1 = if type(a1_2) ~= "string" then nil else a1.Prices[a1_2]
+
+        if type(v1) == "number" then
+            return v1
+        end
+
+        return nil
+    end
+
+    function u1.Text(a1_2) -- Line: 68; upvalues: a1 (val); types: a1_2: string
+        return a1.Text[a1_2] or a1_2
+    end
+
+    local function refuse(a1) -- Line: 72; upvalues: u1 (val); types: a1: string
+        return false, a1, u1.Text(a1)
+    end
+
+    function u1.CanBuy(a1, a2) -- Line: 76; upvalues: refuse (val), u1 (val), u2 (val)
+        if type(a2) ~= "table" then
+            a2 = {}
+        end
+
+        if a2.Loaded == true and type(a2.Cash) == "number" then
+            local v1 = u1.Rank(a1)
+            local v2 = u1.Price(a1)
+
+            if not v1 then
+                return refuse("UnknownTier")
+            end
+
+            if v1 > 1 and not v2 then
+                return refuse("UnknownTier")
+            end
+
+            local v3 = u1.Rank(a2.Tier) or 1
+
+            if v1 <= v3 then
+                return refuse("Owned")
+            end
+
+            if v1 ~= v3 + 1 then
+                return refuse("NotNext")
+            end
+
+            if a2.HasTemplate ~= true then
+                return refuse("NotBuilt")
+            end
+
+            if a2.ContractorJob ~= nil
+                and a2.ContractorJob ~= ""
+                and a2.ContractorJob ~= false then
+                return refuse("Electrician")
+            end
+
+            if u2[a2.RunPhase] then
+                return refuse("RunEnding")
+            end
+
+            if a2.Cash < 0 then
+                return refuse("InDebt")
+            end
+
+            if a2.Cash < v2 then
+                return refuse("CantAfford")
+            end
+
+            return true, nil, nil
+        end
+
+        return refuse("NotLoaded")
+    end
+
+    function u1.With(a1) -- Line: 113; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u1
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Moving))))

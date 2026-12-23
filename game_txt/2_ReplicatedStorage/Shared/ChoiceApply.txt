@@ -1,0 +1,678 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ArchitectChoice = require(ReplicatedStorage.Shared.Core.ArchitectChoice)
+local u10 = {}
+local Data = ArchitectChoice.Data
+u10.KeepAttributes = {"ChoiceSlot", "ChoiceBase"}
+local u15 = {Warned = {}}
+
+local function warnOnce(a1) -- Line: 59; upvalues: u15 (val); types: a1: string
+    if not u15.Warned[a1] then
+        u15.Warned[a1] = true
+        warn("[ChoiceApply] " .. a1)
+    end
+end
+
+local function prefix() -- Line: 66; upvalues: u15 (val), ReplicatedStorage (val)
+    if u15.Prefix then
+        return u15.Prefix
+    end
+
+    local v1 = "PlansChoice"
+    local success, err = pcall(function() -- Line: 71; upvalues: ReplicatedStorage (upval)
+        return require(ReplicatedStorage.Balancing.Core.Architect)
+    end)
+
+    if success and type(err) == "table" and type(err.Attributes) == "table" then
+        local ChoicePrefix = err.Attributes.ChoicePrefix
+
+        if type(ChoicePrefix) == "string" and ChoicePrefix ~= "" then
+            v1 = ChoicePrefix
+        end
+    end
+
+    u15.Prefix = v1
+
+    return v1
+end
+
+local function toColor(a1) -- Line: 86
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local v1 = a1[1]
+    local v2 = a1[2]
+    local v3 = a1[3]
+
+    if type(v1) == "number" and type(v2) == "number" and type(v3) == "number" then
+        return Color3.fromRGB(math.clamp(v1, 0, 255), math.clamp(v2, 0, 255), (math.clamp(v3, 0, 255)))
+    end
+
+    return nil
+end
+
+local function enumItem(a1, a2, a3) -- Line: 97; upvalues: u15 (val); types: a3: string
+    if type(a2) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(function() -- Line: 101; upvalues: a1 (val), a2 (val)
+        return a1[a2]
+    end)
+
+    if success and err then
+        return err
+    end
+
+    local v1 = ("no %* \"%*\""):format(a3, a2)
+
+    if not u15.Warned[v1] then
+        u15.Warned[v1] = true
+        warn("[ChoiceApply] " .. v1)
+    end
+
+    return nil
+end
+
+function u10.FontText(a1) -- Line: 112; types: a1: userdata
+    return (("%*|%*|%*"):format(a1.Family, a1.Weight.Name, a1.Style.Name))
+end
+
+local function parseFont(a1) -- Line: 116
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local u8, u9, u10 = string.match(a1, "^(.-)|(%w+)|(%w+)$")
+
+    if not u8 then
+        return nil
+    end
+
+    local success, err = pcall(function() -- Line: 124; upvalues: u8 (val), u9 (val), u10 (val)
+        return Font.new(u8, Enum.FontWeight[u9], Enum.FontStyle[u10])
+    end)
+
+    if success then
+        return err
+    end
+
+    return nil
+end
+
+local function sameColor(a1, a2) -- Line: 130; types: a1: userdata, a2: userdata
+    local v1 = false
+
+    if (math.abs(a1.R - a2.R)) < 0.0001 then
+        v1 = false
+
+        if (math.abs(a1.G - a2.G)) < 0.0001 then
+            v1 = (math.abs(a1.B - a2.B)) < 0.0001
+        end
+    end
+
+    return v1
+end
+
+local function sameFont(a1, a2) -- Line: 134; types: a1: userdata, a2: userdata
+    local v1 = false
+
+    if a1.Family == a2.Family then
+        v1 = false
+
+        if a1.Weight == a2.Weight then
+            v1 = a1.Style == a2.Style
+        end
+    end
+
+    return v1
+end
+
+local function colorOf(a1, a2) -- Line: 141; upvalues: toColor (val), u15 (val); types: a1: userdata
+    local v1 = a2 and toColor(a2.Color)
+
+    if a2 and a2.Color ~= nil and not v1 then
+        local v2 = ("a colour that does not parse on %*"):format(a1.Name)
+
+        if not u15.Warned[v2] then
+            u15.Warned[v2] = true
+            warn("[ChoiceApply] " .. v2)
+        end
+    end
+
+    if v1 then
+        return v1
+    end
+
+    local Attribute = a1:GetAttribute("ChoiceBaseColor")
+
+    if typeof(Attribute) == "Color3" then
+        return Attribute
+    end
+
+    return nil
+end
+
+local function applyPart(a1, a2) -- Line: 153; upvalues: colorOf (val), u15 (val); types: a1: userdata
+    local v1, v2
+    local v3 = false
+    local v4 = colorOf(a1, a2)
+
+    if v4 then
+        local Color = a1.Color
+        v2 = false
+
+        if (math.abs(Color.R - v4.R)) < 0.0001 then
+            v2 = false
+
+            if (math.abs(Color.G - v4.G)) < 0.0001 then
+                v2 = (math.abs(Color.B - v4.B)) < 0.0001
+            end
+        end
+
+        if not v2 then
+            a1.Color = v4
+            v3 = true
+        end
+    end
+
+    v2 = nil
+    local v5 = nil
+
+    if a2 and a2.Material ~= nil then
+        local Material = Enum.Material
+        local Material_2 = a2.Material
+
+        if type(Material_2) == "string" then
+            local success, err = pcall(function() -- Line: 101; upvalues: Material (val), Material_2 (val)
+                return Material[Material_2]
+            end)
+
+            if not success or not err then
+                v1 = ("no Material \"%*\""):format(Material_2)
+
+                if not u15.Warned[v1] then
+                    u15.Warned[v1] = true
+                    warn("[ChoiceApply] " .. v1)
+                end
+
+                v2 = nil
+            else
+                v2 = err
+            end
+        else
+            v2 = nil
+        end
+
+        v5 = ""
+    end
+
+    if not v2 then
+        local Material_3 = Enum.Material
+        local Attribute = a1:GetAttribute("ChoiceBaseMaterial")
+
+        if type(Attribute) == "string" then
+            local success_2, err_2 = pcall(function() -- Line: 101; upvalues: Material_3 (val), Attribute (val)
+                return Material_3[Attribute]
+            end)
+
+            if not success_2 or not err_2 then
+                v1 = ("no Material \"%*\""):format(Attribute)
+
+                if not u15.Warned[v1] then
+                    u15.Warned[v1] = true
+                    warn("[ChoiceApply] " .. v1)
+                end
+
+                v2 = nil
+            else
+                v2 = err_2
+            end
+        else
+            v2 = nil
+        end
+
+        v4 = a1:GetAttribute("ChoiceBaseVariant")
+        v5 = if type(v4) ~= "string" then nil else v4
+    end
+
+    if v2 and a1.Material ~= v2 then
+        a1.Material = v2
+        v3 = true
+    end
+
+    if v5 and a1.MaterialVariant ~= v5 then
+        a1.MaterialVariant = v5
+        v3 = true
+    end
+
+    return v3
+end
+
+local function applyLight(a1, a2) -- Line: 182; upvalues: colorOf (val); types: a1: userdata
+    local v1 = colorOf(a1, a2)
+
+    if v1 then
+        local Color = a1.Color
+        local v2 = false
+
+        if (math.abs(Color.R - v1.R)) < 0.0001 then
+            v2 = false
+
+            if (math.abs(Color.G - v1.G)) < 0.0001 then
+                v2 = (math.abs(Color.B - v1.B)) < 0.0001
+            end
+        end
+
+        if not v2 then
+            a1.Color = v1
+            return true
+        end
+    end
+
+    return false
+end
+
+local function applyFrame(a1, a2) -- Line: 191; upvalues: colorOf (val); types: a1: userdata
+    local v1 = colorOf(a1, a2)
+
+    if v1 then
+        local BackgroundColor3 = a1.BackgroundColor3
+        local v2 = false
+
+        if (math.abs(BackgroundColor3.R - v1.R)) < 0.0001 then
+            v2 = false
+
+            if (math.abs(BackgroundColor3.G - v1.G)) < 0.0001 then
+                v2 = (math.abs(BackgroundColor3.B - v1.B)) < 0.0001
+            end
+        end
+
+        if not v2 then
+            a1.BackgroundColor3 = v1
+            return true
+        end
+    end
+
+    return false
+end
+
+local function applyText(a1, a2, a3)
+    -- Line: 200
+    -- upvalues: colorOf (val), u15 (val), parseFont (val)
+    -- types: a1: userdata, a3: string?
+    local v1
+    local v2 = false
+    local v3 = colorOf(a1, a2)
+
+    if v3 then
+        local TextColor3 = a1.TextColor3
+        v1 = false
+
+        if (math.abs(TextColor3.R - v3.R)) < 0.0001 then
+            v1 = false
+
+            if (math.abs(TextColor3.G - v3.G)) < 0.0001 then
+                v1 = (math.abs(TextColor3.B - v3.B)) < 0.0001
+            end
+        end
+
+        if not v1 then
+            a1.TextColor3 = v3
+            v2 = true
+        end
+    end
+
+    v3 = nil
+
+    if a2 and a2.Font ~= nil then
+        local Font_2 = Enum.Font
+        local Font_3 = a2.Font
+
+        if type(Font_3) == "string" then
+            local success, err = pcall(function() -- Line: 101; upvalues: Font_2 (val), Font_3 (val)
+                return Font_2[Font_3]
+            end)
+
+            if not success or not err then
+                local v4 = ("no Font \"%*\""):format(Font_3)
+
+                if not u15.Warned[v4] then
+                    u15.Warned[v4] = true
+                    warn("[ChoiceApply] " .. v4)
+                end
+
+                v1 = nil
+            else
+                v1 = err
+            end
+        else
+            v1 = nil
+        end
+
+        if v1 then
+            local success_2, err_2 = pcall(Font.fromEnum, v1)
+
+            if success_2 and err_2 then
+                local v5
+                local FontWeight = Enum.FontWeight
+                local u79 = a2.Weight or "Bold"
+
+                if type(u79) == "string" then
+                    local success_3, err_3 = pcall(function() -- Line: 101; upvalues: FontWeight (val), u79 (val)
+                        return FontWeight[u79]
+                    end)
+
+                    if not success_3 or not err_3 then
+                        local v6 = ("no FontWeight \"%*\""):format(u79)
+
+                        if not u15.Warned[v6] then
+                            u15.Warned[v6] = true
+                            warn("[ChoiceApply] " .. v6)
+                        end
+
+                        v5 = nil
+                    else
+                        v5 = err_3
+                    end
+                else
+                    v5 = nil
+                end
+
+                v3 = Font.new(err_2.Family, v5 or Enum.FontWeight.Bold, Enum.FontStyle.Normal)
+            end
+        end
+    end
+
+    if not v3 then
+        v3 = parseFont(a1:GetAttribute("ChoiceBaseFont"))
+    end
+
+    if v3 then
+        local FontFace = a1.FontFace
+        v1 = false
+
+        if FontFace.Family == v3.Family then
+            v1 = false
+
+            if FontFace.Weight == v3.Weight then
+                v1 = FontFace.Style == v3.Style
+            end
+        end
+
+        if not v1 then
+            a1.FontFace = v3
+            v2 = true
+        end
+    end
+
+    if type(a3) ~= "string" or a3 == "" then
+        local Attribute = a1:GetAttribute("ChoiceBaseText")
+        v3 = if type(Attribute) ~= "string" then nil else Attribute
+    else
+        v3 = if not a2 then
+            string.upper(a3)
+        else
+            if a2.Upper ~= false then string.upper(a3) else a3
+    end
+
+    if v3 and a1.Text ~= v3 then
+        a1.Text = v3
+        v2 = true
+    end
+
+    return v2
+end
+
+local function applyGui(a1, a2) -- Line: 239; types: a1: userdata
+    local Brightness = a2 and a2.Brightness
+
+    if type(Brightness) ~= "number" then
+        local Attribute = a1:GetAttribute("ChoiceBaseBrightness")
+        Brightness = if type(Attribute) ~= "number" then nil else Attribute
+    end
+
+    if type(Brightness) == "number" and a1.Brightness ~= Brightness then
+        a1.Brightness = Brightness
+        return true
+    end
+
+    return false
+end
+
+local function surfaceOf(a1) -- Line: 252; types: a1: userdata
+    local Parent = a1
+
+    while Parent do
+        if Parent:IsA("SurfaceGui") then
+            return Parent
+        end
+
+        Parent = Parent.Parent
+    end
+
+    return nil
+end
+
+function u10.Key(a1, a2) -- Line: 265; upvalues: ArchitectChoice (val); types: a1: table?, a2: string?
+    local v1 = ArchitectChoice.Key(a1)
+
+    if type(a2) == "string" and a2 ~= "" then
+        v1 = v1 .. "|" .. a2
+    end
+
+    return v1
+end
+
+function u10.ChoicesOf(a1) -- Line: 273; upvalues: prefix (val), Data (val); types: a1: userdata?
+    local Attribute
+    local v1 = {}
+
+    if not a1 then
+        return v1
+    end
+
+    local v2 = prefix()
+
+    for i, j in Data.Order do
+        Attribute = a1:GetAttribute(v2 .. j)
+
+        if type(Attribute) == "string" and Attribute ~= "" then
+            v1[j] = Attribute
+        end
+    end
+
+    return v1
+end
+
+function u10.NameOf(a1) -- Line: 288; types: a1: userdata?
+    local Attribute = a1 and a1:GetAttribute("Company")
+
+    if type(Attribute) == "string" and Attribute ~= "" then
+        return Attribute
+    end
+
+    return nil
+end
+
+function u10.Apply(a1, a2, a3)
+    -- Line: 296
+    -- upvalues: Data (val), u15 (val), ArchitectChoice (val), applyPart (val), colorOf (val), applyText (val)
+    -- upvalues: u10 (val)
+    -- types: a1: userdata?, a2: table?, a3: string?
+    local Parent, err, success_3, v1, v2
+
+    if not a1 then
+        return 0
+    end
+
+    local v3 = 0
+    local v4 = {}
+    local Descendants = a1:GetDescendants()
+
+    table.insert(Descendants, a1)
+
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in Descendants, v5, v6 do
+        local Attribute = j:GetAttribute("ChoiceSlot")
+
+        if type(Attribute) == "string" then
+            if Data.Slots[Attribute] then
+                success_3, err = pcall(function()
+                    -- Line: 313
+                    -- upvalues: ArchitectChoice (upval), Attribute (val), a2 (val), j (val), applyPart (upval)
+                    -- upvalues: colorOf (upval), applyText (upval), a3 (val), u15 (upval)
+                    local v1, v2, v3
+                    local v4 = ArchitectChoice.Fields(Attribute, a2)
+
+                    if j:IsA("BasePart") then
+                        return (applyPart(j, v4))
+                    end
+
+                    if j:IsA("Light") then
+                        v1 = j
+                        v2 = colorOf(v1, v4)
+
+                        if v2 then
+                            local Color = v1.Color
+                            v3 = false
+
+                            if (math.abs(Color.R - v2.R)) < 0.0001 then
+                                v3 = false
+
+                                if (math.abs(Color.G - v2.G)) < 0.0001 then
+                                    v3 = (math.abs(Color.B - v2.B)) < 0.0001
+                                end
+                            end
+
+                            if not v3 then
+                                v1.Color = v2
+                                return true
+                            end
+                        end
+
+                        return false
+                    end
+
+                    if j:IsA("TextLabel") then
+                        return (applyText(j, v4, a3))
+                    end
+
+                    if j:IsA("SurfaceGui") then
+                        v1 = j
+                        local Brightness = v4 and v4.Brightness
+
+                        if type(Brightness) ~= "number" then
+                            local Attribute_2 = v1:GetAttribute("ChoiceBaseBrightness")
+                            Brightness = if type(Attribute_2) ~= "number" then nil else Attribute_2
+                        end
+
+                        if type(Brightness) == "number" and v1.Brightness ~= Brightness then
+                            v1.Brightness = Brightness
+                            return true
+                        end
+
+                        return false
+                    end
+
+                    if not j:IsA("GuiObject") then
+                        local v5 = ("ChoiceSlot on a %*: skipped"):format(j.ClassName)
+
+                        if not u15.Warned[v5] then
+                            u15.Warned[v5] = true
+                            warn("[ChoiceApply] " .. v5)
+                        end
+
+                        return false
+                    end
+
+                    v1 = j
+                    v2 = colorOf(v1, v4)
+
+                    if v2 then
+                        local BackgroundColor3 = v1.BackgroundColor3
+                        v3 = false
+
+                        if (math.abs(BackgroundColor3.R - v2.R)) < 0.0001 then
+                            v3 = false
+
+                            if (math.abs(BackgroundColor3.G - v2.G)) < 0.0001 then
+                                v3 = (math.abs(BackgroundColor3.B - v2.B)) < 0.0001
+                            end
+                        end
+
+                        if not v3 then
+                            v1.BackgroundColor3 = v2
+                            return true
+                        end
+                    end
+
+                    return false
+                end)
+
+                if not success_3 then
+                    v2 = ("%*: %*"):format(Attribute, (tostring(err)))
+
+                    if not u15.Warned[v2] then
+                        u15.Warned[v2] = true
+                        warn("[ChoiceApply] " .. v2)
+                    end
+                elseif err then
+                    v3 = v3 + 1
+                    Parent = j
+
+                    while Parent do
+                        if not Parent:IsA("SurfaceGui") then
+                            Parent = Parent.Parent
+                            continue
+                        else
+                            v2 = Parent
+                        end
+
+                        if v2 then
+                            v4[v2] = true
+                        end
+
+                        break
+                    end
+
+                    v2 = nil
+
+                    if v2 then
+                        v4[v2] = true
+                    end
+                end
+            else
+                v1 = ("unknown ChoiceSlot \"%*\" (not in ArchitectChoices.Slots)"):format(Attribute)
+
+                if not u15.Warned[v1] then
+                    u15.Warned[v1] = true
+                    warn("[ChoiceApply] " .. v1)
+                end
+            end
+        end
+    end
+
+    for k in v4 do
+        if k.Enabled then
+            pcall(function() -- Line: 341; upvalues: k (val)
+                k.Enabled = false
+                k.Enabled = true
+            end)
+        end
+    end
+
+    local u39 = u10.Key(a2, a3)
+
+    if a1:GetAttribute("Choices") ~= u39 then
+        pcall(function() -- Line: 349; upvalues: a1 (val), u39 (val)
+            a1:SetAttribute("Choices", u39)
+        end)
+    end
+
+    return v3
+end
+
+return u10

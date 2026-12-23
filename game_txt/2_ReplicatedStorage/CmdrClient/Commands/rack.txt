@@ -1,0 +1,32 @@
+return {
+    Name = "rack",
+    Description = "Racks: give <player> <bay> [build] [cabled] | fill <player> <n|all> [build] [cabled] | node <player> [build] | report [player]. Builds: Datacenter|Workstation|Empty|Halo|Liquid|LiquidHalo|LiquidEmpty|GenA|GenAEmpty|GenAHalo|GenB|GenBEmpty.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give | fill | node | report"},
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player (report: default you)",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "bay",
+            Description = "give: the bay (A1..F10); fill: how many racks (or all); node: the build",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "build",
+            Description = "give, fill: Datacenter (default) | Workstation | Empty | Halo | Liquid | LiquidHalo | LiquidEmpty | GenA | GenAEmpty | GenAHalo | GenB | GenBEmpty",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "cabled",
+            Description = "give, fill: 'cabled' plugs every lead (a liquid rack's hose too) and switches the nodes on",
+            Optional = true,
+        },
+    },
+}

@@ -1,0 +1,375 @@
+local DeepCopy
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MezzRaise = require(ReplicatedStorage.Shared.Core.MezzRaise)
+local u10 = {CurrentVersion = 9}
+u10.Steps = {
+    [0] = function(a1) -- Line: 79
+    end,
+    function(a1) -- Line: 88
+        if type(a1.Lot) ~= "table" or a1.Lot.V == nil then
+            a1.Lot = {}
+        end
+
+        if type(a1.Premises) ~= "table" then
+            a1.Premises = {}
+        end
+
+        if type(a1.Premises.Upgrades) ~= "table" then
+            a1.Premises.Upgrades = {}
+        end
+    end,
+    function(a1) -- Line: 108
+        if type(a1.Training) ~= "table" then
+            a1.Training = {}
+        end
+
+        a1.Training.Split = 0.5
+        a1.Training.Grade = "B"
+    end,
+    function(a1) -- Line: 125
+        if type(a1.Lot) == "table" and a1.Lot.V == 1 then
+            a1.Lot.V = 2
+        end
+    end,
+    function(a1) -- Line: 137
+        local Rescue_2 = if type(a1.Rescue) ~= "table" then {} else a1.Rescue
+
+        local function Count(a1) -- Line: 139
+            local v1 = tonumber(a1)
+
+            if v1 ~= nil and v1 == v1 and not (v1 < 0) and v1 ~= (1 / 0) then
+                return v1
+            end
+
+            return 0
+        end
+
+        local v1 = {}
+        local v2 = tonumber(Rescue_2.Owed)
+        v1.Owed = math.floor((if v2 == nil then 0 else if v2 ~= v2 then 0 else if v2 < 0 then 0 else if v2 ~= (1 / 0) then v2 else 0) * 100 + 0.5)
+            / 100
+        local v3 = tonumber(Rescue_2.Given)
+        v1.Given = math.floor(if v3 == nil then 0 else if v3 ~= v3 then 0 else if v3 < 0 then 0 else if v3 ~= (1 / 0) then v3 else 0)
+        v3 = tonumber(Rescue_2.Last)
+        v1.Last = math.floor(if v3 == nil then 0 else if v3 ~= v3 then 0 else if v3 < 0 then 0 else if v3 ~= (1 / 0) then v3 else 0)
+        a1.Rescue = v1
+    end,
+    function(a1) -- Line: 163
+        if type(a1.Lot) == "table" then
+            if a1.Lot.V == 1 or a1.Lot.V == 2 then
+                a1.Lot.V = 3
+            end
+        end
+    end,
+    function(a1) -- Line: 179
+        local v1
+
+        local function Table(a1, a2) -- Line: 180; types: a2: string
+            if type(a1[a2]) ~= "table" then
+                a1[a2] = {}
+            end
+
+            return a1[a2]
+        end
+
+        local function Number(a1, a2) -- Line: 186; types: a2: string
+            local v1 = a1[a2]
+
+            if type(v1) ~= "number" or v1 ~= v1 or v1 < 0 or v1 == (1 / 0) then
+                a1[a2] = 0
+            end
+        end
+
+        local function Summary(a1) -- Line: 192
+            local v1
+
+            if type(a1.Summary) ~= "table" then
+                a1.Summary = {}
+            end
+
+            local Summary = a1.Summary
+            local v2 = {"Compute", "Watts", "BillPerMin", "At"}
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in v2, v3, v4 do
+                v1 = Summary[j]
+
+                if type(v1) ~= "number" or v1 ~= v1 or v1 < 0 or v1 == (1 / 0) then
+                    Summary[j] = 0
+                end
+            end
+        end
+
+        if a1.At ~= "Street" and a1.At ~= "Desert" then
+            a1.At = "Street"
+        end
+
+        if type(a1.Sites) ~= "table" then
+            a1.Sites = {}
+        end
+
+        local Sites_2 = a1.Sites
+
+        if type(Sites_2.Street) ~= "table" then
+            Sites_2.Street = {}
+        end
+
+        Summary(Sites_2.Street)
+
+        if type(Sites_2.Desert) ~= "table" then
+            Sites_2.Desert = {}
+        end
+
+        local Desert_2 = Sites_2.Desert
+        local Owned = Desert_2.Owned
+
+        if type(Owned) ~= "number" or Owned ~= Owned or Owned < 0 or Owned == (1 / 0) then
+            Desert_2.Owned = 0
+        end
+
+        if Desert_2.Owned == 0 and a1.At == "Desert" then
+            a1.At = "Street"
+        end
+
+        if type(Desert_2.Lot) ~= "table" then
+            Desert_2.Lot = {}
+        end
+
+        local Lot_2 = Desert_2.Lot
+
+        if type(Desert_2.Premises) ~= "table" then
+            Desert_2.Premises = {}
+        end
+
+        local Premises_2 = Desert_2.Premises
+
+        if type(Premises_2.Tier) ~= "string" or Premises_2.Tier == "" then
+            Premises_2.Tier = "DesertHall"
+        end
+
+        if type(Premises_2.Upgrades) ~= "table" then
+            Premises_2.Upgrades = {}
+        end
+
+        local Upgrades_2 = Premises_2.Upgrades
+
+        if type(Desert_2.Build) ~= "table" then
+            Desert_2.Build = {}
+        end
+
+        local Build_2 = Desert_2.Build
+        local v2 = {"Phase", "Work", "At"}
+        local v3 = nil
+        local v4 = nil
+        local v5 = a1
+
+        for i, j in v2, v3, v4 do
+            v1 = Build_2[j]
+
+            if type(v1) ~= "number" or v1 ~= v1 or v1 < 0 or v1 == (1 / 0) then
+                Build_2[j] = 0
+            end
+        end
+
+        if type(Build_2.Crew) ~= "number"
+            or Build_2.Crew ~= Build_2.Crew
+            or Build_2.Crew < 1 then
+            Build_2.Crew = 4
+        end
+
+        Summary(Desert_2)
+
+        if type(v5.Vehicles) ~= "table" then
+            v5.Vehicles = {}
+        end
+
+        local Vehicles_2 = v5.Vehicles
+
+        if type(Vehicles_2.Owned) ~= "table" then
+            Vehicles_2.Owned = {}
+        end
+
+        local Owned_3 = Vehicles_2.Owned
+
+        if type(v5.Staff) ~= "table" then
+            v5.Staff = {}
+        end
+
+        local Staff_2 = v5.Staff
+        local Hired = Staff_2.Hired
+
+        if type(Hired) ~= "number" or Hired ~= Hired or Hired < 0 or Hired == (1 / 0) then
+            Staff_2.Hired = 0
+        end
+
+        if type(Staff_2.Orders) ~= "table" then
+            Staff_2.Orders = {}
+        end
+
+        local Orders_2 = Staff_2.Orders
+    end,
+    function(a1) -- Line: 239
+        local v1
+
+        local function Table(a1, a2) -- Line: 240; types: a2: string
+            if type(a1[a2]) ~= "table" then
+                a1[a2] = {}
+            end
+
+            return a1[a2]
+        end
+
+        if type(a1.Sites) ~= "table" then
+            a1.Sites = {}
+        end
+
+        local Sites_2 = a1.Sites
+
+        if type(Sites_2.Desert) ~= "table" then
+            Sites_2.Desert = {}
+        end
+
+        local Desert_2 = Sites_2.Desert
+
+        if type(Desert_2.Plans) ~= "table" then
+            Desert_2.Plans = {}
+        end
+
+        local Plans_2 = Desert_2.Plans
+        local v2 = {"Hired", "Work", "At", "CoffeeUntil", "Coffees", "Done"}
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in v2, v3, v4 do
+            v1 = Plans_2[j]
+
+            if type(v1) ~= "number" or v1 ~= v1 or v1 < 0 or v1 == (1 / 0) then
+                Plans_2[j] = 0
+            end
+        end
+
+        local Owned = Desert_2.Owned
+        local v5 = if Owned ~= true then
+            if type(Owned) ~= "number" then
+                nil
+            else
+                if Owned ~= Owned then
+                    nil
+                else
+                    if not (Owned > 0) then nil else if not (Owned < (1 / 0)) then nil else Owned
+        else
+            1
+
+        if v5 and Plans_2.Done <= 0 then
+            Plans_2.Hired = v5
+            Plans_2.At = v5
+            Plans_2.Done = v5
+        end
+    end,
+    function(a1) -- Line: 279; upvalues: MezzRaise (val)
+        MezzRaise.Data(a1)
+    end,
+}
+
+function DeepCopy(a1) -- Line: 284; upvalues: DeepCopy (val)
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[i] = (DeepCopy(j))
+    end
+
+    return v1
+end
+
+local function Restore(a1, a2) -- Line: 297
+    for i in a1 do
+        a1[i] = nil
+    end
+
+    for j, k in a2 do
+        a1[j] = k
+    end
+end
+
+function u10.ReadVersion(a1) -- Line: 307
+    local Version = if type(a1) ~= "table" then nil else a1.Version
+
+    if type(Version) == "number"
+        and Version == Version
+        and not (Version < 0)
+        and Version % 1 == 0 then
+        return Version
+    end
+
+    return 0
+end
+
+function u10.Migrate(a1, a2) -- Line: 318; upvalues: u10 (val), DeepCopy (val); types: a2: number?
+    local err, success, v1, v2, v3
+    local CurrentVersion = u10.CurrentVersion
+    local v4 = if a2 == nil then u10.ReadVersion(a1) else a2
+    local v5 = {}
+    local v6 = {Newer = false, From = v4, To = v4}
+
+    if CurrentVersion < v4 then
+        v6.Newer = true
+        return a1, v5, v6
+    end
+
+    local v7 = v4
+    local v8 = a1
+
+    while v7 < CurrentVersion do
+        v4 = u10.Steps[v7]
+        v1 = DeepCopy(v8)
+
+        if type(v4) ~= "function" then
+            v2 = false
+            v3 = ("there is no step for version %*"):format(v7)
+        else
+            success, err = pcall(v4, v8)
+            v2 = success
+            v3 = err
+        end
+
+        if not v2 then
+            for i in v8 do
+                v8[i] = nil
+            end
+
+            for j, k in v1 do
+                v8[j] = k
+            end
+
+            v6.FailedStep = v7
+            v6.Error = tostring(v3)
+            break
+        end
+
+        table.insert(v5, v7)
+
+        v7 = v7 + 1
+    end
+
+    v8.Version = v7
+    v6.To = v7
+
+    return v8, v5, v6
+end
+
+function u10.Upgrade(a1, a2) -- Line: 360; upvalues: u10 (val); types: a2: function?
+    local v1 = u10.ReadVersion(a1)
+
+    if a2 then
+        a2()
+    end
+
+    return u10.Migrate(a1, v1)
+end
+
+return u10

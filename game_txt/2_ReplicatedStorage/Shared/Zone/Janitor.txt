@@ -1,0 +1,279 @@
+local v1
+local Heartbeat = game:GetService("RunService").Heartbeat
+local u9 = newproxy(true)
+local v2 = getmetatable(u9)
+
+function v2.__tostring() -- Line: 11
+    return "IndicesReference"
+end
+
+local u16 = newproxy(true)
+local v3 = getmetatable(u16)
+
+function v3.__tostring() -- Line: 16
+    return "LinkToInstanceIndex"
+end
+
+local u21 = {ClassName = "Janitor", __index = {CurrentlyCleaning = true, [u9] = nil}}
+local u25 = {["function"] = true, RBXScriptConnection = "Disconnect"}
+
+function u21.new() -- Line: 40; upvalues: u9 (val), u21 (val)
+    return (setmetatable(
+        {CurrentlyCleaning = false, [u9] = nil},
+        u21
+    ))
+end
+
+function u21.Is(a1) -- Line: 52; upvalues: u21 (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = (getmetatable(a1)) == u21
+    end
+
+    return v1
+end
+
+u21.is = u21.Is
+
+function u21.__index:Add(a2, a3, a4) -- Line: 65; upvalues: u9 (val), u25 (val)
+    if a4 == nil then
+        a4 = newproxy(false)
+    end
+
+    if a4 then
+        self:Remove(a4)
+
+        local v1 = self[u9]
+
+        if not v1 then
+            self[u9] = {}
+        end
+
+        v1[a4] = a2
+    end
+
+    local v2 = a3 or u25[typeof(a2)] or "Destroy"
+
+    if type(a2) ~= "function" and not a2[v2] then
+        warn(string.format("Object %s doesn't have method %s, are you sure you want to add it? Traceback: %s", tostring(a2), tostring(v2), debug.traceback(nil, 2)))
+    end
+
+    self[a2] = v2
+
+    return a2, a4
+end
+
+u21.__index.Give = u21.__index.Add
+
+function u21.__index.AddObject(a1, a2) -- Line: 131
+    local v1 = newproxy(false)
+    return (a1:Add(a2, false, v1)), v1
+end
+
+u21.__index.GiveObject = u21.__index.AddObject
+
+function u21.__index:Remove(a2) -- Line: 155; upvalues: u9 (val)
+    local v1 = self[u9]
+
+    if v1 then
+        local v2 = v1[a2]
+
+        if v2 then
+            local v3 = self[v2]
+
+            if v3 then
+                if v3 ~= true then
+                    local v4 = v2[v3]
+
+                    if v4 then
+                        v4(v2)
+                    end
+                else
+                    v2()
+                end
+
+                self[v2] = nil
+            end
+
+            v1[a2] = nil
+        end
+    end
+
+    return self
+end
+
+function u21.__index.Get(a1, a2) -- Line: 189; upvalues: u9 (val)
+    local v1 = a1[u9]
+
+    if v1 then
+        return v1[a2]
+    end
+end
+
+function u21.__index:Cleanup() -- Line: 200; upvalues: u9 (val)
+    if not self.CurrentlyCleaning then
+        local v1
+        self.CurrentlyCleaning = nil
+        local _next = next
+        local v2 = nil
+        local v3 = self
+
+        for k, v in _next, self, v2 do
+            if k ~= u9 then
+                v1 = type(k)
+
+                if v1 ~= "string" then
+                    if v1 ~= "number" then
+                        if v ~= true then
+                            v1 = k[v]
+
+                            if v1 then
+                                v1(k)
+                            end
+                        else
+                            k()
+                        end
+                    end
+                end
+
+                v3[k] = nil
+            end
+        end
+
+        local v4 = v3[u9]
+
+        if v4 then
+            for k2 in next, v4 do
+                v4[k2] = nil
+            end
+
+            v3[u9] = {}
+        end
+
+        v3.CurrentlyCleaning = false
+    end
+end
+
+u21.__index.Clean = u21.__index.Cleanup
+
+function u21.__index.Destroy(a1) -- Line: 246
+    a1:Cleanup()
+end
+
+u21.__call = u21.__index.Cleanup
+local u54 = {Connected = true}
+u54.__index = u54
+
+function u54:Disconnect() -- Line: 260
+    if self.Connected then
+        self.Connected = false
+        self.Connection:Disconnect()
+    end
+end
+
+function u54.__tostring(a1) -- Line: 267
+    return "Disconnect<" .. (tostring(a1.Connected)) .. ">"
+end
+
+function u21.__index:LinkToInstance(a2, a3) -- Line: 277; upvalues: u16 (val), u54 (val), Heartbeat (val)
+    local u3 = nil
+    local u12 = a2.Parent == nil
+    local u16_2 = setmetatable(
+        {},
+        u54
+    )
+    u3 = a2.AncestryChanged:Connect(function(a1, a2)
+        -- Line: 283
+        -- upvalues: u16_2 (val), u12 (ref), Heartbeat (upval), u3 (ref), self (val)
+        if u16_2.Connected then
+            u12 = a2 == nil
+
+            if u12 then
+                coroutine.wrap(function()
+                    -- Line: 289
+                    -- upvalues: Heartbeat (upval), u16_2 (upval), u3 (upval), self (upval), u12 (upval)
+                    Heartbeat:Wait()
+
+                    if not u16_2.Connected then
+                        return
+                    end
+
+                    if not u3.Connected then
+                        self:Cleanup()
+                        return
+                    end
+
+                    while u12 do
+                        if not u3.Connected or not u16_2.Connected then
+                            break
+                        end
+
+                        Heartbeat:Wait()
+                    end
+
+                    if u16_2.Connected and u12 then
+                        self:Cleanup()
+                    end
+                end)()
+            end
+        end
+    end)
+    u16_2.Connection = u3
+
+    if u12 then
+        local Parent = a2.Parent
+
+        if u16_2.Connected then
+            u12 = Parent == nil
+
+            if u12 then
+                coroutine.wrap(function()
+                    -- Line: 289
+                    -- upvalues: Heartbeat (upval), u16_2 (val), u3 (ref), self (val), u12 (ref)
+                    Heartbeat:Wait()
+
+                    if not u16_2.Connected then
+                        return
+                    end
+
+                    if not u3.Connected then
+                        self:Cleanup()
+                        return
+                    end
+
+                    while u12 do
+                        if not u3.Connected or not u16_2.Connected then
+                            break
+                        end
+
+                        Heartbeat:Wait()
+                    end
+
+                    if u16_2.Connected and u12 then
+                        self:Cleanup()
+                    end
+                end)()
+            end
+        end
+    end
+
+    return (self:Add(u16_2, "Disconnect", a3 and newproxy(false) or u16))
+end
+
+function u21.__index.LinkToInstances(a1, ...) -- Line: 325; upvalues: u21 (val)
+    local v1 = u21.new()
+
+    for i, v in ipairs({...}) do
+        v1:Add(a1:LinkToInstance(v, true), "Disconnect")
+    end
+
+    return v1
+end
+
+for k, v in next, u21.__index do
+    v1 = (string.sub(string.lower(k), 1, 1)) .. string.sub(k, 2)
+    u21.__index[v1] = v
+end
+
+return u21

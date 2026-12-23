@@ -1,0 +1,473 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Team = require(ReplicatedStorage.Balancing.Core.Team)
+local SaveSlots = require(ReplicatedStorage.Shared.Core.SaveSlots)
+local Wipe = require(ReplicatedStorage.Shared.Core.Wipe)
+local u20 = {}
+local u21 = {}
+
+for i, j in Team.OwnAttributes do
+    u21[j] = true
+end
+
+local function positive(a1) -- Line: 52
+    if type(a1) == "number" and a1 == a1 and not (a1 <= 0) and a1 ~= (1 / 0) then
+        return a1
+    end
+
+    return 0
+end
+
+function u20.Compose(a1, a2) -- Line: 61; upvalues: Wipe (val); types: a1: table, a2: table
+    local v1 = Wipe.Plan(a2)
+
+    for i, j in a1 do
+        if Wipe.Keep[i] ~= nil then
+            v1[i] = j
+        end
+    end
+
+    return v1
+end
+
+function u20.Sync(a1, a2) -- Line: 71; upvalues: Wipe (val); types: a1: table, a2: table
+    for i in Wipe.Keep do
+        if a1[i] ~= nil then
+            a2[i] = a1[i]
+        end
+    end
+end
+
+function u20.Pending(a1, a2) -- Line: 79; upvalues: Team (val); types: a1: table, a2: number
+    local Team_2 = a1.Team
+    local Pending = false
+
+    if type(Team_2) == "table" then
+        Pending = Team_2.Pending
+    end
+
+    if type(Pending) ~= "table" then
+        return nil
+    end
+
+    Team_2.Pending = nil
+    local Host = Pending.Host
+    local At = Pending.At
+
+    if type(Host) == "number" and type(At) == "number" then
+        if Team.Enabled
+            and not (Team.PendingSeconds < a2 - At)
+            and not (Team.PendingSeconds < At - a2) then
+            return Host
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u20.Asleep(a1, a2, a3) -- Line: 96; upvalues: SaveSlots (val); types: a1: table, a2: number, a3: number
+    local Team = a1.Team
+    local Online = false
+
+    if type(Team) == "table" then
+        Online = Team.Online
+    end
+
+    if (if type(Online) ~= "number" then
+        0
+    else
+        if Online ~= Online then
+            0
+        else
+            if Online <= 0 then 0 else if Online ~= (1 / 0) then Online else 0)
+        <= 0 then
+        return nil
+    end
+
+    Team.Online = 0
+    local Training = a1.Training
+    local At = false
+
+    if type(Training) == "table" then
+        At = Training.At
+    end
+
+    local v1 = if type(At) ~= "number" then
+        0
+    else
+        if At ~= At then 0 else if At <= 0 then 0 else if At ~= (1 / 0) then At else 0
+
+    if not (v1 <= 0) and not (a2 <= v1) then
+        local v2
+        local SaveSlots_2 = a1.SaveSlots
+        local Active = if type(SaveSlots_2) ~= "table" then 1 else SaveSlots_2.Active
+        local v3, v4 = SaveSlots.Split(v1, v2, a2, a3)
+
+        return {
+            Op = "Team",
+            Slot = Active,
+            From = Active,
+            Online = v3,
+            Offline = v4,
+            At = a2,
+        }
+    end
+
+    return nil
+end
+
+function u20.NewShared(a1, a2, a3) -- Line: 116; types: a1: number, a2: string, a3: number
+    return {Founder = a1, Made = a3, Members = {[(tostring(a1))] = {Name = a2, At = a3}}}
+end
+
+function u20.Members(a1) -- Line: 120
+    local At, v1, v2
+    local v3 = {}
+    local Members = false
+
+    if type(a1) == "table" then
+        Members = a1.Members
+    end
+
+    local v4 = if type(Members) ~= "table" then {} else Members
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v4, v5, v6 do
+        v2 = tonumber(i)
+
+        if v2 and type(j) == "table" then
+            v1 = {UserId = v2}
+            v1.Name = tostring(j.Name or "")
+            At = j.At
+            v1.At = if type(At) ~= "number" then
+                0
+            else
+                if At ~= At then 0 else if At <= 0 then 0 else if At ~= (1 / 0) then At else 0
+
+            table.insert(v3, v1)
+        end
+    end
+
+    table.sort(
+        v3,
+        function(a1, a2) -- Line: 129
+            if a1.At ~= a2.At then
+                return a1.At < a2.At
+            end
+
+            return a1.UserId < a2.UserId
+        end
+    )
+
+    return v3
+end
+
+function u20.IsMember(a1, a2) -- Line: 138; types: a2: number
+    local Members = false
+
+    if type(a1) == "table" then
+        Members = a1.Members
+    end
+
+    local v1 = false
+
+    if type(Members) == "table" then
+        v1 = type(Members[(tostring(a2))]) == "table"
+    end
+
+    return v1
+end
+
+function u20.OwnerOf(a1) -- Line: 143; upvalues: u20 (val)
+    if type(a1) == "table"
+        and type(a1.Founder) == "number"
+        and u20.IsMember(a1, a1.Founder) then
+        return a1.Founder
+    end
+
+    local v1 = u20.Members(a1)[1]
+
+    return v1 and v1.UserId
+end
+
+function u20.AddMember(a1, a2, a3, a4)
+    -- Line: 151
+    -- upvalues: u20 (val), Team (val)
+    -- types: a2: number, a3: string, a4: number
+    if u20.IsMember(a1, a2) then
+        return true
+    end
+
+    if Team.Max <= #u20.Members(a1) then
+        return false
+    end
+
+    a1.Members[(tostring(a2))] = {Name = a3, At = a4}
+
+    return true
+end
+
+function u20.PackNames(a1) -- Line: 163; upvalues: u20 (val)
+    local v1 = {}
+
+    for i, j in u20.Members(a1) do
+        table.insert(v1, (("%* %*"):format(j.UserId, (string.gsub(j.Name, "%c", " ")))))
+    end
+
+    if #v1 > 0 then
+        return (table.concat(v1, "\n"))
+    end
+
+    return nil
+end
+
+function u20.ReadNames(a1) -- Line: 172
+    local v1, v2, v3
+    local v4 = {}
+    local gmatch = string.gmatch
+
+    for i in gmatch(if type(a1) ~= "string" then "" else a1, "[^\n]+") do
+        v1, v2 = string.match(i, "^(%-?%d+) (.*)$")
+        v3 = tonumber(v1)
+
+        if v3 then
+            table.insert(
+                v4,
+                {UserId = v3, Name = v2}
+            )
+        end
+    end
+
+    return v4
+end
+
+function u20.Launch(a1) -- Line: 186; upvalues: Team (val); types: a1: number
+    return (("%*%*"):format(Team.LaunchPrefix, a1))
+end
+
+function u20.HostOfLaunch(a1) -- Line: 190; upvalues: Team (val)
+    if type(a1) == "string" then
+        local v1 = string.sub(a1, 1, #Team.LaunchPrefix)
+
+        if v1 == Team.LaunchPrefix then
+            v1 = string.match(string.sub(a1, #Team.LaunchPrefix + 1), "^%-?%d+$")
+
+            if v1 then
+                return (tonumber(v1))
+            end
+
+            return nil
+        end
+    end
+
+    return nil
+end
+
+function u20.DropMember(a1, a2) -- Line: 198; types: a2: number
+    if type(a1) == "table" and type(a1.Members) == "table" then
+        a1.Members[(tostring(a2))] = nil
+    end
+end
+
+function u20.ComposeHost(a1, a2, a3)
+    -- Line: 204
+    -- upvalues: Wipe (val), SaveSlots (val)
+    -- types: a1: table, a2: table, a3: table
+    local v1 = {}
+
+    for i, j in a1 do
+        if Wipe.Keep[i] ~= nil then
+            v1[i] = j
+        end
+    end
+
+    local v2, v3 = a2, a3
+
+    for k, n in SaveSlots.Keys(a3) do
+        if v2[n] == nil then
+            v2[n] = (Wipe.Copy(v3[n]))
+        end
+
+        v1[n] = v2[n]
+    end
+
+    return v1
+end
+
+function u20.SyncCompany(a1, a2, a3) -- Line: 220; upvalues: SaveSlots (val); types: a1: table, a2: table, a3: table
+    for i, j in SaveSlots.Keys(a3) do
+        if a1[j] ~= nil then
+            a2[j] = a1[j]
+        end
+    end
+end
+
+function u20.AskShare(a1) -- Line: 231; upvalues: Team (val)
+    if Team.Enabled and Team.Shared.Enabled then
+        if not a1.Loaded then
+            return false, "NotLoaded"
+        end
+
+        if not a1.CallerPartner and a1.Partner then
+            if a1.Member then
+                return false, "Already"
+            end
+
+            if Team.Max <= (a1.Members or 0) then
+                return false, "FullShared"
+            end
+
+            if not a1.FreeSlot then
+                return false, "NoSlot"
+            end
+
+            if a1.BlockedBy then
+                return false, "NotNow"
+            end
+
+            if type(a1.DeclinedAgo) == "number" and a1.DeclinedAgo < Team.DeclineGap then
+                return false, "NotNow"
+            end
+
+            if type(a1.SentAgo) == "number" and a1.SentAgo < Team.InviteGap then
+                return false, "Asked"
+            end
+
+            return true, nil
+        end
+
+        return false, "NotPartner"
+    end
+
+    return false, "Disabled"
+end
+
+function u20.Held(a1, a2, a3, a4) -- Line: 254; upvalues: Team (val); types: a2: string, a3: number?, a4: number
+    if type(a1) == "table" and a1.JobId ~= a2 then
+        local v1 = true
+
+        if a3 ~= nil then
+            v1 = a4 - a3 < Team.Shared.DeadAfter
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function u20.Own(a1) -- Line: 263; upvalues: u21 (val), Team (val); types: a1: string
+    if u21[a1] then
+        return true
+    end
+
+    for i, j in Team.OwnPrefixes do
+        if string.sub(a1, 1, #j) == j then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u20.AskInvite(a1) -- Line: 280; upvalues: Team (val)
+    if not Team.Enabled then
+        return false, "Disabled"
+    end
+
+    if a1.Self then
+        return false, "Self"
+    end
+
+    if not a1.Here then
+        return false, "NotHere"
+    end
+
+    if not a1.Loaded then
+        return false, "NotLoaded"
+    end
+
+    if a1.CallerPartner then
+        return false, "Partner"
+    end
+
+    if a1.TargetPartner then
+        return false, "Taken"
+    end
+
+    if a1.TargetHosts then
+        return false, "HasPartners"
+    end
+
+    if a1.Blocked then
+        return false, "Blocked"
+    end
+
+    if Team.Max <= (a1.Count or 1) then
+        return false, "Full"
+    end
+
+    if a1.BlockedBy then
+        return false, "NotNow"
+    end
+
+    if type(a1.DeclinedAgo) == "number" and a1.DeclinedAgo < Team.DeclineGap then
+        return false, "NotNow"
+    end
+
+    if type(a1.SentAgo) == "number" and a1.SentAgo < Team.InviteGap then
+        return false, "Asked"
+    end
+
+    return true, nil
+end
+
+function u20.AskAccept(a1) -- Line: 309; upvalues: Team (val)
+    if not Team.Enabled then
+        return false, "Disabled"
+    end
+
+    if type(a1.InviteAgo) == "number" and not (Team.InviteSeconds < a1.InviteAgo) then
+        if not a1.HostHere then
+            return false, "NotHere"
+        end
+
+        if not a1.HostLoaded then
+            return false, "NotLoaded"
+        end
+
+        if a1.SelfPartner then
+            return false, "Partner"
+        end
+
+        if a1.HostPartner or a1.SelfHosts then
+            return false, "Taken"
+        end
+
+        if a1.Busy then
+            return false, "Busy"
+        end
+
+        if Team.Max <= (a1.Count or 1) then
+            return false, "Full"
+        end
+
+        return true, nil
+    end
+
+    return false, "NoInvite"
+end
+
+function u20.Fill(a1, a2) -- Line: 332; types: a1: string, a2: table
+    return (string.gsub(
+        a1,
+        "{(%u+)}",
+        function(a1) -- Line: 333; upvalues: a2 (val)
+            return a2[a1]
+        end
+    ))
+end
+
+return u20

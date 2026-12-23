@@ -1,0 +1,504 @@
+local Players = game:GetService("Players")
+local v1 = {}
+local u6 = {}
+
+for i, j in {
+    "Head",
+    "UpperTorso",
+    "LowerTorso",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+} do
+    u6[j] = true
+end
+
+local u32 = {
+    LeftUpperArm = true,
+    LeftLowerArm = true,
+    LeftHand = true,
+    RightUpperArm = true,
+    RightLowerArm = true,
+    RightHand = true,
+}
+local u33 = {SpecialMesh = true, Bone = true}
+
+local function turn(a1) -- Line: 84
+    if type(a1) ~= "table" then
+        return CFrame.identity
+    end
+
+    return CFrame.Angles(math.rad(a1[1] or 0), math.rad(a1[2] or 0), (math.rad(a1[3] or 0)))
+end
+
+local function avatar(a1) -- Line: 93; upvalues: Players (val); types: a1: number?
+    local u1 = Players
+    local success, err = pcall(function() -- Line: 95; upvalues: a1 (val), u1 (val)
+        local HumanoidDescriptionFromUserIdAsync = if not a1 then
+            Instance.new("HumanoidDescription")
+        else
+            u1:GetHumanoidDescriptionFromUserIdAsync(a1)
+        return u1:CreateHumanoidModelFromDescriptionAsync(HumanoidDescriptionFromUserIdAsync, Enum.HumanoidRigType.R15)
+    end)
+
+    if not success then
+        local success_2, err_2 = pcall(function() -- Line: 102; upvalues: a1 (val), u1 (val)
+            local HumanoidDescriptionFromUserId = if not a1 then
+                Instance.new("HumanoidDescription")
+            else
+                u1:GetHumanoidDescriptionFromUserId(a1)
+            return u1:CreateHumanoidModelFromDescription(HumanoidDescriptionFromUserId, Enum.HumanoidRigType.R15)
+        end)
+        success = success_2
+        err = err_2
+    end
+
+    if success and typeof(err) == "Instance" and err:IsA("Model") then
+        return err, nil
+    end
+
+    return nil, (tostring(err))
+end
+
+local function solve(a1, a2, a3) -- Line: 118; types: a1: userdata, a2: userdata
+    local Attachment0, Attachment1, Part0_2, Part1_2, identity, v1, v2
+    local u58 = {}
+    local u4 = {}
+
+    local function edge(a1, a2, a3) -- Line: 121; upvalues: u58 (val), u4 (val); types: a3: userdata
+        if a1 and a2 and a1:IsA("BasePart") and a2:IsA("BasePart") then
+            local v1 = u58[a1] or {}
+            local v2 = u58[a2] or {}
+            u58[a1] = v1
+            u58[a2] = v2
+            v1 = u4[a1] or {}
+            v2 = u4[a2] or {}
+            u4[a1] = v1
+            u4[a2] = v2
+
+            if u4[a1][a2] then
+                return
+            end
+
+            local v3 = u4[a1]
+            local v4 = u4[a2]
+            v3[a2] = true
+            v4[a1] = true
+
+            table.insert(
+                u58[a1],
+                {a2, a3}
+            )
+
+            table.insert(
+                u58[a2],
+                {a1, a3:Inverse()}
+            )
+        end
+    end
+
+    local v3, v4 = a2, a3
+
+    for i, j in a1:GetDescendants() do
+        v1 = v4[j.Name]
+        identity = if type(v1) == "table" then
+            CFrame.Angles(math.rad(v1[1] or 0), math.rad(v1[2] or 0), (math.rad(v1[3] or 0)))
+        else
+            CFrame.identity
+
+        if j:IsA("JointInstance") then
+            edge(j.Part0, j.Part1, j.C0 * identity * j.C1:Inverse())
+        elseif j:IsA("AnimationConstraint") or j:IsA("RigidConstraint") then
+            Attachment0 = j.Attachment0
+            Attachment1 = j.Attachment1
+
+            if Attachment0 and Attachment1 then
+                edge(Attachment0.Parent, Attachment1.Parent, Attachment0.CFrame * identity * Attachment1.CFrame:Inverse())
+            end
+        elseif j:IsA("WeldConstraint") then
+            Part0_2 = j.Part0
+            Part1_2 = j.Part1
+
+            if Part0_2 and Part1_2 then
+                edge(Part0_2, Part1_2, Part0_2.CFrame:ToObjectSpace(Part1_2.CFrame))
+            end
+        end
+    end
+
+    local v5 = {}
+    v5[v3] = CFrame.identity
+    local v6 = {v3}
+    local v7 = 1
+
+    while v7 <= #v6 do
+        v2 = v6[v7]
+        v7 = v7 + 1
+
+        for k, n in u58[v2] or {} do
+            if not v5[n[1]] then
+                v5[n[1]] = v5[v2] * n[2]
+                table.insert(v6, n[1])
+            end
+        end
+    end
+
+    return v5
+end
+
+local function bounds(a1) -- Line: 166; types: a1: userdata
+    local CFrame_2 = a1.CFrame
+    local v1 = a1.Size / 2
+    local XVector = CFrame_2.XVector
+    local YVector = CFrame_2.YVector
+    local ZVector = CFrame_2.ZVector
+    local v2 = Vector3.new((math.abs(XVector.X)) * v1.X + (math.abs(YVector.X)) * v1.Y + (math.abs(ZVector.X)) * v1.Z, (math.abs(XVector.Y)) * v1.X + (math.abs(YVector.Y)) * v1.Y + (math.abs(ZVector.Y)) * v1.Z, (math.abs(XVector.Z)) * v1.X + (math.abs(YVector.Z)) * v1.Y + (math.abs(ZVector.Z)) * v1.Z)
+
+    return CFrame_2.Position - v2, CFrame_2.Position + v2
+end
+
+local function carve(a1, a2) -- Line: 178; upvalues: u33 (val); types: a1: userdata
+    a1.Anchored = true
+    a1.CanCollide = false
+    a1.CanQuery = false
+    a1.CanTouch = false
+    a1.CastShadow = false
+    a1.Massless = true
+    a1.Material = Enum.Material[a2.FigureMaterial]
+    a1.Color = Color3.fromRGB(a2.Figure[1], a2.Figure[2], a2.Figure[3])
+    a1.Reflectance = a2.FigureReflectance or 0
+    a1.Transparency = a2.FigureTransparency or 0
+
+    if a1:IsA("MeshPart") then
+        a1.TextureID = ""
+    end
+
+    for i, j in a1:GetChildren() do
+        if j:IsA("SpecialMesh") then
+            j.TextureId = ""
+            j.VertexColor = Vector3.new(1, 1, 1)
+        elseif not u33[j.ClassName] then
+            j:Destroy()
+        end
+    end
+end
+
+local function faceOf(a1, a2) -- Line: 202; upvalues: carve (val); types: a1: userdata
+    if a2.Face and a1:IsA("MeshPart") then
+        local SurfaceAppearance = a1:FindFirstChildWhichIsA("SurfaceAppearance")
+        local face = a1:FindFirstChild("face")
+
+        if a1.TextureID == "" and not SurfaceAppearance and not face then
+            return nil
+        end
+
+        local v1 = a1:Clone()
+        carve(v1, a2)
+
+        v1.Name = "Face"
+        v1.TextureID = a1.TextureID
+
+        if SurfaceAppearance then
+            SurfaceAppearance:Clone().Parent = v1
+        end
+
+        if face then
+            face:Clone().Parent = v1
+        end
+
+        v1.Size = a1.Size * 1.012
+        v1.Transparency = a2.Face.Transparency
+        local Color = a2.Face.Color
+        v1.Color = Color3.fromRGB(Color[1], Color[2], Color[3])
+
+        return v1
+    end
+
+    return nil
+end
+
+local function still(a1) -- Line: 229; types: a1: userdata
+    a1.Anchored = true
+    a1.CanCollide = false
+    a1.CanQuery = false
+    a1.CanTouch = false
+    a1.CastShadow = false
+    a1.Massless = true
+end
+
+function v1.Make(a1, a2, a3)
+    -- Line: 236
+    -- upvalues: avatar (val), solve (val), u6 (val), bounds (val), u32 (val), faceOf (val), carve (val)
+    -- types: a1: number?, a3: userdata?
+    local v1, v2 = avatar(a1)
+
+    if not v1 then
+        return nil, v2
+    end
+
+    local HumanoidRootPart = v1:FindFirstChild("HumanoidRootPart")
+
+    if HumanoidRootPart and HumanoidRootPart:IsA("BasePart") then
+        local At_3, Blocks_2, Smooth, Smooth_2, Turn_3, Turn_4, v3, v4, v5, v6, v7, v8, v9
+        local Look = a2.Look
+        local v10 = solve(
+            v1,
+            HumanoidRootPart,
+            a2.Pose or {}
+        )
+        local Model = Instance.new("Model")
+        Model.Name = "Figure"
+        local v11 = Vector3.new(1, 1, 1) * (1 / 0)
+        local v12 = Vector3.new(1, 1, 1) * (-1 / 0)
+        local v13 = (-1 / 0)
+        local v14 = {}
+        local v15 = nil
+        local v16 = v10
+        local v17 = nil
+        local v18 = nil
+        local v19, v20 = a3, a2
+
+        for i, j in v16, v17, v18 do
+            if i ~= HumanoidRootPart and i.Transparency < 0.99 then
+                i.CFrame = j
+
+                if not u6[i.Name] then
+                    i.Name = "Worn"
+                    table.insert(v14, i)
+                else
+                    v5, v6 = bounds(i)
+                    v11 = v11:Min(v5)
+                    v12 = v12:Max(v6)
+
+                    if not u32[i.Name] then
+                        v13 = math.max(v13, v6.Y)
+                    end
+
+                    if v20.Hold and i.Name == v20.Hold.Hand then
+                        v15 = i
+                    end
+                end
+
+                v5 = if i.Name ~= "Head" then nil else faceOf(i, Look)
+                carve(i, Look)
+
+                i.Parent = Model
+
+                if v5 then
+                    v5.Parent = Model
+                end
+            end
+        end
+
+        v1:Destroy()
+
+        if v12.Y <= v11.Y then
+            Model:Destroy()
+            return nil, "the avatar has no body parts"
+        end
+
+        v10 = {}
+
+        if not v15 then
+            if v15 then
+                At_3 = v20.Hold.At or {0, 0, 0}
+                v18 = v15.CFrame * CFrame.new(At_3[1], At_3[2], At_3[3])
+                Turn_3 = v20.Hold.Turn
+                v17 = v18
+                    * (if type(Turn_3) == "table" then
+                        CFrame.Angles(math.rad(Turn_3[1] or 0), math.rad(Turn_3[2] or 0), (math.rad(Turn_3[3] or 0)))
+                    else
+                        CFrame.identity)
+                Blocks_2 = v20.Hold.Blocks or {}
+                v3 = nil
+                v4 = nil
+
+                for k, n in Blocks_2, v3, v4 do
+                    v16 = Instance.new("Part")
+                    v16.Name = "Held"
+                    v16.Shape = Enum.PartType[n.Shape or "Block"]
+                    v16.Size = Vector3.new(n.Size[1], n.Size[2], n.Size[3])
+                    v8 = v17 * CFrame.new(n.At[1], n.At[2], n.At[3])
+                    Turn_4 = n.Turn
+                    v16.CFrame = v8
+                        * (if type(Turn_4) == "table" then
+                            CFrame.Angles(math.rad(Turn_4[1] or 0), math.rad(Turn_4[2] or 0), (math.rad(Turn_4[3] or 0)))
+                        else
+                            CFrame.identity)
+                    Smooth = Enum.SurfaceType.Smooth
+                    Smooth_2 = Enum.SurfaceType.Smooth
+                    v16.TopSurface = Smooth
+                    v16.BottomSurface = Smooth_2
+
+                    carve(v16, Look)
+
+                    if Look.Card then
+                        v16.Color = Color3.fromRGB(Look.Card[1], Look.Card[2], Look.Card[3])
+                    end
+
+                    v7, v8 = bounds(v16)
+                    v11 = v11:Min(v7)
+                    v12 = v12:Max(v8)
+                    v16.Parent = Model
+                end
+            end
+        elseif v19 then
+            local At = v20.Hold.At or {0, 0, 0}
+            local Blocks = v20.Hold.Blocks or {}
+            v1 = Blocks[1]
+            local At_2 = if not v1 then {0, 0, 0} else v1.At
+            v4 = v15.CFrame * CFrame.new(At[1], At[2], At[3])
+            local Turn = v20.Hold.Turn
+            v18 = v4
+                * (if type(Turn) == "table" then
+                    CFrame.Angles(math.rad(Turn[1] or 0), math.rad(Turn[2] or 0), (math.rad(Turn[3] or 0)))
+                else
+                    CFrame.identity)
+                * CFrame.new(At_2[1], At_2[2], At_2[3])
+            local Turn_2 = v1 and v1.Turn
+            v17 = v18
+                * (if type(Turn_2) == "table" then
+                    CFrame.Angles(math.rad(Turn_2[1] or 0), math.rad(Turn_2[2] or 0), (math.rad(Turn_2[3] or 0)))
+                else
+                    CFrame.identity)
+            v16 = v19:Clone()
+
+            v16:PivotTo(v17)
+
+            for i6, i7 in v16:GetDescendants() do
+                if i7:IsA("BasePart") then
+                    i7.Anchored = true
+                    i7.CanCollide = false
+                    i7.CanQuery = false
+                    i7.CanTouch = false
+                    i7.CastShadow = false
+                    i7.Massless = true
+                    i7.Name = "Held"
+                    v7, v8 = bounds(i7)
+                    v11 = v11:Min(v7)
+                    v12 = v12:Max(v8)
+                    i7.Parent = Model
+                    v10[i7] = true
+                end
+            end
+
+            v16:Destroy()
+        elseif v15 then
+            At_3 = v20.Hold.At or {0, 0, 0}
+            v18 = v15.CFrame * CFrame.new(At_3[1], At_3[2], At_3[3])
+            Turn_3 = v20.Hold.Turn
+            v17 = v18
+                * (if type(Turn_3) == "table" then
+                    CFrame.Angles(math.rad(Turn_3[1] or 0), math.rad(Turn_3[2] or 0), (math.rad(Turn_3[3] or 0)))
+                else
+                    CFrame.identity)
+            Blocks_2 = v20.Hold.Blocks or {}
+            v3 = nil
+            v4 = nil
+
+            for m, i5 in Blocks_2, v3, v4 do
+                v16 = Instance.new("Part")
+                v16.Name = "Held"
+                v16.Shape = Enum.PartType[i5.Shape or "Block"]
+                v16.Size = Vector3.new(i5.Size[1], i5.Size[2], i5.Size[3])
+                v8 = v17 * CFrame.new(i5.At[1], i5.At[2], i5.At[3])
+                Turn_4 = i5.Turn
+                v16.CFrame = v8
+                    * (if type(Turn_4) == "table" then
+                        CFrame.Angles(math.rad(Turn_4[1] or 0), math.rad(Turn_4[2] or 0), (math.rad(Turn_4[3] or 0)))
+                    else
+                        CFrame.identity)
+                Smooth = Enum.SurfaceType.Smooth
+                Smooth_2 = Enum.SurfaceType.Smooth
+                v16.TopSurface = Smooth
+                v16.BottomSurface = Smooth_2
+
+                carve(v16, Look)
+
+                if Look.Card then
+                    v16.Color = Color3.fromRGB(Look.Card[1], Look.Card[2], Look.Card[3])
+                end
+
+                v7, v8 = bounds(v16)
+                v11 = v11:Min(v7)
+                v12 = v12:Max(v8)
+                v16.Parent = Model
+            end
+        end
+
+        v15 = v12 - v11
+        local Fit = v20.Fit
+        v17 = math.min(v20.Height / (v13 - v11.Y), Fit[1] / v15.X, Fit[2] / v15.Y, Fit[3] / v15.Z)
+        v15 = (v11 + v12) / 2
+        v18 = v14
+        v3 = nil
+        v4 = nil
+
+        for i8, i9 in v18, v3, v4 do
+            v7, v8 = bounds(i9)
+            v13 = math.max(v15.X - v7.X, v8.X - v15.X) * v17
+            v12 = math.max(v15.Z - v7.Z, v8.Z - v15.Z) * v17
+
+            if Fit.Worn[1] / 2 < v13 or Fit.Worn[3] / 2 < v12 then
+                i9:Destroy()
+            else
+                v9 = (v8.Y - v11.Y) * v17
+
+                if Fit.Worn[2] < v9 then
+                    i9:Destroy()
+                end
+            end
+        end
+
+        local Core = Look.Core
+
+        if Core then
+            local SpecialMesh
+            v14 = Core.Scale or 0.82
+            local v21 = Enum.Material[Core.Material or "Ice"]
+            v18 = Color3.fromRGB(Core.Color[1], Core.Color[2], Core.Color[3])
+
+            for i10, i11 in Model:GetChildren() do
+                if i11:IsA("BasePart")
+                    and i11.Name ~= "Face"
+                    and i11.Name ~= "Core"
+                    and not v10[i11] then
+                    v8 = i11:Clone()
+                    v8.Name = "Core"
+                    v8.Material = v21
+                    v8.Color = v18
+                    v8.Transparency = 0
+                    v8.Reflectance = 0
+                    v8.Size = i11.Size * v14
+                    SpecialMesh = v8:FindFirstChildWhichIsA("SpecialMesh")
+
+                    if SpecialMesh then
+                        SpecialMesh.Scale = SpecialMesh.Scale * v14
+                    end
+
+                    v8.Parent = Model
+                end
+            end
+        end
+
+        Model.WorldPivot = CFrame.new(v15.X, v11.Y, v15.Z)
+        Model:ScaleTo(v17)
+        Model:PivotTo(CFrame.identity)
+
+        return Model, nil
+    end
+
+    v1:Destroy()
+
+    return nil, "the avatar has no HumanoidRootPart"
+end
+
+return v1

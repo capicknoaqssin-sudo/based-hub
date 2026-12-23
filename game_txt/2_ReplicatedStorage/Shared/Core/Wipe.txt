@@ -1,0 +1,135 @@
+local u0 = {
+    Attribute = "ProgressWiping",
+    Keep = {
+        Settings = "the player's settings (volumes, graphics, look speed, markers, notices seen)",
+        KeyBinds = "the player's own keys: a setting",
+        Receipts = "DevProductService's ledger of the Robux receipts already granted: cleared, a receipt Roblox retries would be granted a second time",
+        Gamepasses = "the passes bought or granted: Roblox keeps them, so their perks stay",
+        Claimed = "the one-time pack and VIP gift grants: a used Robux purchase is not given again",
+        Shop = "the crates' pity counts (paid for in Robux) and the daily crate's clock (one a day)",
+        RedeemedCodes = "a code works once per account, not once per save",
+        Skip = "training skip hours bought in Robux and not used yet (the bank)",
+        Boosts = "timed boosts, sold in Robux: the time left on them is paid for",
+        Skins = "premises skins bought in Robux, and which one is on in each place",
+        Liveries = "the rocket's paid liveries bought in Robux, and the one it wears",
+        Gift = "saved gifts paid for in Robux, the gift receipts already given and the gifts setting",
+        Access = "who may help on the lot and who is blocked: a block must survive a reset",
+        Events = "the live events signed up for: not progress",
+        Tuning = "the balance arm: a reset must not move a player between the A/B test's arms",
+        SaveSlots = "the index of the account's save slots (Shared/Core/SaveSlots): which slot is active, which are parked. A reset is of the active slot only",
+        Team = "co-op: the time this player's own company slept while they partnered in another",
+        Analytics = "analytics bookkeeping: funnel steps and milestones go out once per player, never twice",
+        Season = "the seasonal pass: its tiers, its currency, Premium bought in Robux and the rewards already claimed belong to the account, not to a save (a reset would claim them twice)",
+    },
+}
+
+function u0.Copy(a1, a2) -- Line: 65; upvalues: u0 (val); types: a2: table?
+    local v1
+
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    local v2 = a2 or {}
+
+    if v2[a1] ~= nil then
+        return v2[a1]
+    end
+
+    local v3 = {}
+    v2[a1] = v3
+
+    for i, j in a1 do
+        v1 = u0.Copy(i, v2)
+        v3[v1] = (u0.Copy(j, v2))
+    end
+
+    return v3
+end
+
+function u0.Plan(a1) -- Line: 84; upvalues: u0 (val); types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        if u0.Keep[i] == nil then
+            v1[i] = (u0.Copy(j))
+        end
+    end
+
+    return v1
+end
+
+function u0.Kept(a1) -- Line: 96; upvalues: u0 (val); types: a1: table
+    local v1 = {}
+
+    for i in a1 do
+        if u0.Keep[i] ~= nil then
+            table.insert(v1, i)
+        end
+    end
+
+    table.sort(v1)
+
+    return v1
+end
+
+function u0.RateOk(a1, a2, a3) -- Line: 107; types: a1: number?, a2: number, a3: number
+    local v1 = true
+
+    if a1 ~= nil then
+        v1 = a3 <= a2 - a1
+    end
+
+    return v1
+end
+
+function u0.Ask(a1, a2, a3, a4, a5) -- Line: 111; upvalues: u0 (val); types: a3: number?, a4: number, a5: number
+    if not u0.RateOk(a3, a4, a5) then
+        return false, "Slow"
+    end
+
+    if a2 ~= nil and a2 ~= a1 then
+        return false, "NotYou"
+    end
+
+    return true, nil
+end
+
+function u0.NewHold(a1) -- Line: 125
+    local v1 = tonumber(a1)
+
+    if v1 == nil or v1 ~= v1 or v1 < 0.5 then
+        v1 = 0.5
+    end
+
+    return {Seconds = v1}
+end
+
+function u0.Press(a1, a2) -- Line: 134; types: a1: table, a2: number
+    if a1.Since == nil then
+        a1.Since = a2
+    end
+end
+
+function u0.Release(a1) -- Line: 141; types: a1: table
+    a1.Since = nil
+end
+
+function u0.Progress(a1, a2) -- Line: 145; types: a1: table, a2: number
+    if a1.Since == nil then
+        return 0
+    end
+
+    return (math.clamp((a2 - a1.Since) / a1.Seconds, 0, 1))
+end
+
+function u0.Step(a1, a2) -- Line: 154; types: a1: table, a2: number
+    if a1.Since ~= nil and a1.Seconds <= a2 - a1.Since then
+        a1.Since = nil
+        return true
+    end
+
+    return false
+end
+
+return u0

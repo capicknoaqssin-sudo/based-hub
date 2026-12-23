@@ -1,0 +1,6772 @@
+local v1
+local u0 = {
+    Stages = 5,
+    Goals = {
+        Tier = "SmallWarehouse",
+        Gen = 4,
+        NodePart = "Server",
+        Items = {
+            Rack = "RackR4",
+            Cord = "RackCord",
+            Power = "PatchPower",
+            Net = "PatchNet",
+            Node = "NodeN4",
+            Ac = "RoomAC",
+        },
+        NextPc = {
+            Tier = "Garage",
+            List = "NextComputer",
+            Gen = 2,
+            Strip = "PowerStrip",
+            Leads = {Power = "Power", Network = "Net"},
+            Sized = {"Ram", "Fan", "Psu"},
+            Better = {Ram = "BetterRam", Fan = "BetterFan", Psu = "BetterPsu"},
+        },
+        Big = {
+            Tier = "BigWarehouse",
+            Chillers = {"Chiller1", "Chiller2", "Chiller3", "Chiller4"},
+            Pods = {"Pod2", "Pod3"},
+        },
+        Liquid = {
+            Service = "Service4",
+            NodePart = "Liquid",
+            Loops = {"Loop1", "Loop2", "Loop3"},
+            Items = {
+                Rack = "RackR4L",
+                Cord = "RackCord",
+                Hose = "CoolantHose",
+                Power = "PatchPower",
+                Net = "PatchNet",
+                Node = "NodeL8",
+            },
+            Fiber = {Lead = "FiberLead", Default = "NodeGenA", Nodes = {NodeGenA = "GenA", NodeGenB = "GenB"}},
+        },
+        Spares = {Cord = {"RackCord"}, Uplink = {"NetLead", "NetLeadLong"}, Hose = {"CoolantHose"}},
+        RowB = {"Main144", "DropB1", "DropB2", "DropB3", "DropB4"},
+        Desert = {
+            Gen = 7,
+            Street = "BigWarehouse",
+            Site = "Desert",
+            Tier = "DesertHall",
+            Land = "DesertLand",
+            Pod = "DesertPod1",
+            Loop = "DesertLoop1",
+            Loops = {"DesertLoop1", "DesertLoop2", "DesertLoop3", "DesertLoop4", "DesertLoop5", "DesertLoop6"},
+            Pods = {"DesertPod2", "DesertPod3", "DesertPod4", "DesertPod5", "DesertPod6"},
+            Chillers = {"DesertChiller5", "DesertChiller6", "DesertChiller7", "DesertChiller8"},
+            Gens = {
+                {
+                    Step = "GoalGenA",
+                    On = "GoalGenAOn",
+                    Family = "GenANode",
+                    Node = "NodeGenA",
+                    Fiber = true,
+                    Parts = {"NodeGenA", "GpuGenA"},
+                },
+                {
+                    Step = "GoalGenB",
+                    On = "GoalGenBOn",
+                    Family = "GenBNode",
+                    Node = "NodeGenB",
+                    Gen = 8,
+                    Fiber = true,
+                    Parts = {"NodeGenB", "GpuGenB"},
+                },
+            },
+            Fiber = {
+                Drum = "FiberDrum",
+                Head = "Fixture:FiberRuns/Row%s/Head",
+                End = "Fixture:FiberRuns/Row%s/End",
+            },
+        },
+        Dryer = {Tier = "Apartment", Item = "DryerSplitter"},
+        Rocket = {
+            Land = "RangeLand",
+            Plans = "RangePlans",
+            Chief = "Chief",
+            Phase = "Range",
+            Stage = "RangeStage",
+            Supply = {"GoalQuotes", "GoalMeetRep", "GoalSupplierSign", "GoalLotWait", "GoalLotInspect"},
+            Vehicle = {
+                "GoalSectionOrder",
+                "GoalSectionBuild",
+                "GoalFlightComputer",
+                "GoalRocketInspect",
+                "GoalRocketFix",
+                "GoalEngineTest",
+                "GoalRollOut",
+                "GoalStaticFire",
+                "GoalAnomalyReport",
+                "GoalRocketReady",
+                "GoalRocketRepair",
+                "GoalLandingPad",
+                "GoalPractice",
+                "GoalLetter",
+                "GoalLoad",
+                "GoalLaunch",
+                "GoalRecover",
+                "GoalRefurbish",
+                "GoalUpperStage",
+            },
+        },
+    },
+    Ports = {
+        Inlet = {"PduIn"},
+        Uplink = {"Up1", "Up2"},
+        Power = {"Pdu1", "Pdu2", "Pdu3", "Pdu4", "Pdu5", "Pdu6"},
+        Net = {"Net1", "Net2", "Net3", "Net4", "Net5", "Net6"},
+        Coolant = {"CoolIn"},
+        Machine = {Power = "Power", Net = "Net"},
+        Types = {
+            Power = "Power",
+            Net = "Net",
+            Cord = "Power208",
+            Hose = "Coolant",
+            Dryer = "Power240",
+            Fiber = "Fiber",
+        },
+    },
+}
+
+local function out(a1, a2, a3, a4) -- Line: 647; types: a1: string, a2: string?, a3: string?, a4: number?
+    return {
+        Stage = 0,
+        Step = a1,
+        Target = a2 or "",
+        Arg = a3 or "",
+        Num = a4 or 0,
+    }
+end
+
+local u124 = {Max = 3}
+
+function u124.Free(a1, a2) -- Line: 661; types: a2: string
+    if type(a1) == "string" and a1 ~= "" then
+        return a1 .. ">Free:" .. a2
+    end
+
+    return nil
+end
+
+function u124.Port(a1, a2) -- Line: 665; types: a2: table
+    if type(a1) == "string" and a1 ~= "" and #a2 > 0 then
+        return a1 .. ">Port:" .. table.concat(a2, ",")
+    end
+
+    return nil
+end
+
+function u124.Put(a1, a2, a3, a4, a5)
+    -- Line: 675
+    -- upvalues: u124 (val)
+    -- types: a1: table, a2: table?, a3: string?, a4: string?, a5: string?
+    if a2 ~= nil and not table.find(a2, a1.Step) then
+        return a1
+    end
+
+    local v1 = {}
+
+    for i, j in {a3 or false, a4 or false, a5 or false} do
+        if type(j) == "string" and #v1 < u124.Max and not table.find(v1, j) then
+            table.insert(v1, j)
+        end
+    end
+
+    a1.Ghost = if not (#v1 > 0) then nil else table.concat(v1, ";")
+
+    return a1
+end
+
+function u124.Socket(a1) -- Line: 693; types: a1: table
+    if type(a1.Ghost) == "string" and a1.Target ~= "" and a1.Socket == nil then
+        local v1, v2, v3
+
+        for i in string.gmatch(a1.Ghost, "[^;]+") do
+            v1, v2 = string.match(i, "^(.-)>(.+)$")
+
+            if v1 == a1.Target and v2 then
+                v3 = string.match(v2, "^Port:([^,]+)")
+                a1.Socket = if not v3 then v2 else "Port_" .. v3
+
+                return
+            end
+        end
+    end
+end
+
+function u124.Lead(a1, a2, a3, a4, a5, a6)
+    -- Line: 709
+    -- upvalues: u124 (val)
+    -- types: a1: table, a2: table?, a3: boolean, a4: string?, a5: boolean, a6: string?
+    return u124.Put(a1, a2, if not a3 then a4 else nil, if not a5 then a6 else nil)
+end
+
+u0.Ghost = u124
+
+local function has(a1) -- Line: 722
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = true
+
+        if a1.Held == nil then
+            v1 = true
+
+            if a1.Loose == nil then
+                v1 = a1.Boxed ~= nil
+            end
+        end
+    end
+
+    return v1
+end
+
+u0.OpenSteps = {Pack = "OpenPack", Pallet = "OpenPallet", Container = "OpenContainer"}
+
+local function openStep(a1) -- Line: 730; upvalues: u0 (val)
+    local Open = if type(a1) ~= "table" then nil else a1.Open
+    return not (type(Open) ~= "string") and u0.OpenSteps[Open] or "OpenBox"
+end
+
+local function fetch(a1, a2, a3, a4) -- Line: 738; upvalues: u0 (val); types: a2: string, a4: string
+    local Held = a1.Held
+    local v1 = false
+
+    if type(a3) == "table" then
+        v1 = true
+
+        if a3.Held == nil then
+            v1 = true
+
+            if a3.Loose == nil then
+                v1 = a3.Boxed ~= nil
+            end
+        end
+    end
+
+    if not v1 then
+        if type(a3) == "table" and a3.Ordered then
+            return {
+                Step = "WaitOrder",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = a2 or "",
+            }
+        end
+
+        return {
+            Step = "Order",
+            Target = "Monitor",
+            Num = 0,
+            Stage = 0,
+            Arg = a2 or "",
+        }
+    end
+
+    if a3.Held then
+        return {
+            Step = "Seat",
+            Num = 0,
+            Stage = 0,
+            Target = a4 or "",
+            Arg = a2 or "",
+        }
+    end
+
+    if a3.Loose then
+        if Held then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "PickUp",
+            Num = 0,
+            Stage = 0,
+            Target = a3.Loose or "",
+            Arg = a2 or "",
+        }
+    end
+
+    if a3.BoxHeld then
+        return {
+            Step = "PutDownBox",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = a2 or "",
+        }
+    end
+
+    if Held and Held.Hands == 2 then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    local Open = if type(a3) ~= "table" then nil else a3.Open
+
+    return {
+        Num = 0,
+        Stage = 0,
+        Step = not (type(Open) ~= "string") and u0.OpenSteps[Open] or "OpenBox",
+        Target = a3.Boxed or "",
+        Arg = a2 or "",
+    }
+end
+
+local function leadState(a1, a2) -- Line: 768
+    local v1 = false
+    local v2 = false
+    local v3 = nil
+    local v4 = nil
+    local Held = a1.Held
+    local Ends_2 = if type(a2.Ends) ~= "table" then {} else a2.Ends
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in Ends_2, v5, v6 do
+        if j.In == "Machine" then
+            v1 = true
+        elseif j.In == "Far" then
+            v2 = true
+        elseif type(Held) ~= "table" then
+            if v4 == nil or v4.In == "Other" and j.In ~= "Other" then
+                v4 = j
+            end
+        elseif Held.Uid == j.Uid or Held.Trailing == j.Uid then
+            v3 = j
+        elseif v4 == nil or v4.In == "Other" and j.In ~= "Other" then
+            v4 = j
+        end
+    end
+
+    return v1, v2, v3, v4
+end
+
+local function cableGhost(a1, a2, a3, a4, a5, a6)
+    -- Line: 794
+    -- upvalues: u0 (val), u124 (val)
+    -- types: a1: table, a3: string, a4: boolean, a5: boolean, a6: string
+    local Ports = u0.Ports
+    return u124.Lead(
+        a1,
+        nil,
+        a4,
+        u124.Port(
+            a6,
+            {Ports.Machine[a3]}
+        ),
+        a5 or not a4,
+        u124.Free(a2.FarTarget, Ports.Types[a3])
+    )
+end
+
+local function plugStep(a1, a2, a3, a4, a5)
+    -- Line: 813
+    -- upvalues: cableGhost (val)
+    -- types: a2: string, a3: boolean, a4: boolean, a5: string
+    if not a3 then
+        return cableGhost(
+            {
+                Step = "PlugTower",
+                Num = 0,
+                Stage = 0,
+                Target = a5 or "",
+                Arg = a2 or "",
+            },
+            a1,
+            a2,
+            a3,
+            a4,
+            a5
+        )
+    end
+
+    if not a4 then
+        return cableGhost(
+            {
+                Num = 0,
+                Stage = 0,
+                Step = if a2 ~= "Power" then "PlugRouter" else "PlugWall",
+                Target = a1.FarTarget or "" or "",
+                Arg = a2 or "",
+            },
+            a1,
+            a2,
+            a3,
+            a4,
+            a5
+        )
+    end
+
+    return nil
+end
+
+local function cable(a1, a2, a3)
+    -- Line: 826
+    -- upvalues: leadState (val), plugStep (val), cableGhost (val)
+    -- types: a2: string, a3: string
+    local v1 = not (type(a1.Leads) ~= "table") and a1.Leads[a2] or nil
+
+    if type(v1) == "table" and v1.Owned then
+        local v2, v3, v4, v5 = leadState(a1, v1)
+
+        if v4 then
+            local v6 = plugStep(v1, a2, v2, v3, a3)
+
+            if v6 then
+                return v6
+            end
+        end
+
+        if not v4 and not v5 and not v2 and not v3 and type(v1.Box) == "string" then
+            if v1.BoxHeld then
+                return cableGhost(
+                    {
+                        Step = "BoxPlug",
+                        Num = 0,
+                        Stage = 0,
+                        Target = a3 or "",
+                        Arg = a2 or "",
+                    },
+                    v1,
+                    a2,
+                    v2,
+                    v3,
+                    a3
+                )
+            end
+
+            if a1.Held then
+                return {
+                    Step = "HandsFull",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            return {
+                Step = "BoxPick",
+                Num = 0,
+                Stage = 0,
+                Target = v1.Box or "",
+                Arg = a2 or "",
+            }
+        end
+
+        if v2 and v3 then
+            if a2 == "Power" then
+                return {
+                    Step = "CheckPower",
+                    Target = "Panel",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = a2 or "",
+                }
+            end
+
+            return {
+                Step = "CheckNet",
+                Target = "Router",
+                Num = 0,
+                Stage = 0,
+                Arg = a2 or "",
+            }
+        end
+
+        if not v5 then
+            if a2 == "Power" then
+                return {
+                    Step = "CheckPower",
+                    Target = "Panel",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = a2 or "",
+                }
+            end
+
+            return {
+                Step = "CheckNet",
+                Target = "Router",
+                Num = 0,
+                Stage = 0,
+                Arg = a2 or "",
+            }
+        end
+
+        if a1.Held then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        v4 = false
+
+        if a2 == "Net" then
+            v4 = a1.Glitch == "LooseCord"
+        end
+
+        return {
+            Num = 0,
+            Stage = 0,
+            Step = if not v4 then
+                if v2 then "PickUpEnd" else if not v3 then "PickUpCable" else "PickUpEnd"
+            else
+                "Replug",
+            Target = v5.Uid or "",
+            Arg = a2 or "",
+        }
+    end
+
+    if type(v1) == "table" and v1.Ordered then
+        return {
+            Step = "WaitOrder",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = a2 or "",
+        }
+    end
+
+    return {
+        Step = "Order",
+        Target = "Monitor",
+        Num = 0,
+        Stage = 0,
+        Arg = a2 or "",
+    }
+end
+
+local function upgrade(a1) -- Line: 872; upvalues: u0 (val)
+    local Upgrade = a1.Upgrade
+
+    if type(Upgrade) ~= "table" then
+        return nil
+    end
+
+    local Card = Upgrade.Card
+    local Held = a1.Held
+    local v1 = false
+
+    if type(Card) == "table" then
+        v1 = true
+
+        if Card.Held == nil then
+            v1 = true
+
+            if Card.Loose == nil then
+                v1 = Card.Boxed ~= nil
+            end
+        end
+    end
+
+    if not v1 then
+        if type(Card) == "table" and Card.Ordered then
+            return {
+                Step = "WaitOrder",
+                Target = "",
+                Arg = "Gpu",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        local Buy = Upgrade.Buy
+
+        if type(Buy) == "table" and not a1.Fresh then
+            return {
+                Step = "OrderGpu",
+                Target = "Monitor",
+                Stage = 0,
+                Arg = Buy.Name or "",
+                Num = Buy.Price or 0,
+            }
+        end
+
+        return nil
+    end
+
+    if Card.Held then
+        if a1.Busy then
+            return nil
+        end
+
+        return {
+            Step = "SetAside",
+            Target = "",
+            Arg = "Gpu",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    if Card.Loose then
+        if a1.Busy then
+            return nil
+        end
+
+        if Held then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "TakeOut",
+            Arg = "Gpu",
+            Num = 0,
+            Stage = 0,
+            Target = Upgrade.Old or "" or "",
+        }
+    end
+
+    if Card.BoxHeld then
+        return {
+            Step = "PutDownBox",
+            Target = "",
+            Arg = "Gpu",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    if Held and Held.Hands == 2 then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    local Open = if type(Card) ~= "table" then nil else Card.Open
+
+    return {
+        Arg = "Gpu",
+        Num = 0,
+        Stage = 0,
+        Step = not (type(Open) ~= "string") and u0.OpenSteps[Open] or "OpenBox",
+        Target = Card.Boxed or "",
+    }
+end
+
+local function inHand(a1, a2) -- Line: 914; upvalues: leadState (val), plugStep (val); types: a2: string
+    local v1, v2
+    local Held = a1.Held
+
+    if type(Held) ~= "table" then
+        return nil
+    end
+
+    if not Held.Kind then
+        local v3, v4, v5, v6
+        v1 = {"Power", "Net"}
+        v2 = nil
+        local v7 = nil
+        local v8 = a1
+
+        for i, j in v1, v2, v7 do
+            v4 = not (type(v8.Leads) ~= "table") and v8.Leads[j] or nil
+
+            if type(v4) == "table" and v4.Owned then
+                v5, v6, v3 = leadState(v8, v4)
+
+                if v3 then
+                    return plugStep(v4, j, v5, v6, a2)
+                end
+            end
+        end
+
+        return nil
+    end
+
+    v1 = not (type(a1.Parts) ~= "table") and a1.Parts[Held.Kind] or nil
+
+    if type(v1) == "table" and v1.Held ~= Held.Uid then
+        v2 = false
+
+        if type(v1) == "table" then
+            v2 = true
+
+            if v1.Held == nil then
+                v2 = true
+
+                if v1.Loose == nil then
+                    v2 = v1.Boxed ~= nil
+                end
+            end
+        end
+
+        if v2 then
+            return nil
+        end
+    end
+
+    return {
+        Step = "Seat",
+        Num = 0,
+        Stage = 0,
+        Target = a2 or "",
+        Arg = Held.Kind or "",
+    }
+end
+
+local function biggerPsu(a1) -- Line: 940; upvalues: u0 (val)
+    local Psu = a1.Psu
+    local Card = if type(Psu) ~= "table" then nil else Psu.Card
+    local Held = a1.Held
+    local v1 = false
+
+    if type(Card) == "table" then
+        v1 = true
+
+        if Card.Held == nil then
+            v1 = true
+
+            if Card.Loose == nil then
+                v1 = Card.Boxed ~= nil
+            end
+        end
+    end
+
+    if not v1 then
+        if type(Card) == "table" and Card.Ordered then
+            return {
+                Step = "WaitOrder",
+                Target = "",
+                Arg = "Psu",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "PsuSmall",
+            Target = "Monitor",
+            Arg = "Psu",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    if Card.Held then
+        return {
+            Step = "SetAside",
+            Target = "",
+            Arg = "Psu",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    if Card.Loose then
+        if Held then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "TakeOut",
+            Arg = "Psu",
+            Num = 0,
+            Stage = 0,
+            Target = Psu.Old or "" or "",
+        }
+    end
+
+    if Card.BoxHeld then
+        return {
+            Step = "PutDownBox",
+            Target = "",
+            Arg = "Psu",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    if Held and Held.Hands == 2 then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    local Open = if type(Card) ~= "table" then nil else Card.Open
+
+    return {
+        Arg = "Psu",
+        Num = 0,
+        Stage = 0,
+        Step = not (type(Open) ~= "string") and u0.OpenSteps[Open] or "OpenBox",
+        Target = Card.Boxed or "",
+    }
+end
+
+local function nearest(a1, a2, a3) -- Line: 972; upvalues: fetch (val); types: a3: string
+    local first
+    local Parts = if type(a1.Parts) ~= "table" then {} else a1.Parts
+    local Missing = if type(a1.Machine.Missing) ~= "table" then
+        {}
+    else
+        a1.Machine.Missing
+    local v1 = Parts[a2.Kind]
+    local v2 = false
+
+    if type(v1) == "table" then
+        v2 = true
+
+        if v1.Held == nil then
+            v2 = true
+
+            if v1.Loose == nil then
+                v2 = v1.Boxed ~= nil
+            end
+        end
+    end
+
+    if v2 then
+        function first(a1) -- Line: 981; upvalues: Missing (val), Parts (val); types: a1: function
+            local v1, v2
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in Missing, v3, v4 do
+                v1 = Parts[j]
+                v2 = false
+
+                if type(v1) == "table" then
+                    v2 = true
+
+                    if v1.Held == nil then
+                        v2 = true
+
+                        if v1.Loose == nil then
+                            v2 = v1.Boxed ~= nil
+                        end
+                    end
+                end
+
+                if v2 and v5(v1) then
+                    return j
+                end
+            end
+
+            return nil
+        end
+
+        v2 = nil
+
+        if a1.Held then
+            v2 = first(function(a1) -- Line: 993
+                return a1.BoxHeld == true
+            end)
+        elseif a1.Outside then
+            v2 = first(function(a1) -- Line: 997
+                local v1 = false
+
+                if a1.Outside == true then
+                    v1 = a1.Boxed ~= nil
+                end
+
+                return v1
+            end)
+                or first(function(a1) -- Line: 999
+                    return a1.Outside == true
+                end)
+        end
+
+        v2 = v2
+            or first(function(a1) -- Line: 1004
+                return a1.Outside ~= true
+            end)
+                or first(function() -- Line: 1007
+                    return true
+                end)
+                    or a2.Kind
+
+        return (fetch(a1, v2, Parts[v2], a3))
+    end
+
+    if type(v1) == "table" and v1.Ordered then
+        function first(a1) -- Line: 981; upvalues: Missing (val), Parts (val); types: a1: function
+            local v1, v2
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in Missing, v3, v4 do
+                v1 = Parts[j]
+                v2 = false
+
+                if type(v1) == "table" then
+                    v2 = true
+
+                    if v1.Held == nil then
+                        v2 = true
+
+                        if v1.Loose == nil then
+                            v2 = v1.Boxed ~= nil
+                        end
+                    end
+                end
+
+                if v2 and v5(v1) then
+                    return j
+                end
+            end
+
+            return nil
+        end
+
+        v2 = nil
+
+        if a1.Held then
+            v2 = first(function(a1) -- Line: 993
+                return a1.BoxHeld == true
+            end)
+        elseif a1.Outside then
+            v2 = first(function(a1) -- Line: 997
+                local v1 = false
+
+                if a1.Outside == true then
+                    v1 = a1.Boxed ~= nil
+                end
+
+                return v1
+            end)
+                or first(function(a1) -- Line: 999
+                    return a1.Outside == true
+                end)
+        end
+
+        v2 = v2
+            or first(function(a1) -- Line: 1004
+                return a1.Outside ~= true
+            end)
+                or first(function() -- Line: 1007
+                    return true
+                end)
+                    or a2.Kind
+
+        return (fetch(a1, v2, Parts[v2], a3))
+    end
+
+    return (fetch(a1, a2.Kind, v1, a3))
+end
+
+local function step(a1)
+    -- Line: 1014
+    -- upvalues: inHand (val), nearest (val), cable (val), fetch (val), biggerPsu (val), upgrade (val)
+    local v1
+
+    if a1.Breaker ~= nil then
+        return {
+            Step = "ResetBreaker",
+            Arg = "",
+            Stage = 0,
+            Target = "Breaker:" .. tostring(a1.Breaker) or "",
+            Num = tonumber(a1.Breaker) or 0 or 0,
+        }
+    end
+
+    local Machine = a1.Machine
+
+    if type(Machine) ~= "table" then
+        return nil
+    end
+
+    local Held = a1.Held
+
+    if Held and Held.Uid == Machine.Uid then
+        return {
+            Step = "PutDownTower",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    local Need = Machine.Need
+
+    if type(Need) == "table" then
+        v1 = inHand(a1, Machine.Uid)
+
+        if v1 then
+            return v1
+        end
+
+        if Need.Check ~= "Has" and Need.Check ~= "Needed" then
+            if Need.Check == "Context" then
+                return cable(a1, if Need.Key ~= "Power" then "Net" else "Power", Machine.Uid)
+            end
+
+            if Need.Check ~= "PsuRoom" and Need.Check ~= "Spare" then
+                if Need.Check == "PsuCapacity" then
+                    return (biggerPsu(a1))
+                end
+
+                local Reason_2 = if type(Need.Reason) ~= "string" then
+                    Need.Id
+                else
+                    if Need.Reason == "" then Need.Id else Need.Reason
+
+                return {
+                    Step = "Stuck",
+                    Target = "",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = tostring(Reason_2 or "?") or "",
+                }
+            end
+
+            return (fetch(a1, "Psu", not (type(a1.Parts) ~= "table") and a1.Parts.Psu or nil, Machine.Uid))
+        end
+
+        return (nearest(a1, Need, Machine.Uid))
+    end
+
+    if not Machine.Running then
+        if a1.Hot then
+            return {
+                Step = "CoolDown",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = (if type(a1.Hot) ~= "string" then "GarageDoor" else a1.Hot) or "",
+            }
+        end
+
+        if Held and Held.Hands == 2 then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "PowerOn",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Target = Machine.Uid or "",
+        }
+    end
+
+    local Run_2 = if type(a1.Run) ~= "table" then {} else a1.Run
+    local v2 = a1.Gen or -1
+
+    if not Run_2.Active then
+        return {
+            Step = "StartRun",
+            Target = "Monitor",
+            Arg = "",
+            Stage = 0,
+            Num = v2 + 1 or 0,
+        }
+    end
+
+    if Run_2.Paused then
+        local Gen = Run_2.Gen or v2 + 1
+        return {
+            Step = "ResumeRun",
+            Target = "Monitor",
+            Arg = "",
+            Stage = 0,
+            Num = Gen or 0,
+        }
+    end
+
+    v1 = upgrade(a1)
+
+    if not v1 then
+        local Gen_2 = Run_2.Gen or v2 + 1
+        v1 = {
+            Step = "Training",
+            Target = "",
+            Arg = "",
+            Stage = 0,
+            Num = Gen_2 or 0,
+        }
+    end
+
+    return v1
+end
+
+local u143 = {}
+
+local function racked(a1, a2) -- Line: 1083
+    local Racked = a1.Racked
+    local v1 = false
+
+    if type(Racked) == "table" then
+        v1 = false
+
+        if a2 ~= nil then
+            v1 = Racked[a2] == true
+        end
+    end
+
+    return v1
+end
+
+local function goalWait(a1, a2) -- Line: 1091; types: a2: string
+    if type(a1) == "table" and type(a1.Dock) == "string" and a1.Dock ~= "" then
+        return {
+            Step = "GoalWaitDock",
+            Num = 0,
+            Stage = 0,
+            Target = a1.Dock or "",
+            Arg = a2 or "",
+        }
+    end
+
+    return {
+        Step = "GoalWait",
+        Target = "",
+        Num = 0,
+        Stage = 0,
+        Arg = a2 or "",
+    }
+end
+
+function u143.Get(a1, a2, a3) -- Line: 1100; types: a2: string
+    if type(a1) == "table" and a1.Ordered then
+        if type(a3) == "table" and type(a3.Dock) == "string" and a3.Dock ~= "" then
+            return {
+                Step = "GoalWaitDock",
+                Num = 0,
+                Stage = 0,
+                Target = a3.Dock or "",
+                Arg = a2 or "",
+            }
+        end
+
+        return {
+            Step = "GoalWait",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = a2 or "",
+        }
+    end
+
+    return {
+        Step = "GoalOrder",
+        Target = "Monitor",
+        Num = 0,
+        Stage = 0,
+        Arg = a2 or "",
+    }
+end
+
+function u143.Lead(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 1120
+    -- upvalues: u143 (val), leadState (val), u0 (val), u124 (val)
+    -- types: a3: string, a4: string, a5: string, a6: string, a7: string?, a8: string?, a10: string?
+    if type(a2) == "table" and a2.Owned then
+        local u17, u18, v1, v2 = leadState(a1, a2)
+
+        if not v1
+            and not v2
+            and not u17
+            and not u18
+            and type(a2.Box) == "string"
+            and a2.Box ~= "" then
+            if a2.BoxHeld == true then
+                return {
+                    Step = "GoalBoxPlug",
+                    Num = 0,
+                    Stage = 0,
+                    Target = a10 or a6 or "",
+                    Arg = a3 or "",
+                }
+            end
+
+            if a1.Held then
+                return {
+                    Step = "HandsFull",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            if type(a2.Open) ~= "string" then
+                return {
+                    Step = "GoalBoxPick",
+                    Num = 0,
+                    Stage = 0,
+                    Target = a2.Box or "",
+                    Arg = a3 or "",
+                }
+            end
+
+            local Open_2 = if type(a2) ~= "table" then nil else a2.Open
+
+            return {
+                Num = 0,
+                Stage = 0,
+                Step = not (type(Open_2) ~= "string") and u0.OpenSteps[Open_2] or "OpenBox",
+                Target = a2.Box or "",
+                Arg = a3 or "",
+            }
+        end
+
+        local v3 = if not u18 then a4 else if not a8 then a4 else a8
+
+        local function mark(a1)
+            -- Line: 1149
+            -- upvalues: a9 (val), u124 (upval), u18 (val), a6 (val), u17 (val), a5 (val)
+            -- types: a1: table
+            if type(a9) ~= "table" then
+                return a1
+            end
+
+            return u124.Lead(a1, nil, u18, if a6 == "" then nil else a6 .. ">" .. a9.Far, u17, if a5 == "" then nil else a5 .. ">" .. a9.Near)
+        end
+
+        if v1 then
+            return mark({
+                Num = 0,
+                Stage = 0,
+                Step = v3,
+                Target = (if u18 then if u17 then "" else a5 else a6) or "",
+                Arg = a7 or "",
+            })
+        end
+
+        if a1.Held then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return mark({
+            Num = 0,
+            Stage = 0,
+            Step = v3,
+            Target = (if not v2 then if u18 then a5 else a6 else v2.Uid) or "",
+            Arg = a7 or "",
+        })
+    end
+
+    return u143.Get(a2, a3, a1)
+end
+
+u143.Ports = {
+    Cord = {
+        Far = "Free:" .. u0.Ports.Types.Cord,
+        Near = "Port:" .. table.concat(u0.Ports.Inlet, ","),
+    },
+    Hose = {
+        Far = "Free:" .. u0.Ports.Types.Hose,
+        Near = "Port:" .. table.concat(u0.Ports.Coolant, ","),
+    },
+    Power = {
+        Far = "Port:" .. table.concat(u0.Ports.Power, ","),
+        Near = "Port:" .. u0.Ports.Machine.Power,
+    },
+    Net = {
+        Far = "Port:" .. table.concat(u0.Ports.Net, ","),
+        Near = "Port:" .. u0.Ports.Machine.Net,
+    },
+    Fiber = {
+        Far = "Free:" .. u0.Ports.Types.Fiber,
+        Near = "Port:" .. u0.Ports.Machine.Net,
+    },
+}
+
+local function bothIn(a1, a2) -- Line: 1187; upvalues: leadState (val)
+    if type(a2) ~= "table" then
+        return false
+    end
+
+    local v1, v2 = leadState(a1, a2)
+
+    return v1 and v2
+end
+
+function u143.Spare(a1, a2, a3, a4, a5)
+    -- Line: 1206
+    -- upvalues: u0 (val)
+    -- types: a2: string, a4: string, a5: function
+    local Spares = a1.Spares
+    local v1 = if type(Spares) ~= "table" then nil else Spares[a2]
+    local v2 = u0.Goals.Spares[a2]
+    local v3 = if type(v2) ~= "table" then
+        a2
+    else
+        if type(v2[1]) ~= "string" then a2 else v2[1]
+
+    if type(v1) == "table" and v1.BoxHeld == true and v1.Held ~= true then
+        return {
+            Step = "GoalBoxPlug",
+            Num = 0,
+            Stage = 0,
+            Target = a4 or "",
+            Arg = v3 or "",
+        }
+    end
+
+    if type(v1) == "table" and v1.Held ~= true then
+        local v4
+
+        if not ((tonumber(v1.Loose) or 0) > 0) then
+            if 0 < (tonumber(v1.Ordered) or 0) then
+                if type(a1) == "table" and type(a1.Dock) == "string" and a1.Dock ~= "" then
+                    return {
+                        Step = "GoalWaitDock",
+                        Num = 0,
+                        Stage = 0,
+                        Target = a1.Dock or "",
+                        Arg = v3 or "",
+                    }
+                end
+
+                return {
+                    Step = "GoalWait",
+                    Target = "",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = v3 or "",
+                }
+            end
+
+            return {
+                Step = "GoalOrder",
+                Target = "Monitor",
+                Num = 0,
+                Stage = 0,
+                Arg = v3 or "",
+            }
+        end
+
+        if type(a1.Held) == "table" then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        v2 = if type(a3) ~= "string" then a4 else if a3 == "" then a4 else a3
+
+        if (if type(v1.Boxes) ~= "table" then nil else v1.Boxes[v2]) == "Box" then
+            return {
+                Step = "GoalBoxPick",
+                Num = 0,
+                Stage = 0,
+                Target = v2 or "",
+                Arg = v3 or "",
+            }
+        end
+
+        if type(v4) ~= "string" then
+            return a5(v2)
+        end
+
+        local v5 = {Open = v4}
+        local Open = if type(v5) ~= "table" then nil else v5.Open
+
+        return {
+            Num = 0,
+            Stage = 0,
+            Step = not (type(Open) ~= "string") and u0.OpenSteps[Open] or "OpenBox",
+            Target = v2 or "",
+            Arg = v3 or "",
+        }
+    end
+
+    return a5(a4)
+end
+
+u143.PatchNode = "GoalRackPatchNode"
+u143.Sites = {
+    Small = {
+        Roll = "GoalRackRoll",
+        Bolt = "GoalRackBolt",
+        Cord = "GoalRackCord",
+        Uplink = "GoalRackUplink",
+        Power = "GoalRackPower",
+        Drop = "GoalRackDrop",
+        Named = false,
+    },
+    Big = {
+        Roll = "GoalTapRoll",
+        Bolt = "GoalTapBolt",
+        Cord = "GoalTapCord",
+        Uplink = "GoalTapUplink",
+        Power = "GoalTapPower",
+        Drop = "GoalTapFree",
+        Named = true,
+    },
+}
+
+function u143.Row(a1, a2) -- Line: 1279; upvalues: u0 (val)
+    local Drum = u0.Goals.Desert.Fiber.Drum
+    local Drum_3 = if type(a2.Drum) ~= "table" then {} else a2.Drum
+    local v1 = false
+
+    if type(a2.Laying) == "string" then
+        v1 = a2.Laying ~= ""
+    end
+
+    local Uid_2 = if type(Drum_3.Uid) ~= "string" then
+        nil
+    else
+        if Drum_3.Uid == "" then nil else Drum_3.Uid
+
+    if not v1 and Drum_3.Held ~= true then
+        if not Uid_2 then
+            if Drum_3.Ordered ~= true then
+                return {
+                    Step = "GoalOrder",
+                    Target = "Monitor",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = Drum or "",
+                }
+            end
+
+            if type(a1) == "table" and type(a1.Dock) == "string" and a1.Dock ~= "" then
+                return {
+                    Step = "GoalWaitDock",
+                    Num = 0,
+                    Stage = 0,
+                    Target = a1.Dock or "",
+                    Arg = Drum or "",
+                }
+            end
+
+            return {
+                Step = "GoalWait",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = Drum or "",
+            }
+        end
+
+        if type(Drum_3.Open) == "string" then
+            if type(a1.Held) == "table" then
+                return {
+                    Step = "HandsFull",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            local Open_2 = if type(Drum_3) ~= "table" then nil else Drum_3.Open
+
+            return {
+                Num = 0,
+                Stage = 0,
+                Step = not (type(Open_2) ~= "string") and u0.OpenSteps[Open_2] or "OpenBox",
+                Target = Uid_2 or "",
+                Arg = Drum or "",
+            }
+        end
+
+        if type(a1.Held) == "table" then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+    end
+
+    return u0.Desert.Fiber({
+        Laying = a2.Laying,
+        Row = a2.Row,
+        Held = Drum_3.Held == true,
+        Drum = Uid_2,
+    })
+end
+
+function u143.Rack(a1, a2, a3) -- Line: 1310; upvalues: u143 (val), u0 (val), leadState (val), u124 (val)
+    local v1, v2, v3, v4
+    local Small = if type(a3) ~= "table" then u143.Sites.Small else a3
+    local Bay = if not Small.Named then
+        nil
+    else
+        if type(a2.Bay) ~= "string" then nil else if a2.Bay == "" then nil else a2.Bay
+    local Items_2 = if type(Small.Items) ~= "table" then
+        u0.Goals.Items
+    else
+        Small.Items
+    local Node_2 = if type(a2.Node) ~= "table" then {} else a2.Node
+    local Have_2 = if type(a2.Have) ~= "table" then {} else a2.Have
+    local Held = if type(a1.Held) ~= "table" then nil else a1.Held
+
+    local function holding(a1) -- Line: 1317; upvalues: Held (val)
+        local v1 = true
+
+        if a1.Held ~= true then
+            v1 = false
+
+            if Held ~= nil then
+                v1 = false
+
+                if a1.Uid ~= nil then
+                    v1 = Held.Uid == a1.Uid
+                end
+            end
+        end
+
+        return v1
+    end
+
+    local Uid_2 = if type(a2.Uid) ~= "string" then "" else a2.Uid
+    local Uid_4 = if type(Node_2.Uid) ~= "string" then "" else Node_2.Uid
+    local Fiber_2 = if type(Small.Fiber) ~= "table" then nil else Small.Fiber
+    local Drop_2 = if not Fiber_2 then
+        Uid_2
+    else
+        if type(Fiber_2.Drop) ~= "string" then "" else Fiber_2.Drop
+    local v5 = true
+
+    if Node_2.Net ~= true then
+        v5 = false
+
+        if Fiber_2 ~= nil then
+            v1 = Have_2[Items_2.Net]
+
+            if type(v1) == "table" then
+                v2, v3 = leadState(a1, v1)
+                v5 = v2 and v3
+            else
+                v5 = false
+            end
+        end
+    end
+
+    if not a2.Owned and not a2.Crated and not a2.Ordered then
+        return {
+            Step = "GoalOrder",
+            Target = "Monitor",
+            Num = 0,
+            Stage = 0,
+            Arg = Items_2.Rack or "",
+        }
+    end
+
+    v1 = {
+        {Items_2.Cord, not a2.Corded},
+        {Items_2.Power, not (a2.Patched or Node_2.Power)},
+        {Items_2.Net, not (a2.Patched or v5)},
+    }
+
+    if Small.Hose and Items_2.Hose then
+        table.insert(
+            v1,
+            1,
+            {Items_2.Hose, not a2.Hosed}
+        )
+    end
+
+    v2 = v1
+    local v6 = nil
+
+    for i, j in v2, nil, v6 do
+        v4 = Have_2[j[1]]
+
+        if j[2] then
+            if type(v4) ~= "table" then
+                return {
+                    Step = "GoalOrder",
+                    Target = "Monitor",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = j[1] or "",
+                }
+            end
+
+            if not v4.Owned and not v4.Ordered then
+                return {
+                    Step = "GoalOrder",
+                    Target = "Monitor",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = j[1] or "",
+                }
+            end
+        end
+    end
+
+    if Fiber_2 and Fiber_2.Dark == true then
+        local Drum_2 = if type(Fiber_2.Drum) ~= "table" then {} else Fiber_2.Drum
+        v2 = false
+
+        if type(Fiber_2.Laying) == "string" then
+            v2 = Fiber_2.Laying ~= ""
+        end
+
+        if not v2 and not Drum_2.Owned and not Drum_2.Held and not Drum_2.Ordered then
+            return {
+                Step = "GoalOrder",
+                Target = "Monitor",
+                Num = 0,
+                Stage = 0,
+                Arg = u0.Goals.Desert.Fiber.Drum or "",
+            }
+        end
+    end
+
+    if not a2.Owned then
+        if not a2.Crated then
+            local Rack = Items_2.Rack
+
+            if type(a1) == "table" and type(a1.Dock) == "string" and a1.Dock ~= "" then
+                return {
+                    Step = "GoalWaitDock",
+                    Num = 0,
+                    Stage = 0,
+                    Target = a1.Dock or "",
+                    Arg = Rack or "",
+                }
+            end
+
+            return {
+                Step = "GoalWait",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = Rack or "",
+            }
+        end
+
+        if Held and Held.Hands == 2 then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        if type(a2.CrateOpen) ~= "string" then
+            return {
+                Step = "GoalRackCrate",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Target = (if type(a2.Crated) ~= "string" then "" else a2.Crated) or "",
+            }
+        end
+
+        v6 = {Open = a2.CrateOpen}
+        local Open = if type(v6) ~= "table" then nil else v6.Open
+
+        return {
+            Num = 0,
+            Stage = 0,
+            Step = not (type(Open) ~= "string") and u0.OpenSteps[Open] or "OpenBox",
+            Target = a2.Crated or "",
+            Arg = Items_2.Rack or "",
+        }
+    end
+
+    if a2.Bolted and not a2.NoDrop then
+        local v7, v8, v9
+        local Drop_4 = if type(a2.Drop) ~= "string" then "" else a2.Drop
+        local Cool_2 = if type(a2.Cool) ~= "string" then "" else a2.Cool
+
+        if not (if Node_2.Racked == nil then
+                0 < (a2.Nodes or 0)
+            else
+                Node_2.Racked == true)
+            and a2.Full == true
+            and 0 < (a2.Nodes or 0) then
+            if type(a2.Crated) == "string" and a2.Crated ~= "" then
+                if Held and Held.Hands == 2 then
+                    return {
+                        Step = "HandsFull",
+                        Target = "",
+                        Arg = "",
+                        Num = 0,
+                        Stage = 0,
+                    }
+                end
+
+                if type(a2.CrateOpen) ~= "string" then
+                    return {
+                        Step = "GoalRackCrate",
+                        Arg = "",
+                        Num = 0,
+                        Stage = 0,
+                        Target = a2.Crated or "",
+                    }
+                end
+
+                v4 = {Open = a2.CrateOpen}
+                local Open_2 = if type(v4) ~= "table" then nil else v4.Open
+
+                return {
+                    Num = 0,
+                    Stage = 0,
+                    Step = not (type(Open_2) ~= "string") and u0.OpenSteps[Open_2] or "OpenBox",
+                    Target = a2.Crated or "",
+                    Arg = Items_2.Rack or "",
+                }
+            end
+
+            if not a2.Ordered then
+                return {
+                    Step = "GoalOrder",
+                    Target = "Monitor",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = Items_2.Rack or "",
+                }
+            end
+
+            local Rack_4 = Items_2.Rack
+
+            if type(a1) == "table" and type(a1.Dock) == "string" and a1.Dock ~= "" then
+                return {
+                    Step = "GoalWaitDock",
+                    Num = 0,
+                    Stage = 0,
+                    Target = a1.Dock or "",
+                    Arg = Rack_4 or "",
+                }
+            end
+
+            return {
+                Step = "GoalWait",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = Rack_4 or "",
+            }
+        end
+
+        if not Held then
+            v8, v7 = a2, a1
+        else
+            local v10, v11
+            local Power_2 = Items_2.Power
+            local Net = Items_2.Net
+            local PatchNode = u143.PatchNode
+            local Ports = u143.Ports
+            local v12 = not a2.Corded
+
+            if v12 then
+                v12 = false
+
+                if a2.DropFree ~= false then
+                    v12 = Drop_4 ~= ""
+                end
+            end
+
+            local v13 = {}
+            local v14 = {
+                Items_2.Cord,
+                v12,
+                Small.Cord,
+                Uid_2,
+                Drop_4,
+                Bay,
+                false,
+                Ports.Cord,
+                Uid_2,
+            }
+            local v15 = {}
+            local Hose = Items_2.Hose
+            local v16 = false
+
+            if Small.Hose ~= nil then
+                v16 = not a2.Hosed and Cool_2 ~= ""
+            end
+
+            v15[1] = Hose
+            v15[2] = v16
+            v15[3] = Small.Hose
+            v15[4] = Uid_2
+            v15[5] = Cool_2
+            v15[6] = Bay
+            v15[7] = Small.HoseRack
+            v15[8] = Ports.Hose
+            v15[9] = Uid_2
+            local v17 = {}
+            v16 = Power_2
+            local v18 = v6
+
+            if v18 then
+                local Patched_2 = a2.Patched or Node_2.Power
+                v18 = not Patched_2
+            end
+
+            v17[1] = v16
+            v17[2] = v18
+            v17[3] = "GoalRackPatch"
+            v17[4] = Uid_4
+            v17[5] = Uid_2
+            v17[6] = Power_2
+            v17[7] = PatchNode
+            v17[8] = Ports.Power
+
+            if not Fiber_2 then
+                v16 = {}
+                v10 = v6
+
+                if v10 then
+                    local Patched_3 = a2.Patched or Node_2.Net
+                    v10 = not Patched_3
+                end
+
+                v16[1] = Net
+                v16[2] = v10
+                v16[3] = "GoalRackPatch"
+                v16[4] = Uid_4
+                v16[5] = Uid_2
+                v16[6] = Net
+                v16[7] = PatchNode
+                v16[8] = Ports.Net
+            else
+                v16 = {}
+                v10 = v6 and not (a2.Patched or v5) and Drop_2 ~= ""
+                v16[1] = Net
+                v16[2] = v10
+                v16[3] = "GoalFiberLead"
+                v16[4] = Uid_4
+                v16[5] = Drop_2
+                v16[6] = Net
+                v16[7] = "GoalFiberLeadNode"
+                v16[8] = Ports.Fiber
+            end
+
+            v13[1] = v14
+            v13[2] = v15
+            v13[3] = v17
+            v13[4] = v16
+            v15 = nil
+            v17 = nil
+            v7, v8 = a1, a2
+
+            for k, n in v13, v15, v17 do
+                v12 = if not n[1] then nil else Have_2[n[1]]
+
+                if n[2] and type(v12) == "table" and v12.Owned then
+                    _, _, v11 = leadState(v7, v12)
+
+                    if not v11 and v12.BoxHeld ~= true then
+                        continue
+                    end
+
+                    return u143.Lead(v7, v12, n[1], n[3], n[4], n[5], n[6], n[7] or nil, n[8], n[9])
+                end
+            end
+        end
+
+        if not v8.Corded then
+            if v8.DropFree == false and type(v8.Bay) == "string" and v8.Bay ~= "" then
+                local Splitter_2 = if type(v8.Splitter) ~= "string" then Drop_4 else v8.Splitter
+
+                if Held then
+                    return {
+                        Step = "HandsFull",
+                        Target = "",
+                        Arg = "",
+                        Num = 0,
+                        Stage = 0,
+                    }
+                end
+
+                return {
+                    Num = 0,
+                    Stage = 0,
+                    Step = Small.Drop,
+                    Target = Splitter_2 or "",
+                    Arg = v8.Bay or "",
+                }
+            end
+
+            return u143.Lead(v7, Have_2[Items_2.Cord], Items_2.Cord, Small.Cord, Uid_2, Drop_4, Bay, nil, u143.Ports.Cord, Uid_2)
+        end
+
+        if Small.Hose and Items_2.Hose and not v8.Hosed then
+            return u143.Lead(v7, Have_2[Items_2.Hose], Items_2.Hose, Small.Hose, Uid_2, Cool_2, Bay, Small.HoseRack, u143.Ports.Hose, Uid_2)
+        end
+
+        if not v8.Uplinked and not Fiber_2 then
+            local Box_2 = if type(v8.Box) ~= "string" then
+                "Router"
+            else
+                if v8.Box == "" then "Router" else v8.Box
+            local UplinkEnd = v8.UplinkEnd
+            v9 = u124.Free(Box_2, u0.Ports.Types.Net)
+
+            if v8.UplinkIn
+                and type(UplinkEnd) == "table"
+                and type(UplinkEnd.Uid) == "string" then
+                if UplinkEnd.Held == true then
+                    return u124.Put(
+                        {
+                            Num = 0,
+                            Stage = 0,
+                            Step = Small.Uplink,
+                            Target = Box_2 or "",
+                            Arg = Bay or "",
+                        },
+                        nil,
+                        v9
+                    )
+                end
+
+                if Held ~= nil and Held.Uid == UplinkEnd.Uid then
+                    return u124.Put(
+                        {
+                            Num = 0,
+                            Stage = 0,
+                            Step = Small.Uplink,
+                            Target = Box_2 or "",
+                            Arg = Bay or "",
+                        },
+                        nil,
+                        v9
+                    )
+                end
+
+                if Held then
+                    return {
+                        Step = "HandsFull",
+                        Target = "",
+                        Arg = "",
+                        Num = 0,
+                        Stage = 0,
+                    }
+                end
+
+                return u124.Put(
+                    {
+                        Num = 0,
+                        Stage = 0,
+                        Step = Small.Uplink,
+                        Target = UplinkEnd.Uid or "",
+                        Arg = Bay or "",
+                    },
+                    nil,
+                    v9
+                )
+            end
+
+            if v8.UplinkIn then
+                return u124.Put(
+                    {
+                        Num = 0,
+                        Stage = 0,
+                        Step = Small.Uplink,
+                        Target = Box_2 or "",
+                        Arg = Bay or "",
+                    },
+                    nil,
+                    v9
+                )
+            end
+
+            return u124.Put(
+                u143.Spare(
+                    v7,
+                    "Uplink",
+                    if type(v8.Spare) ~= "table" then nil else v8.Spare.Uplink,
+                    Uid_2,
+                    function(a1) -- Line: 1530; upvalues: Small (val), Bay (val); types: a1: string
+                        return {
+                            Num = 0,
+                            Stage = 0,
+                            Step = Small.Uplink,
+                            Target = a1 or "",
+                            Arg = Bay or "",
+                        }
+                    end
+                ),
+                {Small.Uplink, "GoalBoxPlug"},
+                u124.Port(Uid_2, u0.Ports.Uplink),
+                v9
+            )
+        end
+
+        if not v6 and not Node_2.Owned then
+            return u143.Get(Node_2, Items_2.Node, v7)
+        end
+
+        if not v6 and type(Node_2.Box) == "string" and Node_2.Box ~= "" then
+            if Node_2.BoxHeld then
+                return {
+                    Step = "PutDownBox",
+                    Target = "",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = Items_2.Node or "",
+                }
+            end
+
+            if Held then
+                return {
+                    Step = "HandsFull",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            local Open_3 = if type(Node_2) ~= "table" then nil else Node_2.Open
+
+            return {
+                Num = 0,
+                Stage = 0,
+                Step = not (type(Open_3) ~= "string") and u0.OpenSteps[Open_3] or "OpenBox",
+                Target = Node_2.Box or "",
+                Arg = Items_2.Node or "",
+            }
+        end
+
+        if type(Node_2.Missing) == "string" and Node_2.Missing ~= "" then
+            local Part_2 = if type(Small.Part) ~= "string" then
+                u0.Goals.NodePart
+            else
+                Small.Part
+            v9 = Part_2 .. Node_2.Missing
+            local Part_4 = if type(Node_2.Part) ~= "table" then nil else Node_2.Part
+
+            if Part_4 and not Part_4.Held then
+                if Part_4.BoxHeld then
+                    return {
+                        Step = "PutDownBox",
+                        Target = "",
+                        Num = 0,
+                        Stage = 0,
+                        Arg = v9 or "",
+                    }
+                end
+
+                if not Held and Part_4.Loose then
+                    return {
+                        Step = "PickUp",
+                        Num = 0,
+                        Stage = 0,
+                        Target = Part_4.Loose or "",
+                        Arg = v9 or "",
+                    }
+                end
+
+                if not Held and Part_4.Boxed then
+                    local Open_4 = if type(Part_4) ~= "table" then nil else Part_4.Open
+                    return {
+                        Num = 0,
+                        Stage = 0,
+                        Step = not (type(Open_4) ~= "string") and u0.OpenSteps[Open_4] or "OpenBox",
+                        Target = Part_4.Boxed or "",
+                        Arg = v9 or "",
+                    }
+                end
+
+                if not Part_4.Loose and not Part_4.Boxed and Part_4.Ordered then
+                    if type(v7) == "table"
+                        and type(v7.Dock) == "string"
+                        and v7.Dock ~= "" then
+                        return {
+                            Step = "GoalWaitDock",
+                            Num = 0,
+                            Stage = 0,
+                            Target = v7.Dock or "",
+                            Arg = v9 or "",
+                        }
+                    end
+
+                    return {
+                        Step = "GoalWait",
+                        Target = "",
+                        Num = 0,
+                        Stage = 0,
+                        Arg = v9 or "",
+                    }
+                end
+            end
+
+            return {
+                Num = 0,
+                Stage = 0,
+                Step = Small.Build or "GoalRackBuild",
+                Target = Uid_4 or "",
+                Arg = v9 or "",
+            }
+        end
+
+        if not v6 then
+            local Slide_2 = if type(Small.Slide) ~= "string" then "GoalRackSlide" else Small.Slide
+            v9 = true
+
+            if Node_2.Held ~= true then
+                v9 = false
+
+                if Held ~= nil then
+                    v9 = false
+
+                    if Node_2.Uid ~= nil then
+                        v9 = Held.Uid == Node_2.Uid
+                    end
+                end
+            end
+
+            if v9 then
+                return {
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                    Step = Slide_2,
+                    Target = Uid_2 or "",
+                }
+            end
+
+            if Held then
+                return {
+                    Step = "HandsFull",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            return {
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Step = Slide_2,
+                Target = Uid_4 or "",
+            }
+        end
+
+        if not v8.Patched then
+            local PatchNode_2 = u143.PatchNode
+            local Ports_3 = u143.Ports
+
+            if not Node_2.Power then
+                return u143.Lead(v7, Have_2[Items_2.Power], Items_2.Power, "GoalRackPatch", Uid_4, Uid_2, Items_2.Power, PatchNode_2, Ports_3.Power)
+            end
+
+            if Fiber_2 then
+                if not v5 then
+                    return u143.Lead(v7, Have_2[Items_2.Net], Items_2.Net, "GoalFiberLead", Uid_4, Drop_2, Items_2.Net, "GoalFiberLeadNode", Ports_3.Fiber)
+                end
+
+                if Fiber_2.Dark == true then
+                    return u143.Row(v7, Fiber_2)
+                end
+            elseif not Node_2.Net then
+                return u143.Lead(v7, Have_2[Items_2.Net], Items_2.Net, "GoalRackPatch", Uid_4, Uid_2, Items_2.Net, PatchNode_2, Ports_3.Net)
+            end
+        end
+
+        if Held and Held.Hands == 2 then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        local Power_3 = Small.Power
+
+        return {
+            Num = 0,
+            Stage = 0,
+            Step = Power_3,
+            Target = (if type(v8.Off) ~= "string" then
+                Uid_4
+            else
+                if v8.Off == "" then Uid_4 else v8.Off)
+                or "",
+            Arg = Bay or "",
+        }
+    end
+
+    if a2.Bolted and 0 < (a2.Nodes or 0) then
+        return nil
+    end
+
+    local FreeBay_2 = if not Small.Named then
+        nil
+    else
+        if type(a2.FreeBay) ~= "string" then nil else a2.FreeBay
+    v3 = true
+
+    if a2.Held ~= true then
+        v3 = false
+
+        if Held ~= nil then
+            v3 = false
+
+            if a2.Uid ~= nil then
+                v3 = Held.Uid == a2.Uid
+            end
+        end
+    end
+
+    if v3 then
+        local Bolt = Small.Bolt
+        return {
+            Num = 0,
+            Stage = 0,
+            Step = Bolt,
+            Target = (if type(a2.Free) ~= "string" then "" else a2.Free) or "",
+            Arg = FreeBay_2 or "",
+        }
+    end
+
+    if Held then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    return {
+        Num = 0,
+        Stage = 0,
+        Step = Small.Roll,
+        Target = Uid_2 or "",
+        Arg = FreeBay_2 or "",
+    }
+end
+
+function u143.Cool(a1, a2) -- Line: 1625; upvalues: u143 (val), u0 (val), u124 (val)
+    local Held_2 = if type(a1.Held) ~= "table" then nil else a1.Held
+    local Uid_2 = if type(a2.Uid) ~= "string" then "" else a2.Uid
+    local Socket_2 = if type(a2.Socket) ~= "string" then "" else a2.Socket
+
+    if not a2.Owned then
+        return u143.Get(a2, u0.Goals.Items.Ac, a1)
+    end
+
+    if not a2.OnPad then
+        if a2.Held == true then
+            return {
+                Step = "GoalCoolRoll",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Target = Socket_2 or "",
+            }
+        end
+
+        if Held_2 ~= nil and Uid_2 ~= "" and Held_2.Uid == Uid_2 then
+            return {
+                Step = "GoalCoolRoll",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Target = Socket_2 or "",
+            }
+        end
+
+        if Held_2 then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "GoalCoolRoll",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Target = Uid_2 or "",
+        }
+    end
+
+    if a2.Plugged then
+        return {
+            Step = "GoalCoolOn",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Target = Uid_2 or "",
+        }
+    end
+
+    local Plug_2 = if type(a2.Plug) ~= "string" then Uid_2 else a2.Plug
+    local v1 = u124.Free(Socket_2, u0.Ports.Types.Cord)
+
+    if a2.PlugHeld == true then
+        return u124.Put(
+            {
+                Step = "GoalCoolPlug",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Target = Socket_2 or "",
+            },
+            nil,
+            v1
+        )
+    end
+
+    if Held_2 ~= nil and Plug_2 ~= "" and Held_2.Uid == Plug_2 then
+        return u124.Put(
+            {
+                Step = "GoalCoolPlug",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Target = Socket_2 or "",
+            },
+            nil,
+            v1
+        )
+    end
+
+    if Held_2 then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    return u124.Put(
+        {
+            Step = "GoalCoolPlug",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Target = Plug_2 or "",
+        },
+        nil,
+        v1
+    )
+end
+
+function u143.RowB(a1) -- Line: 1664; upvalues: u0 (val)
+    local RowB = a1.RowB
+
+    if type(RowB) ~= "table" then
+        return nil
+    end
+
+    local RowB_2 = u0.Goals.RowB
+    local Job_2 = if type(RowB.Job) ~= "string" then
+        nil
+    else
+        if RowB.Job == "" then nil else RowB.Job
+
+    if Job_2 and table.find(RowB_2, Job_2) then
+        return {
+            Step = "GoalCrew",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = Job_2 or "",
+        }
+    end
+
+    if type(RowB.Next) ~= "string" then
+        return nil
+    end
+
+    local Free_2 = if type(RowB.Free) ~= "number" then (1 / 0) else RowB.Free
+    local v1 = false
+
+    if type(RowB.Dead) == "string" then
+        v1 = RowB.Dead ~= ""
+    end
+
+    if not v1 and (if type(RowB.Near) ~= "number" then 0 else RowB.Near) < Free_2 then
+        return nil
+    end
+
+    if Job_2 then
+        return {
+            Step = "GoalCrew",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = Job_2 or "",
+        }
+    end
+
+    if type(RowB.Price) == "number" and (a1.Cash or 0) < RowB.Price then
+        return {
+            Step = "GoalSave",
+            Target = "",
+            Stage = 0,
+            Arg = RowB.Next or "",
+            Num = RowB.Price or 0,
+        }
+    end
+
+    local v2 = if RowB.Next ~= RowB_2[1] then
+        if not v1 then "GoalRowBDrop" else "GoalRowBDead"
+    else
+        "GoalRowBService"
+    local Next_3 = RowB.Next
+
+    return {
+        Target = "Monitor",
+        Stage = 0,
+        Step = v2,
+        Arg = Next_3 or "",
+        Num = (if Free_2 ~= (1 / 0) then Free_2 else 0) or 0,
+    }
+end
+
+function u143.Goal(a1) -- Line: 1700; upvalues: u0 (val), u143 (val)
+    local Goals = u0.Goals
+    local Rack = a1.Rack
+    local Ac = a1.Ac
+
+    if a1.Tier == Goals.Tier
+        and not ((a1.Gen or -1) < Goals.Gen)
+        and type(Rack) == "table" then
+        if not Rack.Running and Rack.Breaker ~= nil then
+            return {
+                Step = "ResetBreaker",
+                Arg = "",
+                Stage = 0,
+                Target = "Breaker:" .. tostring(Rack.Breaker) or "",
+                Num = tonumber(Rack.Breaker) or 0 or 0,
+            }
+        end
+
+        local Hot = a1.Hot and not Rack.Running and Rack.Patched == true
+
+        if not Rack.Running and not Hot then
+            local Tier = Goals.Tier
+            local Racked = a1.Racked
+            local v1 = false
+
+            if type(Racked) == "table" then
+                v1 = false
+
+                if Tier ~= nil then
+                    v1 = Racked[Tier] == true
+                end
+            end
+
+            if v1 then
+                return u143.RowB(a1)
+            end
+
+            return u143.Rack(a1, Rack) or u143.RowB(a1)
+        end
+
+        if not a1.Warm and not Hot then
+            return u143.RowB(a1)
+        end
+
+        if type(Ac) == "table" and not Ac.On then
+            if Ac.Breaker ~= nil and Ac.Plugged then
+                return {
+                    Step = "ResetBreaker",
+                    Arg = "",
+                    Stage = 0,
+                    Target = "Breaker:" .. tostring(Ac.Breaker) or "",
+                    Num = tonumber(Ac.Breaker) or 0 or 0,
+                }
+            end
+
+            return u143.Cool(a1, Ac)
+        end
+
+        return u143.RowB(a1)
+    end
+
+    return nil
+end
+
+local u223 = {}
+
+local function reset(a1) -- Line: 1738
+    return {
+        Step = "ResetBreaker",
+        Arg = "",
+        Stage = 0,
+        Target = "Breaker:" .. tostring(a1) or "",
+        Num = tonumber(a1) or 0 or 0,
+    }
+end
+
+function u223.Done(a1) -- Line: 1744; upvalues: u223 (val)
+    local v1 = false
+
+    if a1.Corded == true then
+        v1 = false
+
+        if a1.Uplinked == true then
+            local v2 = false
+
+            if type(a1.Off) == "string" then
+                v2 = a1.Off ~= ""
+            end
+
+            v1 = not v2 and not u223.Dry(a1)
+        end
+    end
+
+    return v1
+end
+
+function u223.Dry(a1) -- Line: 1754
+    local v1 = false
+
+    if a1.Liquid == true then
+        v1 = false
+
+        if 0 < (a1.Dry or 0) then
+            v1 = a1.Hosed ~= true
+        end
+    end
+
+    return v1
+end
+
+function u223.Lead(a1, a2, a3, a4, a5) -- Line: 1761; types: a4: string, a5: function
+    local Held_2 = if type(a1.Held) ~= "table" then nil else a1.Held
+
+    if type(a2) == "table" and type(a2.Uid) == "string" then
+        if a2.Held == true then
+            return a5(if type(a3) ~= "string" then "" else a3)
+        end
+
+        if Held_2 ~= nil and Held_2.Uid == a2.Uid then
+            return a5(if type(a3) ~= "string" then "" else a3)
+        end
+
+        if Held_2 then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return a5(a2.Uid)
+    end
+
+    return a5(a4)
+end
+
+u223.Ports = {
+    Cord = {Rack = u0.Ports.Inlet, Type = u0.Ports.Types.Cord},
+    Uplink = {Rack = u0.Ports.Uplink, Type = u0.Ports.Types.Net},
+    Hose = {Rack = u0.Ports.Coolant, Type = u0.Ports.Types.Hose},
+}
+u223.Plugs = {"GoalRest", "GoalHose", "GoalHoseRack", "GoalBoxPlug"}
+
+function u223.Rest(a1, a2, a3, a4)
+    -- Line: 1788
+    -- upvalues: u223 (val), u143 (val), u124 (val)
+    -- types: a3: number, a4: number
+    local u4 = a4 - a3
+    local Uid = if type(a2.Uid) ~= "string" then "" else a2.Uid
+
+    local function say(a1) -- Line: 1791; upvalues: a2 (val), u4 (val), a3 (val); types: a1: string
+        return function(a1_2)
+            -- Line: 1792
+            -- upvalues: a1 (val), a2 (upval), u4 (upval), a3 (upval)
+            -- types: a1_2: string
+            return {
+                Stage = 0,
+                Step = a1,
+                Target = a1_2 or "",
+                Arg = (if type(a2.Bay) ~= "string" then "" else a2.Bay) or "",
+                Num = u4 or 0,
+                Ticks = (string.rep("D", a3)) .. string.rep("T", u4),
+            }
+        end
+    end
+
+    if a2.Breaker ~= nil then
+        local Breaker = a2.Breaker
+        return {
+            Step = "ResetBreaker",
+            Arg = "",
+            Stage = 0,
+            Target = "Breaker:" .. tostring(Breaker) or "",
+            Num = tonumber(Breaker) or 0 or 0,
+        }
+    end
+
+    local Spare = if type(a2.Spare) ~= "table" then {} else a2.Spare
+    local u33 = nil
+
+    local function need(a1_2, a2, a3, a4)
+        -- Line: 1809
+        -- upvalues: u223 (upval), a1 (val), Uid (val), u143 (upval), Spare (val), u124 (upval), u33 (ref)
+        -- types: a1_2: string, a4: function
+        local v1 = false
+
+        if type(a2) == "table" then
+            v1 = type(a2.Uid) == "string"
+        end
+
+        local v2 = if not v1 then
+            u143.Spare(a1, a1_2, Spare[a1_2], Uid, a4)
+        else
+            u223.Lead(a1, a2, a3, Uid, a4)
+
+        if v2.Step ~= "GoalWait" then
+            local v3 = u223.Ports[a1_2]
+            return u124.Put(v2, u223.Plugs, if not v1 then u124.Port(Uid, v3.Rack) else nil, u124.Free(a3, v3.Type))
+        end
+
+        u33 = u33 or v2
+
+        return nil
+    end
+
+    local v1 = nil
+
+    if not a2.Corded then
+        local Cord = a2.Cord
+        local Tap = a2.Tap
+        local u47 = "GoalRest"
+        v1 = need(
+            "Cord",
+            Cord,
+            Tap,
+            function(a1) -- Line: 1792; upvalues: u47 (val), a2 (val), u4 (val), a3 (val); types: a1: string
+                return {
+                    Stage = 0,
+                    Step = u47,
+                    Target = a1 or "",
+                    Arg = (if type(a2.Bay) ~= "string" then "" else a2.Bay) or "",
+                    Num = u4 or 0,
+                    Ticks = (string.rep("D", a3)) .. string.rep("T", u4),
+                }
+            end
+        )
+    end
+
+    if not v1 and not a2.Uplinked then
+        local Uplink = a2.Uplink
+        local Box = a2.Box
+        local u61 = "GoalRest"
+        v1 = need(
+            "Uplink",
+            Uplink,
+            Box,
+            function(a1) -- Line: 1792; upvalues: u61 (val), a2 (val), u4 (val), a3 (val); types: a1: string
+                return {
+                    Stage = 0,
+                    Step = u61,
+                    Target = a1 or "",
+                    Arg = (if type(a2.Bay) ~= "string" then "" else a2.Bay) or "",
+                    Num = u4 or 0,
+                    Ticks = (string.rep("D", a3)) .. string.rep("T", u4),
+                }
+            end
+        )
+    end
+
+    if not v1 and u223.Dry(a2) then
+        local Bay = if type(a2.Bay) ~= "string" then "" else a2.Bay
+        local Hose = a2.Hose
+        local u88 = false
+
+        if type(Hose) == "table" then
+            u88 = type(Hose.Uid) == "string"
+        end
+
+        v1 = need(
+            "Hose",
+            Hose,
+            a2.Cool,
+            function(a1) -- Line: 1843; upvalues: u88 (val), Uid (val), Bay (val); types: a1: string
+                return {
+                    Num = 0,
+                    Stage = 0,
+                    Step = if u88 then "GoalHose" else if a1 == Uid then "GoalHoseRack" else "GoalHose",
+                    Target = a1 or "",
+                    Arg = Bay or "",
+                }
+            end
+        )
+    end
+
+    if v1 then
+        return v1
+    end
+
+    if u33 then
+        v1 = u33
+        v1.Num = u4
+        v1.Ticks = (string.rep("D", a3)) .. string.rep("T", u4)
+
+        return v1
+    end
+
+    if a1.Hot then
+        return nil
+    end
+
+    local Held_2 = if type(a1.Held) ~= "table" then nil else a1.Held
+
+    if Held_2 and Held_2.Hands == 2 then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    local u147 = "GoalRestPower"
+
+    return ((function(a1) -- Line: 1792; upvalues: u147 (val), a2 (val), u4 (val), a3 (val); types: a1: string
+        return {
+            Stage = 0,
+            Step = u147,
+            Target = a1 or "",
+            Arg = (if type(a2.Bay) ~= "string" then "" else a2.Bay) or "",
+            Num = u4 or 0,
+            Ticks = (string.rep("D", a3)) .. string.rep("T", u4),
+        }
+    end)(a2.Off))
+end
+
+function u223.Job(a1, a2, a3, a4, a5, a6) -- Line: 1870; types: a3: string, a5: string, a6: number?
+    if type(a2.Job) == "string" and a2.Job ~= "" then
+        return {
+            Step = "GoalCrew",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = a2.Job or "",
+        }
+    end
+
+    if type(a4) == "number" and (a1.Cash or 0) < a4 then
+        return {
+            Step = "GoalSave",
+            Target = "",
+            Stage = 0,
+            Arg = a3 or "",
+            Num = a4 or 0,
+        }
+    end
+
+    return {
+        Target = "Monitor",
+        Stage = 0,
+        Step = a5,
+        Arg = a3 or "",
+        Num = a6 or 0,
+    }
+end
+
+function u223.Chiller(a1, a2) -- Line: 1883; upvalues: u223 (val)
+    local Chiller = a2.Chiller
+
+    if type(Chiller) ~= "table" then
+        return nil
+    end
+
+    if not a1.Warm and not a1.Hot and not a2.Rising then
+        return nil
+    end
+
+    if Chiller.Breaker ~= nil then
+        local Breaker = Chiller.Breaker
+        return {
+            Step = "ResetBreaker",
+            Arg = "",
+            Stage = 0,
+            Target = "Breaker:" .. tostring(Breaker) or "",
+            Num = tonumber(Breaker) or 0 or 0,
+        }
+    end
+
+    if type(Chiller.Next) ~= "string" then
+        return nil
+    end
+
+    return u223.Job(a1, a2, Chiller.Next, Chiller.Price, if a1.Warm then "GoalChiller" else if not a1.Hot then "GoalChillerRising" else "GoalChiller")
+end
+
+function u223.Pod(a1, a2) -- Line: 1899; upvalues: u223 (val)
+    local Pod = a2.Pod
+
+    if type(Pod) == "table" and type(Pod.Next) == "string" then
+        local Free_2 = if type(Pod.Free) ~= "number" then (1 / 0) else Pod.Free
+
+        if (if type(Pod.Near) ~= "number" then 0 else Pod.Near) < Free_2 then
+            return nil
+        end
+
+        return u223.Job(a1, a2, Pod.Next, Pod.Price, "GoalPod", Free_2)
+    end
+
+    return nil
+end
+
+local u256 = {}
+u143.Sites.Liquid = {
+    Roll = "GoalLiquidRoll",
+    Slide = "GoalLiquidSlide",
+    Bolt = "GoalTapBolt",
+    Cord = "GoalTapCord",
+    Uplink = "GoalTapUplink",
+    Power = "GoalRackPower",
+    Drop = "GoalTapFree",
+    Named = true,
+    Hose = "GoalHose",
+    HoseRack = "GoalHoseRack",
+    Build = "GoalLiquidBuild",
+    Items = u0.Goals.Liquid.Items,
+    Part = u0.Goals.Liquid.NodePart,
+}
+
+function u256.Site(a1) -- Line: 1946; upvalues: u0 (val), u143 (val)
+    local Fiber = if type(a1) ~= "table" then nil else a1.Fiber
+    local Liquid = u0.Goals.Liquid
+
+    if type(Fiber) == "table"
+        and type(Fiber.Node) == "string"
+        and Liquid.Fiber.Nodes[Fiber.Node] ~= nil then
+        local v1 = table.clone(u143.Sites.Liquid)
+        local v2 = table.clone(Liquid.Items)
+        v2.Node = Fiber.Node
+        v2.Net = Liquid.Fiber.Lead
+        v1.Items = v2
+        v1.Part = Liquid.Fiber.Nodes[Fiber.Node]
+        v1.Fiber = Fiber
+
+        return v1
+    end
+
+    return u143.Sites.Liquid
+end
+
+function u256.Over(a1) -- Line: 1973
+    local v1 = true
+
+    if not (0 < (a1.Nodes or 0)) then
+        v1 = true
+
+        if a1.HandBuilt ~= true then
+            v1 = 0 < (a1.Given or 0)
+        end
+    end
+
+    return v1
+end
+
+function u256.Gathered(a1, a2, a3) -- Line: 1988; upvalues: u0 (val), u256 (val); types: a3: boolean?
+    local v1
+
+    if type(a2) ~= "table" then
+        return false
+    end
+
+    local Desert = u0.Goals.Desert
+
+    if type(a1) == "table" and type(Desert) == "table" and a1.Tier == Desert.Tier then
+        v1 = false
+
+        if a3 ~= true then
+            v1 = (a2.Nodes or 0) == 0
+        end
+
+        return v1
+    end
+
+    v1 = not u256.Over(a2)
+
+    if v1 then
+        v1 = true
+
+        if not (0 < (a2.Loops or 0)) then
+            v1 = a2.Bought == true
+        end
+    end
+
+    return v1
+end
+
+function u256.Started(a1, a2) -- Line: 2006; upvalues: u256 (val), u0 (val)
+    if u256.Over(a2) then
+        return false
+    end
+
+    local v1 = u0.Goals.Liquid.Loops[1]
+    local Loop = a2.Loop
+    local v2 = true
+
+    if a2.Bought ~= true then
+        v2 = true
+
+        if not (0 < (a2.Loops or 0)) then
+            v2 = true
+
+            if a1.Job ~= v1 then
+                v2 = false
+
+                if type(Loop) == "table" then
+                    v2 = Loop.Next ~= v1
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function u256.First(a1, a2, a3) -- Line: 2018; upvalues: u256 (val), u0 (val), u223 (val), u143 (val)
+    if u256.Over(a3) then
+        return nil
+    end
+
+    local Liquid = u0.Goals.Liquid
+
+    if (a3.Loops or 0) == 0 then
+        local Loop_2 = if type(a3.Loop) ~= "table" then {} else a3.Loop
+        local v1 = Liquid.Loops[1]
+
+        return u223.Job(a1, a2, v1, if Loop_2.Next ~= v1 then nil else Loop_2.Price, if a3.Bought ~= true then "GoalLoop" else "GoalLoopRack")
+    end
+
+    local Rack = a3.Rack
+
+    if type(Rack) ~= "table" then
+        return nil
+    end
+
+    if Rack.Breaker ~= nil then
+        local Breaker = Rack.Breaker
+        return {
+            Step = "ResetBreaker",
+            Arg = "",
+            Stage = 0,
+            Target = "Breaker:" .. tostring(Breaker) or "",
+            Num = tonumber(Breaker) or 0 or 0,
+        }
+    end
+
+    local Owned = Rack.Owned
+        and (if not Rack.Bolted then
+            (Rack.Nodes or 0) == 0
+        else
+            Rack.NoDrop and (Rack.Nodes or 0) == 0)
+
+    if not Owned then
+        return u143.Rack(a1, Rack, u143.Sites.Liquid)
+    end
+
+    if type(Rack.Free) == "string" and Rack.Free ~= "" then
+        return u143.Rack(a1, Rack, u143.Sites.Liquid)
+    end
+
+    return nil
+end
+
+function u256.Urgent(a1, a2, a3) -- Line: 2052; upvalues: u0 (val), u223 (val)
+    if a3.Breaker ~= nil then
+        local v1 = a3.Hosed or 0
+
+        if (a3.CoolantLive or 0) < v1 then
+            local Breaker = a3.Breaker
+            return {
+                Step = "ResetBreaker",
+                Arg = "",
+                Stage = 0,
+                Target = "Breaker:" .. tostring(Breaker) or "",
+                Num = tonumber(Breaker) or 0 or 0,
+            }
+        end
+    end
+
+    local Main = a1.Main
+    local Service = a3.Service
+    local v2 = a2.Job == u0.Goals.Liquid.Service
+    local v3 = a3.Loops or 0
+
+    if v3 > 0 and type(Service) == "table" then
+        if type(Service.Next) ~= "string" and not v2 then
+            return nil
+        end
+
+        if type(Main) == "table"
+            and type(Main.Watts) == "number"
+            and type(Main.Of) == "number"
+            and 0 < Main.Of then
+            v3 = Main.Watts * 100
+            local Of_2 = Main.Of
+
+            if Of_2 * (if type(Service.Above) ~= "number" then 100 else Service.Above) < v3 then
+                return u223.Job(a1, a2, Service.Next or a2.Job, Service.Price, "GoalService")
+            end
+        end
+    end
+
+    return nil
+end
+
+function u256.Next(a1, a2, a3) -- Line: 2077; upvalues: u0 (val), u223 (val)
+    if 0 < (a3.Loops or 0) and table.find(u0.Goals.Liquid.Loops, a2.Job) then
+        return {
+            Step = "GoalCrew",
+            Target = "",
+            Num = 0,
+            Stage = 0,
+            Arg = a2.Job or "",
+        }
+    end
+
+    local Loop = a3.Loop
+
+    if (a3.Loops or 0) ~= 0
+        and type(Loop) == "table"
+        and type(Loop.Next) == "string"
+        and Loop.Wired then
+        local Free_2 = if type(Loop.Free) ~= "number" then (1 / 0) else Loop.Free
+
+        if (if type(Loop.Near) ~= "number" then 0 else Loop.Near) < Free_2 then
+            return nil
+        end
+
+        return u223.Job(a1, a2, Loop.Next, Loop.Price, "GoalLoopFull", Free_2)
+    end
+
+    return nil
+end
+
+function u256.MainTrip(a1, a2, a3) -- Line: 2098; upvalues: u0 (val)
+    local Main = a1.Main
+    local Service = a3.Service
+
+    if type(Main) == "table"
+        and Main.Tripped == true
+        and Main.Id ~= nil
+        and type(Service) == "table" then
+        local Service_2 = u0.Goals.Liquid.Service
+        local v1 = "Breaker:" .. tostring(Main.Id)
+
+        if type(Service.Next) == "string" then
+            return {
+                Step = "GoalMainTripped",
+                Stage = 0,
+                Target = v1 or "",
+                Arg = Service.Next or "",
+                Num = tonumber(Main.Id) or 0 or 0,
+            }
+        end
+
+        if a2.Job == Service_2 then
+            return {
+                Step = "GoalMainTrippedCrew",
+                Stage = 0,
+                Target = v1 or "",
+                Arg = Service_2 or "",
+                Num = tonumber(Main.Id) or 0 or 0,
+            }
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+u256.Idle = {"GoalSave", "GoalWait", "GoalCrew"}
+u0.Liquid = u256
+
+function u223.ByHand(a1) -- Line: 2124; upvalues: u0 (val), u223 (val), u256 (val)
+    local Big = a1.Big
+    local Rack = a1.Rack
+
+    if type(Big) == "table" and type(Rack) == "table" and not a1.Hot then
+        local Tier = u0.Goals.Big.Tier
+        local Racked = a1.Racked
+        local v1 = false
+
+        if type(Racked) == "table" then
+            v1 = false
+
+            if Tier ~= nil then
+                v1 = Racked[Tier] == true
+            end
+        end
+
+        if v1 then
+            return false
+        end
+
+        local Liquid_2 = if type(a1.Liquid) ~= "table" then nil else a1.Liquid
+        local Uid = if not Liquid_2 then
+            nil
+        else
+            if type(Liquid_2.Rack) ~= "table" then nil else Liquid_2.Rack.Uid
+        local Racks_2 = if type(Big.Racks) ~= "table" then {} else Big.Racks
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in Racks_2, v2, v3 do
+            if Uid ~= nil and j.Uid == Uid then
+                continue
+            end
+
+            if u223.Done(j) then
+                return false
+            end
+        end
+
+        local v4 = false
+
+        if Liquid_2 ~= nil then
+            v4 = u256.Started(Big, Liquid_2)
+        end
+
+        local Owned = Rack.Owned or Rack.Crated or Rack.Ordered
+
+        return not (v4 and not Owned)
+    end
+
+    return false
+end
+
+function u223.Goal(a1) -- Line: 2145; upvalues: u0 (val), u256 (val), u223 (val), u143 (val)
+    local Big = a1.Big
+
+    if a1.Tier == u0.Goals.Big.Tier and type(Big) == "table" then
+        local Racks_2 = if type(Big.Racks) ~= "table" then {} else Big.Racks
+        local Liquid_2 = if type(a1.Liquid) ~= "table" then nil else a1.Liquid
+        local Uid = if not Liquid_2 then
+            nil
+        else
+            if type(Liquid_2.Rack) ~= "table" then nil else Liquid_2.Rack.Uid
+        local v1 = Liquid_2 and u256.MainTrip(a1, Big, Liquid_2)
+
+        if v1 then
+            return v1
+        end
+
+        local v2 = 0
+        local v3 = 0
+        v1 = {}
+        local v4 = Racks_2
+        local v5 = nil
+        local v6 = nil
+        local v7 = a1
+
+        for i, j in v4, v5, v6 do
+            if Uid == nil or j.Uid ~= Uid then
+                v3 = v3 + 1
+
+                if not u223.Done(j) then
+                    table.insert(v1, j)
+                else
+                    v2 = v2 + 1
+                end
+            end
+        end
+
+        local v8 = false
+
+        if Liquid_2 ~= nil then
+            v8 = u256.Started(Big, Liquid_2)
+        end
+
+        local Rack_2 = v7.Rack
+
+        if u223.ByHand(v7) then
+            if Rack_2.Breaker ~= nil then
+                local Breaker = Rack_2.Breaker
+                return {
+                    Step = "ResetBreaker",
+                    Arg = "",
+                    Stage = 0,
+                    Target = "Breaker:" .. tostring(Breaker) or "",
+                    Num = tonumber(Breaker) or 0 or 0,
+                }
+            end
+
+            v4 = u143.Rack(v7, Rack_2, u143.Sites.Big)
+
+            if v4 then
+                return v4
+            end
+        end
+
+        local v9 = u223.Chiller(v7, Big)
+
+        if v9 then
+            return v9
+        end
+
+        v9 = Liquid_2 and u256.Urgent(v7, Big, Liquid_2)
+
+        if v9 then
+            return v9
+        end
+
+        v9 = if not v8 then
+            nil
+        else
+            if not Liquid_2 then nil else u256.First(v7, Big, Liquid_2)
+
+        if v9 and not table.find(u256.Idle, v9.Step) then
+            local Breaker_2
+
+            for k, n in v1 do
+                if n.Breaker ~= nil then
+                    Breaker_2 = n.Breaker
+                    return {
+                        Step = "ResetBreaker",
+                        Arg = "",
+                        Stage = 0,
+                        Target = "Breaker:" .. tostring(Breaker_2) or "",
+                        Num = tonumber(Breaker_2) or 0 or 0,
+                    }
+                end
+            end
+
+            return v9
+        end
+
+        v8 = nil
+        v5 = nil
+        v6 = nil
+
+        for m, i5 in v1, v5, v6 do
+            v9 = u223.Rest(v7, i5, v2, v3)
+
+            if v9 and v9.Step ~= "GoalWait" then
+                return v9
+            end
+
+            v8 = v8 or v9
+        end
+
+        if v8 then
+            return v8
+        end
+
+        v3 = Liquid_2 and u256.First(v7, Big, Liquid_2)
+
+        if v3 then
+            return v3
+        end
+
+        v3 = Liquid_2 and u256.Next(v7, Big, Liquid_2)
+
+        if v3 then
+            return v3
+        end
+
+        return u223.Pod(v7, Big)
+    end
+
+    return nil
+end
+
+u0.Big = u223
+local u279 = {}
+
+function u279.Ticks(a1, a2, a3) -- Line: 2257; types: a1: number, a2: number, a3: number
+    local v1 = table.create(a3, "T")
+    local v2, v3 = a1, a2
+
+    for i = 1, a3 do
+        if i < v2 then
+            v1[i] = "D"
+        elseif i ~= v2 then
+            if i == v2 then
+                v1[i] = "H"
+            end
+        elseif v3 >= 1 then
+            v1[i] = "D"
+        elseif i == v2 then
+            v1[i] = "H"
+        end
+    end
+
+    return table.concat(v1)
+end
+
+local function desk(a1) -- Line: 2271
+    if a1.Desk then
+        return "Monitor"
+    end
+
+    return ""
+end
+
+local function drawingTable(a1, a2) -- Line: 2278; types: a2: boolean
+    if a1.There then
+        if a2 then
+            return "SiteOffice"
+        end
+
+        return ""
+    end
+
+    if a1.Table then
+        return "Fixture:ArchitectTable"
+    end
+
+    return ""
+end
+
+function u279.Plans(a1, a2, a3) -- Line: 2291; upvalues: u279 (val)
+    if a3.Done == true then
+        return nil
+    end
+
+    if a3.Hired ~= true then
+        local Fee_2 = if type(a3.Fee) ~= "number" then 0 else a3.Fee
+
+        if (a1.Cash or 0) < Fee_2 then
+            return {
+                Step = "GoalSave",
+                Target = "",
+                Arg = "Architect",
+                Stage = 0,
+                Num = Fee_2 or 0,
+            }
+        end
+
+        return {
+            Step = "GoalArchitectHire",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Target = (if not a2.There then if not a2.Table then "" else "Fixture:ArchitectTable" else "")
+                or "",
+        }
+    end
+
+    if type(a3.Decision) == "string" and a3.Decision ~= "" then
+        if a2.There then
+            return {
+                Step = "GoalArchitectDecideSite",
+                Num = 0,
+                Stage = 0,
+                Target = (if not a2.There then
+                    if not a2.Table then "" else "Fixture:ArchitectTable"
+                else
+                    "SiteOffice")
+                    or "",
+                Arg = a3.Decision or "",
+            }
+        end
+
+        return {
+            Step = "GoalArchitectDecide",
+            Num = 0,
+            Stage = 0,
+            Target = (if not a2.There then
+                if not a2.Table then "" else "Fixture:ArchitectTable"
+            else
+                "SiteOffice")
+                or "",
+            Arg = a3.Decision or "",
+        }
+    end
+
+    local v1 = tonumber(a3.Coffees) or 0
+
+    if not (v1 < 1) then
+        v1 = math.max(tonumber(a3.Stage) or 1, 1)
+        return {
+            Step = "GoalArchitectWork",
+            Stage = 0,
+            Target = (if not a2.There then if not a2.Table then "" else "Fixture:ArchitectTable" else "")
+                or "",
+            Arg = "Architect" .. tostring(a3.StageId or "") or "",
+            Num = v1 or 0,
+            Ticks = u279.Ticks(v1, 0, (math.max(tonumber(a3.Count) or 5, v1))),
+        }
+    end
+
+    if a2.Mug == true then
+        return {
+            Step = "GoalArchitectGive",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Target = (if not a2.There then if not a2.Table then "" else "Fixture:ArchitectTable" else "")
+                or "",
+        }
+    end
+
+    return {
+        Step = "GoalArchitectCoffee",
+        Arg = "",
+        Num = 0,
+        Stage = 0,
+        Target = (if not a2.There then "Coffee" else "") or "",
+    }
+end
+
+function u279.Build(a1, a2) -- Line: 2324; upvalues: u279 (val)
+    local Phase_2, Phases_2, Work_2, v1
+    local v2 = #(if type(a2.Phases) ~= "table" then {} else a2.Phases)
+    local u31 = u279.Ticks(if type(a2.Phase) ~= "number" then 0 else a2.Phase, if type(a2.Work) ~= "number" then 0 else a2.Work, v2)
+
+    local function card(a1) -- Line: 2330; upvalues: u31 (val); types: a1: table
+        a1.Ticks = u31
+        return a1
+    end
+
+    if Phase_2 >= 1 and Phase_2 <= v2 and Work_2 < 1 then
+        v1 = Phases_2[Phase_2]
+
+        if type(v1) ~= "table" then
+            return nil
+        end
+
+        return {
+            Target = "",
+            Stage = 0,
+            Step = if a2.Paused == nil then "GoalDesertCrew" else "GoalDesertPaused",
+            Arg = (tostring(v1.Id)) or "",
+            Num = Phase_2 or 0,
+            Ticks = u31,
+        }
+    end
+
+    local Plans_2 = if type(a2.Plans) ~= "table" then nil else a2.Plans
+
+    if Plans_2 and Phase_2 <= 0 then
+        v2 = u279.Plans(a1, a2, Plans_2)
+
+        if v2 then
+            return v2
+        end
+    end
+
+    if not Plans_2 and Phase_2 <= 0 and not a2.There then
+        return {
+            Step = "GoalDesertDrive",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+            Ticks = u31,
+        }
+    end
+
+    v1 = math.max(Phase_2, 0) + 1
+    local v3 = Phases_2[v1]
+
+    if type(v3) ~= "table" then
+        return nil
+    end
+
+    local v4 = tostring(v3.Id)
+
+    if type(v3.Materials) == "number" and (a1.Cash or 0) < v3.Materials then
+        return {
+            Step = "GoalSave",
+            Target = "",
+            Stage = 0,
+            Arg = v4 or "",
+            Num = v3.Materials or 0,
+            Ticks = u31,
+        }
+    end
+
+    if Plans_2 and Phase_2 <= 0 then
+        return {
+            Step = "GoalPlanBuild",
+            Stage = 0,
+            Target = (if not a2.There then
+                if not a2.Table then "" else "Fixture:ArchitectTable"
+            else
+                "SiteOffice")
+                or "",
+            Arg = (if not a2.There then "DrawingTable" else "SiteBoard") or "",
+            Num = v1 or 0,
+            Ticks = u31,
+        }
+    end
+
+    return {
+        Step = "GoalDesertStart",
+        Stage = 0,
+        Target = (if not a2.There then
+            if not a2.Table then "" else "Fixture:ArchitectTable"
+        else
+            "SiteOffice")
+            or "",
+        Arg = v4 or "",
+        Num = v1 or 0,
+        Ticks = u31,
+    }
+end
+
+function u279.Gens(a1, a2) -- Line: 2388; upvalues: u0 (val), u279 (val)
+    local HandBuilt = a2.HandBuilt
+
+    if type(HandBuilt) == "table" and a2.There == true then
+        local Uid_4, v1, v2
+        local Bench_2 = if type(a2.Bench) ~= "table" then {} else a2.Bench
+        local Gens = u0.Goals.Desert.Gens
+
+        for i = #Gens, 1, -1 do
+            v1 = Gens[i]
+
+            if HandBuilt[v1.Family] ~= nil then
+                if v1.Gen ~= nil and (a1.Gen or -1) < v1.Gen then
+                    continue
+                end
+
+                if HandBuilt[v1.Family] == true then
+                    return nil
+                end
+
+                if v1.Fiber and type(v3.Fiber) == "table" and (v3.Fiber.Lit or 0) < 1 then
+                    return u279.Fiber(v3.Fiber)
+                end
+
+                v2 = if type(Bench_2[v1.Family]) ~= "table" then {} else Bench_2[v1.Family]
+
+                if v2.Held == true and v2.HeldReady == true then
+                    return {
+                        Target = "",
+                        Num = 0,
+                        Stage = 0,
+                        Step = v1.On,
+                        Arg = v1.Node or "",
+                    }
+                end
+
+                if v2.Held ~= true
+                    and type(v2.Uid) == "string"
+                    and v2.Uid ~= ""
+                    and v2.Ready == true then
+                    return {
+                        Num = 0,
+                        Stage = 0,
+                        Step = if v2.Bootable ~= true then v1.On else "GoalRackPower",
+                        Target = v2.Uid or "",
+                        Arg = v1.Node or "",
+                    }
+                end
+
+                Uid_4 = "Monitor"
+
+                if v2.Held == true then
+                    Uid_4 = "Fixture:Bench"
+                elseif type(v2.Uid) ~= "string" then
+                    if type(v2.Box) ~= "string" then
+                        if v2.Part == true then
+                            Uid_4 = "Fixture:Bench"
+                        end
+                    elseif v2.Box ~= "" then
+                        Uid_4 = v2.Box
+                    elseif v2.Part == true then
+                        Uid_4 = "Fixture:Bench"
+                    end
+                elseif v2.Uid ~= "" then
+                    Uid_4 = v2.Uid
+                elseif type(v2.Box) ~= "string" then
+                    if v2.Part == true then
+                        Uid_4 = "Fixture:Bench"
+                    end
+                elseif v2.Box ~= "" then
+                    Uid_4 = v2.Box
+                elseif v2.Part == true then
+                    Uid_4 = "Fixture:Bench"
+                end
+
+                return {
+                    Num = 0,
+                    Stage = 0,
+                    Step = v1.Step,
+                    Target = Uid_4 or "",
+                    Arg = v1.Node or "",
+                }
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u279.Fiber(a1) -- Line: 2438; upvalues: u0 (val)
+    local Fiber = u0.Goals.Desert.Fiber
+
+    if type(a1.Laying) == "string" and a1.Laying ~= "" then
+        return {
+            Step = "GoalFiberEnd",
+            Num = 0,
+            Stage = 0,
+            Target = (string.format(Fiber.End, a1.Laying)) or "",
+            Arg = Fiber.Drum or "",
+        }
+    end
+
+    local Row_2 = if type(a1.Row) ~= "string" then
+        "A"
+    else
+        if a1.Row == "" then "A" else a1.Row
+
+    if a1.Held == true then
+        return {
+            Step = "GoalFiber",
+            Num = 0,
+            Stage = 0,
+            Target = (string.format(Fiber.Head, Row_2)) or "",
+            Arg = Fiber.Drum or "",
+        }
+    end
+
+    if type(a1.Drum) == "string" and a1.Drum ~= "" then
+        return {
+            Step = "GoalFiber",
+            Num = 0,
+            Stage = 0,
+            Target = a1.Drum or "",
+            Arg = Fiber.Drum or "",
+        }
+    end
+
+    return {
+        Step = "GoalFiber",
+        Target = "Monitor",
+        Num = 0,
+        Stage = 0,
+        Arg = Fiber.Drum or "",
+    }
+end
+
+function u279.Unlocked(a1, a2) -- Line: 2457
+    local v1 = true
+
+    if a1.Unlocked ~= true then
+        v1 = false
+
+        if type(a2) == "table" then
+            v1 = 0 < (a2.Nodes or 0)
+        end
+    end
+
+    return v1
+end
+
+function u279.Hall(a1, a2) -- Line: 2464; upvalues: u223 (val), u279 (val), u143 (val), u256 (val), u0 (val)
+    local Liquid_2
+
+    local function job(a1_2, a2_2) -- Line: 2465; upvalues: u223 (upval), a1 (val), a2 (val); types: a2_2: string
+        if type(a1_2) == "table" and type(a1_2.Next) == "string" then
+            return u223.Job(a1, a2, a1_2.Next, a1_2.Price, a2_2)
+        end
+
+        return nil
+    end
+
+    local Pod = a2.Pod
+    local v1 = if type(Pod) ~= "table" then
+        nil
+    else
+        if type(Pod.Next) == "string" then
+            u223.Job(a1, a2, Pod.Next, Pod.Price, "GoalDesertPod")
+        else
+            nil
+
+    if v1 then
+        return v1
+    end
+
+    if u279.Unlocked(a2, if type(a1.Liquid) ~= "table" then nil else a1.Liquid) then
+        if type(a2.Hired) == "number" then
+            if a2.Hired < 1 then
+                return {
+                    Step = "GoalStaffHire",
+                    Target = "Monitor",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            if not a2.Ordered then
+                return {
+                    Step = "GoalStaffOrder",
+                    Target = "Monitor",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+        end
+
+        return u279.Gens(a1, a2)
+    end
+
+    local Loop = a2.Loop
+    local v2 = if type(Loop) ~= "table" then
+        nil
+    else
+        if type(Loop.Next) == "string" then
+            u223.Job(a1, a2, Loop.Next, Loop.Price, "GoalLoop")
+        else
+            nil
+
+    if v2 then
+        return v2
+    end
+
+    local Rack = Liquid_2 and Liquid_2.Rack
+
+    if type(Rack) == "table" then
+        local v3
+
+        if Rack.Breaker ~= nil then
+            local Breaker = Rack.Breaker
+            return {
+                Step = "ResetBreaker",
+                Arg = "",
+                Stage = 0,
+                Target = "Breaker:" .. tostring(Breaker) or "",
+                Num = tonumber(Breaker) or 0 or 0,
+            }
+        end
+
+        local Owned = Rack.Owned
+            and (if not Rack.Bolted then
+                (Rack.Nodes or 0) == 0
+            else
+                Rack.NoDrop and (Rack.Nodes or 0) == 0)
+
+        if Owned then
+            if type(Rack.Free) == "string" and Rack.Free ~= "" then
+                v3 = u143.Rack(a1, Rack, u256.Site(Rack))
+
+                if v3 then
+                    return v3
+                end
+            end
+
+            return {
+                Step = "GoalDesertRack",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = u0.Goals.Liquid.Items.Rack or "",
+            }
+        end
+
+        v3 = u143.Rack(a1, Rack, u256.Site(Rack))
+
+        if v3 then
+            return v3
+        end
+    end
+
+    return {
+        Step = "GoalDesertRack",
+        Target = "",
+        Num = 0,
+        Stage = 0,
+        Arg = u0.Goals.Liquid.Items.Rack or "",
+    }
+end
+
+function u279.Goal(a1) -- Line: 2512; upvalues: u0 (val), u279 (val)
+    local v1
+    local Desert = a1.Desert
+
+    if type(Desert) ~= "table" then
+        return nil
+    end
+
+    local Desert_2 = u0.Goals.Desert
+
+    if Desert.Owned then
+        v1 = if Desert.Open then
+            if Desert.Live then
+                u279.Hall(a1, Desert)
+            else
+                {
+                    Step = "GoalDesertHall",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+        else
+            u279.Build(a1, Desert)
+
+        if v1 and v1.Target == "Monitor" then
+            v1.Target = if not Desert.Desk then "" else "Monitor"
+        end
+
+        return v1
+    end
+
+    if not ((a1.Gen or -1) < Desert_2.Gen)
+        and a1.Tier == Desert_2.Street
+        and type(Desert.Price) == "number" then
+        if (a1.Cash or 0) < Desert.Price then
+            return {
+                Step = "GoalSave",
+                Target = "",
+                Stage = 0,
+                Arg = Desert_2.Land or "",
+                Num = Desert.Price or 0,
+            }
+        end
+
+        v1 = {
+            Step = "GoalLand",
+            Target = "Monitor",
+            Stage = 0,
+            Arg = Desert_2.Land or "",
+            Num = Desert.Price or 0,
+        }
+
+        if v1 and v1.Target == "Monitor" then
+            v1.Target = if not Desert.Desk then "" else "Monitor"
+        end
+
+        return v1
+    end
+
+    return nil
+end
+
+function u279.Away(a1) -- Line: 2544
+    local Desert = a1.Desert
+    local v1 = false
+
+    if type(Desert) == "table" then
+        v1 = true
+
+        if Desert.There ~= true then
+            v1 = Desert.Live == true
+        end
+    end
+
+    return v1
+end
+
+u0.Desert = u279
+local u291 = {}
+
+local function candidate(a1, a2, a3, a4) -- Line: 2563; types: a1: table, a2: table?, a3: boolean?, a4: string?
+    if a2 then
+        table.insert(
+            a1,
+            {Answer = a2, Calm = a3 == true, Kind = a4}
+        )
+    end
+end
+
+function u291.Step(a1, a2) -- Line: 2571; types: a2: table
+    if type(a1) == "table"
+        and type(a1.Step) == "string"
+        and table.find(a2, a1.Step) then
+        local Step_2 = a1.Step
+        return {
+            Stage = 0,
+            Step = Step_2,
+            Target = (if type(a1.Target) ~= "string" then "" else a1.Target) or "",
+            Arg = (if type(a1.Arg) ~= "string" then "" else a1.Arg) or "",
+            Num = (if type(a1.Num) ~= "number" then 0 else a1.Num) or 0,
+        }, a1.Calm == true
+    end
+
+    return nil, false
+end
+
+function u291.Plans(a1, a2, a3) -- Line: 2585; upvalues: u0 (val), candidate (val), u279 (val); types: a3: table
+    local Plans = a2.Plans
+
+    if type(Plans) == "table" and Plans.Done ~= true then
+        local v1
+        local Rocket = u0.Goals.Rocket
+        local v2 = if a2.Table ~= true then "" else "Fixture:ArchitectTable"
+
+        if Plans.Hired ~= true then
+            v1 = tonumber(Plans.Fee) or 0
+
+            if (a1.Cash or 0) < v1 then
+                return candidate(
+                    a3,
+                    {
+                        Step = "GoalSave",
+                        Target = "",
+                        Stage = 0,
+                        Arg = Rocket.Plans or "",
+                        Num = v1 or 0,
+                    },
+                    true
+                )
+            end
+
+            return candidate(
+                a3,
+                {
+                    Step = "GoalRangeArchitect",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                    Target = v2 or "",
+                }
+            )
+        end
+
+        if type(Plans.Decision) == "string" and Plans.Decision ~= "" then
+            return candidate(
+                a3,
+                {
+                    Step = "GoalRangeDecide",
+                    Num = 0,
+                    Stage = 0,
+                    Target = v2 or "",
+                    Arg = Plans.Decision or "",
+                }
+            )
+        end
+
+        v2 = math.max(tonumber(Plans.Stage) or 1, 1)
+        v1 = {
+            Step = "GoalRangeDrawing",
+            Target = "",
+            Stage = 0,
+            Arg = Rocket.Stage .. tostring(Plans.StageId or "") or "",
+            Num = v2 or 0,
+            Ticks = u279.Ticks(v2, 0, (math.max(tonumber(Plans.Count) or 5, v2))),
+        }
+
+        if v1 then
+            table.insert(
+                a3,
+                {Calm = true, Answer = v1}
+            )
+        end
+    end
+end
+
+function u291.Build(a1, a2, a3) -- Line: 2609; upvalues: u0 (val), u279 (val), candidate (val); types: a3: table
+    local Build_2
+    local u15 = #(if type(
+        (if type(a2.Build) ~= "table" then {} else a2.Build).Phases
+    )
+        ~= "table" then
+        {}
+    else
+        Build_2.Phases)
+    local u20 = tonumber(Build_2.Phase) or 0
+    local u24 = tonumber(Build_2.Work) or 0
+    local Plans = a2.Plans
+    local v1 = true
+
+    if not (u20 >= 1) then
+        v1 = false
+
+        if type(Plans) == "table" then
+            v1 = Plans.Done == true
+        end
+    end
+
+    if v1 and u15 ~= 0 and Build_2.Built ~= true then
+        local Phases_2, v2, v3
+
+        if u15 <= u20 and u24 >= 1 then
+            return
+        end
+
+        local Rocket = u0.Goals.Rocket
+        local v4 = if a2.Table ~= true then "" else "Fixture:ArchitectTable"
+
+        local function card(a1)
+            -- Line: 2622
+            -- upvalues: u279 (upval), u20 (val), u24 (val), u15 (val)
+            -- types: a1: table
+            a1.Ticks = u279.Ticks(u20, u24, u15)
+            return a1
+        end
+
+        if u20 >= 1 and u20 <= u15 and u24 < 1 then
+            v2 = Phases_2[u20]
+            local Phase_2 = Rocket.Phase
+            v3 = Phase_2 .. tostring(if type(v2) ~= "table" then "" else v2.Id)
+
+            if Build_2.Paused ~= nil and Build_2.Paused ~= false then
+                return candidate(
+                    a3,
+                    {
+                        Step = "GoalRangePaused",
+                        Target = "",
+                        Stage = 0,
+                        Arg = v3 or "",
+                        Num = u20 or 0,
+                        Ticks = u279.Ticks(u20, u24, u15),
+                    },
+                    true
+                )
+            end
+
+            return candidate(
+                a3,
+                {
+                    Step = "GoalRangeCrew",
+                    Target = "",
+                    Stage = 0,
+                    Arg = v3 or "",
+                    Num = u20 or 0,
+                    Ticks = u279.Ticks(u20, u24, u15),
+                },
+                true
+            )
+        end
+
+        local v5 = math.max(u20, 0) + 1
+        v2 = Phases_2[v5]
+
+        if type(v2) ~= "table" then
+            return
+        end
+
+        local v6 = Rocket.Phase .. tostring(v2.Id)
+        v1 = tonumber(v2.Materials)
+
+        if u20 <= 0 and v1 and v1 <= (a1.Cash or 0) then
+            return candidate(
+                a3,
+                {
+                    Step = "GoalRangePlan",
+                    Arg = "",
+                    Num = 1,
+                    Stage = 0,
+                    Target = v4 or "",
+                    Ticks = u279.Ticks(u20, u24, u15),
+                }
+            )
+        end
+
+        if v1 and (a1.Cash or 0) < v1 then
+            return candidate(
+                a3,
+                {
+                    Step = "GoalSave",
+                    Target = "",
+                    Stage = 0,
+                    Arg = v6 or "",
+                    Num = v1 or 0,
+                    Ticks = u279.Ticks(u20, u24, u15),
+                },
+                true
+            )
+        end
+
+        if u20 >= 1 then
+            v3 = {
+                Step = "GoalRangeStart",
+                Stage = 0,
+                Target = v4 or "",
+                Arg = v6 or "",
+                Num = v5 or 0,
+                Ticks = u279.Ticks(u20, u24, u15),
+            }
+
+            if v3 then
+                table.insert(
+                    a3,
+                    {Calm = false, Answer = v3}
+                )
+            end
+        end
+    end
+end
+
+u291.Flying = {
+    GoalLandingPad = true,
+    GoalPractice = true,
+    GoalLetter = true,
+    GoalLoad = true,
+    GoalLaunch = true,
+    GoalUpperStage = true,
+}
+
+function u291.Candidates(a1, a2) -- Line: 2665; upvalues: u291 (val), u0 (val)
+    local Team_2, v1
+    local v2 = {}
+
+    u291.Plans(a1, a2, v2)
+    u291.Build(a1, a2, v2)
+
+    local Rocket = u0.Goals.Rocket
+    local Build_2 = if type(a2.Build) ~= "table" then {} else a2.Build
+    local Chief_2 = if type(a2.Chief) ~= "table" then {} else a2.Chief
+    local v3 = tonumber(
+        (if type(a2.Team) ~= "table" then {} else a2.Team).Count
+    ) or 0
+    local v4 = tonumber(Build_2.Phase) or 0
+
+    if v4 >= 1 and Chief_2.Hired ~= true then
+        v4 = tonumber(Chief_2.Fee) or 0
+
+        if not ((a1.Cash or 0) < v4) then
+            v1 = {
+                Step = "GoalChiefHire",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+                Target = (if a2.Lab ~= true then "" else "Fixture:LabDoor") or "",
+            }
+
+            if v1 then
+                table.insert(
+                    v2,
+                    {Calm = false, Answer = v1}
+                )
+            end
+        else
+            v1 = {
+                Step = "GoalSave",
+                Target = "",
+                Stage = 0,
+                Arg = Rocket.Chief or "",
+                Num = v4 or 0,
+            }
+
+            if v1 then
+                table.insert(
+                    v2,
+                    {Calm = true, Answer = v1}
+                )
+            end
+        end
+    end
+
+    if Chief_2.Hired == true then
+        local v5 = tonumber(Team_2.Want) or 0
+
+        if v3 < v5 then
+            v4 = {
+                Step = "GoalEngineerHire",
+                Arg = "",
+                Stage = 0,
+                Target = (if a2.Desk ~= true then "" else "Monitor") or "",
+                Num = v5 - v3 or 0,
+            }
+
+            if v4 then
+                table.insert(
+                    v2,
+                    {Calm = false, Answer = v4}
+                )
+            end
+        end
+
+        v4, v1 = u291.Step(a2.Supply, Rocket.Supply)
+        local v6, v7 = u291.Step(a2.Vehicle, Rocket.Vehicle)
+
+        if v4
+            and v4.Step == "GoalQuotes"
+            and v6
+            and not v7
+            and u291.Flying[v6.Step] then
+            v1 = true
+        end
+
+        if v4 then
+            table.insert(
+                v2,
+                {Kind = "Supply", Answer = v4, Calm = v1 == true}
+            )
+        end
+
+        if not v6 or v6.Step ~= "GoalLandingPad" then
+            if v6 and v6.Step == "GoalLetter" and a2.Desk == true then
+                v6.Target = "Monitor"
+            end
+        elseif a2.Table == true then
+            v6.Target = "Fixture:ArchitectTable"
+        elseif v6 and v6.Step == "GoalLetter" and a2.Desk == true then
+            v6.Target = "Monitor"
+        end
+
+        if v6 then
+            table.insert(
+                v2,
+                {Kind = "Vehicle", Answer = v6, Calm = v7 == true}
+            )
+        end
+    end
+
+    if Team_2.Paused ~= nil and Team_2.Paused ~= false and v3 > 0 then
+        v4 = {
+            Step = "GoalEngineersPaused",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+
+        if v4 then
+            table.insert(
+                v2,
+                {Calm = true, Answer = v4}
+            )
+        end
+    end
+
+    return v2
+end
+
+u291.Waits = {
+    "GoalEngineersPaused",
+    "GoalRangePaused",
+    "GoalRangeDrawing",
+    "GoalSave",
+    "Vehicle",
+    "Supply",
+    "GoalRangeCrew",
+}
+
+local function loud(a1) -- Line: 2725; types: a1: table?
+    if a1 then
+        a1.Loud = true
+    end
+
+    return a1
+end
+
+function u291.Goal(a1) -- Line: 2732; upvalues: u0 (val), u291 (val)
+    local Answer, Answer_2, Rocket, v1, v2
+
+    if type(if type(a1) ~= "table" then nil else a1.Rocket) ~= "table" then
+        return nil
+    end
+
+    local Land_2 = if type(Rocket.Land) ~= "table" then {} else Rocket.Land
+    local Rocket_2 = u0.Goals.Rocket
+
+    if Land_2.Owned ~= true then
+        local v3 = tonumber(Land_2.Price)
+
+        if not v3 then
+            return nil
+        end
+
+        if (a1.Cash or 0) < v3 then
+            v1 = {
+                Step = "GoalSave",
+                Target = "",
+                Stage = 0,
+                Arg = Rocket_2.Land or "",
+                Num = v3 or 0,
+            }
+
+            if v1 then
+                v1.Loud = true
+            end
+
+            return v1
+        end
+
+        v1 = {
+            Step = "GoalRangeLand",
+            Stage = 0,
+            Target = (if Rocket.Desk ~= true then "" else "Monitor") or "",
+            Arg = Rocket_2.Land or "",
+            Num = v3 or 0,
+        }
+
+        if v1 then
+            v1.Loud = true
+        end
+
+        return v1
+    end
+
+    local v4 = u291.Candidates(a1, Rocket)
+
+    for i, j in v4 do
+        if not j.Calm then
+            if Rocket.AtHall ~= true then
+                v2 = {
+                    Step = "GoalRocketGo",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+
+                if v2 then
+                    v2.Loud = true
+                end
+
+                return v2
+            end
+
+            Answer_2 = j.Answer
+
+            if Answer_2 then
+                Answer_2.Loud = true
+            end
+
+            return Answer_2
+        end
+    end
+
+    v1 = nil
+    local v5 = nil
+
+    for k, n in u291.Waits, v1, v5 do
+        for m, i5 in v4 do
+            if i5.Kind == n then
+                Answer = i5.Answer
+
+                if Answer then
+                    Answer.Loud = true
+                end
+
+                return Answer
+            end
+
+            if i5.Kind == nil and i5.Answer.Step == n then
+                Answer = i5.Answer
+
+                if Answer then
+                    Answer.Loud = true
+                end
+
+                return Answer
+            end
+        end
+    end
+
+    return nil
+end
+
+u0.Rocket = u291
+
+function u0.Quiet(a1, a2) -- Line: 2780
+    if type(a2) == "table" and a2.Loud == true then
+        return false
+    end
+
+    local Desert = if type(a1) ~= "table" then nil else a1.Desert
+    local v1 = false
+
+    if type(Desert) == "table" then
+        v1 = Desert.Owned == true
+    end
+
+    return v1
+end
+
+local u309 = {}
+
+function u309.Shows(a1) -- Line: 2799; upvalues: u0 (val)
+    local Dryer = a1.Dryer
+    local v1 = false
+
+    if a1.Tier == u0.Goals.Dryer.Tier then
+        v1 = false
+
+        if type(Dryer) == "table" then
+            v1 = not Dryer.Used
+
+            if v1 then
+                v1 = true
+
+                if Dryer.Need ~= true then
+                    v1 = true
+
+                    if Dryer.Owned ~= true then
+                        v1 = Dryer.Ordered == true
+                    end
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+function u309.Goal(a1) -- Line: 2807; upvalues: u309 (val), u0 (val), u124 (val)
+    if not u309.Shows(a1) then
+        return nil
+    end
+
+    local Dryer = a1.Dryer
+    local Item = u0.Goals.Dryer.Item
+    local Held_2 = if type(a1.Held) ~= "table" then nil else a1.Held
+    local Uid_2 = if type(Dryer.Uid) ~= "string" then "" else Dryer.Uid
+    local Socket_2 = if type(Dryer.Socket) ~= "string" then "" else Dryer.Socket
+    local Times_2 = if type(Dryer.Times) ~= "number" then 0 else Dryer.Times
+
+    if not Dryer.Owned then
+        if Dryer.Ordered then
+            return {
+                Step = "GoalDryerWait",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = Item or "",
+            }
+        end
+
+        if type(Dryer.Price) == "number" and (a1.Cash or 0) < Dryer.Price then
+            return {
+                Step = "GoalDryerSave",
+                Target = "",
+                Stage = 0,
+                Arg = Item or "",
+                Num = Dryer.Price or 0,
+            }
+        end
+
+        return {
+            Step = "GoalDryer",
+            Target = "Monitor",
+            Stage = 0,
+            Arg = Item or "",
+            Num = Times_2 or 0,
+        }
+    end
+
+    if Dryer.Plugged then
+        if Dryer.Breaker ~= nil then
+            return {
+                Step = "ResetBreaker",
+                Arg = "",
+                Stage = 0,
+                Target = "Breaker:" .. tostring(Dryer.Breaker) or "",
+                Num = tonumber(Dryer.Breaker) or 0 or 0,
+            }
+        end
+
+        local Cable = Dryer.Cable
+
+        if not Dryer.Full and type(Cable) == "table" and type(Cable.Uid) == "string" then
+            local v1 = u124.Free(Uid_2, u0.Ports.Types.Power)
+
+            if Cable.Held == true then
+                return u124.Put(
+                    {
+                        Step = "GoalDryerMoveIn",
+                        Stage = 0,
+                        Target = Uid_2 or "",
+                        Arg = Item or "",
+                        Num = Times_2 or 0,
+                    },
+                    nil,
+                    v1
+                )
+            end
+
+            if Held_2 ~= nil and Held_2.Uid == Cable.Uid then
+                return u124.Put(
+                    {
+                        Step = "GoalDryerMoveIn",
+                        Stage = 0,
+                        Target = Uid_2 or "",
+                        Arg = Item or "",
+                        Num = Times_2 or 0,
+                    },
+                    nil,
+                    v1
+                )
+            end
+
+            if Held_2 then
+                return {
+                    Step = "HandsFull",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            return u124.Put(
+                {
+                    Stage = 0,
+                    Step = if not Cable.Out then "GoalDryerMove" else "GoalDryerMoveIn",
+                    Target = Cable.Uid or "",
+                    Arg = Item or "",
+                    Num = Times_2 or 0,
+                },
+                nil,
+                v1
+            )
+        end
+
+        return nil
+    end
+
+    local Plug_2 = if type(Dryer.Plug) ~= "string" then "" else Dryer.Plug
+    local v2 = true
+
+    if Dryer.PlugHeld ~= true then
+        v2 = false
+
+        if Held_2 ~= nil then
+            v2 = false
+
+            if Plug_2 ~= "" then
+                v2 = Held_2.Uid == Plug_2
+            end
+        end
+    end
+
+    if not Dryer.Reach and not v2 then
+        if Dryer.Held == true then
+            return {
+                Step = "GoalDryerCarry",
+                Num = 0,
+                Stage = 0,
+                Target = Socket_2 or "",
+                Arg = Item or "",
+            }
+        end
+
+        if Held_2 ~= nil and Uid_2 ~= "" and Held_2.Uid == Uid_2 then
+            return {
+                Step = "GoalDryerCarry",
+                Num = 0,
+                Stage = 0,
+                Target = Socket_2 or "",
+                Arg = Item or "",
+            }
+        end
+
+        if Held_2 then
+            return {
+                Step = "HandsFull",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        return {
+            Step = "GoalDryerCarry",
+            Num = 0,
+            Stage = 0,
+            Target = Uid_2 or "",
+            Arg = Item or "",
+        }
+    end
+
+    local v3 = u124.Free(Socket_2, u0.Ports.Types.Dryer)
+
+    if v2 then
+        return u124.Put(
+            {
+                Step = "GoalDryerPlug",
+                Stage = 0,
+                Target = Socket_2 or "",
+                Arg = Item or "",
+                Num = Times_2 or 0,
+            },
+            nil,
+            v3
+        )
+    end
+
+    if Held_2 then
+        return {
+            Step = "HandsFull",
+            Target = "",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    return u124.Put(
+        {
+            Step = "GoalDryerPlug",
+            Stage = 0,
+            Target = Plug_2 or "",
+            Arg = Item or "",
+            Num = Times_2 or 0,
+        },
+        nil,
+        v3
+    )
+end
+
+u0.Dryer = u309
+local u312 = {Idle = {"GoalSave", "GoalWait", "GoalCrew", "GoalMove", "GoalDryerSave", "GoalDryerWait"}}
+
+function u312.Open(a1) -- Line: 2901; upvalues: u0 (val)
+    local Deals = a1.Deals
+
+    if type(Deals) == "table"
+        and Deals.On == true
+        and Deals.Unlocked == true
+        and not u0.Quiet(a1) then
+        if 0 < (tonumber(Deals.Done) or 0) then
+            return nil
+        end
+
+        return Deals
+    end
+
+    return nil
+end
+
+function u312.Collect(a1) -- Line: 2912; upvalues: u312 (val)
+    local v1 = u312.Open(a1)
+
+    if v1 and 1 <= (tonumber(v1.Ready) or 0) then
+        return {
+            Step = "GoalDealCollect",
+            Target = "Monitor",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    return nil
+end
+
+function u312.Sign(a1) -- Line: 2920; upvalues: u312 (val)
+    local v1 = u312.Open(a1)
+
+    if v1 and v1.Signed ~= true and (tonumber(v1.Active) or 0) == 0 then
+        return {
+            Step = "GoalDealSign",
+            Target = "Monitor",
+            Arg = "",
+            Num = 0,
+            Stage = 0,
+        }
+    end
+
+    return nil
+end
+
+function u312.Instead(a1, a2) -- Line: 2929; upvalues: u312 (val); types: a2: table?
+    if a2 ~= nil and not table.find(u312.Idle, a2.Step) then
+        return nil
+    end
+
+    return u312.Sign(a1)
+end
+
+u0.Deal = u312
+local u324 = {Most = 8, Full = {Power = true, Network = true, Coolant = true}}
+
+function u324.Had(a1, a2) -- Line: 2987; types: a2: string
+    local v1 = if type(a1.Spares) ~= "table" then nil else a1.Spares[a2]
+    local v2 = if type(a1.Coming) ~= "table" then nil else a1.Coming[a2]
+
+    return (math.max(tonumber(v1) or 0, 0)), (math.max(tonumber(v2) or 0, 0))
+end
+
+function u324.Of(a1, a2, a3) -- Line: 2995; upvalues: u324 (val); types: a3: string
+    local u64 = {}
+    local u4 = {}
+
+    local function add(a1_2, a2_2)
+        -- Line: 2998
+        -- upvalues: u4 (val), a1 (val), a3 (val), u324 (upval), a2 (val), u64 (val)
+        -- types: a2_2: number?
+        local v1 = if type(a1_2) ~= "string" then
+            nil
+        else
+            if u4[a1_2] then nil else a1.Part(a1_2)
+
+        if type(v1) == "table" and v1.Kind == a3 then
+            u4[a1_2] = true
+            local v2, v3 = u324.Had(a2, a1_2)
+
+            table.insert(
+                u64,
+                {Id = a1_2, Price = a2_2, Have = v2, Coming = v3}
+            )
+        end
+    end
+
+    for i, j in a2.Items do
+        add(j.Id, j.Price)
+    end
+
+    local v1 = {a2.Spares, a2.Coming}
+    local v2 = nil
+    local v3 = nil
+
+    for k, n in v1, v2, v3 do
+        for m, i5 in if type(n) ~= "table" then {} else n do
+            if 0 < (tonumber(i5) or 0) then
+                add(m, nil)
+            end
+        end
+    end
+
+    table.sort(
+        u64,
+        function(a1, a2) -- Line: 3016
+            local v1 = a1.Price or (1 / 0)
+            local v2 = a2.Price or (1 / 0)
+
+            if v1 == v2 then
+                return a1.Id < a2.Id
+            end
+
+            return v1 < v2
+        end
+    )
+
+    return u64
+end
+
+function u324.Pick(a1, a2, a3, a4, a5, a6) -- Line: 3026; upvalues: u324 (val); types: a4: string, a6: string?
+    local Most, v1, v2, v3, v4
+    local v5 = nil
+    local v6, v7, v8, v9 = a6, a3, a1, a5
+
+    for i, j in u324.Of(a1, a2, a4) do
+        if not v6 then
+            v1 = v7
+            Most = u324.Most
+
+            for k = 1, Most do
+                v2 = math.max(k - j.Have - j.Coming, 0)
+                v3 = if not (v2 > 0) then
+                    v8.FindSocket(v1, j.Id)
+                else
+                    if j.Price then v8.FindSocket(v1, j.Id) else nil
+
+                if not (if not v3 then nil else v8.Seat(v1, v3, j.Id)) then
+                    break
+                end
+
+                v1 = v4
+
+                if v9 ~= nil and not v9(v1) then
+                    continue
+                end
+
+                v4 = v2 * (j.Price or 0)
+
+                if v5
+                    and not (v4 < v5.Cost)
+                    and (v4 ~= v5.Cost or not (k < v5.Count)) then
+                    break
+                end
+
+                v5 = {Item = j, Count = k, Cost = v4, Tree = v1}
+                break
+            end
+        elseif j.Id == v6 then
+            v1 = v7
+            Most = u324.Most
+
+            for n = 1, Most do
+                v2 = math.max(n - j.Have - j.Coming, 0)
+                v3 = if not (v2 > 0) then
+                    v8.FindSocket(v1, j.Id)
+                else
+                    if j.Price then v8.FindSocket(v1, j.Id) else nil
+
+                if not (if not v3 then nil else v8.Seat(v1, v3, j.Id)) then
+                    break
+                end
+
+                v1 = v4
+
+                if v9 ~= nil and not v9(v1) then
+                    continue
+                end
+
+                v4 = v2 * (j.Price or 0)
+
+                if v5
+                    and not (v4 < v5.Cost)
+                    and (v4 ~= v5.Cost or not (n < v5.Count)) then
+                    break
+                end
+
+                v5 = {Item = j, Count = n, Cost = v4, Tree = v1}
+                break
+            end
+        end
+    end
+
+    return v5
+end
+
+function u324.Enough(a1, a2) -- Line: 3055; types: a2: string
+    if a2 == "Ram" then
+        return function(a1_2) -- Line: 3057; upvalues: a1 (val)
+            local v1 = a1.Summary(a1_2)
+            local v2 = false
+
+            if 0 < (v1.Count.Ram or 0) then
+                v2 = v1.RamNeedGB <= v1.RamGB
+            end
+
+            return v2
+        end
+    end
+
+    if a2 == "Fan" then
+        return function(a1_2) -- Line: 3062; upvalues: a1 (val)
+            local v1 = a1.Summary(a1_2)
+            local v2 = true
+
+            if v1.Fanless ~= true then
+                v2 = false
+
+                if 0 < (v1.Count.Fan or 0) then
+                    v2 = v1.Draw <= v1.Airflow
+                end
+            end
+
+            return v2
+        end
+    end
+
+    if a2 == "Psu" then
+        return function(a1_2) -- Line: 3067; upvalues: a1 (val)
+            local v1 = a1.Summary(a1_2)
+            local v2 = false
+
+            if 0 < (v1.Count.Psu or 0) then
+                v2 = v1.Draw <= v1.PsuCapacity
+            end
+
+            return v2
+        end
+    end
+
+    return nil
+end
+
+function u324.Without(a1, a2, a3) -- Line: 3076; upvalues: u324 (val); types: a3: string
+    local v1, v2
+    local v3 = a2
+
+    for i = 1, u324.Most do
+        v1 = a1.Find(v3, a3)[1]
+
+        if not v1 then
+            return v3
+        end
+
+        v2 = a1.Remove(v3, v1.Path)
+
+        if not v2 then
+            return nil
+        end
+
+        v3 = v2
+    end
+
+    return nil
+end
+
+function u324.Build(a1, a2, a3, a4) -- Line: 3094; upvalues: u0 (val), u324 (val); types: a4: string?
+    local Have, Pick, Sockets, Strip, find, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local NextPc = u0.Goals.NextPc
+    local Tree = a3.Tree
+    local u690 = {}
+    local v10 = false
+
+    local function had(a1, a2) -- Line: 3099; upvalues: u690 (val); types: a1: string, a2: number
+        u690[a1] = {
+            Coming = 0,
+            Id = "",
+            Key = a1,
+            Kind = a1,
+            Need = a2,
+            Seated = a2,
+            Have = a2,
+        }
+    end
+
+    local function pick(a1, a2, a3, a4)
+        -- Line: 3102
+        -- upvalues: u690 (val), Tree (ref)
+        -- types: a1: string, a3: number, a4: string
+        local Item = a2.Item
+        local v1 = math.min(Item.Have, a2.Count)
+        u690[a1] = {
+            Key = a4,
+            Kind = a1,
+            Need = a3 + a2.Count,
+            Seated = a3,
+            Have = a3 + v1,
+            Coming = math.min(Item.Coming, a2.Count - v1),
+            Id = Item.Id,
+            Price = Item.Price,
+        }
+        Tree = a2.Tree
+    end
+
+    local BootNeeds = a1.Machines.BootNeeds
+    local v11, v12, v13, v14 = a1, a2, a3, a4
+
+    for i, j in u0.Required(BootNeeds, a1.Summary(Tree)) do
+        if not table.find(NextPc.Sized, j) then
+            v1 = v11.Summary(Tree).Count[j] or 0
+
+            if not (v1 > 0) then
+                Pick = u324.Pick
+                v8 = if j ~= "Gpu" then nil else v14
+                v2 = Pick(v11, v12, Tree, j, nil, v8)
+
+                if not v2 then
+                    return nil
+                end
+
+                pick(j, v2, 0, j)
+            else
+                u690[j] = {
+                    Coming = 0,
+                    Id = "",
+                    Key = j,
+                    Kind = j,
+                    Need = v1,
+                    Seated = v1,
+                    Have = v1,
+                }
+            end
+        end
+    end
+
+    local v15 = nil
+    local v16 = nil
+
+    for k, n in NextPc.Sized, v15, v16 do
+        v1 = v11.Summary(Tree)
+        find = table.find
+        v3 = u0.Required(BootNeeds, v1)
+
+        if find(v3, n) then
+            v2 = v1.Count[n] or 0
+            v1 = u324.Enough(v11, n)
+            v3 = Tree
+
+            if v2 > 0 and v1(Tree) then
+                u690[n] = {
+                    Coming = 0,
+                    Id = "",
+                    Key = n,
+                    Kind = n,
+                    Need = v2,
+                    Seated = v2,
+                    Have = v2,
+                }
+                continue
+            end
+
+            v4 = u324.Pick(v11, v12, Tree, n, v1)
+            v5 = v2
+            v6 = n
+
+            if not v4 and v2 > 0 then
+                v7 = u324.Without(v11, Tree, n)
+                v4 = if not v7 then nil else u324.Pick(v11, v12, v7, n, v1)
+                v5 = 0
+                v6 = NextPc.Better[n]
+                v10 = true
+            end
+
+            if not v4 then
+                return nil
+            end
+
+            if v4.Item.Have + v4.Item.Coming == 0 then
+                for m, i5 in u324.Of(v11, v12, n) do
+                    if 0 < i5.Have + i5.Coming and v11.FindSocket(v3, i5.Id) then
+                        v10 = true
+                        v6 = NextPc.Better[n]
+                    end
+                end
+            end
+
+            pick(n, v4, v5, v6)
+        end
+    end
+
+    local v17 = v11.Summary(Tree)
+
+    if v11.BootCheck(Tree, u324.Full) ~= true then
+        return nil
+    end
+
+    local Case = v13.Case
+    local v18 = {}
+    v15 = {
+        Key = "Case",
+        Kind = "Case",
+        Need = 1,
+        Seated = if Case then 0 else if not v13.Boxed then 1 else 0,
+    }
+    v15.Have = if not Case then 1 else 0
+    v15.Coming = if not Case then 0 else math.min(Case.Coming, 1)
+    v15.Id = if not Case then "" else Case.Id
+    v15.Price = if not Case then nil else Case.Price
+    v18[1] = v15
+    local Leads_2 = if type(v13.Leads) ~= "table" then {} else v13.Leads
+    local v19 = nil
+    local v20 = nil
+
+    for i6, i7 in BootNeeds, v19, v20 do
+        if i7.Check == "Has" and u690[i7.Kind] then
+            table.insert(v18, u690[i7.Kind])
+
+            u690[i7.Kind] = nil
+            continue
+        end
+
+        if i7.Check == "Context" then
+            if i7.When and not v17[i7.When] then
+                continue
+            end
+
+            v3 = NextPc.Leads[i7.Key]
+
+            if not (if not v3 then nil else v12.Leads[v3]) then
+                return nil
+            end
+
+            v5 = if type(Leads_2[v3]) ~= "table" then {} else Leads_2[v3]
+            Sockets = v12.Sockets
+
+            if v3 == "Power"
+                and not v5.Far
+                and Sockets
+                and Sockets.Strip == 0
+                and Sockets.Wall == 1 then
+                Strip = v12.Strip or {}
+
+                if Strip.Price or (Strip.Have or 0) + (Strip.Coming or 0) > 0 then
+                    v8 = math.min(Strip.Have or 0, 1)
+                    table.insert(
+                        v18,
+                        {
+                            Need = 1,
+                            Seated = 0,
+                            Key = NextPc.Strip,
+                            Have = v8,
+                            Coming = math.min(Strip.Coming or 0, 1 - v8),
+                            Id = NextPc.Strip,
+                            Price = Strip.Price,
+                        }
+                    )
+                end
+            end
+
+            v6 = if not v5.In then math.min(v4.Have or 0, 1) else 1
+            v7 = math.min(v4.Coming or 0, 1 - v6)
+
+            if v6 + v7 == 0 and not v4.Price then
+                return nil
+            end
+
+            v9 = {Need = 1, Key = v3}
+            v9.Seated = if not v5.In then 0 else if not v5.Far then 0 else 1
+            v9.Have = v6
+            v9.Coming = v7
+            v9.Id = v4.Id or ""
+            v9.Price = v4.Price
+
+            table.insert(v18, v9)
+        end
+    end
+
+    v16 = 0
+    local Key = nil
+
+    for i8, i9 in v18 do
+        v16 = v16
+            + (math.max(i9.Need - i9.Have - i9.Coming, 0)) * (i9.Price or 0)
+
+        if Key == nil and not Case and not v13.Boxed and i9.Kind then
+            Have = i9.Have
+
+            if i9.Seated < Have and v11.FindSocket(v13.Tree, i9.Id) then
+                Key = i9.Key
+            end
+        end
+    end
+
+    v15 = v11.Find(Tree, "Gpu")[1]
+
+    return {
+        Ready = false,
+        Uid = v13.Uid,
+        Boxed = v13.Boxed == true,
+        Card = if not v15 then nil else v15.Part.Id,
+        Fit = Key,
+        Draw = v17.Draw,
+        Total = v16,
+        Wasted = v10,
+        Rows = v18,
+    }
+end
+
+function u324.Best(a1, a2, a3) -- Line: 3263; upvalues: u324 (val)
+    local Id, Id_2, Id_5, Total, v1, v2, v3, v4, v5
+    local u251 = false
+
+    local function build(a1_2)
+        -- Line: 3265
+        -- upvalues: u324 (upval), a1 (val), a2 (val), a3 (val), u251 (ref)
+        -- types: a1_2: string?
+        local v1 = u324.Build(a1, a2, a3, a1_2)
+
+        if v1 and a2.Room and a2.Room < v1.Draw then
+            u251 = true
+            return nil
+        end
+
+        return v1
+    end
+
+    local v6 = a1.Summary(a3.Tree).Count.Gpu or 0
+
+    if v6 > 0 then
+        v5 = u324.Build(a1, a2, a3, nil)
+
+        if not v5 or not a2.Room or not (a2.Room < v5.Draw) then
+            v6 = v5
+        else
+            u251 = true
+            v6 = nil
+        end
+
+        return v6
+    end
+
+    local function power(a1_2) -- Line: 3276; upvalues: a1 (val)
+        return tonumber((a1.Part(a1_2.Id)).Compute) or 0
+    end
+
+    v5 = u324.Of(a1, a2, "Gpu")
+    local v7 = if not v5[1] then nil else if not v5[1].Price then nil else v5[1]
+    local v8 = table.clone(v5)
+
+    table.sort(
+        v8,
+        function(a1_2, a2) -- Line: 3283; upvalues: a1 (val)
+            local v1 = tonumber((a1.Part(a1_2.Id)).Compute) or 0
+            local v2 = tonumber((a1.Part(a2.Id)).Compute) or 0
+
+            if v1 == v2 then
+                return a1_2.Id < a2.Id
+            end
+
+            return v2 < v1
+        end
+    )
+
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in v8, v9, v10 do
+        v1 = j.Have + j.Coming
+
+        if v1 > 0 then
+            if v7 then
+                v1 = tonumber((a1.Part(j.Id)).Compute) or 0
+
+                if not ((tonumber((a1.Part(v7.Id)).Compute) or 0) <= v1) then
+                    continue
+                end
+            end
+
+            Id_5 = j.Id
+            v3 = u324.Build(a1, a2, a3, Id_5)
+
+            if not v3 or not a2.Room or not (a2.Room < v3.Draw) then
+                v1 = v3
+            else
+                u251 = true
+                v1 = nil
+            end
+
+            if v1 then
+                return v1
+            end
+        end
+    end
+
+    v7 = a2.Cash or 0
+    local v11 = v7 + (math.max(a2.Income or 0, 0)) * (a2.Minutes or 0)
+    v10 = nil
+    local v12 = nil
+
+    for k, n in v8, v10, v12 do
+        if not n.Price then
+            v2 = nil
+        else
+            Id_2 = n.Id
+            v4 = u324.Build(a1, a2, a3, Id_2)
+
+            if not v4 or not a2.Room or not (a2.Room < v4.Draw) then
+                v2 = v4
+            else
+                u251 = true
+                v2 = nil
+            end
+        end
+
+        if v2 then
+            Total = v2.Total
+
+            if Total <= (if not v2.Wasted then v11 else v7) then
+                return v2
+            end
+        end
+    end
+
+    v10 = nil
+    v12 = nil
+
+    for m, i5 in v5, v10, v12 do
+        if not i5.Price then
+            v11 = nil
+        else
+            Id = i5.Id
+            v8 = u324.Build(a1, a2, a3, Id)
+
+            if not v8 or not a2.Room or not (a2.Room < v8.Draw) then
+                v11 = v8
+            else
+                u251 = true
+                v11 = nil
+            end
+        end
+
+        if v11 then
+            return v11
+        end
+    end
+
+    v10 = u251
+
+    return nil, v10
+end
+
+function u324.Plan(a1, a2) -- Line: 3312; upvalues: u324 (val)
+    local Leads_2, Power, err, success, v1, v2, v3
+    local v4 = a2.Compute or 0
+
+    if (a2.Cap or (1 / 0)) <= v4 then
+        return nil
+    end
+
+    v4 = {}
+    local v5 = nil
+    local v6 = nil
+    local v7 = nil
+    local v8 = a1
+
+    for i, j in a2.Machines, v6, v7 do
+        if not j.Running and not j.Skip and j.Tree then
+            Leads_2 = if type(j.Leads) ~= "table" then {} else j.Leads
+            Power = Leads_2.Power
+                and Leads_2.Power.In
+                    and Leads_2.Power.Far
+                        and Leads_2.Net and Leads_2.Net.In and Leads_2.Net.Far
+
+            if not Power or j.Boxed or v8.BootCheck(j.Tree, u324.Full) ~= true then
+                table.insert(
+                    v4,
+                    {Row = j, Seated = v8.Seated(j.Tree)}
+                )
+            else
+                v5 = v5 or j
+            end
+        end
+    end
+
+    table.sort(
+        v4,
+        function(a1, a2) -- Line: 3335
+            if a1.Seated ~= a2.Seated then
+                return a2.Seated < a1.Seated
+            end
+
+            return (tonumber((string.match(tostring(a1.Row.Uid), "%d+$")) or "") or 0)
+                < (tonumber((string.match(tostring(a2.Row.Uid), "%d+$")) or "") or 0)
+        end
+    )
+
+    local Sockets = a2.Sockets
+
+    local function place(a1) -- Line: 3345; upvalues: Sockets (val), a2 (val)
+        local v1
+        local Power = false
+
+        if type(a1) == "table" then
+            Power = a1.Power and a1.Power.Far
+        end
+
+        local Net = false
+
+        if type(a1) == "table" then
+            Net = a1.Net and a1.Net.Far
+        end
+
+        if Power or not Sockets then
+            v1 = Net or not a2.Ports or 0 < a2.Ports
+        else
+            v1 = false
+
+            if 0 < Sockets.Wall + Sockets.Strip then
+                v1 = Net or not a2.Ports or 0 < a2.Ports
+            end
+        end
+
+        return v1
+    end
+
+    v7 = v4
+    local v9 = nil
+    local v10 = nil
+
+    for k, n in v7, v9, v10 do
+        v1 = if not place(n.Row.Leads) then nil else u324.Best(v8, a2, n.Row)
+
+        if v1 then
+            return v1
+        end
+    end
+
+    if v5 then
+        v4 = u324.Build(v8, a2, v5, nil)
+
+        if v4 then
+            v4.Ready = true
+            return v4
+        end
+    end
+
+    if not Sockets then
+        v7 = not a2.Ports or 0 < a2.Ports
+    else
+        v7 = false
+
+        if 0 < Sockets.Wall + Sockets.Strip then
+            v7 = not a2.Ports or 0 < a2.Ports
+        end
+    end
+
+    if not v7 then
+        return nil
+    end
+
+    for m, i5 in u324.Of(v8, a2, "Case") do
+        success, err = pcall(v8.New, i5.Id)
+
+        if success then
+            if not i5.Price and not (0 < i5.Coming) then
+                continue
+            end
+
+            v2, v3 = u324.Best(
+                v8,
+                a2,
+                {Boxed = false, Tree = err, Case = i5}
+            )
+
+            if not v2 and not v3 then
+                continue
+            end
+
+            return v2
+        end
+    end
+
+    return nil
+end
+
+function u324.Shows(a1) -- Line: 3382; upvalues: u0 (val)
+    local NextPc = a1.NextPc
+    local Move = a1.Move
+    local v1 = false
+
+    if a1.Tier == u0.Goals.NextPc.Tier then
+        v1 = false
+
+        if type(NextPc) == "table" then
+            v1 = false
+
+            if type(NextPc.Rows) == "table" then
+                local v2 = false
+
+                if type(Move) == "table" then
+                    v2 = false
+
+                    if type(Move.Price) == "number" then
+                        v2 = Move.Price <= (a1.Cash or 0)
+                    end
+                end
+
+                v1 = not v2
+            end
+        end
+    end
+
+    return v1
+end
+
+function u324.Goal(a1) -- Line: 3396; upvalues: u324 (val), u0 (val)
+    local Run = a1.Run
+
+    if u324.Shows(a1) then
+        local v1 = a1.Gen or -1
+
+        if not (u0.Goals.NextPc.Gen <= v1)
+            and type(Run) == "table"
+            and Run.Active
+            and not Run.Paused
+            and not a1.Busy then
+            local NextPc = a1.NextPc
+
+            if NextPc.Ready then
+                return {
+                    Step = "GoalNextPcOn",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            v1 = nil
+            local v2 = nil
+            local v3 = nil
+            local v4 = nil
+            local v5 = nil
+
+            for i, j in NextPc.Rows, v4, v5 do
+                if j.Have + j.Coming < j.Need then
+                    if j.Price and j.Price <= (a1.Cash or 0) then
+                        return {
+                            Step = "GoalNextPc",
+                            Target = "",
+                            Stage = 0,
+                            Arg = j.Key or "",
+                            Num = j.Price or 0,
+                        }
+                    end
+
+                    v1 = v1 or j
+                elseif j.Have < j.Need then
+                    v2 = v2 or j
+                elseif j.Seated < j.Need then
+                    v3 = v3 or j
+                end
+            end
+
+            if not v1 and not v2 then
+                if v3 then
+                    return {
+                        Step = "GoalNextPcBuild",
+                        Target = "",
+                        Num = 0,
+                        Stage = 0,
+                        Arg = v3.Key or "",
+                    }
+                end
+
+                return nil
+            end
+
+            if NextPc.Boxed then
+                return {
+                    Step = "GoalNextPcOpen",
+                    Target = "",
+                    Arg = "Case",
+                    Num = 0,
+                    Stage = 0,
+                }
+            end
+
+            if NextPc.Fit then
+                return {
+                    Step = "GoalNextPcFit",
+                    Target = "",
+                    Num = 0,
+                    Stage = 0,
+                    Arg = NextPc.Fit or "",
+                }
+            end
+
+            if v1 then
+                return {
+                    Step = "GoalNextPcSave",
+                    Target = "",
+                    Stage = 0,
+                    Arg = v1.Key or "",
+                    Num = v1.Price or 0,
+                }
+            end
+
+            return {
+                Step = "GoalNextPcWait",
+                Target = "",
+                Num = 0,
+                Stage = 0,
+                Arg = v2.Key or "",
+            }
+        end
+    end
+
+    return nil
+end
+
+u0.Pc = u324
+
+local function site(a1) -- Line: 3451; upvalues: u291 (val), u279 (val)
+    local Rocket = a1.Rocket
+
+    if type(Rocket) == "table"
+        and type(Rocket.Land) == "table"
+        and Rocket.Land.Owned == true then
+        return u291.Goal(a1) or u279.Goal(a1)
+    end
+
+    return u279.Goal(a1) or u291.Goal(a1)
+end
+
+local function goal(a1)
+    -- Line: 3459
+    -- upvalues: u309 (val), u312 (val), u324 (val), u279 (val), site (val), u143 (val), u223 (val)
+    local v1 = u309.Goal(a1)
+
+    if v1 then
+        return u312.Instead(a1, v1) or v1
+    end
+
+    if (a1.Gen or -1) < 2 then
+        return u324.Goal(a1) or {
+            Step = "GoalGen",
+            Target = "",
+            Arg = "",
+            Num = 2,
+            Stage = 0,
+        }
+    end
+
+    v1 = u279.Away(a1)
+    local v2 = (if not v1 then nil else site(a1))
+        or u143.Goal(a1) or u223.Goal(a1) or (if not v1 then site(a1) else nil)
+
+    if v2 then
+        return u312.Instead(a1, v2) or v2
+    end
+
+    v2 = u312.Sign(a1)
+
+    if v2 then
+        return v2
+    end
+
+    local Move = a1.Move
+
+    if type(Move) == "table" and type(Move.Price) == "number" then
+        if Move.Price <= (a1.Cash or 0) then
+            return {
+                Step = "GoalMove",
+                Target = "",
+                Stage = 0,
+                Arg = Move.Tier or "",
+                Num = Move.Price or 0,
+            }
+        end
+
+        return {
+            Step = "GoalSave",
+            Target = "",
+            Stage = 0,
+            Arg = Move.Tier or "",
+            Num = Move.Price or 0,
+        }
+    end
+
+    return nil
+end
+
+local u338 = {}
+
+local function flag(a1) -- Line: 3500
+    if a1 then
+        return 1
+    end
+
+    return 0
+end
+
+local function count(a1, a2) -- Line: 3504
+    local v1 = if type(a1) ~= "table" then nil else a1[a2]
+
+    if type(v1) == "number" then
+        return (math.max(math.floor(v1), 0))
+    end
+
+    if v1 == true then
+        return 1
+    end
+
+    return 0
+end
+
+function u338.Sold(a1, a2) -- Line: 3510; types: a2: table
+    local v1 = {}
+    local Sold_2 = if type(a1.Sold) ~= "table" then {} else a1.Sold
+
+    for i, j in a2 do
+        if type(j) == "string" and Sold_2[j] == true and not table.find(v1, j) then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+function u338.Row(a1, a2, a3, a4, a5, a6)
+    -- Line: 3521
+    -- types: a1: string, a2: number, a3: number, a4: number, a5: table, a6: string?
+    return {
+        Key = a1,
+        Need = math.max(math.floor(a2), 1),
+        Have = math.max(math.floor(a3), 0),
+        Coming = math.max(math.floor(a4), 0),
+        Ids = a5,
+        Job = a6,
+    }
+end
+
+function u338.Rack(a1, a2, a3, a4, a5) -- Line: 3539; upvalues: u338 (val), u0 (val); types: a5: string
+    local Fiber_2, Row, v1, v2, v3, v4
+    local Node_2 = if type(a2.Node) ~= "table" then {} else a2.Node
+    local Have = if type(a2.Have) ~= "table" then {} else a2.Have
+    local Spares_2 = if type(a1.Spares) ~= "table" then {} else a1.Spares
+    local u332 = {}
+
+    local function thing(a1, a2, a3) -- Line: 3544; upvalues: a4 (val), u332 (val), u338 (upval); types: a1: string
+        local Have = a4.Have
+        local v1 = if type(Have) ~= "table" then nil else Have[a1]
+        local v2 = math.max(if type(v1) ~= "number" then if not (v1 == true) then 0 else 1 else math.max(math.floor(v1), 0), if not a2 then 0 else 1)
+        local Coming = a4.Coming
+        local v3 = if type(Coming) ~= "table" then nil else Coming[a1]
+        local v4 = math.max(if type(v3) ~= "number" then if not (v3 == true) then 0 else 1 else math.max(math.floor(v3), 0), if not a3 then 0 else 1)
+
+        table.insert(
+            u332,
+            (u338.Row(
+                a1,
+                1,
+                v2,
+                v4,
+                (u338.Sold(
+                    a4,
+                    {a1}
+                ))
+            ))
+        )
+    end
+
+    local function lead(a1, a2, a3, a4_2)
+        -- Line: 3549
+        -- upvalues: Have (val), a4 (val), u332 (val), u338 (upval)
+        -- types: a1: string, a2: table
+        local Coming, v1
+        local v2 = Have[a1]
+        local v3 = a3
+
+        if not v3 then
+            v3 = false
+
+            if type(v2) == "table" then
+                v3 = v2.Owned == true
+            end
+        end
+
+        local v4 = 0
+        local v5 = false
+
+        if type(v2) == "table" then
+            v5 = v2.Ordered == true
+        end
+
+        local v6 = if not v5 then 0 else 1
+
+        if type(a4_2) == "table" then
+            v4 = (tonumber(a4_2.Loose) or 0) + (if not (a4_2.Held == true) then 0 else 1)
+            v6 = math.max(v6, (tonumber(a4_2.Ordered)) or 0)
+        end
+
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in a2, v7, v8 do
+            Coming = a4.Coming
+            v2 = if type(Coming) ~= "table" then nil else Coming[j]
+            v6 = math.max(v6, if type(v2) ~= "number" then if not (v2 == true) then 0 else 1 else math.max(math.floor(v2), 0))
+        end
+
+        table.insert(u332, (u338.Row(a1, 1, math.max(if not v3 then 0 else 1, v4), v6, (u338.Sold(a4, v1)))))
+    end
+
+    thing(a3.Rack, a2.Owned or a2.Crated, a2.Ordered)
+
+    if type(a3.Hose) == "string" then
+        lead(
+            a3.Hose,
+            {a3.Hose},
+            a2.Hosed,
+            Spares_2.Hose
+        )
+    end
+
+    lead(
+        a3.Cord,
+        {a3.Cord},
+        a2.Corded,
+        Spares_2.Cord
+    )
+
+    if not (if type(a2.Fiber) ~= "table" then nil else a2.Fiber) then
+        local Uplink = u0.Goals.Spares.Uplink
+        lead(Uplink[1], Uplink, a2.Uplinked or a2.UplinkIn, Spares_2.Uplink)
+    end
+
+    lead(
+        a3.Power,
+        {a3.Power},
+        a2.Patched or Node_2.Power,
+        nil
+    )
+
+    lead(
+        a3.Net,
+        {a3.Net},
+        a2.Patched or Node_2.Net,
+        nil
+    )
+
+    if Fiber_2 and Fiber_2.Dark == true then
+        local Drum_2 = if type(Fiber_2.Drum) ~= "table" then {} else Fiber_2.Drum
+        local v5 = false
+
+        if type(Fiber_2.Laying) == "string" then
+            v5 = Fiber_2.Laying ~= ""
+        end
+
+        thing(u0.Goals.Desert.Fiber.Drum, Drum_2.Owned or Drum_2.Held or v5, Drum_2.Ordered)
+    end
+
+    thing(a3.Node, Node_2.Owned or 0 < (a2.Nodes or 0), Node_2.Ordered)
+
+    local Parts_2 = if type(a4.Parts) ~= "table" then {} else a4.Parts
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in Parts_2, v6, v7 do
+        if type(j) == "table" and type(j.Kind) == "string" then
+            v1 = {}
+
+            for k, n in if type(j.Ids) ~= "table" then {} else j.Ids do
+                if type(n) == "string" then
+                    table.insert(v1, n)
+                end
+            end
+
+            Row = u338.Row
+            v2 = a5 .. j.Kind
+            v3 = tonumber(j.Have) or 0
+            v4 = tonumber(j.Coming) or 0
+
+            table.insert(u332, (Row(v2, tonumber(j.Need) or 1, v3, v4, v1)))
+        end
+    end
+
+    return u332
+end
+
+function u338.Family(a1) -- Line: 3612; upvalues: u0 (val)
+    local v1
+    local Goals = u0.Goals
+
+    if a1 == Goals.Items.Node then
+        return {Fiber = false, Items = Goals.Items, Part = Goals.NodePart}
+    end
+
+    if a1 == Goals.Liquid.Items.Node then
+        return {
+            Fiber = false,
+            Items = Goals.Liquid.Items,
+            Part = Goals.Liquid.NodePart,
+        }
+    end
+
+    local Fiber = Goals.Liquid.Fiber
+
+    if (if type(a1) ~= "string" then nil else Fiber.Nodes[a1]) == nil then
+        return nil
+    end
+
+    local v2 = table.clone(Goals.Liquid.Items)
+    v2.Node = a1
+    v2.Net = Fiber.Lead
+
+    return {Fiber = true, Items = v2, Part = v1}
+end
+
+function u338.Next(a1) -- Line: 3640; upvalues: u338 (val)
+    local Next = a1.Next
+    local Shop = a1.Shop
+    local v1 = if type(Next) ~= "table" then nil else u338.Family(Next.Node)
+
+    if v1 and type(Shop) == "table" and type(Shop.Parts) == "table" then
+        local Slot_2 = if type(Next.Slot) ~= "table" then {} else Next.Slot
+        local Build_2 = if type(Next.Build) ~= "table" then {} else Next.Build
+        local v2 = {
+            Nodes = 0,
+            Owned = Slot_2.Owned == true,
+            Ordered = Slot_2.Ordered == true,
+            Corded = Slot_2.Corded == true,
+            Uplinked = Slot_2.Uplinked == true,
+            Hosed = Slot_2.Hosed == true,
+        }
+        local v3 = false
+
+        if Build_2.Power == true then
+            v3 = Build_2.Net == true
+        end
+
+        v2.Patched = v3
+        v2.Fiber = if not v1.Fiber then nil else {}
+        v2.Node = {
+            Owned = Build_2.Owned == true,
+            Ordered = Build_2.Ordered == true,
+            Power = Build_2.Power == true,
+            Net = Build_2.Net == true,
+        }
+        v2.Have = if type(Next.Have) ~= "table" then {} else Next.Have
+
+        return u338.Rack(a1, v2, v1.Items, Shop, v1.Part)
+    end
+
+    return nil
+end
+
+function u338.NextShows(a1) -- Line: 3675
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    local v1 = false
+
+    if a1.Crew == true then
+        v1 = a1.Hand ~= true
+    end
+
+    return not v1
+end
+
+function u0.RackDone(a1) -- Line: 3688; upvalues: u0 (val), u223 (val)
+    if type(a1) == "table" and a1.Ready and a1.Done then
+        local Goals = u0.Goals
+        local Rack = a1.Rack
+
+        if a1.Tier == Goals.Tier
+            and Goals.Gen <= (a1.Gen or -1)
+            and type(Rack) == "table"
+            and Rack.Running == true then
+            return Goals.Tier
+        end
+
+        local Big = a1.Big
+
+        if a1.Tier == Goals.Big.Tier
+            and type(Big) == "table"
+            and type(Big.Racks) == "table" then
+            local Liquid_2 = if type(a1.Liquid) ~= "table" then nil else a1.Liquid
+            local Uid = if not Liquid_2 then
+                nil
+            else
+                if type(Liquid_2.Rack) ~= "table" then nil else Liquid_2.Rack.Uid
+            local v1 = nil
+            local v2 = nil
+
+            for i, j in Big.Racks, v1, v2 do
+                if type(j) == "table" then
+                    if Uid ~= nil and j.Uid == Uid then
+                        continue
+                    end
+
+                    if u223.Done(j) then
+                        return Goals.Big.Tier
+                    end
+                end
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+local function same(a1, a2) -- Line: 3710; types: a1: table?, a2: table?
+    local v1 = false
+
+    if a1 ~= nil then
+        v1 = false
+
+        if a2 ~= nil then
+            v1 = false
+
+            if a1.Step == a2.Step then
+                v1 = false
+
+                if a1.Target == a2.Target then
+                    v1 = a1.Arg == a2.Arg
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+function u338.Liquid(a1) -- Line: 3718; upvalues: u0 (val), u256 (val), u223 (val), u279 (val)
+    local v1
+    local Liquid = a1.Liquid
+
+    if type(Liquid) ~= "table" then
+        return nil, false, false
+    end
+
+    local Big = a1.Big
+    local Desert = a1.Desert
+    local Goals = u0.Goals
+
+    if type(Liquid.Rack) == "table" and Liquid.Rack.Patched == true then
+        return nil, false, false
+    end
+
+    if a1.Tier == Goals.Big.Tier and type(Big) == "table" then
+        if u256.Over(Liquid) then
+            return nil, false, false
+        end
+
+        if not u256.Started(Big, Liquid) then
+            local v2 = u223.Goal(a1)
+            local v3 = u256.First(a1, Big, Liquid)
+            v1 = false
+
+            if v2 ~= nil then
+                v1 = false
+
+                if v3 ~= nil then
+                    v1 = false
+
+                    if v2.Step == v3.Step then
+                        v1 = false
+
+                        if v2.Target == v3.Target then
+                            v1 = v2.Arg == v3.Arg
+                        end
+                    end
+                end
+            end
+
+            if not v1 then
+                return nil, false, false
+            end
+        end
+
+        v1 = Goals.Liquid.Loops[1]
+
+        return v1, 0 < (Liquid.Loops or 0), Big.Job == v1
+    end
+
+    if a1.Tier == Goals.Desert.Tier
+        and type(Desert) == "table"
+        and Desert.Open
+        and Desert.Live then
+        if not u279.Unlocked(Desert, Liquid) and type(Liquid.Rack) == "table" then
+            v1 = false
+
+            if type(Desert.Pod) == "table" then
+                v1 = type(Desert.Pod.Next) == "string"
+            end
+
+            if v1 and Liquid.Bought ~= true then
+                return nil, false, false
+            end
+
+            local Loop = Goals.Desert.Loop
+
+            return Loop, 0 < (Liquid.Loops or 0), Desert.Job == Loop
+        end
+
+        return nil, false, false
+    end
+
+    return nil, false, false
+end
+
+function u338.Pc(a1) -- Line: 3759; upvalues: u338 (val)
+    local Price
+    local v1 = {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a1.NextPc.Rows, v2, v3 do
+        Price = j.Price and j.Have + j.Coming < j.Need
+        table.insert(
+            v1,
+            (u338.Row(
+                j.Key,
+                j.Need,
+                j.Have,
+                j.Coming,
+                if not Price then {} else {j.Id}
+            ))
+        )
+    end
+
+    return v1
+end
+
+function u0.Listed(a1) -- Line: 3774; upvalues: u309 (val), u0 (val), u223 (val), u338 (val), u324 (val)
+    if type(a1) == "table" and a1.Ready and a1.Done then
+        if u309.Shows(a1) then
+            return "DryerLine"
+        end
+
+        local Goals = u0.Goals
+        local Rack = a1.Rack
+
+        if a1.Tier == Goals.Tier then
+            local v1 = a1.Gen or -1
+
+            if Goals.Gen <= v1
+                and type(Rack) == "table"
+                and not Rack.Running
+                and Rack.Patched ~= true then
+                local Tier = Goals.Tier
+                local Racked = a1.Racked
+                v1 = false
+
+                if type(Racked) == "table" then
+                    v1 = false
+
+                    if Tier ~= nil then
+                        v1 = Racked[Tier] == true
+                    end
+                end
+
+                if not v1 then
+                    return "FirstRack"
+                end
+            end
+        end
+
+        if a1.Tier == Goals.Big.Tier
+            and type(Rack) == "table"
+            and not Rack.Running
+            and Rack.Patched ~= true
+            and u223.ByHand(a1) then
+            return "FirstRack"
+        end
+
+        if a1.Tier ~= Goals.Tier and u338.Liquid(a1) ~= nil then
+            return "LiquidRack"
+        end
+
+        if type(a1.Next) == "table" and u338.NextShows(a1.Next) then
+            return "NextServer"
+        end
+
+        if u324.Shows(a1) then
+            return u0.Goals.NextPc.List
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u0.List(a1) -- Line: 3831; upvalues: u0 (val), u338 (val), u256 (val)
+    local v1 = u0.Listed(a1)
+
+    if v1 == u0.Goals.NextPc.List then
+        return {Id = v1, Rows = u338.Pc(a1)}
+    end
+
+    local Shop = if type(a1) ~= "table" then nil else a1.Shop
+
+    if v1 and type(Shop) == "table" then
+        local Rack_2, v2, v3, v4
+        local Goals = u0.Goals
+
+        if v1 == "DryerLine" then
+            local Dryer = a1.Dryer
+            local Item = Goals.Dryer.Item
+            local Have = Shop.Have
+            local v5 = if type(Have) ~= "table" then nil else Have[Item]
+            v4 = math.max(if type(v5) ~= "number" then if not (v5 == true) then 0 else 1 else math.max(math.floor(v5), 0), if not Dryer.Owned then 0 else 1)
+            local Coming = Shop.Coming
+            local v6 = if type(Coming) ~= "table" then nil else Coming[Item]
+
+            return {
+                Id = v1,
+                Rows = {
+                    u338.Row(
+                        Item,
+                        1,
+                        v4,
+                        math.max(if type(v6) ~= "number" then if not (v6 == true) then 0 else 1 else math.max(math.floor(v6), 0), if not Dryer.Ordered then 0 else 1),
+                        u338.Sold(
+                            Shop,
+                            {Item}
+                        )
+                    ),
+                },
+            }
+        end
+
+        if type(Shop.Parts) ~= "table" then
+            return nil
+        end
+
+        if v1 == "FirstRack" then
+            return {
+                Id = v1,
+                Rows = u338.Rack(a1, a1.Rack, Goals.Items, Shop, Goals.NodePart),
+            }
+        end
+
+        if v1 == "NextServer" then
+            v2 = u338.Next(a1)
+
+            if v2 then
+                return {Id = v1, Rows = v2}
+            end
+
+            return nil
+        end
+
+        v2, v3, v4 = u338.Liquid(a1)
+        local Liquid = a1.Liquid
+        local v7 = u256.Site(
+            if type(Liquid.Rack) ~= "table" then {} else Liquid.Rack
+        )
+        local v8 = u338.Rack(a1, Rack_2, v7.Items, Shop, v7.Part)
+
+        if v2 then
+            table.insert(
+                v8,
+                1,
+                (u338.Row(
+                    v2,
+                    1,
+                    if not v3 then 0 else 1,
+                    if not v4 or v3 then 0 else 1,
+                    {},
+                    v2
+                ))
+            )
+        end
+
+        return {Id = v1, Rows = v8}
+    end
+
+    return nil
+end
+
+u0.Lists = u338
+
+function u0.Plan(a1, a2) -- Line: 3882
+    if type(a1) == "table" and type(a2) == "string" then
+        local Kind, v1, v2, v3, v4, v5, v6, v7, v8
+        local u265 = {Power = true, Network = true, Coolant = true}
+
+        local function bare() -- Line: 3887; upvalues: a1 (val), a2 (val)
+            local success, err, v1 = pcall(a1.FromClass, a2)
+
+            if success and type(err) == "table" and type(v1) == "table" then
+                return err, v1
+            end
+
+            return nil, nil
+        end
+
+        local success, err, v9 = pcall(a1.FromClass, a2)
+
+        if not success or type(err) ~= "table" then
+            v7 = nil
+            v8 = nil
+        elseif type(v9) == "table" then
+            v7 = err
+            v8 = v9
+        else
+            v7 = nil
+            v8 = nil
+        end
+
+        if not v7 then
+            return nil
+        end
+
+        local v10 = {}
+        local v11 = {}
+        local u283 = {}
+        local v12 = {}
+
+        for i = 1, 64 do
+            v1, v2 = a1.BootCheck(v7, u265)
+
+            if v1 then
+                break
+            end
+
+            if type(v2) ~= "table" then
+                return nil
+            end
+
+            Kind = nil
+
+            if v2.Check == "Has" or v2.Check == "Needed" then
+                Kind = v2.Kind
+            elseif v2.Check == "Spare" or v2.Check == "PsuRoom" then
+                Kind = "Psu"
+            end
+
+            v2 = false
+            v3 = nil
+            v4 = nil
+
+            for j, k in v8, v3, v4 do
+                v5 = if v12[j] then nil else if Kind ~= nil then a1.Part(k.Part) else nil
+                v6 = if not v5 then
+                    nil
+                else
+                    if v5.Kind ~= Kind then nil else a1.FindSocket(v7, k.Part)
+                v5 = if not v6 then nil else a1.Seat(v7, v6, k.Part)
+
+                if v5 then
+                    v7 = v5
+                    v2 = true
+                    v12[j] = true
+
+                    table.insert(
+                        u283,
+                        {Kind = Kind, Part = k.Part}
+                    )
+
+                    v6 = v11[Kind]
+
+                    if not v6 then
+                        v6 = {Need = 0, Kind = Kind, Fits = {k.Part}}
+                        v11[Kind] = v6
+
+                        table.insert(v10, v6)
+                    end
+
+                    v6.Need = v6.Need + 1
+                    break
+                end
+            end
+
+            if not v2 then
+                return nil
+            end
+        end
+
+        if not a1.BootCheck(v7, u265) then
+            return nil
+        end
+
+        local function boots(a1_2, a2_2)
+            -- Line: 3942
+            -- upvalues: a1 (val), a2 (val), u283 (val), u265 (val)
+            -- types: a1_2: string, a2_2: string
+            local Part, v1
+            local success, err, v2 = pcall(a1.FromClass, a2)
+            local v3 = if not success then
+                nil
+            else
+                if type(err) ~= "table" then nil else if type(v2) == "table" then err else nil
+            local v4 = nil
+            v2 = nil
+
+            for i, j in u283, v4, v2 do
+                Part = if j.Kind ~= a1_2 then j.Part else a2_2
+                v1 = if not v3 then nil else a1.FindSocket(v3, Part)
+                v3 = if not v1 then nil else a1.Seat(v3, v1, Part)
+
+                if not v3 then
+                    return false
+                end
+            end
+
+            return a1.BootCheck(v3, u265) == true
+        end
+
+        local Parts_2 = if type(a1.Hardware) ~= "table" then
+            {}
+        else
+            if type(a1.Hardware.Parts) ~= "table" then {} else a1.Hardware.Parts
+        local v13 = nil
+        local v14 = nil
+
+        for n, m in v10, v13, v14 do
+            for i5, i6 in Parts_2 do
+                if type(i6) == "table"
+                    and i6.Kind == m.Kind
+                    and i6.Id ~= m.Fits[1]
+                    and boots(m.Kind, i6.Id) then
+                    table.insert(m.Fits, i6.Id)
+                end
+            end
+        end
+
+        return v10
+    end
+
+    return nil
+end
+
+function u0.Stage(a1) -- Line: 3974
+    if 0 <= (a1.Gen or -1) then
+        return 5
+    end
+
+    local Run = a1.Run
+
+    if type(Run) == "table" and Run.Active then
+        return 4
+    end
+
+    local Machine = a1.Machine
+
+    if type(Machine) ~= "table" then
+        return 1
+    end
+
+    local Need = Machine.Need
+
+    if type(Need) == "table" then
+        if Need.Check == "Context" then
+            return 2
+        end
+
+        return 1
+    end
+
+    if Machine.Running then
+        return 4
+    end
+
+    return 3
+end
+
+function u0.Pick(a1) -- Line: 3997; types: a1: table
+    local v1
+    local v2 = nil
+    local v3 = (-1 / 0)
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1, v4, v5 do
+        v1 = tonumber((string.match(tostring(j.Uid), "%d+$")) or "")
+        v1 = (if not j.Running then 0 else 1000000) + (j.Seated or 0) * 1000 - (v1 or 0) / 1000
+
+        if v3 < v1 then
+            v2 = j
+            v3 = v1
+        end
+    end
+
+    return v2
+end
+
+function u0.OffBreaker(a1, a2) -- Line: 4016; types: a2: table
+    local v1
+
+    if a1 == nil then
+        return nil
+    end
+
+    local v2 = {}
+
+    for i, j in a2 do
+        if type(j) == "table" and j.Id ~= nil then
+            v2[j.Id] = j
+        end
+    end
+
+    local Id = nil
+    local v3 = {}
+    local Feed = a1
+
+    while Feed ~= nil do
+        if v3[Feed] then
+            break
+        end
+
+        v3[Feed] = true
+        v1 = v2[Feed]
+
+        if not v1 then
+            break
+        end
+
+        if v1.On == false then
+            Id = v1.Id
+        end
+
+        Feed = v1.Feed
+    end
+
+    return Id
+end
+
+function u0.Missing(a1, a2) -- Line: 4046; types: a1: table
+    local v1 = {}
+    local Count_2 = if type(a2) ~= "table" then
+        {}
+    else
+        if type(a2.Count) ~= "table" then {} else a2.Count
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a1, v2, v3 do
+        if j.Check == "Has" and (Count_2[j.Kind] or 0) == 0 then
+            if not j.Unless or not a2[j.Unless] then
+                table.insert(v1, j.Kind)
+            end
+        end
+    end
+
+    return v1
+end
+
+function u0.Required(a1, a2) -- Line: 4059; types: a1: table
+    local v1 = {}
+    local v2 = nil
+    local v3 = nil
+    local v4 = a2
+
+    for i, j in a1, v2, v3 do
+        if j.Check == "Has" then
+            if not j.Unless or type(v4) ~= "table" or not v4[j.Unless] then
+                table.insert(v1, j.Kind)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function cableItems(a1) -- Line: 4072; upvalues: leadState (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+    local v6 = {"Power", "Net"}
+    local v7 = nil
+    local v8 = nil
+    local v9 = a1
+
+    for i, j in v6, v7, v8 do
+        v2 = if type(v9.Leads) ~= "table" then nil else v9.Leads[j]
+
+        if type(v2) ~= "table" or not v2.Owned then
+            table.insert(v5, "T")
+            table.insert(v5, "T")
+        else
+            v3, v4, v1 = leadState(v9, v2)
+            table.insert(v5, if not v3 then if not v1 then "T" else "H" else "D")
+            table.insert(v5, if not v4 then if not v1 then "T" else if not v3 then "T" else "H" else "D")
+        end
+    end
+
+    return v5
+end
+
+function u0.Progress(a1, a2) -- Line: 4094; upvalues: cableItems (val); types: a2: number
+    if type(a1) == "table" and a1.Ready and not a1.Done then
+        local v1
+        local v2 = {}
+        local Machine_2 = if type(a1.Machine) ~= "table" then {} else a1.Machine
+        local Run_2 = if type(a1.Run) ~= "table" then {} else a1.Run
+        local v3 = a1.Gen or -1
+
+        if a2 == 1 then
+            v1 = {}
+
+            for i, j in if type(Machine_2.Missing) ~= "table" then {} else Machine_2.Missing do
+                v1[j] = true
+            end
+
+            local Held = a1.Held
+            local v4 = if type(Machine_2.Required) ~= "table" then
+                Machine_2.Missing or {}
+            else
+                Machine_2.Required
+            local v5 = nil
+            local v6 = nil
+            local v7 = a1
+
+            for k, n in v4, v5, v6 do
+                if not v1[n] then
+                    table.insert(v2, "D")
+                elseif type(Held) ~= "table" then
+                    if type(v7.Parts) ~= "table"
+                        or type(v7.Parts[n]) ~= "table"
+                        or not v7.Parts[n].Loose then
+                        table.insert(v2, "T")
+                    else
+                        table.insert(v2, "L")
+                    end
+                elseif Held.Kind == n then
+                    table.insert(v2, "H")
+                elseif type(v7.Parts) ~= "table"
+                    or type(v7.Parts[n]) ~= "table"
+                    or not v7.Parts[n].Loose then
+                    table.insert(v2, "T")
+                else
+                    table.insert(v2, "L")
+                end
+            end
+        elseif a2 == 2 then
+            v2 = cableItems(a1)
+        elseif a2 == 3 then
+            v2 = {if not Machine_2.Running then "T" else "D"}
+        elseif a2 == 4 then
+            v2 = {
+                if Run_2.Active then "D" else if not (v3 >= 0) then "T" else "D",
+                if not (v3 >= 0) then "T" else "D",
+            }
+        elseif a2 == 5 then
+            if not Run_2.Active then
+                v1 = v3 >= 1
+            else
+                v1 = true
+
+                if not (1 <= (Run_2.Gen or 0)) then
+                    v1 = v3 >= 1
+                end
+            end
+
+            v2 = {if not v1 then "T" else "D", if not (v3 >= 1) then "T" else "D"}
+        end
+
+        return table.concat(v2)
+    end
+
+    return ""
+end
+
+local function rescue(a1) -- Line: 4136; types: a1: number
+    local v1 = {
+        Step = "Rescue",
+        Target = "",
+        Arg = "",
+        Num = 0,
+        Stage = 0,
+    }
+    v1.Stage = a1
+    v1.Ticks = ""
+
+    return v1
+end
+
+function u0.Next(a1) -- Line: 4143; upvalues: u312 (val), goal (val), u124 (val), u0 (val), u279 (val), step (val)
+    if type(a1) == "table" and a1.Ready then
+        local v1
+
+        if a1.Done then
+            v1 = u312.Collect(a1)
+
+            if v1 then
+                return v1
+            end
+
+            if a1.Rescue == true then
+                local v2 = {
+                    Step = "Rescue",
+                    Target = "",
+                    Arg = "",
+                    Num = 0,
+                    Stage = 0,
+                }
+                v2.Stage = 0
+                v2.Ticks = ""
+
+                return v2
+            end
+
+            v1 = goal(a1)
+
+            if v1 then
+                u124.Socket(v1)
+            end
+
+            return v1
+        end
+
+        if (a1.Gen or -1) >= 1 then
+            return {
+                Step = "Finish",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+        end
+
+        if a1.Rescue == true then
+            v1 = {
+                Step = "Rescue",
+                Target = "",
+                Arg = "",
+                Num = 0,
+                Stage = 0,
+            }
+            v1.Stage = u0.Stage(a1)
+            v1.Ticks = ""
+
+            return v1
+        end
+
+        local Desert = a1.Desert
+
+        if type(Desert) == "table" and Desert.Owned == true and u279.Away(a1) then
+            return u279.Goal(a1)
+        end
+
+        v1 = step(a1)
+
+        if v1 then
+            v1.Stage = u0.Stage(a1)
+
+            if v1.Step == "Seat"
+                and type(a1.Held) == "table"
+                and type(a1.Held.Socket) == "string" then
+                v1.Socket = a1.Held.Socket
+            end
+
+            local Wall = a1.Wall
+
+            if type(Wall) == "table"
+                and v1.Target ~= ""
+                and type(Wall.Target) == "string" then
+                local v3 = {
+                    Step = "OpenDoor",
+                    Num = 0,
+                    Stage = 0,
+                    Target = Wall.Target or "",
+                    Arg = Wall.Arg or "",
+                }
+                v3.Stage = v1.Stage
+
+                return v3
+            end
+        end
+
+        return v1
+    end
+
+    return nil
+end
+
+function u0.Tally(a1, a2) -- Line: 4203; types: a2: number?
+    if type(a1) == "string" and #a1 ~= 0 then
+        local v1
+        local v2 = if type(a2) ~= "number" then 0.5 else math.clamp(a2, 0, 1)
+        local v3 = 0
+        local v4 = 0
+        local v5 = #a1
+        local v6 = a1
+
+        for i = 1, v5 do
+            v1 = string.sub(v6, i, i)
+
+            if v1 == "D" then
+                v3 = v3 + 1
+                v4 = v4 + 1
+            elseif v1 == "H" or v1 == "L" then
+                v4 = v4 + v2
+            end
+        end
+
+        return v3, #v6, v4 / #v6
+    end
+
+    return 0, 0, 0
+end
+
+return u0

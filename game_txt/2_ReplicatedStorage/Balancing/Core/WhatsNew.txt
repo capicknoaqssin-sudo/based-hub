@@ -1,0 +1,189 @@
+local u0 = {
+    Version = 2,
+    Title = "THE ROCKET PROGRAM",
+    Image = "rbxassetid://138419529885702",
+    Rows = {
+        {Icon = "New", Text = "Build your own rocket"},
+        {Icon = "Garage", Text = "A launch range behind your desert"},
+        {Icon = "Teams", Text = "Hire Rhea and a team of engineers"},
+        {Icon = "Invite", Text = "Meet suppliers. Who can you trust?"},
+        {Icon = "Restart", Text = "Test fire it, if it holds together"},
+        {Icon = "Credits", Text = "Contracts are back in your Mail"},
+    },
+    SignupLead = 604800,
+    Events = {
+        {
+            Id = "Update_2026_12_19",
+            RobloxEventId = "4748815754741285456",
+            Title = "THE ROCKET PROGRAM",
+            Starts = 1797699600,
+            Ends = 1797840000,
+            CardUntil = 1797786000,
+        },
+        {
+            Id = "Update_2026_12_26",
+            RobloxEventId = "1653444644264084238",
+            Title = "???",
+            Starts = 1798304400,
+            Ends = 1798444800,
+            SignupOpens = 1797699600,
+            Rows = {{Icon = "New", Text = "Something new is coming"}},
+        },
+    },
+}
+
+function u0.Window(a1) -- Line: 87; upvalues: u0 (val)
+    local v1 = tonumber(a1.Starts) or 0
+    local v2 = tonumber(a1.Ends) or 0
+    local v3 = tonumber(a1.SignupOpens) or v1 - u0.SignupLead
+
+    return v3, v2
+end
+
+function u0.Current(a1) -- Line: 98; upvalues: u0 (val); types: a1: number
+    local v1, v2, v3
+    local v4 = nil
+    local v5 = nil
+    local v6 = nil
+    local v7 = nil
+    local v8 = a1
+
+    for i, j in u0.Events, v6, v7 do
+        v2, v3 = u0.Window(j)
+
+        if v2 <= v8 and v8 < v3 then
+            v1 = tonumber(j.Starts) or 0
+
+            if not (v8 < v1) then
+                if not v5 and v8 < (tonumber(j.CardUntil) or v3) then
+                    v5 = j
+                end
+            elseif not v4 or v1 < (tonumber(v4.Starts) or 0) then
+                v4 = j
+            end
+        end
+    end
+
+    return v5 or v4
+end
+
+function u0.EventById(a1) -- Line: 117; upvalues: u0 (val)
+    for i, j in u0.Events do
+        if j.Id == a1 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+u0.TagColors = {
+    Upcoming = Color3.fromRGB(255, 132, 38),
+    Live = Color3.fromRGB(92, 226, 146),
+    New = Color3.fromRGB(92, 226, 146),
+}
+u0.Keys = {Keyboard = {Enum.KeyCode.N}, Gamepad = {Enum.KeyCode.ButtonY}}
+u0.SignupKeys = {Keyboard = {Enum.KeyCode.U}, Gamepad = {Enum.KeyCode.ButtonX}}
+u0.FoldKeys = {Enum.KeyCode.Backspace, Enum.KeyCode.ButtonB}
+u0.KeyCaps = {Keyboard = "N", Gamepad = "Y"}
+u0.SignupCaps = {Keyboard = "U", Gamepad = "X"}
+u0.Text = {
+    Label = "WHAT'S NEW",
+    Upcoming = "UPCOMING",
+    LiveTag = "LIVE",
+    New = "NEW",
+    ReadMore = "READ MORE",
+    Less = "LESS",
+    SignUp = "SIGN UP",
+    SigningUp = "SIGNING UP",
+    SignedUp = "SIGNED UP",
+    Starts = "STARTS IN %s",
+    Live = "ENDS IN %s",
+    StartsAt = "%s",
+    EndsAt = "ENDS %s",
+    DateFormat = "dddd, MMM D [AT] h:mm A",
+    Refused = {
+        Closed = "Sign-ups for this event are closed",
+        Unknown = "That event isn't running any more",
+        Busy = "One moment, try again",
+        NoData = "Your data is still loading, try again",
+        Error = "Couldn't sign up, try again",
+    },
+}
+u0.Layout = {
+    DisplayOrder = 6,
+    Card = {
+        Width = 420,
+        Margin = 36,
+        Gap = 18,
+        Alpha = 0.18,
+        HoverAlpha = 0.08,
+        OpenAlpha = 0.03,
+        PadX = 22,
+        PadBottom = 18,
+        LabelY = 16,
+        LabelSize = 14,
+        TitleY = 38,
+        TitleSize = 26,
+        WhenY = 74,
+        WhenSize = 14,
+        RowsY = 108,
+        RowHeight = 34,
+        RowIcon = 22,
+        RowSize = 18,
+        RowsToButtons = 16,
+        ButtonsY = 104,
+        ButtonHeight = 46,
+        ButtonSize = 16,
+        ButtonGap = 10,
+        SignShare = 0.5,
+        KeyCap = 28,
+        FadeIn = 0.4,
+        FadeOut = 0.15,
+        Slide = 16,
+        Banner = {
+            Height = 150,
+            Shift = 46,
+            ShadeMid = 0.55,
+            Fade = 0.45,
+            Drift = 0.06,
+            DriftTime = 14,
+            Tint = Color3.fromRGB(200, 200, 200),
+            Shade = {0.12, 0.5, 0.86},
+        },
+        Phone = {
+            Width = 340,
+            FoldedHeight = 63,
+            Gap = 8,
+            PadX = 18,
+            PadBottom = 14,
+            LabelY = 6,
+            LabelSize = 15,
+            TitleY = 30,
+            TitleSize = 18,
+            WhenY = 56,
+            WhenSize = 14,
+            RowsY = 82,
+            RowHeight = 30,
+            RowIcon = 20,
+            RowSize = 15,
+            RowsToButtons = 12,
+            ButtonsY = 82,
+            ButtonHeight = 44,
+            ButtonSize = 15,
+            KeyCap = 24,
+            Banner = {
+                Height = 63,
+                Shift = 0,
+                ShadeMid = 0.6,
+                Fade = 0.6,
+                Drift = 0.06,
+                DriftTime = 14,
+                Tint = Color3.fromRGB(200, 200, 200),
+                Shade = {0.12, 0.45, 0.8},
+            },
+        },
+    },
+}
+
+return u0

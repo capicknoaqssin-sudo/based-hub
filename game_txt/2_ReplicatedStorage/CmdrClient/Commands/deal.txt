@@ -1,0 +1,19 @@
+return {
+    Name = "deal",
+    Description = "Contracts: show | offer | give [n] | sign <length> | skip <length> | finish [id] | collect [id] | drop <id> | notice.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "show | offer | give | sign | skip | finish | collect | drop | notice",
+        },
+        {Type = "player", Name = "target", Description = "The player whose contracts they are"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "sign / skip: Quick | Standard | Long. give: how many. finish / collect / drop: a contract's id",
+            Optional = true,
+        },
+    },
+}

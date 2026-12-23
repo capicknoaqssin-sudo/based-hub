@@ -1,0 +1,1129 @@
+local copy
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Flight = require(ReplicatedStorage.Balancing.Core.Flight)
+local Station = require(ReplicatedStorage.Balancing.Core.Station)
+local Defects = require(ReplicatedStorage.Shared.Core.Defects)
+local u20 = {}
+
+local function finite(a1) -- Line: 57
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function int(a1) -- Line: 64
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if v1 and v1 == math.floor(v1) then
+        return v1
+    end
+
+    return nil
+end
+
+local function whole(a1) -- Line: 69
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    return (math.max((if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1) or 0, 0))
+end
+
+local function list(a1) -- Line: 73
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return {}
+end
+
+function copy(a1) -- Line: 77; upvalues: copy (val)
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[i] = (copy(j))
+    end
+
+    return v1
+end
+
+local function F_(a1) -- Line: 88; upvalues: Flight (val)
+    local Flight_2 = (if type(a1) ~= "table" then {} else a1).Flight
+
+    if type(Flight_2) == "table" and type(Flight_2.Bay) == "table" then
+        return Flight_2
+    end
+
+    return Flight
+end
+
+local function ST_(a1) -- Line: 93; upvalues: Station (val)
+    local Station_2 = (if type(a1) ~= "table" then {} else a1).Station
+
+    if type(Station_2) == "table" and type(Station_2.Recipe) == "table" then
+        return Station_2
+    end
+
+    return Station
+end
+
+local function kindIndex(a1, a2) -- Line: 98
+    for i, j in a1.Kinds do
+        if j == a2 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u20.Modules(a1, a2) -- Line: 109; upvalues: Station (val)
+    local v1, v2, v3
+    local Station_2 = (if type(a2) ~= "table" then {} else a2).Station
+    local v4 = if type(Station_2) ~= "table" then
+        Station
+    else
+        if type(Station_2.Recipe) ~= "table" then Station else Station_2
+    local v5 = if type(a1) ~= "table" then {} else a1
+    local v6 = (1 / 0)
+    local v7 = false
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in v4.Recipe, v8, v9 do
+        v1 = if type(j) ~= "number" then
+            nil
+        else
+            if j ~= j then nil else if not (j > (-1 / 0)) then nil else if not (j < (1 / 0)) then nil else j
+
+        if v1 and v1 > 0 then
+            v7 = true
+            v2 = v5[i]
+            v3 = if type(v2) ~= "number" then
+                nil
+            else
+                if v2 ~= v2 then
+                    nil
+                else
+                    if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2
+            v6 = math.min(v6, (math.floor((math.max((if not v3 then nil else if v3 ~= math.floor(v3) then nil else v3) or 0, 0)) / v1)))
+        end
+    end
+
+    if not v7 then
+        return 0
+    end
+
+    local MaxModules = v4.MaxModules
+
+    return (math.max(math.min((if type(MaxModules) ~= "number" then nil else if MaxModules ~= MaxModules then nil else if not (MaxModules > (-1 / 0)) then nil else if not (MaxModules < (1 / 0)) then nil else MaxModules) or 0, v6), 0))
+end
+
+function u20.RecipeTotal(a1) -- Line: 127; upvalues: Station (val)
+    local v1
+    local v2 = 0
+    local Station_2 = (if type(a1) ~= "table" then {} else a1).Station
+    local v3 = if type(Station_2) ~= "table" then
+        Station
+    else
+        if type(Station_2.Recipe) ~= "table" then Station else Station_2
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v3.Recipe, v4, v5 do
+        v1 = if type(j) ~= "number" then
+            nil
+        else
+            if j ~= j then nil else if not (j > (-1 / 0)) then nil else if not (j < (1 / 0)) then nil else j
+        v2 = v2
+            + math.max((if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1) or 0, 0)
+    end
+
+    return v2
+end
+
+function u20.ReadStation(a1, a2) -- Line: 135; upvalues: Station (val), u20 (val)
+    local Bank, Bank_2, Bought, v1, v2, v3, v4, v5, v6
+    local Station_2 = (if type(a2) ~= "table" then {} else a2).Station
+    local v7 = if type(Station_2) ~= "table" then
+        Station
+    else
+        if type(Station_2.Recipe) ~= "table" then Station else Station_2
+    local v8 = if type(a1) ~= "table" then {} else a1
+    local v9 = {V = 1, Modules = 0, Bank = {}, Bought = {}}
+    local PartOrder = v7.PartOrder or {"Truss", "Solar", "Radiator", "ServerModule"}
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in PartOrder, v10, v11 do
+        Bank = v9.Bank
+        Bank_2 = v8.Bank
+        v3 = (if type(Bank_2) ~= "table" then {} else Bank_2)[j]
+        v6 = if type(v3) ~= "number" then
+            nil
+        else
+            if v3 ~= v3 then
+                nil
+            else
+                if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3
+        v4 = (if not v6 then nil else if v6 ~= math.floor(v6) then nil else v6) or 0
+        Bank[j] = (math.max(v4, 0))
+        Bought = v8.Bought
+        v2 = (if type(Bought) ~= "table" then {} else Bought)[j]
+        v5 = if type(v2) ~= "number" then
+            nil
+        else
+            if v2 ~= v2 then
+                nil
+            else
+                if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2
+        v1 = math.max((if not v5 then nil else if v5 ~= math.floor(v5) then nil else v5) or 0, 0)
+
+        if v1 > 0 then
+            v9.Bought[j] = v1
+        end
+    end
+
+    v9.Modules = u20.Modules(v9.Bank, a2)
+
+    return v9
+end
+
+local function readSlot(a1, a2) -- Line: 152
+    if type(a2) == "table" then
+        local L, v1, v2
+
+        for i, j in a1.Kinds do
+            if j == a2.K then
+                if not i then
+                    return nil
+                end
+
+                if a2.K ~= "Client" then
+                    return {K = a2.K}
+                end
+
+                L = a2.L
+                v2 = if type(L) ~= "number" then
+                    nil
+                else
+                    if L ~= L then
+                        nil
+                    else
+                        if not (L > (-1 / 0)) then nil else if not (L < (1 / 0)) then nil else L
+                v1 = if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2
+
+                if v1 and not (v1 < 1) then
+                    return {K = "Client", L = v1}
+                end
+
+                return nil
+            end
+        end
+
+        v1 = nil
+
+        if v1 then
+            if a2.K ~= "Client" then
+                return {K = a2.K}
+            end
+
+            L = a2.L
+            v2 = if type(L) ~= "number" then
+                nil
+            else
+                if L ~= L then
+                    nil
+                else
+                    if not (L > (-1 / 0)) then nil else if not (L < (1 / 0)) then nil else L
+            v1 = if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2
+
+            if v1 and not (v1 < 1) then
+                return {K = "Client", L = v1}
+            end
+
+            return nil
+        end
+    end
+
+    return nil
+end
+
+function u20.Slots(a1, a2) -- Line: 166; upvalues: Flight (val), readSlot (val)
+    local v1
+    local Flight_2 = (if type(a2) ~= "table" then {} else a2).Flight
+    local v2 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Bay) ~= "table" then Flight else Flight_2
+    local v3 = {}
+    local Manifest = (if type(a1) ~= "table" then {} else a1).Manifest
+
+    for i, j in if type(Manifest) ~= "table" then {} else Manifest do
+        v1 = readSlot(v2, j)
+
+        if v1 and #v3 < v2.Bay.Places then
+            table.insert(v3, v1)
+        end
+    end
+
+    return v3
+end
+
+function u20.Counts(a1) -- Line: 178; upvalues: u20 (val)
+    local v1 = {}
+
+    for i, j in u20.Slots(a1) do
+        v1[j.K] = (v1[j.K] or 0) + 1
+    end
+
+    return v1
+end
+
+function u20.CanAdd(a1, a2, a3, a4, a5) -- Line: 186; upvalues: Flight (val), u20 (val)
+    local Done, Most, Pallets, PayloadBay, Queue, Sections, v1, v2, v3, v4
+    local Flight_2 = (if type(a5) ~= "table" then {} else a5).Flight
+    local v5 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Bay) ~= "table" then Flight else Flight_2
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in v5.Kinds, v6, v7 do
+        if j == a2 then
+            if not i then
+                return false, "BadKind"
+            end
+
+            if a3 ~= nil then
+                v4 = if type(a3) ~= "number" then
+                    nil
+                else
+                    if a3 ~= a3 then
+                        nil
+                    else
+                        if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+                v3 = if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4
+            else
+                v3 = 1
+            end
+
+            if v3 and not (v3 < 1) then
+                Sections = (if type(a1) ~= "table" then {} else a1).Sections
+                PayloadBay = (if type(Sections) ~= "table" then {} else Sections).PayloadBay
+
+                if type(PayloadBay) == "table" then
+                    Done = PayloadBay.Done
+                    v7 = (if type(Done) ~= "number" then
+                        nil
+                    else
+                        if Done ~= Done then
+                            nil
+                        else
+                            if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done)
+                        or 0
+
+                    if not (v7 <= 0) then
+                        if PayloadBay.At ~= nil and PayloadBay.At ~= "Floor" then
+                            return false, "NoBay"
+                        end
+
+                        if v4.Flight ~= nil then
+                            return false, "Flying"
+                        end
+
+                        Most = (if type(a4) ~= "table" then {} else a4).Most
+                        v6 = (if type(Most) ~= "number" then
+                            nil
+                        else
+                            if Most ~= Most then
+                                nil
+                            else
+                                if not (Most > (-1 / 0)) then nil else if not (Most < (1 / 0)) then nil else Most)
+                            or math.min(v5.Bay.Rated + v5.Bay.Over, v5.Bay.Places)
+                        v5 = 0
+                        Queue = v4.Queue
+                        v7 = if type(Queue) ~= "table" then {} else Queue
+                        v1 = nil
+                        v2 = nil
+
+                        for k, n in v7, v1, v2 do
+                            if type(n) == "table" and n.Kind == "Load" then
+                                Pallets = n.Pallets
+                                v5 = v5 + #(if type(Pallets) ~= "table" then {} else Pallets)
+                            end
+                        end
+
+                        if v6 < #u20.Slots(v4, a5) + v5 + v3 then
+                            return false, "BayFull"
+                        end
+
+                        return true
+                    end
+                end
+
+                return false, "NoBay"
+            end
+
+            return false, "BadRequest"
+        end
+    end
+
+    if true then
+        return false, "BadKind"
+    end
+
+    if a3 ~= nil then
+        v4 = if type(a3) ~= "number" then
+            nil
+        else
+            if a3 ~= a3 then
+                nil
+            else
+                if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+        v3 = if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4
+    else
+        v3 = 1
+    end
+
+    if v3 and not (v3 < 1) then
+        Sections = (if type(a1) ~= "table" then {} else a1).Sections
+        PayloadBay = (if type(Sections) ~= "table" then {} else Sections).PayloadBay
+
+        if type(PayloadBay) == "table" then
+            Done = PayloadBay.Done
+            v7 = (if type(Done) ~= "number" then
+                nil
+            else
+                if Done ~= Done then
+                    nil
+                else
+                    if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done)
+                or 0
+
+            if not (v7 <= 0) then
+                if PayloadBay.At ~= nil and PayloadBay.At ~= "Floor" then
+                    return false, "NoBay"
+                end
+
+                if v4.Flight ~= nil then
+                    return false, "Flying"
+                end
+
+                Most = (if type(a4) ~= "table" then {} else a4).Most
+                v6 = (if type(Most) ~= "number" then
+                    nil
+                else
+                    if Most ~= Most then
+                        nil
+                    else
+                        if not (Most > (-1 / 0)) then nil else if not (Most < (1 / 0)) then nil else Most)
+                    or math.min(v5.Bay.Rated + v5.Bay.Over, v5.Bay.Places)
+                v5 = 0
+                Queue = v4.Queue
+                v7 = if type(Queue) ~= "table" then {} else Queue
+                v1 = nil
+                v2 = nil
+
+                for m, i5 in v7, v1, v2 do
+                    if type(i5) == "table" and i5.Kind == "Load" then
+                        Pallets = i5.Pallets
+                        v5 = v5 + #(if type(Pallets) ~= "table" then {} else Pallets)
+                    end
+                end
+
+                if v6 < #u20.Slots(v4, a5) + v5 + v3 then
+                    return false, "BayFull"
+                end
+
+                return true
+            end
+        end
+
+        return false, "NoBay"
+    end
+
+    return false, "BadRequest"
+end
+
+function u20.Add(a1, a2, a3) -- Line: 217; upvalues: Flight (val), copy (val), u20 (val), readSlot (val)
+    local v1
+    local Flight_2 = (if type(a3) ~= "table" then {} else a3).Flight
+    local v2 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Bay) ~= "table" then Flight else Flight_2
+    local v3 = copy(
+        if type(a1) ~= "table" then {} else a1
+    )
+    local v4 = u20.Slots(v3, a3)
+
+    for i, j in if type(a2) ~= "table" then {} else a2 do
+        v1 = readSlot(v2, j)
+
+        if v1 and #v4 < v2.Bay.Places then
+            table.insert(v4, v1)
+        end
+    end
+
+    v3.Manifest = v4
+
+    return v3
+end
+
+function u20.Remove(a1, a2) -- Line: 231; upvalues: copy (val), u20 (val)
+    local v1, v2
+    local v3 = copy(
+        if type(a1) ~= "table" then {} else a1
+    )
+    local v4 = u20.Slots(v3)
+
+    if a2 ~= nil then
+        v2 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+        v1 = if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2
+    else
+        v1 = #v4
+    end
+
+    if v1 and not (v1 < 1) and not (#v4 < v1) then
+        v2 = table.remove(v4, v1)
+        v3.Manifest = v4
+
+        return v3, v2
+    end
+
+    v3.Manifest = v4
+
+    return v3, nil
+end
+
+function u20.RecordPay(a1, a2) -- Line: 246; upvalues: Flight (val)
+    local Flight_2 = (if type(a2) ~= "table" then {} else a2).Flight
+    local v1 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Bay) ~= "table" then Flight else Flight_2
+    local v2 = 0
+
+    for i, j in if type(a1) ~= "table" then {} else a1 do
+        if j == 1 then
+            v2 = v2 + 1
+        end
+    end
+
+    local v3 = v1.Pay[(math.min(v2, v1.Record.Keep))]
+    local v4 = if type(v3) ~= "number" then
+        nil
+    else
+        if v3 ~= v3 then nil else if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3
+
+    if not v4 then
+        v3 = v1.Pay[0]
+        v4 = (if type(v3) ~= "number" then
+            nil
+        else
+            if v3 ~= v3 then
+                nil
+            else
+                if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3)
+            or 0
+    end
+
+    return v4
+end
+
+local function clientOk(a1, a2) -- Line: 258
+    local v1 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+    local v2 = if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1
+    v1 = false
+
+    if v2 ~= nil then
+        v1 = false
+
+        if v2 >= 1 then
+            v1 = a1.Clients[v2] ~= nil
+        end
+    end
+
+    return v1
+end
+
+function u20.ReadLetters(a1, a2) -- Line: 263; upvalues: Station (val)
+    local At, Client, Client_2, Due, Flown, Given, Lost, N, N_2, Offers_2, Pallets, Pallets_2, Rate, Signed_2, v1, v2,
+        v3, v4, v5, v6, v7, v8
+    local Station_2 = (if type(a2) ~= "table" then {} else a2).Station
+    local v9 = if type(Station_2) ~= "table" then
+        Station
+    else
+        if type(Station_2.Recipe) ~= "table" then Station else Station_2
+    local v10 = if type(a1) ~= "table" then {} else a1
+    local v11 = {}
+    local Drawn = v10.Drawn
+    local v12 = if type(Drawn) ~= "number" then
+        nil
+    else
+        if Drawn ~= Drawn then
+            nil
+        else
+            if not (Drawn > (-1 / 0)) then nil else if not (Drawn < (1 / 0)) then nil else Drawn
+    v11.Drawn = math.max((if not v12 then nil else if v12 ~= math.floor(v12) then nil else v12) or 0, 0)
+    local Next = v10.Next
+    v11.Next = math.max((if type(Next) ~= "number" then nil else if Next ~= Next then nil else if not (Next > (-1 / 0)) then nil else if not (Next < (1 / 0)) then nil else Next) or 0, 0)
+    v11.Offers = {}
+    v11.Signed = {}
+    local Held = v10.Held
+    v11.Held = if type(Held) ~= "number" then
+        nil
+    else
+        if Held ~= Held then
+            nil
+        else
+            if not (Held > (-1 / 0)) then nil else if not (Held < (1 / 0)) then nil else Held
+    local v13 = {}
+    local Offers = v10.Offers
+    local v14 = if type(Offers) ~= "table" then {} else Offers
+    local v15 = nil
+    local v16 = nil
+
+    for i, j in v14, v15, v16 do
+        N_2 = (if type(j) ~= "table" then {} else j).N
+        v3 = if type(N_2) ~= "number" then
+            nil
+        else
+            if N_2 ~= N_2 then
+                nil
+            else
+                if not (N_2 > (-1 / 0)) then nil else if not (N_2 < (1 / 0)) then nil else N_2
+        v1 = if not v3 then nil else if v3 ~= math.floor(v3) then nil else v3
+        Pallets_2 = (if type(j) ~= "table" then {} else j).Pallets
+        v4 = if type(Pallets_2) ~= "number" then
+            nil
+        else
+            if Pallets_2 ~= Pallets_2 then
+                nil
+            else
+                if not (Pallets_2 > (-1 / 0)) then nil else if not (Pallets_2 < (1 / 0)) then nil else Pallets_2
+        v2 = if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4
+
+        if v1 and v1 >= 1 and not v13[v1] then
+            Client_2 = j.Client
+            v6 = if type(Client_2) ~= "number" then
+                nil
+            else
+                if Client_2 ~= Client_2 then
+                    nil
+                else
+                    if not (Client_2 > (-1 / 0)) then nil else if not (Client_2 < (1 / 0)) then nil else Client_2
+            v5 = if not v6 then nil else if v6 ~= math.floor(v6) then nil else v6
+            v3 = false
+
+            if v5 ~= nil then
+                v3 = false
+
+                if v5 >= 1 then
+                    v3 = v9.Clients[v5] ~= nil
+                end
+            end
+
+            if v3 and v2 and v2 >= 1 then
+                v13[v1] = true
+                Offers_2 = v11.Offers
+                v5 = {N = v1, Client = j.Client, Pallets = v2}
+                At = j.At
+                v5.At = (if type(At) ~= "number" then
+                    nil
+                else
+                    if At ~= At then
+                        nil
+                    else
+                        if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At)
+                    or 0
+
+                table.insert(Offers_2, v5)
+
+                v11.Drawn = math.max(v11.Drawn, v1)
+            end
+        end
+    end
+
+    local Signed = v10.Signed
+    v14 = if type(Signed) ~= "table" then {} else Signed
+    v15 = nil
+    v16 = nil
+
+    for k, n in v14, v15, v16 do
+        N = (if type(n) ~= "table" then {} else n).N
+        v3 = if type(N) ~= "number" then
+            nil
+        else
+            if N ~= N then nil else if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N
+        v1 = if not v3 then nil else if v3 ~= math.floor(v3) then nil else v3
+        Pallets = (if type(n) ~= "table" then {} else n).Pallets
+        v4 = if type(Pallets) ~= "number" then
+            nil
+        else
+            if Pallets ~= Pallets then
+                nil
+            else
+                if not (Pallets > (-1 / 0)) then nil else if not (Pallets < (1 / 0)) then nil else Pallets
+        v2 = if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4
+
+        if v1 and v1 >= 1 and not v13[v1] then
+            Client = n.Client
+            v6 = if type(Client) ~= "number" then
+                nil
+            else
+                if Client ~= Client then
+                    nil
+                else
+                    if not (Client > (-1 / 0)) then nil else if not (Client < (1 / 0)) then nil else Client
+            v5 = if not v6 then nil else if v6 ~= math.floor(v6) then nil else v6
+            v3 = false
+
+            if v5 ~= nil then
+                v3 = false
+
+                if v5 >= 1 then
+                    v3 = v9.Clients[v5] ~= nil
+                end
+            end
+
+            if v3 and v2 and v2 >= 1 then
+                v13[v1] = true
+                v3 = {N = v1, Client = n.Client, Pallets = v2}
+                Rate = n.Rate
+                v3.Rate = math.max((if type(Rate) ~= "number" then nil else if Rate ~= Rate then nil else if not (Rate > (-1 / 0)) then nil else if not (Rate < (1 / 0)) then nil else Rate) or 0, 0)
+                Signed_2 = n.Signed
+                v3.Signed = (if type(Signed_2) ~= "number" then
+                    nil
+                else
+                    if Signed_2 ~= Signed_2 then
+                        nil
+                    else
+                        if not (Signed_2 > (-1 / 0)) then
+                            nil
+                        else
+                            if not (Signed_2 < (1 / 0)) then nil else Signed_2)
+                    or 0
+                Due = n.Due
+                v3.Due = (if type(Due) ~= "number" then
+                    nil
+                else
+                    if Due ~= Due then
+                        nil
+                    else
+                        if not (Due > (-1 / 0)) then nil else if not (Due < (1 / 0)) then nil else Due)
+                    or 0
+                Given = n.Given
+                v8 = if type(Given) ~= "number" then
+                    nil
+                else
+                    if Given ~= Given then
+                        nil
+                    else
+                        if not (Given > (-1 / 0)) then nil else if not (Given < (1 / 0)) then nil else Given
+                v3.Given = math.min(math.max((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0), v2)
+                Flown = n.Flown
+                v8 = if type(Flown) ~= "number" then
+                    nil
+                else
+                    if Flown ~= Flown then
+                        nil
+                    else
+                        if not (Flown > (-1 / 0)) then nil else if not (Flown < (1 / 0)) then nil else Flown
+                v3.Flown = math.min(math.max((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0), v2)
+                Lost = n.Lost
+                v7 = if type(Lost) ~= "number" then
+                    nil
+                else
+                    if Lost ~= Lost then
+                        nil
+                    else
+                        if not (Lost > (-1 / 0)) then nil else if not (Lost < (1 / 0)) then nil else Lost
+                v3.Lost = math.max((if not v7 then nil else if v7 ~= math.floor(v7) then nil else v7) or 0, 0)
+                v3.Lapsed = if n.Lapsed ~= true then nil else true
+                v3.Lost = math.min(v3.Lost, v2 - v3.Flown)
+
+                table.insert(v11.Signed, v3)
+
+                v11.Drawn = math.max(v11.Drawn, v1)
+            end
+        end
+    end
+
+    table.sort(
+        v11.Offers,
+        function(a1, a2) -- Line: 306
+            return a1.N < a2.N
+        end
+    )
+
+    table.sort(
+        v11.Signed,
+        function(a1, a2) -- Line: 309
+            return a1.N < a2.N
+        end
+    )
+
+    return v11
+end
+
+local function withLetters(a1, a2) -- Line: 315; upvalues: copy (val)
+    local v1 = copy(
+        if type(a1) ~= "table" then {} else a1
+    )
+    v1.Letters = a2
+
+    return v1
+end
+
+local function seedOf(a1) -- Line: 321
+    local Seed = (if type(a1) ~= "table" then {} else a1).Seed
+    local v1 = if type(Seed) ~= "number" then
+        nil
+    else
+        if Seed ~= Seed then
+            nil
+        else
+            if not (Seed > (-1 / 0)) then nil else if not (Seed < (1 / 0)) then nil else Seed
+    local v2 = if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1
+
+    if v2 and v2 >= 1 then
+        return v2
+    end
+
+    return nil
+end
+
+function u20.Offer(a1, a2, a3)
+    -- Line: 326
+    -- upvalues: Flight (val), Station (val), u20 (val), Defects (val), copy (val)
+    local v1
+    local Flight_2 = (if type(a3) ~= "table" then {} else a3).Flight
+    local v2 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Bay) ~= "table" then Flight else Flight_2
+    local Station_2 = (if type(a3) ~= "table" then {} else a3).Station
+    local v3 = if type(Station_2) ~= "table" then
+        Station
+    else
+        if type(Station_2.Recipe) ~= "table" then Station else Station_2
+    local v4 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters,
+        a3
+    )
+    local v5 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+
+    for i = #v4.Offers, 1, -1 do
+        if v2.Letters.Expire < v5 - v4.Offers[i].At then
+            table.remove(v4.Offers, i)
+        end
+    end
+
+    local Seed = (if type(v1) ~= "table" then {} else v1).Seed
+    local v6 = if type(Seed) ~= "number" then
+        nil
+    else
+        if Seed ~= Seed then
+            nil
+        else
+            if not (Seed > (-1 / 0)) then nil else if not (Seed < (1 / 0)) then nil else Seed
+    local v7 = if not v6 then nil else if v6 ~= math.floor(v6) then nil else v6
+    local v8 = if not v7 then nil else if not (v7 >= 1) then nil else v7
+
+    if v8 then
+        v7 = #v4.Offers
+
+        if v7 < v2.Letters.Offers and v4.Next <= v5 then
+            v7 = #v3.Clients
+
+            if v7 > 0 then
+                v7 = v4.Drawn + 1
+                local v9 = v2.Letters.Pallets[1]
+                v6 = v2.Letters.Pallets[2]
+                local v10 = math.floor((Defects.Draw(v8, 10, 2000000 + v7, 1)) * #v3.Clients)
+                    + 1
+                local v11 = v9
+                    + (math.floor((Defects.Draw(v8, 10, 2000000 + v7, 2)) * (v6 - v9 + 1)))
+
+                table.insert(
+                    v4.Offers,
+                    {
+                        N = v7,
+                        Client = math.clamp(v10, 1, #v3.Clients),
+                        Pallets = math.clamp(v11, v9, v6),
+                        At = v5,
+                    }
+                )
+
+                v4.Drawn = v7
+                v4.Next = v5 + v2.Letters.Refill
+            end
+        end
+    end
+
+    v7 = copy(
+        if type(v1) ~= "table" then {} else v1
+    )
+    v7.Letters = v4
+
+    return v7
+end
+
+local function openLetters(a1) -- Line: 354
+    local v1 = 0
+
+    for i, j in a1.Signed do
+        if not j.Lapsed then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+function u20.Sign(a1, a2, a3, a4) -- Line: 364; upvalues: Flight (val), u20 (val), copy (val)
+    local Flight_2 = (if type(a4) ~= "table" then {} else a4).Flight
+    local v1 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Bay) ~= "table" then Flight else Flight_2
+    local v2 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters,
+        a4
+    )
+    local v3 = nil
+
+    for i, j in v2.Offers do
+        if j.N == a2 then
+            v3 = i
+        end
+    end
+
+    if not v3 then
+        return a1, nil, "NoOffer"
+    end
+
+    local v4 = 0
+
+    for k, n in v2.Signed do
+        if not n.Lapsed then
+            v4 = v4 + 1
+        end
+    end
+
+    if v1.Letters.MaxSigned <= v4 then
+        return a1, nil, "TooManyLetters"
+    end
+
+    v4 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v5 = table.remove(v2.Offers, v3)
+    v3 = {
+        Given = 0,
+        Flown = 0,
+        Lost = 0,
+        N = v5.N,
+        Client = v5.Client,
+        Pallets = v5.Pallets,
+        Rate = u20.RecordPay(
+            (if type(a1) ~= "table" then {} else a1).Record,
+            a4
+        ),
+        Signed = v4,
+        Due = v4 + v1.Letters.Due,
+    }
+
+    table.insert(v2.Signed, v3)
+
+    local v6 = copy(
+        if type(a1) ~= "table" then {} else a1
+    )
+    v6.Letters = v2
+
+    return v6, (copy(v3)), nil
+end
+
+function u20.Decline(a1, a2, a3) -- Line: 396; upvalues: u20 (val), copy (val)
+    local v1
+    local v2 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters
+    )
+
+    for i, j in v2.Offers do
+        if j.N == a2 then
+            table.remove(v2.Offers, i)
+
+            v1 = copy(
+                if type(a1) ~= "table" then {} else a1
+            )
+            v1.Letters = v2
+
+            return v1, true
+        end
+    end
+
+    return a1, false
+end
+
+function u20.Lapse(a1, a2, a3, a4) -- Line: 407; upvalues: u20 (val), copy (val)
+    local v1, v2, v3, v4
+    local v5 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters,
+        a4
+    )
+    local v6 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+    local v7 = {}
+    local Signed = v5.Signed
+    local v8 = nil
+    local v9 = nil
+    local v10, v11 = a1, a3
+
+    for i, j in Signed, v8, v9 do
+        if not j.Lapsed and j.Due < v6 then
+            v3 = (if type(v11) ~= "table" then {} else v11)[j.N]
+            v4 = if type(v3) ~= "number" then
+                nil
+            else
+                if v3 ~= v3 then
+                    nil
+                else
+                    if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3
+            v1 = math.max(math.max((if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4) or 0, 0), 0)
+            v2 = j.Pallets - j.Flown - j.Lost - v1
+
+            if v2 > 0 then
+                j.Lost = j.Lost + v2
+            end
+
+            j.Lapsed = true
+            table.insert(v7, (copy(j)))
+        end
+    end
+
+    local v12 = copy(
+        if type(v10) ~= "table" then {} else v10
+    )
+    v12.Letters = v5
+
+    return v12, v7
+end
+
+function u20.Close(a1) -- Line: 425; upvalues: u20 (val), copy (val)
+    local v1, v2
+    local v3 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters
+    )
+    local v4 = {}
+
+    for i = #v3.Signed, 1, -1 do
+        v2 = v3.Signed[i]
+
+        if v2.Pallets <= v2.Flown + v2.Lost then
+            table.insert(v4, 1, (table.remove(v3.Signed, i)))
+        end
+    end
+
+    local v5 = copy(
+        if type(v1) ~= "table" then {} else v1
+    )
+    v5.Letters = v3
+
+    return v5, v4
+end
+
+function u20.Hold(a1, a2, a3) -- Line: 439; upvalues: u20 (val), copy (val)
+    local v1 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters,
+        a3
+    )
+
+    if v1.Held == nil then
+        local v2 = 0
+
+        for i, j in v1.Signed do
+            if not j.Lapsed then
+                v2 = v2 + 1
+            end
+        end
+
+        if v2 ~= 0 then
+            v1.Held = (if type(a2) ~= "number" then
+                nil
+            else
+                if a2 ~= a2 then
+                    nil
+                else
+                    if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+                or 0
+            v2 = copy(
+                if type(a1) ~= "table" then {} else a1
+            )
+            v2.Letters = v1
+
+            return v2, true
+        end
+    end
+
+    return a1, false
+end
+
+function u20.Resume(a1, a2, a3) -- Line: 448; upvalues: u20 (val), copy (val)
+    local v1 = u20.ReadLetters(
+        (if type(a1) ~= "table" then {} else a1).Letters,
+        a3
+    )
+
+    if v1.Held == nil then
+        return a1, false
+    end
+
+    local v2 = math.max(((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0) - v1.Held, 0)
+
+    for i, j in v1.Signed do
+        if not j.Lapsed then
+            j.Due = j.Due + v2
+        end
+    end
+
+    v1.Held = nil
+    local v3 = copy(
+        if type(a1) ~= "table" then {} else a1
+    )
+    v3.Letters = v1
+
+    return v3, true
+end
+
+return u20

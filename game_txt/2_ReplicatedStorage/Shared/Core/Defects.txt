@@ -1,0 +1,2412 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Rocket = require(ReplicatedStorage.Balancing.Core.Rocket)
+local Flight = require(ReplicatedStorage.Balancing.Core.Flight)
+local RocketVariants = require(ReplicatedStorage.Shared.Core.RocketVariants)
+local u20 = {Data = Rocket}
+
+local function finite(a1) -- Line: 82
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function rulesOf(a1) -- Line: 89; upvalues: Rocket (val)
+    if type(a1) == "table" and type(a1.Sections) == "table" then
+        return a1
+    end
+
+    return Rocket
+end
+
+local function list(a1) -- Line: 93
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return {}
+end
+
+local function fmt(a1, ...) -- Line: 97
+    if type(a1) ~= "string" then
+        return ""
+    end
+
+    local success, err = pcall(string.format, a1, ...)
+
+    if success then
+        return err
+    end
+
+    return a1
+end
+
+local function multiply(a1, a2) -- Line: 109; types: a1: number, a2: number
+    local v1 = a1 % 65536
+    return (math.floor(a1 / 65536) * a2 % 65536 * 65536 + v1 * a2) % 4294967296
+end
+
+local function scramble(a1) -- Line: 115; types: a1: number
+    local v1 = bit32.bxor(a1, (bit32.rshift(a1, 16)))
+    local v2 = v1 % 65536
+    local v3 = (math.floor(v1 / 65536) * 2246822507 % 65536 * 65536 + v2 * 2246822507)
+        % 4294967296
+    v1 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v2 = v1 % 65536
+    v3 = (math.floor(v1 / 65536) * 3266489909 % 65536 * 65536 + v2 * 3266489909) % 4294967296
+
+    return (bit32.bxor(v3, (bit32.rshift(v3, 16))))
+end
+
+local function word(a1) -- Line: 124
+    local v1 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    v1 = if not (v1 >= 0) then math.ceil(v1) else math.floor(v1)
+
+    return v1 % 4294967296
+end
+
+local function mix(a1, a2) -- Line: 130; types: a1: number
+    local v1 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+    v1 = if not (v1 >= 0) then math.ceil(v1) else math.floor(v1)
+    local v2 = v1 % 4294967296
+    v1 = v2 % 65536
+    local v3 = (a1
+        + (math.floor(v2 / 65536) * 2654435761 % 65536 * 65536 + v1 * 2654435761) % 4294967296)
+        % 4294967296
+    local v4 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    local v5 = v4 % 65536
+    v3 = (math.floor(v4 / 65536) * 2246822507 % 65536 * 65536 + v5 * 2246822507) % 4294967296
+    v4 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v5 = v4 % 65536
+    v3 = (math.floor(v4 / 65536) * 3266489909 % 65536 * 65536 + v5 * 3266489909) % 4294967296
+
+    return (bit32.bxor(v3, (bit32.rshift(v3, 16))))
+end
+
+function u20.Draw(a1, a2, a3, a4, a5) -- Line: 134
+    local v1 = math.floor((math.abs((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0)))
+        % 4294967296
+    local v2 = bit32.bxor(v1, (bit32.rshift(v1, 16)))
+    local v3 = v2 % 65536
+    v1 = (math.floor(v2 / 65536) * 2246822507 % 65536 * 65536 + v3 * 2246822507) % 4294967296
+    v2 = bit32.bxor(v1, (bit32.rshift(v1, 13)))
+    v3 = v2 % 65536
+    v1 = (math.floor(v2 / 65536) * 3266489909 % 65536 * 65536 + v3 * 3266489909) % 4294967296
+    v1 = bit32.bxor(v1, (bit32.rshift(v1, 16)))
+    local v4 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+    v4 = if not (v4 >= 0) then math.ceil(v4) else math.floor(v4)
+    local v5 = v4 % 4294967296
+    v4 = v5 % 65536
+    v2 = (v1
+        + (math.floor(v5 / 65536) * 2654435761 % 65536 * 65536 + v4 * 2654435761) % 4294967296)
+        % 4294967296
+    v3 = bit32.bxor(v2, (bit32.rshift(v2, 16)))
+    local v6 = v3 % 65536
+    v2 = (math.floor(v3 / 65536) * 2246822507 % 65536 * 65536 + v6 * 2246822507) % 4294967296
+    v3 = bit32.bxor(v2, (bit32.rshift(v2, 13)))
+    v6 = v3 % 65536
+    v2 = (math.floor(v3 / 65536) * 3266489909 % 65536 * 65536 + v6 * 3266489909) % 4294967296
+    v1 = bit32.bxor(v2, (bit32.rshift(v2, 16)))
+    v2 = a3 or 0
+    local v7 = (if type(v2) ~= "number" then
+        nil
+    else
+        if v2 ~= v2 then nil else if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+        or 0
+    v7 = if not (v7 >= 0) then math.ceil(v7) else math.floor(v7)
+    v4 = v7 % 4294967296
+    v7 = v4 % 65536
+    v3 = (v1
+        + (math.floor(v4 / 65536) * 2654435761 % 65536 * 65536 + v7 * 2654435761) % 4294967296)
+        % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    v5 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 2246822507 % 65536 * 65536 + v5 * 2246822507) % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v5 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 3266489909 % 65536 * 65536 + v5 * 3266489909) % 4294967296
+    v1 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    v2 = a4 or 0
+    v7 = (if type(v2) ~= "number" then
+        nil
+    else
+        if v2 ~= v2 then nil else if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+        or 0
+    v7 = if not (v7 >= 0) then math.ceil(v7) else math.floor(v7)
+    v4 = v7 % 4294967296
+    v7 = v4 % 65536
+    v3 = (v1
+        + (math.floor(v4 / 65536) * 2654435761 % 65536 * 65536 + v7 * 2654435761) % 4294967296)
+        % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    v5 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 2246822507 % 65536 * 65536 + v5 * 2246822507) % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v5 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 3266489909 % 65536 * 65536 + v5 * 3266489909) % 4294967296
+    v1 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    v2 = a5 or 0
+    v7 = (if type(v2) ~= "number" then
+        nil
+    else
+        if v2 ~= v2 then nil else if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+        or 0
+    v7 = if not (v7 >= 0) then math.ceil(v7) else math.floor(v7)
+    v4 = v7 % 4294967296
+    v7 = v4 % 65536
+    v3 = (v1
+        + (math.floor(v4 / 65536) * 2654435761 % 65536 * 65536 + v7 * 2654435761) % 4294967296)
+        % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    v5 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 2246822507 % 65536 * 65536 + v5 * 2246822507) % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v5 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 3266489909 % 65536 * 65536 + v5 * 3266489909) % 4294967296
+
+    return bit32.bxor(v3, (bit32.rshift(v3, 16))) / 4294967296
+end
+
+function u20.Count(a1, a2, a3, a4) -- Line: 143; upvalues: Rocket (val)
+    local v1 = if type(a4) ~= "table" then
+        Rocket
+    else
+        if type(a4.Sections) ~= "table" then Rocket else a4
+    local v2 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    local v3 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+
+    if v3 <= 0 then
+        return 0
+    end
+
+    local v4 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+    if not v4 then
+        local CountCap = v1.CountCap
+        v4 = (if type(CountCap) ~= "number" then
+            nil
+        else
+            if CountCap ~= CountCap then
+                nil
+            else
+                if not (CountCap > (-1 / 0)) then nil else if not (CountCap < (1 / 0)) then nil else CountCap)
+            or 8
+    end
+
+    v1 = math.exp(-v3)
+    local v5 = v1
+    local v6 = 0
+
+    while v5 <= v2 do
+        if not (v6 < v4) then
+            break
+        end
+
+        v6 = v6 + 1
+        v1 = v1 * v3 / v6
+        v5 = v5 + v1
+    end
+
+    return v6
+end
+
+local function sectionOf(a1, a2) -- Line: 164
+    if type(a2) ~= "string" then
+        return nil, nil
+    end
+
+    for i, j in a1.Sections do
+        if type(j) == "table" and j.Id == a2 then
+            return j, i
+        end
+    end
+
+    return nil, nil
+end
+
+local function indexOf(a1, a2) -- Line: 176
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    for i, j in a1 do
+        if j == a2 then
+            return i
+        end
+
+        if type(j) == "table" and j.Id == a2 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u20.Key(a1, a2, a3) -- Line: 188; upvalues: sectionOf (val), Rocket (val)
+    local v1
+    _, v1 = sectionOf(if type(a3) ~= "table" then Rocket else if type(a3.Sections) ~= "table" then Rocket else a3, a1)
+    local v2 = (v1 or 0) * 1024
+
+    return v2
+        + ((if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+            or 0)
+end
+
+local function rowsOf(a1, a2) -- Line: 193
+    local v1 = {}
+
+    if type(a1) ~= "table" then
+        return v1
+    end
+
+    local Kinds = a1.Kinds
+
+    for i, j in if type(Kinds) ~= "table" then {} else Kinds do
+        if type(j) == "table" and j.From == a2 then
+            table.insert(v1, i)
+        end
+    end
+
+    return v1
+end
+
+function u20.Rows(a1, a2, a3) -- Line: 206; upvalues: rowsOf (val), sectionOf (val), Rocket (val)
+    return (rowsOf(sectionOf(if type(a3) ~= "table" then Rocket else if type(a3.Sections) ~= "table" then Rocket else a3, a1), a2))
+end
+
+local function loadShare(a1, a2) -- Line: 210; upvalues: rowsOf (val)
+    local v1 = rowsOf(a1, a2)
+
+    if #v1 == 0 then
+        return 0
+    end
+
+    local v2 = 0
+
+    for i, j in v1 do
+        if a1.Kinds[j].Load == true then
+            v2 = v2 + 1
+        end
+    end
+
+    return v2 / #v1
+end
+
+function u20.LoadShare(a1, a2, a3) -- Line: 224; upvalues: loadShare (val), sectionOf (val), Rocket (val)
+    return (loadShare(sectionOf(if type(a3) ~= "table" then Rocket else if type(a3.Sections) ~= "table" then Rocket else a3, a1), a2))
+end
+
+function u20.Fraction(a1, a2) -- Line: 228; upvalues: Rocket (val)
+    local Heritage = (if type(a2) ~= "table" then Rocket else if type(a2.Sections) ~= "table" then Rocket else a2).Heritage
+    local u18 = if type(a1) ~= "table" then {} else a1
+
+    local function count(a1) -- Line: 231; upvalues: u18 (val); types: a1: string
+        local v1 = u18[a1]
+        return (math.max((if type(v1) ~= "number" then nil else if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1) or 0, 0))
+    end
+
+    local Tests = u18.Tests
+    local v1 = (math.min(math.max((if type(Tests) ~= "number" then nil else if Tests ~= Tests then nil else if not (Tests > (-1 / 0)) then nil else if not (Tests < (1 / 0)) then nil else Tests) or 0, 0), Heritage.TestMax))
+        * Heritage.PerTest
+    local Reports = u18.Reports
+    local v2 = v1
+        + (math.max((if type(Reports) ~= "number" then nil else if Reports ~= Reports then nil else if not (Reports > (-1 / 0)) then nil else if not (Reports < (1 / 0)) then nil else Reports) or 0, 0))
+            * Heritage.PerReport
+    local Losses = u18.Losses
+    local v3 = v2
+        + (math.max((if type(Losses) ~= "number" then nil else if Losses ~= Losses then nil else if not (Losses > (-1 / 0)) then nil else if not (Losses < (1 / 0)) then nil else Losses) or 0, 0))
+            * Heritage.PerLoss
+    local Flights = u18.Flights
+
+    return (math.min(v3 + (math.max((if type(Flights) ~= "number" then nil else if Flights ~= Flights then nil else if not (Flights > (-1 / 0)) then nil else if not (Flights < (1 / 0)) then nil else Flights) or 0, 0)) * Heritage.PerFlight, Heritage.Cap))
+end
+
+local function severityIndex(a1, a2, a3) -- Line: 243; types: a2: number, a3: boolean
+    local LotShare, Share, v1
+    local v2 = 0
+    local Severity = a1.Severity
+    local v3 = nil
+    local v4 = nil
+    local v5, v6, v7 = a1, a3, a2
+
+    for i, j in Severity, v3, v4 do
+        if not v6 then
+            Share = j.Share
+            v1 = if type(Share) ~= "number" then
+                nil
+            else
+                if Share ~= Share then
+                    nil
+                else
+                    if not (Share > (-1 / 0)) then nil else if not (Share < (1 / 0)) then nil else Share
+        else
+            LotShare = j.LotShare
+            v1 = if type(LotShare) ~= "number" then
+                nil
+            else
+                if LotShare ~= LotShare then
+                    nil
+                else
+                    if not (LotShare > (-1 / 0)) then nil else if not (LotShare < (1 / 0)) then nil else LotShare
+        end
+
+        v2 = v2 + (v1 or 0)
+
+        if v7 < v2 then
+            return i
+        end
+    end
+
+    return #v5.Severity
+end
+
+local function pick(a1, a2, a3) -- Line: 256; types: a1: number, a2: number
+    local v1, v2, v3, v4
+    local v5 = false
+
+    if type(a3) == "table" then
+        v5 = #a3 == a2
+    end
+
+    local v6 = 0
+
+    if not v5 then
+        v1, v2, v3 = a1, a2, a3
+    else
+        local v7
+        v3, v1, v2 = a3, a1, a2
+
+        for i = 1, a2 do
+            v4 = v3[i]
+            v7 = if type(v4) ~= "number" then
+                nil
+            else
+                if v4 ~= v4 then
+                    nil
+                else
+                    if not (v4 > (-1 / 0)) then nil else if not (v4 < (1 / 0)) then nil else v4
+
+            if v7 and not (v7 < 0) then
+                continue
+            end
+
+            v5 = false
+            break
+        end
+
+        if v6 <= 0 then
+            v5 = false
+        end
+    end
+
+    if not v5 then
+        return (math.clamp(math.floor(v1 * v2) + 1, 1, v2))
+    end
+
+    v5 = v1 * v6
+    v6 = 0
+    local v8 = 1
+
+    for j = 1, v2 do
+        v4 = v3[j]
+
+        if v4 > 0 then
+            v6 = v6 + v4
+            v8 = j
+
+            if v5 < v6 then
+                return j
+            end
+        end
+    end
+
+    return v8
+end
+
+local function rollOne(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 293
+    -- upvalues: u20 (val), severityIndex (val), rowsOf (val), indexOf (val), pick (val)
+    -- types: a3: string, a5: number, a6: number, a7: number, a8: table?
+    local v1, v2, v3, v4, v5, v6
+    local v7 = a6 * 16 + a7
+
+    if a8 ~= nil then
+        v2 = a8[1]
+        v3 = a8[2]
+        v4 = a8[3]
+        v5 = v2 + v3 + v4 + 1
+        v6 = u20.Draw(a2, a1.Streams.Source, a5, v7) * v5
+        v1 = if not (v6 < v2) then
+            if not (v6 < v2 + v3) then
+                if not (v6 < v2 + v3 + v4) then "Work" else "Lot"
+            else
+                "Team"
+        else
+            "Pace"
+    else
+        v1 = "Design"
+    end
+
+    v2 = if v1 ~= "Lot" then if v1 ~= "Design" then "Work" else "Design" else "Lot"
+    v3 = severityIndex(a1, u20.Draw(a2, a1.Streams.Severity, a5, v7), v2 == "Lot")
+    v4 = rowsOf(a4, v2)
+    v4 = {
+        Sev = v3,
+        Kind = v4[(math.floor((u20.Draw(a2, a1.Streams.Kind, a5, v7)) * #v4)) + 1]
+            or 1,
+        Src = indexOf(a1.Sources, v1) or 0,
+        Slice = a6,
+    }
+
+    if a6 >= 1 and type(a9) == "table" then
+        v4.Pace = indexOf(a1.PaceOrder, a9.Pace)
+        local Care = a9.Care
+        v4.Care = if type(Care) ~= "number" then
+            nil
+        else
+            if Care ~= Care then
+                nil
+            else
+                if not (Care > (-1 / 0)) then nil else if not (Care < (1 / 0)) then nil else Care
+
+        if v1 ~= "Lot" then
+            local People = a9.People
+            v5 = if type(People) ~= "table" then {} else People
+
+            if #v5 > 0 then
+                local Care_2, Speed, v8, v9, v10
+                v6 = {}
+                local v11 = nil
+                local v12 = nil
+                local v13, v14, v15 = a2, a1, a5
+
+                for i, j in v5, v11, v12 do
+                    Speed = (if type(j) ~= "table" then {} else j).Speed
+                    v9 = math.max((if type(Speed) ~= "number" then nil else if Speed ~= Speed then nil else if not (Speed > (-1 / 0)) then nil else if not (Speed < (1 / 0)) then nil else Speed) or 0, 0)
+                    Care_2 = v8.Care
+                    v10 = (if type(Care_2) ~= "number" then
+                        nil
+                    else
+                        if Care_2 ~= Care_2 then
+                            nil
+                        else
+                            if not (Care_2 > (-1 / 0)) then nil else if not (Care_2 < (1 / 0)) then nil else Care_2)
+                        or 0
+                    v6[i] = v9 * math.max(v10, 0)
+                end
+
+                v11 = v5[pick(u20.Draw(v13, v14.Streams.Builder, v15, v7), #v5, v6)]
+                v4.Who = if type(
+                    (if type(v11) ~= "table" then {} else v11).Name
+                ) ~= "string" then
+                    nil
+                else
+                    v6.Name
+                v4.Title = if type(v6.Title) ~= "string" then nil else v6.Title
+            end
+        else
+            local Lots = a9.Lots
+            v3 = if type(Lots) ~= "table" then {} else Lots
+
+            if #v3 > 0 then
+                v6 = v3[pick(u20.Draw(a2, a1.Streams.Lot, a5, v7), #v3, a9.Weights)]
+                local N = (if type(v6) ~= "table" then {} else v6).N
+                v4.Lot = if type(N) ~= "number" then
+                    nil
+                else
+                    if N ~= N then
+                        nil
+                    else
+                        if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N
+                v4.Co = if type(v5.Company) ~= "string" then nil else v5.Company
+
+                return v4
+            end
+        end
+    end
+
+    return v4
+end
+
+local function serialOf(a1) -- Line: 361
+    return (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+end
+
+function u20.Design(a1, a2, a3, a4, a5, a6)
+    -- Line: 365
+    -- upvalues: Rocket (val), sectionOf (val), u20 (val), rollOne (val)
+    local v1
+    local v2 = (if type(a5) ~= "number" then
+        nil
+    else
+        if a5 ~= a5 then nil else if not (a5 > (-1 / 0)) then nil else if not (a5 < (1 / 0)) then nil else a5)
+        or 0
+    local v3 = {}
+    local v4 = sectionOf(if type(a6) ~= "table" then Rocket else if type(a6.Sections) ~= "table" then Rocket else a6, a2)
+
+    if not v4 then
+        return v3, v2
+    end
+
+    local v5 = u20.Key(a2, (if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, v1)
+    local v6 = 1
+        - ((if type(a4) ~= "number" then
+            nil
+        else
+            if a4 ~= a4 then
+                nil
+            else
+                if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4)
+            or 0)
+    local Count = u20.Count
+    local v7 = u20.Draw(a1, v1.Streams.Count, v5, 0)
+    local Design = v4.Design
+    v7 = (Count(v7, ((if type(Design) ~= "number" then nil else if Design ~= Design then nil else if not (Design > (-1 / 0)) then nil else if not (Design < (1 / 0)) then nil else Design) or 0) * v6, nil, v1))
+
+    for i = 1, v7 do
+        v6 = rollOne(v1, a1, a2, v4, v5, 0, i, nil, nil)
+        v2 = v2 + 1
+        v6.Id = v2
+
+        table.insert(v3, v6)
+    end
+
+    return v3, v2
+end
+
+function u20.Extra(a1, a2, a3, a4, a5, a6)
+    -- Line: 385
+    -- upvalues: Rocket (val), sectionOf (val), u20 (val), rowsOf (val), indexOf (val)
+    local Lot, v1, v2, v3
+    local v4 = (if type(a5) ~= "number" then
+        nil
+    else
+        if a5 ~= a5 then nil else if not (a5 > (-1 / 0)) then nil else if not (a5 < (1 / 0)) then nil else a5)
+        or 0
+    local v5 = {}
+    local v6 = sectionOf(if type(a6) ~= "table" then Rocket else if type(a6.Sections) ~= "table" then Rocket else a6, a2)
+
+    if not v6 then
+        return v5, v4
+    end
+
+    local v7 = u20.Key(a2, (if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, v3)
+    local v8 = rowsOf(v6, "Lot")
+    local v9 = if type(a4) ~= "table" then {} else a4
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in v9, v10, v11 do
+        v1 = indexOf(
+            v3.Severity,
+            (if type(j) ~= "table" then {} else j).Severity
+        )
+            or indexOf(v3.Severity, "Major") or 1
+        v4 = v4 + 1
+        v2 = {Slice = 0, Id = v4, Sev = v1}
+        v2.Kind = v8[math.floor((u20.Draw(a1, v3.Streams.Extra, v7, i)) * #v8) + 1]
+            or 1
+        v2.Src = indexOf(v3.Sources, "Lot") or 0
+        Lot = v6.Lot
+        v2.Lot = if type(Lot) ~= "number" then
+            nil
+        else
+            if Lot ~= Lot then
+                nil
+            else
+                if not (Lot > (-1 / 0)) then nil else if not (Lot < (1 / 0)) then nil else Lot
+        v2.Co = if type(v6.Company) ~= "string" then nil else v6.Company
+
+        table.insert(v5, v2)
+    end
+
+    return v5, v4
+end
+
+function u20.Slice(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 412
+    -- upvalues: Rocket (val), sectionOf (val), u20 (val), rollOne (val)
+    local v1 = (if type(a6) ~= "number" then
+        nil
+    else
+        if a6 ~= a6 then nil else if not (a6 > (-1 / 0)) then nil else if not (a6 < (1 / 0)) then nil else a6)
+        or 0
+    local v2 = {}
+    local v3 = sectionOf(if type(a7) ~= "table" then Rocket else if type(a7.Sections) ~= "table" then Rocket else a7, a2)
+    local v4 = if type(a4) ~= "number" then
+        nil
+    else
+        if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4
+
+    if v3 and v4 and not (v4 < 1) then
+        local Pace, v5, v6, v7
+        local v8 = v7.Pace[(if type(a5) ~= "table" then {} else a5).Pace]
+            or v7.Pace[v7.PaceDefault]
+        local Mistakes = v8 and v8.Mistakes
+        local v9 = (if type(Mistakes) ~= "number" then
+            nil
+        else
+            if Mistakes ~= Mistakes then
+                nil
+            else
+                if not (Mistakes > (-1 / 0)) then nil else if not (Mistakes < (1 / 0)) then nil else Mistakes)
+            or 1
+        local Care = v5.Care
+        v8 = (if type(Care) ~= "number" then
+            nil
+        else
+            if Care ~= Care then
+                nil
+            else
+                if not (Care > (-1 / 0)) then nil else if not (Care < (1 / 0)) then nil else Care)
+            or 1
+        local Factor = v5.Factor
+        local v10 = (if type(Factor) ~= "number" then
+            nil
+        else
+            if Factor ~= Factor then
+                nil
+            else
+                if not (Factor > (-1 / 0)) then nil else if not (Factor < (1 / 0)) then nil else Factor)
+            or 1
+        local Her = v5.Her
+        local v11 = 1
+            - ((if type(Her) ~= "number" then
+                nil
+            else
+                if Her ~= Her then
+                    nil
+                else
+                    if not (Her > (-1 / 0)) then nil else if not (Her < (1 / 0)) then nil else Her)
+                or 0)
+        local v12 = u20.Key(a2, (if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, v7)
+        local Mistakes_2 = v3.Mistakes
+        local v13 = ((if type(Mistakes_2) ~= "number" then
+            nil
+        else
+            if Mistakes_2 ~= Mistakes_2 then
+                nil
+            else
+                if not (Mistakes_2 > (-1 / 0)) then nil else if not (Mistakes_2 < (1 / 0)) then nil else Mistakes_2)
+            or 0)
+            / v7.Slices
+            * v9
+            * v8
+            * v10
+            * v11
+        local Mult = v5.Mult
+        v11 = if type(Mult) ~= "number" then
+            nil
+        else
+            if Mult ~= Mult then
+                nil
+            else
+                if not (Mult > (-1 / 0)) then nil else if not (Mult < (1 / 0)) then nil else Mult
+
+        if v11 and v11 ~= 1 then
+            v13 = v13 * math.max(v11, 0)
+        end
+
+        v11 = u20.Count(u20.Draw(a1, v7.Streams.Count, v12, v4), v13, nil, v7)
+        v13 = {
+            math.max(v9 - 1, 0),
+            math.max(v8 - 1, 0),
+            (math.max(v10 - 1, 0)),
+        }
+
+        for i = 1, v11 do
+            v6 = {}
+            Pace = if not v7.Pace[v5.Pace] then v7.PaceDefault else v5.Pace
+            v6.Pace = Pace
+            v6.Care = v8
+            v6.Weights = v5.Weights
+            v6.Lots = v5.Lots
+            v6.People = v5.People
+            v10 = rollOne(v7, a1, a2, v3, v12, v4, i, v13, v6)
+            v1 = v1 + 1
+            v10.Id = v1
+
+            table.insert(v2, v10)
+        end
+
+        return v2, v1
+    end
+
+    return v2, v1
+end
+
+local function isLoad(a1, a2) -- Line: 460; upvalues: indexOf (val)
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    local Kinds = a1.Kinds
+    local v1 = if type(Kinds) ~= "table" then {} else Kinds
+    local v2 = if type(a2) ~= "number" then indexOf(v1, a2) else a2
+    local v3 = v2 and v1[v2]
+    local v4 = false
+
+    if type(v3) == "table" then
+        v4 = v3.Load == true
+    end
+
+    return v4
+end
+
+local function byId(a1) -- Line: 470
+    local Id
+    local v1 = {}
+    local v2 = if type(a1) ~= "table" then {} else a1
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        if type(j) == "table" then
+            Id = j.Id
+
+            if if type(Id) ~= "number" then
+                nil
+            else
+                if Id ~= Id then
+                    nil
+                else
+                    if not (Id > (-1 / 0)) then nil else if not (Id < (1 / 0)) then nil else Id then
+                table.insert(v1, j)
+            end
+        end
+    end
+
+    table.sort(
+        v1,
+        function(a1, a2) -- Line: 477
+            return a1.Id < a2.Id
+        end
+    )
+
+    return v1
+end
+
+function u20.Find(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 483
+    -- upvalues: Rocket (val), sectionOf (val), byId (val), indexOf (val), u20 (val)
+    local Kind, Kinds, v1, v2, v3, v4, v5, v6
+
+    if type(a6) == "table" and a7 == nil then
+        a7 = a6
+        a6 = nil
+    end
+
+    local v7 = sectionOf(if type(a7) ~= "table" then Rocket else if type(a7.Sections) ~= "table" then Rocket else a7, a6)
+    local v8 = (if type(a4) ~= "number" then
+        nil
+    else
+        if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4)
+        or 0
+    local v9 = {}
+    local v10 = {}
+    local v11, v12, v13 = a5, a1, a2
+
+    for i, j in byId(a3) do
+        v1 = not v11
+
+        if not v1 then
+            v1 = false
+
+            if v7 ~= nil then
+                Kind = j.Kind
+
+                if type(v7) == "table" then
+                    Kinds = v7.Kinds
+                    v3 = if type(Kinds) ~= "table" then {} else Kinds
+                    v4 = if type(Kind) ~= "number" then indexOf(v3, Kind) else Kind
+                    v5 = v4 and v3[v4]
+                    v2 = false
+
+                    if type(v5) == "table" then
+                        v2 = v5.Load == true
+                    end
+                else
+                    v2 = false
+                end
+
+                v1 = not v2
+            end
+        end
+
+        if not v1 or not (u20.Draw(v12, v6.Streams.Find, v13, j.Id) < v8) then
+            table.insert(v10, (table.clone(j)))
+        else
+            table.insert(v9, (table.clone(j)))
+        end
+    end
+
+    return v9, v10
+end
+
+local function sevId(a1, a2) -- Line: 510
+    if type(a2) == "string" then
+        return a2
+    end
+
+    local v1 = false
+
+    if type(a2) == "number" then
+        v1 = a1.Severity[a2]
+    end
+
+    if type(v1) == "table" then
+        return v1.Id
+    end
+
+    return nil
+end
+
+local function stressed(a1, a2, a3, a4) -- Line: 520; types: a4: boolean
+    local v1 = false
+
+    if type(a2) == "string" then
+        v1 = a1.Tests[a2]
+    end
+
+    local v2 = {}
+
+    if type(v1) == "table" and type(v1.Sections) == "table" then
+        local Blast, Find, v3, v4
+        local Sections_2 = a1.Sections
+        local v5 = nil
+        local v6 = nil
+        local v7, v8 = a4, a3
+
+        for i, j in Sections_2, v5, v6 do
+            v3 = v1.Sections[j.Id]
+
+            if type(v3) == "table" then
+                if not v7 then
+                    v4 = {Id = j.Id}
+                    Find = v3.Find
+                    v4.Find = (if type(Find) ~= "number" then
+                        nil
+                    else
+                        if Find ~= Find then
+                            nil
+                        else
+                            if not (Find > (-1 / 0)) then nil else if not (Find < (1 / 0)) then nil else Find)
+                        or 0
+                    Blast = v3.Blast
+                    v4.Blast = (if type(Blast) ~= "number" then
+                        nil
+                    else
+                        if Blast ~= Blast then
+                            nil
+                        else
+                            if not (Blast > (-1 / 0)) then nil else if not (Blast < (1 / 0)) then nil else Blast)
+                        or 0
+
+                    table.insert(v2, v4)
+                else
+                    v4 = if type(v8) ~= "table" then {} else v8
+
+                    if type(v4[j.Id]) == "table" then
+                        v4 = {Id = j.Id}
+                        Find = v3.Find
+                        v4.Find = (if type(Find) ~= "number" then
+                            nil
+                        else
+                            if Find ~= Find then
+                                nil
+                            else
+                                if not (Find > (-1 / 0)) then nil else if not (Find < (1 / 0)) then nil else Find)
+                            or 0
+                        Blast = v3.Blast
+                        v4.Blast = (if type(Blast) ~= "number" then
+                            nil
+                        else
+                            if Blast ~= Blast then
+                                nil
+                            else
+                                if not (Blast > (-1 / 0)) then nil else if not (Blast < (1 / 0)) then nil else Blast)
+                            or 0
+
+                        table.insert(v2, v4)
+                    end
+                end
+            end
+        end
+
+        return v2
+    end
+
+    return v2
+end
+
+local function issuesByN(a1) -- Line: 535
+    local N
+    local v1 = {}
+    local v2 = if type(a1) ~= "table" then {} else a1
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        if type(j) == "table" then
+            N = j.N
+
+            if if type(N) ~= "number" then
+                nil
+            else
+                if N ~= N then
+                    nil
+                else
+                    if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N then
+                table.insert(v1, j)
+            end
+        end
+    end
+
+    table.sort(
+        v1,
+        function(a1, a2) -- Line: 542
+            return a1.N < a2.N
+        end
+    )
+
+    return v1
+end
+
+local function plant(a1, a2, a3, a4)
+    -- Line: 550
+    -- upvalues: sectionOf (val), indexOf (val), rowsOf (val)
+    -- types: a3: string, a4: string
+    local v1 = sectionOf(a1, a3)
+    a2.Next = a2.Next + 1
+    local v2 = {
+        Slice = 0,
+        Id = a2.Next,
+        Sev = indexOf(a1.Severity, a4) or 1,
+        Kind = rowsOf(v1, "Work")[1] or 1,
+        Src = indexOf(a1.Sources, "Work") or 0,
+    }
+
+    table.insert(
+        a2.Plant,
+        {Section = a3, Defect = v2}
+    )
+
+    return v2
+end
+
+function u20.Fire(a1, a2, a3, a4, a5, a6)
+    -- Line: 564
+    -- upvalues: Rocket (val), stressed (val), Flight (val), byId (val), issuesByN (val), u20 (val), plant (val)
+    local Id_6, Id_7, Sev, v1, v2, v3, v4, v5
+    local u619 = if type(a6) ~= "table" then
+        Rocket
+    else
+        if type(a6.Sections) ~= "table" then Rocket else a6
+    local u621 = if type(a4) ~= "table" then {} else a4
+    local Hidden = u621.Hidden
+    local u27 = if type(Hidden) ~= "table" then {} else Hidden
+    local Sections_2 = u621.Sections
+    local Computers = u621.Computers
+    local v6 = (if type(Computers) ~= "number" then
+        nil
+    else
+        if Computers ~= Computers then
+            nil
+        else
+            if not (Computers > (-1 / 0)) then nil else if not (Computers < (1 / 0)) then nil else Computers)
+        or (if type(u621.Computers) ~= "table" then 0 else #u621.Computers)
+    local v7 = {Outcome = "Pass", Find = {}, Plant = {}}
+    local Next = u621.Next
+    v7.Next = (if type(Next) ~= "number" then
+        nil
+    else
+        if Next ~= Next then
+            nil
+        else
+            if not (Next > (-1 / 0)) then nil else if not (Next < (1 / 0)) then nil else Next)
+        or 0
+    local u631 = stressed(
+        u619,
+        a2,
+        if type(Sections_2) ~= "table" then {} else Sections_2,
+        true
+    )
+    local Find = u621.Find
+    local v8 = if type(Find) ~= "number" then
+        nil
+    else
+        if Find ~= Find then
+            nil
+        else
+            if not (Find > (-1 / 0)) then nil else if not (Find < (1 / 0)) then nil else Find
+
+    if v8 and v8 ~= 1 then
+        for i, j in u631 do
+            v2 = j.Find * math.max(v8, 0)
+            j.Find = math.min(v2, Flight.Fires.Cap)
+        end
+    end
+
+    if #u631 == 0 and a5 == nil then
+        return v7
+    end
+
+    local u633 = {}
+
+    for k, n in u631 do
+        if 0 < n.Blast then
+            table.insert(u633, n)
+        end
+    end
+
+    local function blastOf(a1) -- Line: 588; upvalues: u633 (val)
+        for i, j in u633 do
+            if j.Id == a1 then
+                return j.Blast
+            end
+        end
+
+        return nil
+    end
+
+    local u607 = {}
+    local v9 = u631
+    local v10 = nil
+    local v11 = nil
+
+    for m, i5 in v9, v10, v11 do
+        for i6, i7 in byId(u27[i5.Id]) do
+            Id_6 = i7.Id
+            Sev = i7.Sev
+
+            if type(Sev) ~= "string" then
+                v4 = false
+
+                if type(Sev) == "number" then
+                    v4 = u619.Severity[Sev]
+                end
+
+                Id_7 = if type(v4) ~= "table" then nil else v4.Id
+            else
+                Id_7 = Sev
+            end
+
+            u607[Id_6] = Id_7
+        end
+    end
+
+    local function criticals()
+        -- Line: 604
+        -- upvalues: issuesByN (upval), u621 (val), u633 (val), byId (upval), u27 (val), u619 (val)
+        local Blast, Id, Sev, v1
+        local v2 = {}
+
+        for i, j in issuesByN(u621.Issues) do
+            if j.Sev == "Critical" then
+                for k, n in u633 do
+                    if n.Id == j.Section then
+                        Blast = n.Blast
+
+                        if Blast then
+                            table.insert(
+                                v2,
+                                {Section = j.Section, Issue = j.N}
+                            )
+                        end
+
+                        break
+                    end
+                end
+
+                if nil then
+                    table.insert(
+                        v2,
+                        {Section = j.Section, Issue = j.N}
+                    )
+                end
+            end
+        end
+
+        local v3 = {}
+        local v4 = nil
+        local v5 = nil
+
+        for m, i5 in u633, v4, v5 do
+            for i6, i7 in byId(u27[i5.Id]) do
+                Sev = i7.Sev
+
+                if type(Sev) ~= "string" then
+                    v1 = false
+
+                    if type(Sev) == "number" then
+                        v1 = u619.Severity[Sev]
+                    end
+
+                    Id = if type(v1) ~= "table" then nil else v1.Id
+                else
+                    Id = Sev
+                end
+
+                if Id == "Critical" then
+                    table.insert(
+                        v3,
+                        {Section = i5.Id, Id = i7.Id}
+                    )
+                end
+            end
+        end
+
+        table.sort(
+            v3,
+            function(a1, a2) -- Line: 619
+                return a1.Id < a2.Id
+            end
+        )
+
+        for i8, i9 in v3 do
+            table.insert(v2, i9)
+        end
+
+        return v2
+    end
+
+    local function rollFinds(a1_2)
+        -- Line: 629
+        -- upvalues: u631 (val), byId (upval), u27 (val), u20 (upval), a1 (val), a3 (val), u619 (val)
+        -- types: a1_2: number?
+        local v1
+        local v2 = {}
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in u631, v3, v4 do
+            v1 = {}
+
+            for k, n in byId(u27[j.Id]) do
+                if n.Id ~= v5 then
+                    table.insert(v1, n)
+                end
+            end
+
+            for m, i5 in (u20.Find(a1, a3, v1, j.Find, false, j.Id, u619)) do
+                table.insert(v2, i5.Id)
+            end
+        end
+
+        table.sort(v2)
+
+        return v2
+    end
+
+    local function serious(a1) -- Line: 647; upvalues: u607 (val); types: a1: table
+        for i, j in a1 do
+            if u607[j] ~= "Major" and u607[j] ~= "Critical" then
+                continue
+            end
+
+            return true
+        end
+
+        return false
+    end
+
+    if a5 == "Pass" then
+        return v7
+    end
+
+    if a5 == "Blast" then
+        v1 = criticals()[1]
+
+        if not v1 then
+            v2 = u633[1]
+
+            if not v2 then
+                for i20, i21 in stressed(u619, a2, v5, false) do
+                    if 0 < i21.Blast then
+                        v2 = i21
+                        break
+                    end
+                end
+            end
+
+            if not v2 then
+                return v7
+            end
+
+            v1 = {Section = v2.Id, Id = plant(u619, v7, v2.Id, "Critical").Id}
+        end
+
+        v7.Outcome = "Blast"
+        v7.Blast = v1
+
+        return v7
+    end
+
+    if a5 ~= "Found" and a5 ~= "Abort" then
+        local Blast, Id, v12
+        v5 = {}
+
+        for i8, i9 in criticals() do
+            Id = if not i9.Issue then i9.Id else 1000000 + i9.Issue
+            v12 = u20.Draw(a1, u619.Streams.Blast, a3, Id)
+
+            for i10, i11 in u633 do
+                if i11.Id == i9.Section then
+                    Blast = i11.Blast
+
+                    if v12 < (Blast or 0) then
+                        table.insert(v5, i9)
+                    end
+
+                    break
+                end
+            end
+
+            if v12 < 0 then
+                table.insert(v5, i9)
+            end
+        end
+
+        if a2 == "StaticFire" then
+            local Rated = u619.Computers.Rated
+
+            if ((if type(Rated) ~= "number" then
+                nil
+            else
+                if Rated ~= Rated then
+                    nil
+                else
+                    if not (Rated > (-1 / 0)) then nil else if not (Rated < (1 / 0)) then nil else Rated)
+                or (1 / 0))
+                <= v6 then
+                for i12, i13 in v5 do
+                    if i13.Section == "Avionics" then
+                        table.remove(v5, i12)
+
+                        if i13.Issue then
+                            v7.SavedIssue = i13.Issue
+                            break
+                        end
+
+                        v7.Saved = i13.Id
+                        break
+                    end
+                end
+            end
+        end
+
+        if #v5 > 0 then
+            v7.Outcome = "Blast"
+            v7.Blast = v5[1]
+            v7.Saved = nil
+            v7.SavedIssue = nil
+
+            return v7
+        end
+
+        v9 = rollFinds(v7.Saved)
+
+        if v7.Saved then
+            table.insert(v9, v7.Saved)
+            table.sort(v9)
+        end
+
+        v7.Find = v9
+
+        if not v7.Saved and not v7.SavedIssue then
+            for i14, i15 in v9 do
+                if u607[i15] == "Major" then
+                    v1 = true
+                elseif u607[i15] ~= "Critical" then
+                    continue
+                else
+                    v1 = true
+                end
+
+                if v1 then
+                    v7.Outcome = "Abort"
+                    return v7
+                end
+
+                if #v9 > 0 then
+                    v7.Outcome = "Found"
+                    return v7
+                end
+
+                v7.Outcome = "Pass"
+
+                return v7
+            end
+
+            if true then
+                if #v9 > 0 then
+                    v7.Outcome = "Found"
+                    return v7
+                end
+
+                v7.Outcome = "Pass"
+
+                return v7
+            end
+        end
+
+        v7.Outcome = "Abort"
+
+        return v7
+    end
+
+    v1 = rollFinds(nil)
+    v2 = u631[1] or stressed(u619, a2, v5, false)[1]
+
+    if a5 ~= "Found" then
+        for i16, i17 in v1 do
+            if u607[i17] == "Major" then
+                v3 = true
+            elseif u607[i17] ~= "Critical" then
+                continue
+            else
+                v3 = true
+            end
+
+            if not v3 and v2 then
+                table.insert(v1, (plant(u619, v7, v2.Id, "Major")).Id)
+            end
+
+            v7.Find = v1
+            v7.Outcome = if not (#v1 > 0) then "Pass" else a5
+
+            return v7
+        end
+
+        if v2 then
+            table.insert(v1, (plant(u619, v7, v2.Id, "Major")).Id)
+        end
+    else
+        v3 = {}
+
+        for i18, i19 in v1 do
+            if u607[i19] ~= "Major" and u607[i19] ~= "Critical" then
+                table.insert(v3, i19)
+            end
+        end
+
+        v1 = v3
+
+        if #v1 == 0 and v2 then
+            table.insert(v1, (plant(u619, v7, v2.Id, "Minor")).Id)
+        end
+    end
+
+    v7.Find = v1
+    v7.Outcome = if not (#v1 > 0) then "Pass" else a5
+
+    return v7
+end
+
+local function sourceId(a1, a2) -- Line: 748
+    if type(a2) == "string" then
+        return a2
+    end
+
+    if type(a2) == "number" then
+        return a1.Sources[a2]
+    end
+
+    return nil
+end
+
+function u20.Catch(a1, a2, a3, a4, a5)
+    -- Line: 755
+    -- upvalues: Rocket (val), sectionOf (val), indexOf (val)
+    -- types: a5: boolean?
+    local u84, v1, v2, v3, v4, v5
+    local u19 = if type(a1) ~= "table" then {} else a1
+    local u27 = if type(a2) ~= "table" then {} else a2
+
+    if u19.Cause == "Program" then
+        return "Practice"
+    end
+
+    local v6 = sectionOf(if type(a4) ~= "table" then Rocket else if type(a4.Sections) ~= "table" then Rocket else a4, u19.Section)
+    local Src = u19.Src
+    local u49 = if type(Src) ~= "string" then
+        if type(Src) ~= "number" then nil else v5.Sources[Src]
+    else
+        Src
+    local Kind = u19.Kind
+
+    if type(v6) == "table" then
+        local Kinds = v6.Kinds
+        v1 = if type(Kinds) ~= "table" then {} else Kinds
+        v2 = if type(Kind) ~= "number" then indexOf(v1, Kind) else Kind
+        v3 = v2 and v1[v2]
+        u84 = false
+
+        if type(v3) == "table" then
+            u84 = v3.Load == true
+        end
+    else
+        u84 = false
+    end
+
+    local Lots = u27.Lots
+    local u96 = if type(Lots) ~= "table" then {} else Lots
+
+    local function unchecked(a1) -- Line: 766
+        local Check = (if type(a1) ~= "table" then {} else a1).Check
+        local v1 = true
+
+        if Check ~= nil then
+            v1 = Check == "None"
+        end
+
+        return v1
+    end
+
+    v1 = {}
+
+    function v1.Known() -- Line: 771; upvalues: u19 (val)
+        local v1 = false
+
+        if u19.Known ~= nil then
+            v1 = u19.Known ~= false
+        end
+
+        return v1
+    end
+
+    function v1.LotCheck() -- Line: 774; upvalues: u49 (val), u96 (val), u19 (val)
+        local Check, Check_2, v1
+
+        if u49 ~= "Lot" then
+            return false
+        end
+
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in u96, v2, v3 do
+            if u19.Lot ~= nil then
+                v1 = if type(j) ~= "table" then {} else j
+
+                if v1.N == u19.Lot then
+                    Check_2 = (if type(j) ~= "table" then {} else j).Check
+                    v1 = true
+
+                    if Check_2 ~= nil then
+                        v1 = Check_2 == "None"
+                    end
+
+                    return v1
+                end
+            end
+        end
+
+        v2 = nil
+        v3 = nil
+
+        for k, n in u96, v2, v3 do
+            Check = (if type(n) ~= "table" then {} else n).Check
+            v1 = true
+
+            if Check ~= nil then
+                v1 = Check == "None"
+            end
+
+            if v1 then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    function v1.Inspect() -- Line: 790; upvalues: u84 (val), u27 (val)
+        local v1 = not u84
+
+        if v1 then
+            v1 = false
+            local Insp = u27.Insp
+
+            if ((if type(Insp) ~= "number" then
+                nil
+            else
+                if Insp ~= Insp then
+                    nil
+                else
+                    if not (Insp > (-1 / 0)) then nil else if not (Insp < (1 / 0)) then nil else Insp)
+                or 0)
+                == 0 then
+                local Hand = u27.Hand
+                v1 = ((if type(Hand) ~= "number" then
+                    nil
+                else
+                    if Hand ~= Hand then
+                        nil
+                    else
+                        if not (Hand > (-1 / 0)) then nil else if not (Hand < (1 / 0)) then nil else Hand)
+                    or 0)
+                    == 0
+            end
+        end
+
+        return v1
+    end
+
+    function v1.InspectMore() -- Line: 793; upvalues: u84 (val)
+        return not u84
+    end
+
+    function v1.EngineFire() -- Line: 796; upvalues: a3 (val), u19 (val), u27 (val)
+        local v1 = false
+
+        if a3 == "StaticFire" then
+            v1 = false
+
+            if u19.Section == "EngineBay" then
+                local Fires = u27.Fires
+                local EngineFire = (if type(Fires) ~= "table" then {} else Fires).EngineFire
+                v1 = ((if type(EngineFire) ~= "number" then
+                    nil
+                else
+                    if EngineFire ~= EngineFire then
+                        nil
+                    else
+                        if not (EngineFire > (-1 / 0)) then
+                            nil
+                        else
+                            if not (EngineFire < (1 / 0)) then nil else EngineFire)
+                    or 0)
+                    == 0
+            end
+        end
+
+        return v1
+    end
+
+    function v1.Design() -- Line: 799; upvalues: u49 (val)
+        return u49 == "Design"
+    end
+
+    function v1.Load() -- Line: 802
+        return true
+    end
+
+    if a3 == "Flight" then
+        local v7
+        local Fires = u27.Fires
+        local u136 = if type(Fires) ~= "table" then {} else Fires
+        v3 = {
+            Refurbish = function() -- Line: 810; upvalues: u49 (val)
+                return u49 == "Wear"
+            end,
+            EngineFire = function() -- Line: 813; upvalues: u19 (val), u136 (val)
+                local v1 = false
+
+                if u19.Section == "EngineBay" then
+                    local EngineFire = u136.EngineFire
+                    v1 = ((if type(EngineFire) ~= "number" then
+                        nil
+                    else
+                        if EngineFire ~= EngineFire then
+                            nil
+                        else
+                            if not (EngineFire > (-1 / 0)) then
+                                nil
+                            else
+                                if not (EngineFire < (1 / 0)) then nil else EngineFire)
+                        or 0)
+                        == 0
+                end
+
+                return v1
+            end,
+            UpperFire = function() -- Line: 816; upvalues: u19 (val), u136 (val)
+                local v1 = false
+
+                if u19.Section == "UpperStage" then
+                    local UpperFire = u136.UpperFire
+                    v1 = ((if type(UpperFire) ~= "number" then
+                        nil
+                    else
+                        if UpperFire ~= UpperFire then
+                            nil
+                        else
+                            if not (UpperFire > (-1 / 0)) then
+                                nil
+                            else
+                                if not (UpperFire < (1 / 0)) then nil else UpperFire)
+                        or 0)
+                        == 0
+                end
+
+                return v1
+            end,
+            Practice = function() -- Line: 819; upvalues: u19 (val), u27 (val)
+                local v1 = false
+
+                if u19.Section == "Avionics" then
+                    local Sims = u27.Sims
+                    v1 = ((if type(Sims) ~= "number" then
+                        nil
+                    else
+                        if Sims ~= Sims then
+                            nil
+                        else
+                            if not (Sims > (-1 / 0)) then nil else if not (Sims < (1 / 0)) then nil else Sims)
+                        or 0)
+                        == 0
+                end
+
+                return v1
+            end,
+        }
+        local v8 = {
+            "Known",
+            "Refurbish",
+            "LotCheck",
+            "Inspect",
+            "InspectMore",
+            "EngineFire",
+            "UpperFire",
+            "Practice",
+            "Design",
+            "Load",
+        }
+        local v9 = nil
+        v4 = nil
+
+        for k, n in v8, v9, v4 do
+            v7 = v3[n] or v1[n]
+
+            if v7 and v7() then
+                return n
+            end
+        end
+
+        return "Load"
+    end
+
+    if u49 == "Wear" and a5 ~= true then
+        local find = table.find
+        local Catches = v5.Catches
+
+        if find(
+            if type(Catches) ~= "table" then {} else Catches,
+            "Refurbish"
+        ) then
+            v2 = false
+
+            if u19.Known ~= nil then
+                v2 = u19.Known ~= false
+            end
+
+            if v2 then
+                return "Known"
+            end
+
+            return "Refurbish"
+        end
+    end
+
+    local Catches_2 = v5.Catches
+
+    for i, j in if type(Catches_2) ~= "table" then {} else Catches_2 do
+        v4 = v1[j]
+
+        if v4 and v4() then
+            return j
+        end
+    end
+
+    return "Load"
+end
+
+local function bits(a1, a2) -- Line: 861; types: a2: number
+    local v1 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+
+    if not (v1 < 0) and not (v1 >= 4294967296) then
+        v1 = math.floor(v1)
+        local v2 = 0
+        local v3 = a2 - 1
+
+        for i = 0, v3 do
+            if bit32.btest(v1, (bit32.lshift(1, i))) then
+                v2 = v2 + 1
+            end
+        end
+
+        return v2
+    end
+
+    return 0
+end
+
+local function lotPrior(a1, a2) -- Line: 876
+    local v1, v2
+    local Lots = a1.Risk.Lots
+
+    if #(if type(a2) ~= "table" then {} else a2) == 0 then
+        return Lots.Unchecked
+    end
+
+    local v3 = 0
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v2, v4, v5 do
+        v1 = if type(j) ~= "table" then {} else j
+        v3 = if v1.Known ~= true then
+            if v1.Check == nil then
+                v3 + Lots.Unchecked
+            else
+                if v1.Check == "None" then v3 + Lots.Unchecked else v3 + Lots.Checked
+        else
+            v3 + Lots.Known
+    end
+
+    return v3 / #v2
+end
+
+local function expect(a1, a2, a3, a4)
+    -- Line: 896
+    -- upvalues: sectionOf (val), lotPrior (val), Flight (val), loadShare (val), bits (val)
+    local v1 = {}
+    local v2 = #a1.Severity
+
+    for i = 1, v2 do
+        v1[i] = {Seen = 0, Load = 0}
+    end
+
+    v2 = sectionOf(a1, a2)
+
+    if v2 and type(a3) == "table" then
+        local Find_4, v3, v4, v5, v6, v7, v8, v9
+        local Her = a3.Her
+        local v10 = (if type(Her) ~= "number" then
+            nil
+        else
+            if Her ~= Her then
+                nil
+            else
+                if not (Her > (-1 / 0)) then nil else if not (Her < (1 / 0)) then nil else Her)
+            or 0
+        local Design = v2.Design
+        local v11 = ((if type(Design) ~= "number" then
+            nil
+        else
+            if Design ~= Design then
+                nil
+            else
+                if not (Design > (-1 / 0)) then nil else if not (Design < (1 / 0)) then nil else Design)
+            or 0)
+            * (1 - v10)
+        local Mistakes = v2.Mistakes
+        local v12 = ((if type(Mistakes) ~= "number" then
+            nil
+        else
+            if Mistakes ~= Mistakes then
+                nil
+            else
+                if not (Mistakes > (-1 / 0)) then nil else if not (Mistakes < (1 / 0)) then nil else Mistakes)
+            or 0)
+            / a1.Slices
+        local MX = a3.MX
+        local v13 = v12
+            * math.max((if type(MX) ~= "number" then nil else if MX ~= MX then nil else if not (MX > (-1 / 0)) then nil else if not (MX < (1 / 0)) then nil else MX) or 0, 0)
+            * lotPrior(a1, a3.Lots)
+            * (1 - v10)
+        local v14 = if type(a4) ~= "table" then nil else a4
+
+        if v14 then
+            local Mistakes_2 = v10.Mistakes
+            v14 = if type(Mistakes_2) ~= "number" then
+                nil
+            else
+                if Mistakes_2 ~= Mistakes_2 then
+                    nil
+                else
+                    if not (Mistakes_2 > (-1 / 0)) then
+                        nil
+                    else
+                        if not (Mistakes_2 < (1 / 0)) then nil else Mistakes_2
+        end
+
+        if v14 and v14 ~= 1 then
+            v13 = v13 * math.max(v14, 0)
+        end
+
+        local u161 = v10
+
+        if u161 then
+            local Find = v10.Find
+            u161 = if type(Find) ~= "number" then
+                nil
+            else
+                if Find ~= Find then
+                    nil
+                else
+                    if not (Find > (-1 / 0)) then nil else if not (Find < (1 / 0)) then nil else Find
+        end
+
+        if u161 == 1 then
+            u161 = nil
+        end
+
+        local function findOf(a1) -- Line: 922; upvalues: u161 (ref), Flight (upval); types: a1: number
+            if u161 then
+                return (math.min(a1 * math.max(u161, 0), Flight.Fires.Cap))
+            end
+
+            return a1
+        end
+
+        v12 = loadShare(v2, "Design")
+        local v15 = loadShare(v2, "Work")
+        v10 = v11 * (1 - v12) + v13 * (1 - v15)
+        v2 = v11 * v12 + v13 * v15
+        local Insp = a3.Insp
+        v15 = math.max((if type(Insp) ~= "number" then nil else if Insp ~= Insp then nil else if not (Insp > (-1 / 0)) then nil else if not (Insp < (1 / 0)) then nil else Insp) or 0, 0)
+        local Hand = a3.Hand
+        local Points = a1.Hand.Points
+        v12 = bits(Hand, (if type(Points) ~= "number" then nil else if Points ~= Points then nil else if not (Points > (-1 / 0)) then nil else if not (Points < (1 / 0)) then nil else Points) or 0)
+        local Find_2 = a1.Tests.Inspect.Find
+        local v16 = (1
+            - (if not u161 then
+                Find_2
+            else
+                math.min(Find_2 * math.max(u161, 0), Flight.Fires.Cap)))
+            ^ v15
+        local Find_3 = a1.Hand.Find
+        v13 = v16
+            * (1
+                - (if not u161 then
+                    Find_3
+                else
+                    math.min(Find_3 * math.max(u161, 0), Flight.Fires.Cap)))
+                ^ v12
+        local Fires_3 = a3.Fires
+        v15 = if type(Fires_3) ~= "table" then {} else Fires_3
+        local TestOrder = a1.TestOrder
+
+        if type(a1.FlightTestOrder) == "table" and #a1.FlightTestOrder > 0 then
+            TestOrder = table.clone(a1.TestOrder)
+
+            for j, k in a1.FlightTestOrder do
+                table.insert(TestOrder, k)
+            end
+        end
+
+        local v17 = nil
+        local v18 = nil
+
+        for n, m in a1.Severity, v17, v18 do
+            v11 = v10 * m.Share * v13
+            v3 = v2 * m.Share
+            v4 = nil
+            v5 = nil
+
+            for i5, i6 in TestOrder, v4, v5 do
+                v6 = a1.Tests[i6]
+                v7 = false
+
+                if type(v6) == "table" then
+                    v7 = false
+
+                    if type(v6.Sections) == "table" then
+                        v7 = v6.Sections[a2]
+                    end
+                end
+
+                v9 = v15[i6]
+                v6 = math.max((if type(v9) ~= "number" then nil else if v9 ~= v9 then nil else if not (v9 > (-1 / 0)) then nil else if not (v9 < (1 / 0)) then nil else v9) or 0, 0)
+
+                if type(v7) == "table" and v6 > 0 then
+                    Find_4 = v7.Find
+                    v8 = (1
+                        - (if not u161 then
+                            Find_4
+                        else
+                            math.min(Find_4 * math.max(u161, 0), Flight.Fires.Cap)))
+                        ^ v6
+                    v11 = v11 * v8
+                    v3 = v3 * v8
+
+                    if m.Id == "Critical" then
+                        v8 = (1 - v7.Blast) ^ v6
+                        v11 = v11 * v8
+                        v3 = v3 * v8
+                    end
+                end
+            end
+
+            v1[n] = {Seen = v11, Load = v3}
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+function u20.Expect(a1, a2, a3, a4) -- Line: 966; upvalues: expect (val), Rocket (val)
+    return (expect(if type(a3) ~= "table" then Rocket else if type(a3.Sections) ~= "table" then Rocket else a3, a1, a2, a4))
+end
+
+function u20.Band(a1, a2) -- Line: 970; upvalues: Rocket (val)
+    local Under, v1
+    local Bands = (if type(a2) ~= "table" then Rocket else if type(a2.Sections) ~= "table" then Rocket else a2).Risk.Bands
+    local v2 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in Bands, v3, v4 do
+        Under = j.Under
+        v1 = if type(Under) ~= "number" then
+            nil
+        else
+            if Under ~= Under then
+                nil
+            else
+                if not (Under > (-1 / 0)) then nil else if not (Under < (1 / 0)) then nil else Under
+
+        if v1 and v2 < v1 then
+            return j
+        end
+    end
+
+    return Bands[#Bands]
+end
+
+function u20.Say(a1, a2) -- Line: 984; upvalues: Rocket (val), u20 (val)
+    local v1
+    local v2 = if type(a2) ~= "table" then
+        Rocket
+    else
+        if type(a2.Sections) ~= "table" then Rocket else a2
+    local v3 = math.clamp((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, 0, 1)
+    local v4 = math.floor(v3 * 100 + 0.5)
+    local v5 = u20.Band(if not (v3 < 0.01) then v4 / 100 else v3, v2)
+
+    return {
+        P = v3,
+        Percent = v4,
+        Under = v1,
+        Band = v5.Id,
+        Name = v5.Name,
+    }
+end
+
+local function bandOf(a1, a2) -- Line: 993; upvalues: u20 (val); types: a2: number
+    return {P = a2, Band = u20.Say(a2, a1).Band}
+end
+
+local function computerCount(a1) -- Line: 997
+    local Computers = (if type(a1) ~= "table" then {} else a1).Computers
+
+    if type(Computers) == "table" then
+        return #Computers
+    end
+
+    return (math.max((if type(Computers) ~= "number" then nil else if Computers ~= Computers then nil else if not (Computers > (-1 / 0)) then nil else if not (Computers < (1 / 0)) then nil else Computers) or 0, 0))
+end
+
+function u20.Risk(a1, a2, a3)
+    -- Line: 1005
+    -- upvalues: Rocket (val), RocketVariants (val), expect (val), indexOf (val), u20 (val), stressed (val)
+    -- types: a3: boolean?
+    local Id, Section_2, Sections_5, Tests, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+    local v12 = if type(a2) ~= "table" then
+        Rocket
+    else
+        if type(a2.Sections) ~= "table" then Rocket else a2
+    local Sections_2 = (if type(a1) ~= "table" then {} else a1).Sections
+    local v13 = if type(Sections_2) ~= "table" then {} else Sections_2
+    local Computers = (if type(v11) ~= "table" then {} else v11).Computers
+    local v14 = if type(Computers) ~= "table" then
+        math.max((if type(Computers) ~= "number" then nil else if Computers ~= Computers then nil else if not (Computers > (-1 / 0)) then nil else if not (Computers < (1 / 0)) then nil else Computers) or 0, 0)
+    else
+        #Computers
+    local Rated = v12.Computers.Rated
+    local v15 = (if type(Rated) ~= "number" then
+        nil
+    else
+        if Rated ~= Rated then
+            nil
+        else
+            if not (Rated > (-1 / 0)) then nil else if not (Rated < (1 / 0)) then nil else Rated)
+        or (1 / 0)
+    local v16 = {}
+    local Issues = v11.Issues
+    local v17 = if type(Issues) ~= "table" then {} else Issues
+    local v18 = nil
+    local v19 = nil
+
+    for i, j in v17, v18, v19 do
+        if type(j) == "table" and type(j.Section) == "string" then
+            Section_2 = j.Section
+            v1 = v16[j.Section] or {}
+            v16[Section_2] = v1
+
+            table.insert(v16[j.Section], j)
+        end
+    end
+
+    v17 = {Tests = {}, Sections = {}}
+    v18 = {}
+    v19 = 1
+    local v20 = if a3 ~= true then RocketVariants.Levers(v11) else {}
+    local v21 = nil
+    v1 = nil
+
+    for k, n in v12.Sections, v21, v1 do
+        v11 = v13[n.Id]
+
+        if type(v11) == "table" then
+            v2 = v20["Mistakes_" .. n.Id] or 1
+            v3 = v20.Find or 1
+            v4 = if v2 ~= 1 then
+                {Mistakes = v2, Find = v3}
+            else
+                if v3 == 1 then nil else {Mistakes = v2, Find = v3}
+            v3 = expect(v12, n.Id, v11, v4)
+            v18[n.Id] = v3
+            v5 = 0
+            v6 = 0
+
+            for m, i5 in v12.Severity do
+                v4 = (v3[m].Seen + v3[m].Load) * i5.Fires
+                v5 = v5 + v4
+
+                if i5.Fails == true then
+                    v6 = v6 + v4
+                end
+            end
+
+            v7 = v16[n.Id] or {}
+
+            for i6, i7 in v7 do
+                v3 = v12.Severity[indexOf(v12.Severity, i7.Sev) or 0]
+
+                if v3 then
+                    v5 = v5 + v3.Fires
+
+                    if v3.Fails == true then
+                        v6 = v6 + v3.Fires
+                    end
+                end
+            end
+
+            if n.Id ~= "Avionics" or not (v15 <= v14) then
+                v7 = if n.Id ~= "Avionics" or v14 ~= 1 then
+                    math.exp(-v6)
+                else
+                    math.exp(-v5)
+            elseif not (v5 <= 0) then
+                v2 = v6 / v5
+                v7 = if not (v2 >= 0.999999999999) then
+                    (math.exp(-v5)) * ((math.exp(v5 * (1 - v2)) - 1) / (1 - v2) + 1)
+                else
+                    (math.exp(-v5)) * (v5 + 1)
+            else
+                v7 = 1
+            end
+
+            v7 = math.clamp(v7, 0, 1)
+            v19 = v19 * v7
+            Sections_5 = v17.Sections
+            Id = n.Id
+            v10 = 1 - v7
+            Sections_5[Id] = {P = v10, Band = u20.Say(v10, v12).Band}
+        end
+    end
+
+    v21 = math.clamp(1 - v19, 0, 1)
+    v17.Flight = {P = v21, Band = u20.Say(v21, v12).Band}
+    v20 = indexOf(v12.Severity, "Critical")
+    v21 = nil
+    v1 = nil
+
+    for i8, i9 in v12.TestOrder, v21, v1 do
+        v19 = v12.Tests[i9]
+
+        if type(v19) == "table" and type(v19.Sections) == "table" then
+            v2 = 1
+
+            for i10, i11 in stressed(v12, i9, v13, true) do
+                if 0 < i11.Blast then
+                    v8 = v18[i11.Id]
+                    v9 = if not v20 then
+                        0
+                    else
+                        if not v8 then 0 else v8[v20].Seen + v8[v20].Load
+
+                    for i12, i13 in v16[i11.Id] or {} do
+                        if i13.Sev == "Critical" then
+                            v9 = v9 + 1
+                        end
+                    end
+
+                    v8 = v9 * i11.Blast
+                    v2 = if i9 ~= "StaticFire" or i11.Id ~= "Avionics" or not (v15 <= v14) then
+                        v2 * math.exp(-v8)
+                    else
+                        v2 * ((math.exp(-v8)) * (1 + v8))
+                end
+            end
+
+            Tests = v17.Tests
+            v5 = math.clamp(1 - v2, 0, 1)
+            v4 = {P = v5, Band = u20.Say(v5, v12).Band}
+            Tests[i9] = v4
+        end
+    end
+
+    return v17
+end
+
+function u20.Why(a1, a2, a3) -- Line: 1099; upvalues: Rocket (val), sectionOf (val), fmt (val), bits (val)
+    local v1
+    local Why = (if type(a3) ~= "table" then Rocket else if type(a3.Sections) ~= "table" then Rocket else a3).Risk.Why
+    local Sections_2 = (if type(a1) ~= "table" then {} else a1).Sections
+    local v2 = (if type(Sections_2) ~= "table" then {} else Sections_2)[a2]
+    local v3 = {}
+
+    if type(v2) == "table" and sectionOf(v1, a2) then
+        local v4, v5, v6, v7
+        local S = v2.S
+        local v8 = math.max((if type(S) ~= "number" then nil else if S ~= S then nil else if not (S > (-1 / 0)) then nil else if not (S < (1 / 0)) then nil else S) or 0, 0)
+
+        if not (v8 > 0) then
+            v7 = v1.Pace[v2.Pace] or v1.Pace[v1.PaceDefault]
+
+            if v7 then
+                table.insert(v3, (fmt(Why.Pace, v7.Name, (string.format("%.2f", v7.Mistakes)))))
+            end
+        else
+            local PM = v2.PM
+            v7 = ((if type(PM) ~= "number" then
+                nil
+            else
+                if PM ~= PM then
+                    nil
+                else
+                    if not (PM > (-1 / 0)) then nil else if not (PM < (1 / 0)) then nil else PM)
+                or 0)
+                / v8
+            v4 = nil
+
+            for i, j in v1.PaceOrder do
+                v5 = v1.Pace[j]
+
+                if v5 and (math.abs(v7 - v5.Mistakes)) <= 1e-06 then
+                    v4 = v5
+                    break
+                end
+            end
+
+            if not v4 then
+                table.insert(v3, (fmt(Why.PaceMixed, (string.format("%.2f", v7)))))
+            else
+                table.insert(v3, (fmt(Why.Pace, v4.Name, (string.format("%.2f", v4.Mistakes)))))
+            end
+
+            local CM = v2.CM
+            v4 = ((if type(CM) ~= "number" then
+                nil
+            else
+                if CM ~= CM then
+                    nil
+                else
+                    if not (CM > (-1 / 0)) then nil else if not (CM < (1 / 0)) then nil else CM)
+                or 0)
+                / v8
+
+            if 0.005 < (math.abs(v4 - 1)) then
+                table.insert(v3, (fmt(Why.Team, (string.format("%.2f", v4)))))
+            end
+        end
+
+        v7 = false
+        v4 = false
+        local Lots = v2.Lots
+        local v9 = if type(Lots) ~= "table" then {} else Lots
+        local v10 = nil
+        local v11 = nil
+
+        for k, n in v9, v10, v11 do
+            if (if type(n) ~= "table" then {} else n).Known == true then
+                v7 = true
+            end
+
+            if v5.Check == nil or v5.Check == "None" then
+                v4 = true
+            end
+        end
+
+        if v7 then
+            table.insert(v3, Why.LotsKnown)
+        elseif v4 then
+            table.insert(v3, Why.LotsUnchecked)
+        elseif #v8 ~= 0 then
+            table.insert(v3, Why.LotsChecked)
+        else
+            table.insert(v3, Why.LotsUnchecked)
+        end
+
+        local Her = v2.Her
+        v4 = (if type(Her) ~= "number" then
+            nil
+        else
+            if Her ~= Her then
+                nil
+            else
+                if not (Her > (-1 / 0)) then nil else if not (Her < (1 / 0)) then nil else Her)
+            or 0
+
+        if not (v4 > 0) then
+            table.insert(v3, Why.NoHeritage)
+        else
+            table.insert(v3, (fmt(Why.Heritage, (math.floor(v4 * 100 + 0.5)))))
+        end
+
+        local Insp = v2.Insp
+        v4 = math.max((if type(Insp) ~= "number" then nil else if Insp ~= Insp then nil else if not (Insp > (-1 / 0)) then nil else if not (Insp < (1 / 0)) then nil else Insp) or 0, 0)
+
+        if not (v4 > 0) then
+            table.insert(v3, Why.NotInspected)
+        else
+            table.insert(v3, (fmt(Why.Inspected, v4)))
+        end
+
+        local Points = v1.Hand.Points
+        v4 = (if type(Points) ~= "number" then
+            nil
+        else
+            if Points ~= Points then
+                nil
+            else
+                if not (Points > (-1 / 0)) then nil else if not (Points < (1 / 0)) then nil else Points)
+            or 0
+        v7 = bits(v2.Hand, v4)
+
+        if v7 > 0 then
+            table.insert(v3, (fmt(Why.Hand, v7, v4)))
+        elseif v4 > 0 and Why.NotHand then
+            table.insert(v3, Why.NotHand)
+        end
+
+        v4 = 0
+        local Fires = v2.Fires
+        v9 = if type(Fires) ~= "table" then {} else Fires
+        v10 = nil
+        v11 = nil
+
+        for m, i5 in v9, v10, v11 do
+            v4 = v4
+                + math.max((if type(i5) ~= "number" then nil else if i5 ~= i5 then nil else if not (i5 > (-1 / 0)) then nil else if not (i5 < (1 / 0)) then nil else i5) or 0, 0)
+        end
+
+        if not (v4 > 0) then
+            table.insert(v3, Why.NotFired)
+        else
+            table.insert(v3, if v4 ~= 1 then fmt(Why.Fired, v4) else if not Why.FiredOne then fmt(Why.Fired, v4) else Why.FiredOne)
+        end
+
+        v4 = 0
+        local Issues = v6.Issues
+
+        for i6, i7 in if type(Issues) ~= "table" then {} else Issues do
+            if type(i7) == "table" and i7.Section == a2 then
+                v4 = v4 + 1
+            end
+        end
+
+        if v4 > 0 then
+            table.insert(v3, (fmt(Why.Known, v4)))
+        end
+
+        if a2 == "Avionics" then
+            local Computers = (if type(v6) ~= "table" then {} else v6).Computers
+            v4 = if type(Computers) ~= "table" then
+                math.max((if type(Computers) ~= "number" then nil else if Computers ~= Computers then nil else if not (Computers > (-1 / 0)) then nil else if not (Computers < (1 / 0)) then nil else Computers) or 0, 0)
+            else
+                #Computers
+            local Rated = v1.Computers.Rated
+
+            if ((if type(Rated) ~= "number" then
+                nil
+            else
+                if Rated ~= Rated then
+                    nil
+                else
+                    if not (Rated > (-1 / 0)) then nil else if not (Rated < (1 / 0)) then nil else Rated)
+                or 3)
+                <= v4 then
+                table.insert(v3, Why.RatedComputers)
+                return v3
+            end
+
+            if v4 >= 2 then
+                table.insert(v3, Why.TwoComputers)
+                return v3
+            end
+
+            if v4 == 1 then
+                table.insert(v3, Why.OneComputer)
+                return v3
+            end
+
+            table.insert(v3, Why.NoComputer)
+        end
+
+        return v3
+    end
+
+    return v3
+end
+
+return u20

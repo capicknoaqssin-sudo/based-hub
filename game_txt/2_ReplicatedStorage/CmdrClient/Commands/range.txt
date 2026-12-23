@@ -1,0 +1,31 @@
+return {
+    Name = "range",
+    Description = "The rocket program: info | switch on|off | flight on|off | open | land [free] | plans hire|finish|decide | start [free] | crew <n> | finish | away <min> | chief [free] | engineers <n> [grade] [trait] | want <min> | payaway <min> | reset <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "info | switch | flight | open | land | plans | start | crew | finish | away | chief | engineers | want | payaway | reset",
+        },
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "switch, flight: on | off; land, start, chief: free; plans: hire | finish | decide; crew, engineers: a number; away, want, payaway: minutes",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value2",
+            Description = "plans decide: the key; engineers: the grade (Junior, Senior, Principal)",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value3",
+            Description = "plans decide: the option id; engineers: the trait (Plain, Quick, Thrifty, Pro, Careful)",
+            Optional = true,
+        },
+    },
+}

@@ -1,0 +1,359 @@
+local v1, v2, v3, v4, v5, v6, v7
+local u205 = {}
+local u206 = {
+    Head = {
+        Wide = 1.04,
+        Rows = {
+            {0.22, "'"},
+            {0.26, " ,.:"},
+            {0.28, "il"},
+            {0.3, "jI"},
+            {0.34, "-()"},
+            {0.36, "1"},
+            {0.38, "f"},
+            {0.4, "rt"},
+            {0.5, "szJ"},
+            {0.52, "2"},
+            {0.54, "cL35+"},
+            {0.56, "aevxyFT7"},
+            {0.58, "oES689$"},
+            {0.6, "bhnpquZ0"},
+            {0.62, "dgkY4"},
+            {0.64, "CPR"},
+            {0.66, "BGKX"},
+            {0.68, "UV"},
+            {0.7, "AHN"},
+            {0.72, "D"},
+            {0.74, "OQ"},
+            {0.8, "%"},
+            {0.82, "M"},
+            {0.84, "w"},
+            {0.9, "m"},
+        },
+    },
+    Body = {
+        Wide = 0.92,
+        Rows = {
+            {0.2, "ijl,.:'"},
+            {0.22, " I"},
+            {0.26, "()"},
+            {0.28, "ftJ"},
+            {0.3, "r"},
+            {0.36, "-"},
+            {0.4, "cs"},
+            {0.42, "kz"},
+            {0.44, "aevxy"},
+            {0.46, "oFL"},
+            {0.48, "bdhnpquE"},
+            {0.5, "gTYZ0123456789$+"},
+            {0.52, "KS"},
+            {0.54, "PX"},
+            {0.56, "BC"},
+            {0.58, "RV"},
+            {0.6, "AGU"},
+            {0.62, "DN"},
+            {0.64, "HOQ"},
+            {0.7, "mwM"},
+            {0.78, "%"},
+        },
+    },
+}
+local u207 = {}
+local v8 = nil
+local v9 = nil
+
+for i, j in u206, v8, v9 do
+    v7 = {}
+    v1 = nil
+    v2 = nil
+
+    for k, n in j.Rows, v1, v2 do
+        v3 = #n[2]
+
+        for m = 1, v3 do
+            v4 = string.byte(n[2], m)
+            v7[v4] = n[1]
+        end
+    end
+
+    u207[i] = v7
+end
+
+function u205.Width(a1, a2, a3)
+    -- Line: 125
+    -- upvalues: u207 (val), u206 (val)
+    -- types: a1: string, a2: string, a3: number
+    local v1
+    local v2 = u207[a2]
+    local Wide = u206[a2].Wide
+    local v3 = 0
+    local v4 = #a1
+
+    for i = 1, v4 do
+        v1 = string.byte(a1, i)
+
+        if v1 < 128 or v1 >= 192 then
+            v3 = v3 + (v2[v1] or Wide)
+        end
+    end
+
+    return v3 * a3
+end
+
+function u205.Fit(a1, a2, a3, a4, a5)
+    -- Line: 139
+    -- upvalues: u205 (val)
+    -- types: a1: string, a2: number, a3: string, a4: number, a5: number
+    local v1 = a4
+
+    while a5 < v1 do
+        if not (a2 < u205.Width(a1, a3, v1)) then
+            break
+        end
+
+        v1 = v1 - 1
+    end
+
+    return v1, u205.Width(a1, a3, v1) <= a2
+end
+
+function u205.Wrap(a1, a2, a3, a4)
+    -- Line: 147
+    -- upvalues: u205 (val)
+    -- types: a1: string, a2: number, a3: string, a4: number
+    local v1
+    local v2 = 1
+    local v3 = 0
+    local v4 = u205.Width(" ", a3, a4)
+    local v5, v6, v7 = a3, a4, a2
+
+    for i in string.gmatch(a1, "%S+") do
+        v1 = u205.Width(i, v5, v6)
+
+        if v3 > 0 and v7 < v3 + v4 + v1 then
+            v2 = v2 + 1
+            v3 = 0
+        end
+
+        v3 = v3 + ((if not (v3 > 0) then 0 else v4) + v1)
+
+        while v7 < v3 do
+            v2 = v2 + 1
+            v3 = v3 - v7
+        end
+    end
+
+    return v2
+end
+
+function u205.Join(a1, a2, a3, a4, a5)
+    -- Line: 166
+    -- upvalues: u205 (val)
+    -- types: a1: table, a2: number, a3: string, a4: number, a5: string
+    local v1
+    local v2 = nil
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in a1, v3, v4 do
+        v1 = if not v2 then j else v2 .. a5 .. j
+
+        if v5 < u205.Width(v1, v6, v7) then
+            break
+        end
+
+        v2 = v1
+    end
+
+    return v2
+end
+
+function u205.Split(a1) -- Line: 179; types: a1: string
+    local v1
+    local v2 = nil
+    local v3 = #a1
+
+    for i = 1, v3 do
+        if string.sub(a1, i, i) == " " then
+            if not v2 then
+                v2 = i
+            else
+                v1 = (#a1 + 1) / 2
+
+                if (math.abs(i - v1)) < math.abs(v2 - (#a1 + 1) / 2) then
+                    v2 = i
+                end
+            end
+        end
+    end
+
+    if not v2 then
+        return a1
+    end
+
+    return (string.sub(a1, 1, v2 - 1)) .. "\n" .. string.sub(a1, v2 + 1)
+end
+
+function u205.Grid(a1, a2, a3) -- Line: 194; types: a1: number, a2: number
+    local Columns = a3.Columns
+    local RowsInView = a3.RowsInView
+    local Gap = a3.Gap
+    local v1 = a1 - 2 * a3.PadX
+    local v2 = math.clamp(math.floor((a2 - a3.PadY - (RowsInView - 1) * Gap - 1) / RowsInView), a3.Height.Min, a3.Height.Max)
+    local v3 = math.max(math.floor((a2 - a3.PadY + Gap) / (v2 + Gap)), 0)
+
+    return {
+        Columns = Columns,
+        TileW = math.floor((v1 - (Columns - 1) * Gap) / Columns),
+        TileH = v2,
+        ListW = v1,
+        InView = v3 * Columns,
+    }
+end
+
+function u205.Inside(a1, a2, a3) -- Line: 211; types: a1: number, a2: number
+    local v1 = a1 - 2 * a3.Pad
+    local Gap = a3.Buy.Gap
+    local v2 = a1 - a3.Pad
+
+    return {
+        TextW = v2 - a3.TextX,
+        BuyY = a2 - a3.Bottom - a3.Buy.Height - a3.Buy.Depth,
+        BuyW = v1,
+        PriceW = v2 - a3.Price.X - a3.Order.Width - a3.Quantity.Width - 2 * Gap,
+        LockedPriceW = v2 - a3.Price.X - a3.Locked.Width - Gap,
+    }
+end
+
+function u205.Name(a1, a2, a3) -- Line: 224; upvalues: u205 (val); types: a1: string, a2: table
+    local v1, v2 = u205.Fit(a1, a2.TextW, "Head", a3.Name.Max, a3.Name.Min)
+
+    if v2 then
+        return {Lines = 1, Size = v1, Height = a3.Name.Max}
+    end
+
+    return {Lines = 2, Size = v1, Height = 2 * v1}
+end
+
+function u205.Lines(a1, a2, a3, a4) -- Line: 232; upvalues: u205 (val); types: a2: table, a3: table
+    local v1, v2
+    local Lines = a4.Lines
+    local v3 = a4.Top + a3.Height
+    local v4 = a2.BuyY - v3
+    local v5 = math.clamp(math.floor(v4 / Lines.Min), 1, Lines.Rows - (a3.Lines - 1))
+    local v6 = v4 / v5
+    local u29 = math.clamp(math.floor(v6), Lines.Min, Lines.Max)
+    local TextW = a2.TextW
+    local u71 = v5
+    local u32 = {}
+
+    local function take(a1, a2, a3)
+        -- Line: 243
+        -- upvalues: u71 (ref), u205 (upval), TextW (val), u29 (val), u32 (val)
+        -- types: a1: string, a2: string?, a3: boolean?
+        if a2 and a2 ~= "" and not (u71 < 1) then
+            local v1 = u205.Wrap(a2, TextW, "Body", u29)
+
+            if u71 < v1 then
+                if not a3 then
+                    return
+                end
+
+                v1 = u71
+            end
+
+            u32[a1] = {Text = a2, Lines = v1}
+            u71 = u71 - v1
+        end
+    end
+
+    if a1.Firm then
+        take("Status", a1.Status, true)
+    end
+
+    local Lead = a1.Lead
+
+    if Lead and Lead ~= "" and not (u71 < 1) then
+        v1 = u205.Wrap(Lead, TextW, "Body", u29)
+
+        if not (u71 < v1) then
+            u32.Lead = {Text = Lead, Lines = v1}
+            u71 = u71 - v1
+        end
+    end
+
+    local Need = a1.Need
+
+    if Need and Need ~= "" and not (u71 < 1) then
+        v1 = u205.Wrap(Need, TextW, "Body", u29)
+
+        if not (u71 < v1) then
+            u32.Need = {Text = Need, Lines = v1}
+            u71 = u71 - v1
+        end
+    end
+
+    take(
+        "Fact",
+        u205.Join(
+            a1.Facts or {},
+            TextW,
+            "Body",
+            u29,
+            a4.And or ", "
+        )
+    )
+
+    if not a1.Firm then
+        local Status = a1.Status
+
+        if Status and Status ~= "" and not (u71 < 1) then
+            v1 = u205.Wrap(Status, TextW, "Body", u29)
+
+            if not (u71 < v1) then
+                u32.Status = {Text = Status, Lines = v1}
+                u71 = u71 - v1
+            end
+        end
+    end
+
+    local v7 = {}
+    local v8 = 0
+
+    for i, j in {"Lead", "Fact", "Need", "Status"} do
+        v2 = u32[j]
+
+        if v2 then
+            table.insert(
+                v7,
+                {
+                    Key = j,
+                    Text = v2.Text,
+                    Y = v3 + v8 * v6,
+                    Height = v2.Lines * v6,
+                    Size = u29,
+                    Lines = v2.Lines,
+                }
+            )
+
+            v8 = v8 + v2.Lines
+        end
+    end
+
+    return v7
+end
+
+function u205.Menu(a1, a2, a3, a4) -- Line: 287; types: a1: number, a2: number, a3: number
+    local Columns = a4.Columns
+    local v1 = math.max(math.ceil(a1 / Columns), 1)
+    local v2 = math.floor((a3 - 2 * a4.Pad - (v1 - 1) * a4.Gap) / v1)
+
+    return {
+        Columns = Columns,
+        Rows = v1,
+        CellW = math.floor((a2 - 2 * a4.Pad - (Columns - 1) * a4.Gap) / Columns),
+        CellH = math.clamp(v2, a4.CellMin, a4.CellMax),
+    }
+end
+
+return u205

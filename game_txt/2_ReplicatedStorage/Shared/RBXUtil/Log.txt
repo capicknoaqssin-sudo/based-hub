@@ -1,0 +1,560 @@
+local LocalPlayer
+local u489 = game:GetService("RunService"):IsStudio()
+local u409 = game:GetService("RunService"):IsServer()
+local HttpService = game:GetService("HttpService")
+local AnalyticsService = game:GetService("AnalyticsService")
+local AnalyticsLogLevel = Enum.AnalyticsLogLevel
+local Players = game:GetService("Players")
+
+if u409 then
+    LocalPlayer = nil
+else
+    LocalPlayer = Players.LocalPlayer
+
+    if not LocalPlayer then
+        LocalPlayer = nil
+    end
+end
+
+local LogConfig = (game:GetService("ReplicatedStorage")):FindFirstChild("LogConfig", true)
+local v1 = LogConfig and require(LogConfig) or "Debug"
+local u501 = nil
+local clock = os.clock
+local u50 = {
+    Trace = AnalyticsLogLevel.Trace.Value,
+    Debug = AnalyticsLogLevel.Debug.Value,
+    Info = AnalyticsLogLevel.Information.Value,
+    Warning = AnalyticsLogLevel.Warning.Value,
+    Error = AnalyticsLogLevel.Error.Value,
+    Fatal = AnalyticsLogLevel.Fatal.Value,
+}
+local u67 = {
+    Milliseconds = 0,
+    Seconds = 1,
+    Minutes = 2,
+    Hours = 3,
+    Days = 4,
+    Weeks = 5,
+    Months = 6,
+    Years = 7,
+}
+
+local function ToSeconds(a1, a2) -- Line: 160; upvalues: u67 (val)
+    if a2 == u67.Milliseconds then
+        return a1 / 1000
+    end
+
+    if a2 == u67.Seconds then
+        return a1
+    end
+
+    if a2 == u67.Minutes then
+        return a1 * 60
+    end
+
+    if a2 == u67.Hours then
+        return a1 * 3600
+    end
+
+    if a2 == u67.Days then
+        return a1 * 86400
+    end
+
+    if a2 == u67.Weeks then
+        return a1 * 604800
+    end
+
+    if a2 == u67.Months then
+        return a1 * 2592000
+    end
+
+    if a2 == u67.Years then
+        return a1 * 31536000
+    end
+
+    error("Unknown time unit", 2)
+end
+
+local function GetPlayerFromCustomData(a1) -- Line: 182; upvalues: Players (val)
+    if type(a1) == "table" then
+        local Player = a1.Player or a1.PlayerId
+
+        if Player then
+            return Players:GetPlayerByUserId(Player)
+        end
+    end
+
+    return nil
+end
+
+local u80 = if not u489 then
+    function(a1, a2, a3, a4) -- Line: 196; upvalues: LocalPlayer (val), Players (val), AnalyticsService (val)
+        local success, err = pcall(function()
+            -- Line: 197
+            -- upvalues: LocalPlayer (upval), a4 (val), Players (upval), AnalyticsService (upval), a1 (val), a2 (val)
+            -- upvalues: a3 (val)
+            local v1 = LocalPlayer
+
+            if not v1 then
+                if type(a4) ~= "table" then
+                    v1 = nil
+                else
+                    local Player = a4.Player or a4.PlayerId
+                    v1 = if not Player then nil else Players:GetPlayerByUserId(Player)
+                end
+            end
+
+            AnalyticsService:FireLogEvent(
+                v1,
+                a1,
+                a2,
+                {stackTrace = a3},
+                a4
+            )
+        end)
+
+        if not success then
+            warn(err)
+        end
+    end
+else
+    function(a1, a2, a3, a4) -- Line: 194
+    end
+local u88 = {}
+u88.__index = u88
+
+function u88.new(a1, a2, a3, a4) -- Line: 210; upvalues: u88 (val)
+    return (setmetatable(
+        {
+            _log = a1,
+            _traceback = a3,
+            _levelName = a2,
+            _modifiers = {Throw = false},
+            _key = a4,
+        },
+        u88
+    ))
+end
+
+function u88:_shouldLog(a2) -- Line: 223; upvalues: clock (val)
+    if self._modifiers.Every and not a2:_checkAndIncrementCount(self._modifiers.Every) then
+        return false
+    end
+
+    if self._modifiers.AtMostEvery
+        and not a2:_checkLastTimestamp(clock(), self._modifiers.AtMostEvery) then
+        return false
+    end
+
+    return true
+end
+
+function u88.Every(a1, a2) -- Line: 233
+    a1._modifiers.Every = a2
+    return a1
+end
+
+function u88.AtMostEvery(a1, a2, a3) -- Line: 238; upvalues: ToSeconds (val)
+    a1._modifiers.AtMostEvery = ToSeconds(a2, a3)
+    return a1
+end
+
+function u88:Throw() -- Line: 243
+    self._modifiers.Throw = true
+    return self
+end
+
+function u88:Log(a2, a3) -- Line: 248; upvalues: HttpService (val), clock (val), u50 (val), u80 (ref)
+    local v1
+    local v2 = self._log:_getLogStats(self._key)
+
+    if not self:_shouldLog(v2) then
+        return
+    end
+
+    if type(a2) == "function" then
+        local v3
+        v1, v3 = a2()
+        a2 = v1
+
+        if v3 ~= nil then
+            a3 = v3
+        end
+    elseif type(a2) == "table" then
+        a2 = HttpService:JSONEncode(a2)
+    end
+
+    v2:_setTimestamp((clock()))
+
+    v2 = ("%s: [%s] %s"):format(self._log._name, self._levelName, a2)
+    v1 = u50[self._levelName]
+
+    u80(v1, ("%s: %s"):format(self._log._name, a2), self._traceback, a3)
+
+    if self._modifiers.Throw then
+        error(v2 .. (a3 and " " .. HttpService:JSONEncode(a3) or ""), 4)
+        return
+    end
+
+    if v1 < u50.Warning then
+        print(v2, a3 or "")
+        return
+    end
+
+    warn(v2, a3 or "")
+end
+
+function u88.Wrap(a1) -- Line: 275
+    return function(...) -- Line: 276; upvalues: a1 (val)
+        a1:Log(...)
+    end
+end
+
+function u88.Assert(a1, a2, ...) -- Line: 281
+    if a2 then
+        a1:Throw():Log(...)
+    end
+end
+
+local u106 = {}
+u106.__index = u106
+
+setmetatable(u106, u88)
+
+function u106.new(...) -- Line: 291; upvalues: u88 (val), u106 (val)
+    return (setmetatable(u88.new(...), u106))
+end
+
+function u106.Log(a1) -- Line: 296
+end
+
+local u113 = {}
+u113.__index = u113
+
+function u113.new() -- Line: 303; upvalues: u113 (val)
+    local v1 = setmetatable(
+        {},
+        u113
+    )
+    v1._invocationCount = 0
+    v1._lastTimestamp = 0
+
+    return v1
+end
+
+function u113:_checkAndIncrementCount(a2) -- Line: 310
+    local v1 = self._invocationCount % a2 == 0
+    self._invocationCount = self._invocationCount + 1
+
+    return v1
+end
+
+function u113:_checkLastTimestamp(a2, a3) -- Line: 316
+    return a3 <= a2 - self._lastTimestamp
+end
+
+function u113:_setTimestamp(a2) -- Line: 320
+    self._lastTimestamp = a2
+end
+
+local u510 = {}
+u510.__index = u510
+u510.TimeUnit = u67
+u510.Level = u50
+u510.LevelNames = {}
+
+for k, v in pairs(u510.Level) do
+    u510.LevelNames[v] = k
+end
+
+function u510.new() -- Line: 514; upvalues: u510 (val)
+    local v1 = setmetatable(
+        {},
+        u510
+    )
+    v1._name = (debug.info(2, "s")):match("([^%.]-)$")
+    v1._stats = {}
+
+    return v1
+end
+
+function u510:_getLogStats(a2) -- Line: 522; upvalues: u113 (val)
+    local v1 = self._stats[a2]
+
+    if not v1 then
+        v1 = u113.new()
+        self._stats[a2] = v1
+    end
+
+    return v1
+end
+
+function u510._at(a1, a2) -- Line: 531; upvalues: u501 (ref), u106 (val), u510 (val), u88 (val)
+    local v1, v2 = debug.info(3, "lf")
+    local v3 = debug.traceback("Log", 3)
+    local v4 = (tostring(v1)) .. tostring(v2)
+
+    if a2 < u501 then
+        return u106.new(a1, u510.LevelNames[a2], v3, v4)
+    end
+
+    return u88.new(a1, u510.LevelNames[a2], v3, v4)
+end
+
+function u510.At(a1, a2) -- Line: 546
+    return a1:_at(a2)
+end
+
+function u510.AtTrace(a1) -- Line: 554; upvalues: u510 (val)
+    return a1:_at(u510.Level.Trace)
+end
+
+function u510.AtDebug(a1) -- Line: 562; upvalues: u510 (val)
+    return a1:_at(u510.Level.Debug)
+end
+
+function u510.AtInfo(a1) -- Line: 570; upvalues: u510 (val)
+    return a1:_at(u510.Level.Info)
+end
+
+function u510.AtWarning(a1) -- Line: 578; upvalues: u510 (val)
+    return a1:_at(u510.Level.Warning)
+end
+
+function u510.AtError(a1) -- Line: 586; upvalues: u510 (val)
+    return a1:_at(u510.Level.Error)
+end
+
+function u510.AtFatal(a1) -- Line: 594; upvalues: u510 (val)
+    return a1:_at(u510.Level.Fatal)
+end
+
+function u510.Assert(a1, a2, ...) -- Line: 605; upvalues: u510 (val)
+    if not a2 then
+        a1:_at(u510.Level.Error):Throw():Log(...)
+    end
+end
+
+function u510.Destroy(a1) -- Line: 611
+end
+
+function u510.__tostring(a1) -- Line: 613
+    return ("Log<%s>"):format(a1._name)
+end
+
+local function SetLogLevel(a1) -- Line: 619; upvalues: u510 (val), u489 (val), u409 (val), u501 (ref)
+    local v1, v2
+    local v3 = a1:lower()
+
+    for k, v in pairs(u510.Level) do
+        if k:lower() == v3 then
+            if u489 then
+                v1 = if not u409 then "LogLevelClient" else "LogLevel"
+                v2 = (v3:sub(1, 1):upper()) .. v3:sub(2)
+
+                if tostring((workspace:GetAttribute(v1)) or "") ~= v2 then
+                    workspace:SetAttribute(v1, v2)
+                end
+            end
+
+            u501 = v
+
+            return
+        end
+    end
+
+    error("Unknown log level: " .. tostring(a1))
+end
+
+local v2 = type(v1)
+local v3 = true
+
+if v2 ~= "table" then
+    v3 = v2 == "string"
+end
+
+assert(v3, "LogConfig must return a table or a string; got " .. v2)
+
+if v2 == "string" then
+    SetLogLevel(v1)
+else
+    local Client_2, Server_2, _warn, v4, v5, v6, v7, v8, v9, v10, v11, v12
+
+    if not u489 then
+        v4 = nil
+        v3 = 0
+        v5 = false
+        v6 = nil
+
+        for k2, i in pairs(v1) do
+            if k2 ~= "Studio" then
+                if type(i) == "string" then
+                    v4 = i
+                    v3 = v3 + 1
+                elseif type(i) ~= "table" then
+                    _warn = warn
+                    v9 = typeof(i)
+
+                    _warn(("LogConfig.%s must be a table or a string; got %s"):format(k2, v9))
+                else
+                    v8 = false
+
+                    if type(i.PlaceId) == "number" then
+                        v7 = i.PlaceId == game.PlaceId
+                    elseif type(i.PlaceIds) == "table" then
+                        v7 = table.find(i.PlaceIds, game.PlaceId) ~= nil
+                    elseif type(i.GameId) == "number" then
+                        v7 = i.GameId == game.GameId
+                    elseif type(i.GameIds) ~= "table" then
+                        v7 = true
+                        v8 = true
+                    else
+                        v7 = table.find(i.GameIds, game.GameId) ~= nil
+                    end
+
+                    if not v8 then
+                        assert(not v5, (("More than one LogConfig mapping matched (%s and %s)"):format(v6 or "", k2 or "")))
+                    end
+
+                    if v7 then
+                        if not u409 then
+                            Client_2 = i.Client
+                            v12 = type(Client_2)
+                            v10 = ("LogConfig.%s.Client must be a string; got %s"):format(k2, v12)
+
+                            assert(type(Client_2) == "string", v10)
+                            SetLogLevel(Client_2)
+                        else
+                            Server_2 = i.Server
+                            v11 = type(Server_2)
+                            v9 = ("LogConfig.%s.Server must be a string; got %s"):format(k2, v11)
+
+                            assert(type(Server_2) == "string", v9)
+                            SetLogLevel(Server_2)
+                        end
+
+                        v5 = true
+                        v6 = k2
+                    end
+                end
+            end
+        end
+
+        if v3 > 1 then
+            warn("Ambiguous default logging level")
+        end
+
+        if v4 and not v5 then
+            SetLogLevel(v4)
+        end
+    elseif not v1.Studio then
+        v4 = nil
+        v3 = 0
+        v5 = false
+        v6 = nil
+
+        for k3, j in pairs(v1) do
+            if k3 ~= "Studio" then
+                if type(j) == "string" then
+                    v4 = j
+                    v3 = v3 + 1
+                elseif type(j) ~= "table" then
+                    _warn = warn
+                    v9 = typeof(j)
+
+                    _warn(("LogConfig.%s must be a table or a string; got %s"):format(k3, v9))
+                else
+                    v8 = false
+
+                    if type(j.PlaceId) == "number" then
+                        v7 = j.PlaceId == game.PlaceId
+                    elseif type(j.PlaceIds) == "table" then
+                        v7 = table.find(j.PlaceIds, game.PlaceId) ~= nil
+                    elseif type(j.GameId) == "number" then
+                        v7 = j.GameId == game.GameId
+                    elseif type(j.GameIds) ~= "table" then
+                        v7 = true
+                        v8 = true
+                    else
+                        v7 = table.find(j.GameIds, game.GameId) ~= nil
+                    end
+
+                    if not v8 then
+                        assert(not v5, (("More than one LogConfig mapping matched (%s and %s)"):format(v6 or "", k3 or "")))
+                    end
+
+                    if v7 then
+                        if not u409 then
+                            Client_2 = j.Client
+                            v12 = type(Client_2)
+                            v10 = ("LogConfig.%s.Client must be a string; got %s"):format(k3, v12)
+
+                            assert(type(Client_2) == "string", v10)
+                            SetLogLevel(Client_2)
+                        else
+                            Server_2 = j.Server
+                            v11 = type(Server_2)
+                            v9 = ("LogConfig.%s.Server must be a string; got %s"):format(k3, v11)
+
+                            assert(type(Server_2) == "string", v9)
+                            SetLogLevel(Server_2)
+                        end
+
+                        v5 = true
+                        v6 = k3
+                    end
+                end
+            end
+        end
+
+        if v3 > 1 then
+            warn("Ambiguous default logging level")
+        end
+
+        if v4 and not v5 then
+            SetLogLevel(v4)
+        end
+    else
+        v4 = type(v1.Studio)
+        v5 = true
+
+        if v4 ~= "table" then
+            v5 = v4 == "string"
+        end
+
+        assert(v5, "LogConfig.Studio must be a table or a string; got " .. v4)
+
+        if v4 == "string" then
+            SetLogLevel(v1.Studio)
+        else
+            local v13
+
+            if not u409 then
+                local Client = v1.Studio.Client
+                v13 = "LogConfig.Studio.Client must be a string; got " .. (type(Client))
+
+                assert(type(Client) == "string", v13)
+                SetLogLevel(Client)
+            else
+                local Server = v1.Studio.Server
+                v13 = "LogConfig.Studio.Server must be a string; got " .. (type(Server))
+
+                assert(type(Server) == "string", v13)
+                SetLogLevel(Server)
+            end
+        end
+    end
+end
+
+assert(type(u501) == "number", "LogLevel failed to be determined")
+
+if u489 then
+    local u296 = if not u409 then "LogLevelClient" else "LogLevel"
+    ;(workspace:GetAttributeChangedSignal(u296)):Connect(function()
+        -- Line: 740
+        -- upvalues: SetLogLevel (val), u296 (val)
+        SetLogLevel(workspace:GetAttribute(u296))
+    end)
+end
+
+return u510

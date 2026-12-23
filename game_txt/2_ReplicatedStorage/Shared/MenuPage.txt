@@ -1,0 +1,1457 @@
+local v1
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UiService = require(ReplicatedStorage.Shared.UiService)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local Device = require(ReplicatedStorage.Shared.Core.Device)
+local Ui = require(ReplicatedStorage.Balancing.Core.Ui)
+local Menu = require(ReplicatedStorage.Balancing.Core.PadNav).Menu
+local LocalPlayer = Players.LocalPlayer
+local Colors = UiKit.Colors
+local Fonts = UiKit.Fonts
+local Motion = Ui.Menu.Motion
+local u59 = {Desktop = Ui.Menu, Touch = Ui.Menu}
+local v2 = table.clone(Ui.Menu)
+
+for i, j in Ui.Menu.Phone do
+    v2[i] = j
+end
+
+u59.Phone = v2
+local u80 = Enum.ContextActionPriority.High.Value + 400
+local u81 = {Enum.KeyCode.Q, Enum.KeyCode.ButtonL1}
+local u84 = {Enum.KeyCode.E, Enum.KeyCode.ButtonR1}
+local u87 = {Enum.KeyCode.Backspace, Enum.KeyCode.ButtonB}
+local u90 = {
+    [Enum.KeyCode.Up] = true,
+    [Enum.KeyCode.Down] = true,
+    [Enum.KeyCode.Left] = true,
+    [Enum.KeyCode.Right] = true,
+    [Enum.KeyCode.DPadUp] = true,
+    [Enum.KeyCode.DPadDown] = true,
+    [Enum.KeyCode.DPadLeft] = true,
+    [Enum.KeyCode.DPadRight] = true,
+}
+local u107 = {}
+u107.__index = u107
+
+local function edge(a1, a2) -- Line: 134; upvalues: Colors (val); types: a1: userdata, a2: number?
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Name = "Edge"
+    UIStroke.Color = Colors.Edge
+    UIStroke.Transparency = a2 or 0.82
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = a1
+
+    return UIStroke
+end
+
+function u107.spaced(a1) -- Line: 145; types: a1: string
+    local v1
+    local v2 = {}
+
+    for i, j in string.split(string.upper(a1), " ") do
+        v1 = {}
+
+        for k in string.gmatch(j, utf8.charpattern) do
+            table.insert(v1, k)
+        end
+
+        table.insert(v2, (table.concat(v1, " ")))
+    end
+
+    return table.concat(v2, "   ")
+end
+
+function u107.tag(a1, a2, a3, a4, a5, a6)
+    -- Line: 159
+    -- upvalues: Colors (val), UiKit (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: number, a5: userdata, a6: number?
+    local v1 = a6 or 26
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Tag"
+    Frame.BackgroundColor3 = a3 or Colors.InkDeep
+    Frame.BackgroundTransparency = a4 or 1
+    Frame.BorderSizePixel = 0
+    Frame.Parent = a1
+    Frame.Size = UDim2.fromOffset(0, v1)
+    Frame.AutomaticSize = Enum.AutomaticSize.X
+
+    UiKit.padding(Frame, (math.floor(v1 * 0.38)))
+
+    UiKit.text(
+        "Text",
+        Frame,
+        {
+            AutoX = true,
+            Text = a2,
+            TextSize = math.max(13, (math.floor(v1 * 0.54))),
+            Color = a5,
+            Size = UDim2.new(0, 0, 1, 0),
+        }
+    )
+
+    return Frame
+end
+
+local function closeButton(a1, a2) -- Line: 176; upvalues: Colors (val); types: a1: userdata, a2: number
+    local Text, v1
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "Close"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.BackgroundColor3 = Colors.InkDeep
+    TextButton.BackgroundTransparency = 0.35
+    TextButton.BorderSizePixel = 0
+    TextButton.Size = UDim2.fromOffset(a2, a2)
+    TextButton.Parent = a1
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Name = "Edge"
+    UIStroke.Color = Colors.Edge
+    UIStroke.Transparency = 0.82
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = TextButton
+    local v2 = {45, -45}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        Text = Colors.Text
+        v1 = Instance.new("Frame")
+        v1.Name = "Bar"
+        v1.BackgroundColor3 = Text or Colors.InkDeep
+        v1.BackgroundTransparency = 0
+        v1.BorderSizePixel = 0
+        v1.Parent = TextButton
+        v1.AnchorPoint = Vector2.new(0.5, 0.5)
+        v1.Position = UDim2.fromScale(0.5, 0.5)
+        v1.Size = UDim2.fromOffset(math.floor(v5 * 0.46), (math.max(3, (math.floor(v5 * 0.07)))))
+        v1.Rotation = j
+    end
+
+    return TextButton
+end
+
+local u115 = {
+    Frame = {"BackgroundTransparency"},
+    ScrollingFrame = {"BackgroundTransparency", "ScrollBarImageTransparency"},
+    TextLabel = {"TextTransparency", "BackgroundTransparency"},
+    TextButton = {"TextTransparency", "BackgroundTransparency"},
+    TextBox = {"TextTransparency", "BackgroundTransparency"},
+    ImageLabel = {"ImageTransparency", "BackgroundTransparency"},
+    ImageButton = {"ImageTransparency", "BackgroundTransparency"},
+    UIStroke = {"Transparency"},
+}
+
+local function finish(a1, a2) -- Line: 213; types: a2: userdata
+    local v1
+    local v2 = a1._fades[a2]
+
+    if not v2 then
+        return
+    end
+
+    for i, j in v2.tweens do
+        j:Cancel()
+    end
+
+    for k, n in v2.record do
+        v1 = n[1]
+
+        if v1.Parent then
+            v1[n[2]] = n[3]
+        end
+    end
+
+    a1._fades[a2] = nil
+
+    if a1._tabs then
+        a1:_paintTabs()
+    end
+end
+
+local function finishAll(a1) -- Line: 235; upvalues: finish (val)
+    for i in a1._fades do
+        finish(a1, i)
+    end
+end
+
+local function collect(a1) -- Line: 241; upvalues: u115 (val); types: a1: userdata
+    local v1, v2
+    local v3 = {}
+
+    for i, j in a1:GetDescendants() do
+        v2 = u115[j.ClassName]
+
+        if v2 then
+            for k, n in v2 do
+                v1 = j[n]
+
+                if v1 < 1 then
+                    table.insert(
+                        v3,
+                        {j, n, v1}
+                    )
+                end
+            end
+        end
+    end
+
+    return v3
+end
+
+local function fadeIn(a1, a2, a3, a4)
+    -- Line: 257
+    -- upvalues: finish (val), collect (val), Motion (val), TweenService (val)
+    -- types: a2: userdata, a3: number, a4: number
+    local v1, v2, v3
+    finish(a1, a2)
+
+    local v4 = collect(a2)
+    local v5 = {}
+    local v6 = TweenInfo.new(Motion.In, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, a3)
+    local v7 = nil
+
+    for i, j in v4, v7 do
+        v1 = j[1]
+        v1[j[2]] = 1
+        v3 = {}
+        v3[j[2]] = j[3]
+        v2 = TweenService:Create(v1, v6, v3)
+
+        v2:Play()
+        table.insert(v5, v2)
+    end
+
+    local Attribute = a2:GetAttribute("Home")
+
+    if Attribute then
+        a2.Position = Attribute - UDim2.fromOffset(a4, 0)
+        v7 = TweenService:Create(
+            a2,
+            v6,
+            {Position = Attribute}
+        )
+
+        v7:Play()
+        table.insert(v5, v7)
+    end
+
+    a1._fades[a2] = {tweens = v5, record = v4}
+end
+
+local function fadeOut(a1, a2)
+    -- Line: 279
+    -- upvalues: finish (val), collect (val), Motion (val), TweenService (val)
+    -- types: a2: userdata
+    local v1
+    finish(a1, a2)
+
+    local v2 = collect(a2)
+    local v3 = {}
+    local v4 = TweenInfo.new(Motion.Out, Enum.EasingStyle.Quad)
+
+    for i, j in v2 do
+        v1 = TweenService:Create(
+            j[1],
+            v4,
+            {[j[2]] = 1}
+        )
+        v1:Play()
+        table.insert(v3, v1)
+    end
+
+    a1._fades[a2] = {tweens = v3, record = v2}
+end
+
+local function layoutKind() -- Line: 294; upvalues: Device (val)
+    if Device.IsPhone() then
+        return "Phone"
+    end
+
+    if Device.IsTouchOnly() then
+        return "Touch"
+    end
+
+    return "Desktop"
+end
+
+function u107.new(a1)
+    -- Line: 303
+    -- upvalues: u107 (val), Ui (val), Colors (val), LocalPlayer (val), UiService (val), Device (val)
+    -- types: a1: table
+    local u4 = setmetatable(
+        {},
+        u107
+    )
+    u4.Options = a1
+    u4.Kind = ""
+    u4.L = Ui.Menu
+    u4.Scale = 1
+    u4.Tab = 1
+    u4._open = false
+    u4._fades = {}
+    u4._rows = {}
+    u4._tabs = {}
+    u4._promptsOff = false
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = a1.Name
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = a1.DisplayOrder or 40
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    ScreenGui.Enabled = false
+    u4.Gui = ScreenGui
+    local InkDeep = Colors.InkDeep
+    local Shade = Ui.Menu.Shade
+    local v1 = Instance.new("Frame")
+    v1.Name = "Shade"
+    v1.BackgroundColor3 = InkDeep or Colors.InkDeep
+    v1.BackgroundTransparency = Shade or 1
+    v1.BorderSizePixel = 0
+    v1.Parent = ScreenGui
+    v1.Size = UDim2.fromScale(1, 1)
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.1),
+        NumberSequenceKeypoint.new(0.6, 0.45),
+        (NumberSequenceKeypoint.new(1, 0.6)),
+    })
+    UIGradient.Parent = v1
+    local v2 = Ui.Menu.Wash[1]
+    local v3 = Instance.new("Frame")
+    v3.Name = "WashA"
+    v3.BackgroundColor3 = v2 or Colors.InkDeep
+    v3.BackgroundTransparency = 0
+    v3.BorderSizePixel = 0
+    v3.Parent = ScreenGui
+    v3.Size = UDim2.fromScale(1, 1)
+    local UIGradient_2 = Instance.new("UIGradient")
+    UIGradient_2.Rotation = 150
+    UIGradient_2.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.55),
+        NumberSequenceKeypoint.new(0.55, 1),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    UIGradient_2.Parent = v3
+    local v4 = Ui.Menu.Wash[2]
+    v2 = Instance.new("Frame")
+    v2.Name = "WashB"
+    v2.BackgroundColor3 = v4 or Colors.InkDeep
+    v2.BackgroundTransparency = 0
+    v2.BorderSizePixel = 0
+    v2.Parent = ScreenGui
+    v2.Size = UDim2.fromScale(1, 1)
+    local UIGradient_3 = Instance.new("UIGradient")
+    UIGradient_3.Rotation = -30
+    UIGradient_3.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.72),
+        NumberSequenceKeypoint.new(0.5, 1),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    UIGradient_3.Parent = v2
+    local v5 = {{v1, Ui.Menu.Shade}, {v3, 0}, {v2, 0}}
+    u4._backdrop = v5
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Root"
+    Frame.BackgroundColor3 = Colors.InkDeep
+    Frame.BackgroundTransparency = 1
+    Frame.BorderSizePixel = 0
+    Frame.Parent = ScreenGui
+    u4._rootScale = Instance.new("UIScale")
+    u4._rootScale.Parent = Frame
+    u4.Root = Frame
+    local Token = a1.Token
+
+    if not Token then
+        v5 = a1.Name .. "Menu"
+        v3 = Instance.new("Frame")
+        v3.Name = v5
+        v3.BackgroundColor3 = Colors.InkDeep
+        v3.BackgroundTransparency = 1
+        v3.BorderSizePixel = 0
+        v3.Parent = Frame
+        v3.Size = UDim2.fromScale(1, 1)
+        v3.Visible = false
+        Token = v3
+        u4._ownToken = true
+    end
+
+    u4.Token = Token
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    if u4._ownToken then
+        UiService:InitializeFrames({Token})
+    end
+
+    ;(u4.Token:GetPropertyChangedSignal("Visible")):Connect(function() -- Line: 375; upvalues: u4 (val)
+        if u4.Token.Visible then
+            u4:_show()
+            return
+        end
+
+        u4:_hide()
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("InFrame")):Connect(function() -- Line: 382; upvalues: u4 (val)
+        u4:_restorePrompts()
+    end)
+
+    Device.Changed:Connect(function() -- Line: 385; upvalues: u4 (val)
+        u4:_relayout(u4._open)
+
+        if u4._open then
+            u4:_paint()
+        end
+    end)
+
+    ;(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize")):Connect(function()
+        -- Line: 392
+        -- upvalues: u4 (val)
+        u4:_rescale()
+    end)
+
+    return u4
+end
+
+function u107:_rescale() -- Line: 398; upvalues: Device (val), GuiService (val)
+    local Y, v1, v2
+    local L = self.L
+    local ViewportSize = workspace.CurrentCamera.ViewportSize
+
+    if ViewportSize.Y < 1 then
+        return
+    end
+
+    if self.Kind ~= "Phone" then
+        local Y_2 = GuiService:GetGuiInset().Y
+        local TouchHeight = if self.Kind ~= "Touch" then L.Height else L.TouchHeight
+        v1 = math.clamp((ViewportSize.Y - Y_2) / TouchHeight, 0.3, 2)
+        v2 = Y_2
+        Y = ViewportSize.Y - Y_2
+    else
+        v1 = Device.UiScale(L.Height, L.Basis)
+        v2 = math.max(ViewportSize.Y - Device.UsableSize().Y, 0)
+    end
+
+    self.Scale = v1
+    self._rootScale.Scale = v1
+    self.Root.Position = UDim2.fromOffset(0, v2)
+    self.Root.Size = UDim2.fromOffset(ViewportSize.X / v1, Y / v1)
+    self.Width = ViewportSize.X / v1
+end
+
+function u107:_row(a2, a3, a4)
+    -- Line: 424
+    -- upvalues: Colors (val)
+    -- types: self: table, a2: string, a3: number, a4: number
+    local L = self.L
+    local _content = self._content
+    local v1 = Instance.new("Frame")
+    v1.Name = a2
+    v1.BackgroundColor3 = Colors.InkDeep
+    v1.BackgroundTransparency = 1
+    v1.BorderSizePixel = 0
+    v1.Parent = _content
+    v1.Position = UDim2.fromOffset(L.Margin, a3)
+    v1.Size = UDim2.new(1, -2 * L.Margin, 0, a4)
+
+    v1:SetAttribute("Home", v1.Position)
+    table.insert(self._rows, v1)
+
+    return v1
+end
+
+function u107:_build()
+    -- Line: 434
+    -- upvalues: Colors (val), Device (val), UiKit (val), Fonts (val), u107 (val), Ui (val), closeButton (val)
+    local L = self.L
+    local Options = self.Options
+    local Root = self.Root
+    local v1 = Instance.new("Frame")
+    v1.Name = "Content"
+    v1.BackgroundColor3 = Colors.InkDeep
+    v1.BackgroundTransparency = 1
+    v1.BorderSizePixel = 0
+    v1.Parent = Root
+    v1.Size = UDim2.fromScale(1, 1)
+    self._content = v1
+
+    table.clear(self._rows)
+    table.clear(self._tabs)
+
+    local v2 = self.Kind == "Phone"
+    local v3 = if not L.Close then
+        0
+    else
+        math.ceil((Device.Hit(L.Close, self.Scale)))
+    local v4 = L.TopHeight or 40
+    local v5 = self:_row("Top", L.LabelY, v4)
+
+    if v3 > 0 then
+        v5.Size = UDim2.new(1, -2 * L.Margin - v3 - 16, 0, v4)
+    end
+
+    local text = UiKit.text
+    local v6 = {Text = Options.Label}
+    local LabelSize = L.LabelSize or (if not v2 then 24 else 20)
+    v6.TextSize = LabelSize
+    v6.Font = Fonts.Headline
+    v6.Color = Colors.Accent
+    v6.AlignX = Enum.TextXAlignment.Left
+    local v7 = if not L.TopHeight then UDim2.new(0.4, 0, 0, 30) else UDim2.new(0.4, 0, 1, 0)
+    v6.Size = v7
+    v4 = text("Label", v5, v6)
+    local v8 = self:_row("TitleRow", L.TitleY, L.TitleSize + 8)
+    v8.Visible = L.Title ~= false
+    self._title = UiKit.text(
+        "Title",
+        v8,
+        {
+            Text = self._titleText or "",
+            TextSize = L.TitleSize,
+            Font = Fonts.Headline,
+            AlignX = Enum.TextXAlignment.Left,
+            Size = UDim2.new(1, 0, 1, 0),
+        }
+    )
+    self._title.TextScaled = true
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint.MaxTextSize = L.TitleSize
+    UITextSizeConstraint.Parent = self._title
+    v8 = self:_row("SubtitleRow", L.SubtitleY, L.SubtitleSize + 8)
+    v8.Visible = L.Subtitle ~= false
+    self._subtitle = UiKit.text(
+        "Subtitle",
+        v8,
+        {
+            Text = u107.spaced(self._subtitleText or ""),
+            TextSize = L.SubtitleSize,
+            Color = Colors.Accent,
+            AlignX = Enum.TextXAlignment.Left,
+            Size = UDim2.new(1, 0, 1, 0),
+        }
+    )
+    self._subtitle.TextTruncate = Enum.TextTruncate.AtEnd
+
+    if Options.Tabs and #Options.Tabs > 0 then
+        local Accent, Frame, ImageLabel, TabIcons, TextButton, TextButton_2, UIStroke, text_4, v9, v10, v11, v12, v13,
+            v14
+        v8 = math.ceil((Device.Hit(40, self.Scale)))
+
+        if not L.TabsY then
+            Frame = Instance.new("Frame")
+            Frame.Name = "Tabs"
+            Frame.BackgroundColor3 = Colors.InkDeep
+            Frame.BackgroundTransparency = 1
+            Frame.BorderSizePixel = 0
+            Frame.Parent = v5
+            Frame.AnchorPoint = Vector2.new(1, 0)
+            Frame.Position = UDim2.fromScale(1, 0)
+            Frame.Size = UDim2.new(0.6, 0, 0, v8)
+        else
+            Frame = self:_row("TabsRow", L.TabsY, v8)
+        end
+
+        self._tabHolder = Frame
+        v6 = UiKit.list(Frame, true, if not (Options.TabStyle ~= "Steps") then if not v2 then 28 else 22 else 8, if not L.TabsY then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left)
+        v6.VerticalAlignment = Enum.VerticalAlignment.Top
+        local v15 = nil
+        local v16 = nil
+
+        for i, j in Options.Tabs, v15, v16 do
+            if not v9 then
+                TextButton_2 = Instance.new("TextButton")
+                TextButton_2.Name = "Tab" .. i
+                TextButton_2.Text = ""
+                TextButton_2.AutoButtonColor = false
+                TextButton_2.BackgroundTransparency = 1
+                TextButton_2.Size = UDim2.fromOffset(0, v8)
+                TextButton_2.AutomaticSize = Enum.AutomaticSize.X
+                TextButton_2.LayoutOrder = i
+                TextButton_2.Parent = Frame
+                local u489 = UiKit.text(
+                    "Text",
+                    TextButton_2,
+                    {
+                        AutoX = true,
+                        Text = string.format(Ui.Menu.StepFormat, i, j),
+                        TextSize = L.TabSize,
+                        Size = UDim2.new(0, 0, 0, L.TabSize + 8),
+                    }
+                )
+                Accent = Colors.Accent
+                v10 = Instance.new("Frame")
+                v10.Name = "Line"
+                v10.BackgroundColor3 = Accent or Colors.InkDeep
+                v10.BackgroundTransparency = 0
+                v10.BorderSizePixel = 0
+                v10.Parent = TextButton_2
+                v10.Position = UDim2.fromOffset(0, L.TabSize + 12)
+                v10.Size = UDim2.new(1, 0, 0, 3)
+
+                TextButton_2.MouseEnter:Connect(function()
+                    -- Line: 583
+                    -- upvalues: i (val), self (val), u489 (val), Colors (upval)
+                    if i ~= self.Tab then
+                        u489.TextColor3 = Colors.Text
+                    end
+                end)
+
+                TextButton_2.MouseLeave:Connect(function() -- Line: 588; upvalues: self (val)
+                    self:_paintTabs()
+                end)
+
+                TextButton_2.Activated:Connect(function() -- Line: 591; upvalues: self (val), i (val)
+                    self:SetTab(i)
+                end)
+
+                self._tabs[i] = {Label = u489, Line = v10}
+            else
+                TextButton = Instance.new("TextButton")
+                TextButton.Name = "Tab" .. i
+                TextButton.Text = ""
+                TextButton.AutoButtonColor = false
+                TextButton.BackgroundColor3 = Colors.InkDeep
+                TextButton.BorderSizePixel = 0
+                TextButton.Size = UDim2.fromOffset(0, v8)
+                TextButton.AutomaticSize = Enum.AutomaticSize.X
+                TextButton.LayoutOrder = i
+                TextButton.Parent = Frame
+                UIStroke = Instance.new("UIStroke")
+                UIStroke.Name = "Edge"
+                UIStroke.Color = Colors.Edge
+                UIStroke.Transparency = 0.82
+                UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                UIStroke.Parent = TextButton
+                v10 = UiKit.padding(TextButton, if not v2 then 18 else 10)
+                TabIcons = Options.TabIcons and Options.TabIcons[i]
+                v11 = nil
+
+                if TabIcons and TabIcons ~= "" then
+                    v12 = UiKit.list(TextButton, true, if not v2 then 8 else 6, Enum.HorizontalAlignment.Left)
+                    v12.VerticalAlignment = Enum.VerticalAlignment.Center
+                    ImageLabel = Instance.new("ImageLabel")
+                    ImageLabel.Name = "Icon"
+                    ImageLabel.BackgroundTransparency = 1
+                    ImageLabel.Image = TabIcons
+                    ImageLabel.ScaleType = Enum.ScaleType.Fit
+                    ImageLabel.Size = UDim2.fromOffset(L.TabSize + 4, L.TabSize + 4)
+                    ImageLabel.LayoutOrder = 0
+                    ImageLabel.Parent = TextButton
+                    v11 = ImageLabel
+                end
+
+                text_4 = UiKit.text
+                v13 = {AutoX = true, Order = 1}
+                v14 = if not v11 then
+                    string.format(Ui.Menu.StepFormat, i, j)
+                else
+                    string.upper(j)
+                v13.Text = v14
+                v13.TextSize = L.TabSize
+                v13.Size = UDim2.new(0, 0, 1, 0)
+                local u420 = {
+                    Hover = false,
+                    Label = text_4("Text", TextButton, v13),
+                    Plate = TextButton,
+                    Edge = UIStroke,
+                    Pad = v10,
+                    Name = j,
+                    Index = i,
+                    Icon = v11,
+                }
+
+                TextButton.MouseEnter:Connect(function() -- Line: 551; upvalues: u420 (val), self (val)
+                    u420.Hover = true
+                    self:_paintTabs()
+                end)
+
+                TextButton.MouseLeave:Connect(function() -- Line: 555; upvalues: u420 (val), self (val)
+                    u420.Hover = false
+                    self:_paintTabs()
+                end)
+
+                TextButton.Activated:Connect(function() -- Line: 559; upvalues: self (val), i (val)
+                    self:SetTab(i)
+                end)
+
+                self._tabs[i] = u420
+            end
+        end
+
+        if v9 then
+            self:_fitTabs(v6, Frame, v4)
+        end
+    end
+
+    v5 = self:_row("Divider", L.DividerY, 1)
+    local Edge = Colors.Edge
+    local v17 = Instance.new("Frame")
+    v17.Name = "Line"
+    v17.BackgroundColor3 = Edge or Colors.InkDeep
+    v17.BackgroundTransparency = 0.8
+    v17.BorderSizePixel = 0
+    v17.Parent = v5
+    v17.Size = UDim2.fromScale(1, 1)
+    v5 = Instance.new("ScrollingFrame")
+    v5.Name = "Body"
+    v5.BackgroundTransparency = 1
+    v5.BorderSizePixel = 0
+    v5.Position = UDim2.fromOffset(L.Margin, L.BodyY)
+    v5.CanvasSize = UDim2.new()
+    v5.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    v5.ScrollingDirection = Enum.ScrollingDirection.Y
+    v5.ScrollBarThickness = 4
+    v5.ScrollBarImageColor3 = Colors.Edge
+    v5.ScrollBarImageTransparency = 0.55
+    v5.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+    v5.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+    v5.Selectable = false
+    v5.Parent = v1
+
+    v5:SetAttribute("Home", v5.Position)
+    table.insert(self._rows, v5)
+
+    self.Body = v5
+    v5 = Instance.new("Frame")
+    v5.Name = "Footer"
+    v5.BackgroundColor3 = Colors.InkDeep
+    v5.BackgroundTransparency = 1
+    v5.BorderSizePixel = 0
+    v5.Parent = v1
+    v5.AnchorPoint = Vector2.new(1, 1)
+    v5.Size = UDim2.new(1, -2 * L.Margin, 0, L.FooterHeight)
+    v5.Position = UDim2.new(1, -L.Margin, 1, -L.FooterBottom)
+
+    v5:SetAttribute("Home", v5.Position)
+    UiKit.list(v5, true, 12, Enum.HorizontalAlignment.Right)
+    table.insert(self._rows, v5)
+
+    self.Footer = v5
+
+    if v3 > 0 then
+        v5 = Instance.new("Frame")
+        v5.Name = "Close"
+        v5.BackgroundColor3 = Colors.InkDeep
+        v5.BackgroundTransparency = 1
+        v5.BorderSizePixel = 0
+        v5.Parent = v1
+        v5.AnchorPoint = Vector2.new(1, 0)
+        v5.Size = UDim2.fromOffset(v3, v3)
+        v5.Position = UDim2.new(1, -L.Margin, 0, if not L.TopHeight then math.max(L.LabelY - 4, 0) else L.LabelY + math.floor((L.TopHeight - v3) / 2))
+
+        v5:SetAttribute("Home", v5.Position)
+        table.insert(self._rows, v5)
+
+        ;(closeButton(v5, v3)).Activated:Connect(function() -- Line: 647; upvalues: self (val)
+            self:Close()
+        end)
+    end
+
+    self:_fitBody()
+    self:_paintTabs()
+    Options.OnBuild(self)
+end
+
+local u156 = {
+    {Pad = 1, Size = 0, Numbers = true, Gap = 8},
+    {Pad = 0.6, Size = 0, Numbers = true, Gap = 8},
+    {Pad = 0.45, Size = -2, Numbers = true, Gap = 6},
+    {Pad = 0.45, Size = -2, Numbers = false, Gap = 6},
+    {Pad = 0.35, Size = -3, Numbers = false, Gap = 4},
+}
+
+function u107:_fitTabs(a2, a3, a4)
+    -- Line: 670
+    -- upvalues: u156 (val), Ui (val)
+    -- types: self: table, a2: userdata, a3: userdata, a4: userdata
+    local L = self.L
+    local u7 = if self.Kind ~= "Phone" then 18 else 10
+    local u8 = 0
+
+    local function apply(a1)
+        -- Line: 674
+        -- upvalues: u8 (ref), u156 (upval), self (val), u7 (val), L (val), Ui (upval), a2 (val)
+        -- types: a1: number
+        local Label, v1, v2
+        u8 = a1
+        local v3 = u156[a1]
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in self._tabs, v4, v5 do
+            if j.Pad then
+                v1 = math.floor(u7 * v3.Pad + 0.5)
+                j.Pad.PaddingLeft = UDim.new(0, v1)
+                j.Pad.PaddingRight = UDim.new(0, v1)
+                j.Label.TextSize = L.TabSize + v3.Size
+                Label = j.Label
+                v2 = if not v3.Numbers then
+                    string.upper(j.Name)
+                else
+                    if j.Icon then
+                        string.upper(j.Name)
+                    else
+                        string.format(Ui.Menu.StepFormat, j.Index, j.Name)
+                Label.Text = v2
+
+                if j.Icon then
+                    j.Icon.Size = UDim2.fromOffset(L.TabSize + v3.Size + 4, L.TabSize + v3.Size + 4)
+                end
+            end
+        end
+
+        a2.Padding = UDim.new(0, v3.Gap)
+    end
+
+    local function room() -- Line: 693; upvalues: self (val), L (val), a3 (val), a4 (val)
+        local Y
+        local v1 = math.max(self.Scale, 0.01)
+
+        if not L.TabsY then
+            return (a3.Parent.AbsoluteSize.X - a4.TextBounds.X) / v1 - 32
+        end
+
+        local v2 = a3.AbsolutePosition.X + a3.AbsoluteSize.X
+        local v3 = a3.AbsolutePosition.Y + v1 * 4
+        local v4 = a3.AbsolutePosition.Y + a3.AbsoluteSize.Y
+        local v5 = (self.Options.TabsReserve or 0) * v1
+
+        for i, j in self.Root:GetChildren() do
+            if j:IsA("GuiObject")
+                and j ~= self._content
+                and j ~= self.Token
+                and j.Visible
+                and j.AbsoluteSize.Y < a3.AbsolutePosition.Y then
+                Y = j.AbsolutePosition.Y
+
+                if v3 < Y + j.AbsoluteSize.Y
+                    and Y < v4
+                    and 0 < j.AbsoluteSize.X then
+                    v5 = math.max(v5, v2 - j.AbsolutePosition.X + v1 * 16)
+                end
+            end
+        end
+
+        return (a3.AbsoluteSize.X - v5) / v1
+    end
+
+    local function check()
+        -- Line: 721
+        -- upvalues: a3 (val), u8 (ref), u156 (upval), self (val), a2 (val), room (val), apply (val)
+        if a3.Parent then
+            local v1 = u8
+
+            if not (#u156 <= v1) then
+                local v2 = a2.AbsoluteContentSize.X / (math.max(self.Scale, 0.01))
+
+                if room() + 0.5 < v2 then
+                    apply(u8 + 1)
+                end
+            end
+        end
+    end
+
+    if not L.TabsY then
+        a3.Size = UDim2.new(1, 0, a3.Size.Y.Scale, a3.Size.Y.Offset)
+    end
+
+    ;(a2:GetPropertyChangedSignal("AbsoluteContentSize")):Connect(check)
+    ;(a4:GetPropertyChangedSignal("TextBounds")):Connect(check)
+
+    ;(a3:GetPropertyChangedSignal("AbsoluteSize")):Connect(function() -- Line: 736; upvalues: apply (val), check (val)
+        apply(1)
+        task.defer(check)
+    end)
+
+    apply(1)
+    task.defer(check)
+
+    task.delay(
+        0.3,
+        function() -- Line: 743; upvalues: apply (val), check (val)
+            apply(1)
+            task.defer(check)
+        end
+    )
+end
+
+function u107:_fitBody() -- Line: 751
+    local L = self.L
+
+    if not self.Body then
+        return
+    end
+
+    local v1 = false
+
+    for i, j in self.Footer:GetChildren() do
+        if j:IsA("GuiObject") then
+            v1 = true
+            break
+        end
+    end
+
+    local v2 = if not v1 then
+        L.FooterBottom + 8
+    else
+        L.FooterBottom + L.FooterHeight + 16
+    self.Body.Size = UDim2.new(1, -2 * L.Margin + 12, 1, -L.BodyY - v2)
+end
+
+function u107:_relayout(a2)
+    -- Line: 769
+    -- upvalues: Device (val), u59 (val), finish (val)
+    -- types: self: table, a2: boolean
+    local v1 = if not Device.IsPhone() then
+        if not Device.IsTouchOnly() then "Desktop" else "Touch"
+    else
+        "Phone"
+
+    if v1 ~= self.Kind then
+        self.Kind = v1
+        self.L = u59[v1]
+        local Phone = self.Options.Phone
+
+        if v1 == "Phone" and Phone then
+            local v2 = table.clone(u59.Phone)
+
+            for i, j in Phone do
+                v2[i] = j
+            end
+
+            self.L = v2
+        end
+
+        if self._content then
+            for k in self._fades do
+                finish(self, k)
+            end
+
+            if self.Options.OnTeardown then
+                self.Options.OnTeardown(self)
+            end
+
+            self._content:Destroy()
+
+            self._content = nil
+        end
+    end
+
+    self:_rescale()
+
+    if a2 and not self._content then
+        self:_build()
+    end
+end
+
+function u107:_paintTabs() -- Line: 798; upvalues: Colors (val)
+    local Accent, KeyText, Label, Label_2, Plate, Text, v1, v2
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in self._tabs, v3, v4 do
+        v1 = i == self.Tab
+
+        if not j.Plate then
+            Label_2 = j.Label
+            Text = if not v1 then Colors.Muted else Colors.Text
+            Label_2.TextColor3 = Text
+            v2 = if not v1 then 1 else 0
+            j.Line.BackgroundTransparency = v2
+        else
+            Plate = j.Plate
+            Accent = if not v1 then Colors.InkDeep else Colors.Accent
+            Plate.BackgroundColor3 = Accent
+            j.Plate.BackgroundTransparency = if not v1 then if not j.Hover then 0.35 else 0.05 else 0
+            j.Edge.Transparency = if not v1 then if not j.Hover then 0.7 else 0.35 else 1
+            Label = j.Label
+            KeyText = if not v1 then
+                if not j.Hover then Colors.Muted else Colors.Text
+            else
+                Colors.KeyText
+            Label.TextColor3 = KeyText
+
+            if j.Icon then
+                j.Icon.ImageColor3 = j.Label.TextColor3
+            end
+        end
+    end
+end
+
+function u107:_paint() -- Line: 817
+    if self.Options.OnShow then
+        local success, err = pcall(self.Options.OnShow, self)
+
+        if not success then
+            warn("[MenuPage] " .. (tostring(self.Options.Name)) .. " couldn't draw: " .. tostring(err))
+
+            task.defer(function() -- Line: 824; upvalues: self (val)
+                self:Close()
+            end)
+        end
+    end
+end
+
+function u107:_bind()
+    -- Line: 833
+    -- upvalues: u81 (val), u84 (val), u87 (val), GuiService (val), Menu (val), ContextActionService (val), u90 (val)
+    -- upvalues: u80 (val)
+    local Options = self.Options
+    local v1 = {}
+    local v2 = {u81, u84, u87, Options.Keys or {}}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        for k, n in j do
+            if not table.find(v1, n) then
+                table.insert(v1, n)
+            end
+        end
+    end
+
+    local function act(a1)
+        -- Line: 843
+        -- upvalues: GuiService (upval), self (val), Options (val), u81 (upval), u84 (upval), u87 (upval)
+        local SelectedObject = GuiService.SelectedObject
+
+        if SelectedObject and not SelectedObject:IsDescendantOf(self.Gui) then
+            GuiService.SelectedObject = nil
+        end
+
+        if Options.OnKey and Options.OnKey(self, a1) then
+            return
+        end
+
+        local v1 = if not Options.Tabs then 0 else #Options.Tabs
+
+        if table.find(u81, a1) and v1 > 1 then
+            self:SetTab((self.Tab - 2) % v1 + 1)
+            return
+        end
+
+        if table.find(u84, a1) and v1 > 1 then
+            self:SetTab(self.Tab % v1 + 1)
+            return
+        end
+
+        if table.find(u87, a1) then
+            self:Close()
+        end
+    end
+
+    local u26 = {Token = 0}
+    self._hold = u26
+
+    local function startRepeat(a1) -- Line: 866; upvalues: u26 (val), Menu (upval), self (val), act (val)
+        u26.Key = a1
+        local v1 = u26
+        v1.Token = v1.Token + 1
+        local Token = u26.Token
+
+        task.delay(
+            Menu.Hold,
+            function()
+                -- Line: 870
+                -- upvalues: u26 (upval), Token (val), a1 (val), self (upval), act (upval), Menu (upval)
+                while u26.Token == Token do
+                    if u26.Key ~= a1 or not self._open then
+                        break
+                    end
+
+                    act(a1)
+                    task.wait(Menu.Repeat)
+                end
+            end
+        )
+    end
+
+    local function stopRepeat(a1) -- Line: 877; upvalues: u26 (val)
+        if a1 == nil or u26.Key == a1 then
+            u26.Key = nil
+            u26.Token = u26.Token + 1
+        end
+    end
+
+    local u35 = table.find(v1, Enum.KeyCode.DPadUp) ~= nil
+    local u42 = table.find(v1, Enum.KeyCode.DPadDown) ~= nil
+    local v5 = table.clone(v1)
+
+    if u35 or u42 then
+        table.insert(v5, Enum.KeyCode.Thumbstick1)
+    end
+
+    local u55 = {}
+    local v6 = "MenuPage" .. Options.Name
+    local v7 = table.unpack(v5)
+
+    ContextActionService:BindActionAtPriority(
+        v6,
+        function(a1, a2, a3)
+            -- Line: 890
+            -- upvalues: Menu (upval), u35 (val), u42 (val), u55 (val), u26 (val), act (val), self (val), u90 (upval)
+            local KeyCode = a3.KeyCode
+
+            if KeyCode ~= Enum.KeyCode.Thumbstick1 then
+                local v1
+
+                if a2 ~= Enum.UserInputState.End and a2 ~= Enum.UserInputState.Cancel then
+                    if a2 ~= Enum.UserInputState.Begin then
+                        return Enum.ContextActionResult.Sink
+                    end
+
+                    act(KeyCode)
+
+                    if u90[KeyCode] then
+                        u26.Key = KeyCode
+                        v1 = u26
+                        v1.Token = v1.Token + 1
+                        local Token_2 = u26.Token
+
+                        task.delay(
+                            Menu.Hold,
+                            function()
+                                -- Line: 870
+                                -- upvalues: u26 (upval), Token_2 (val), KeyCode (val), self (upval), act (upval)
+                                -- upvalues: Menu (upval)
+                                while u26.Token == Token_2 do
+                                    if u26.Key ~= KeyCode or not self._open then
+                                        break
+                                    end
+
+                                    act(KeyCode)
+                                    task.wait(Menu.Repeat)
+                                end
+                            end
+                        )
+                    end
+
+                    return Enum.ContextActionResult.Sink
+                end
+
+                if KeyCode == nil or u26.Key == KeyCode then
+                    u26.Key = nil
+                    v1 = u26
+                    v1.Token = v1.Token + 1
+                end
+
+                return Enum.ContextActionResult.Sink
+            end
+
+            local Y = if a2 == Enum.UserInputState.End then
+                0
+            else
+                if a2 ~= Enum.UserInputState.Cancel then a3.Position.Y else 0
+            local DPadUp = if not (Menu.Tilt < Y) then
+                if not (Y < -Menu.Tilt) then
+                    nil
+                else
+                    if not u42 then nil else Enum.KeyCode.DPadDown
+            else
+                if not u35 then
+                    if not (Y < -Menu.Tilt) then
+                        nil
+                    else
+                        if not u42 then nil else Enum.KeyCode.DPadDown
+                else
+                    Enum.KeyCode.DPadUp
+
+            if DPadUp ~= u55.Dir then
+                if u55.Dir then
+                    local Dir = u55.Dir
+
+                    if Dir == nil or u26.Key == Dir then
+                        u26.Key = nil
+                        local v2 = u26
+                        v2.Token = v2.Token + 1
+                    end
+                end
+
+                u55.Dir = DPadUp
+
+                if DPadUp then
+                    act(DPadUp)
+
+                    u26.Key = DPadUp
+                    local v3 = u26
+                    v3.Token = v3.Token + 1
+                    local Token = u26.Token
+
+                    task.delay(
+                        Menu.Hold,
+                        function()
+                            -- Line: 870
+                            -- upvalues: u26 (upval), Token (val), DPadUp (val), self (upval), act (upval), Menu (upval)
+                            while u26.Token == Token do
+                                if u26.Key ~= DPadUp or not self._open then
+                                    break
+                                end
+
+                                act(DPadUp)
+                                task.wait(Menu.Repeat)
+                            end
+                        end
+                    )
+                end
+            end
+
+            return Enum.ContextActionResult.Sink
+        end,
+        false,
+        u80,
+        v7
+    )
+end
+
+function u107:_restorePrompts() -- Line: 930; upvalues: LocalPlayer (val), ProximityPromptService (val)
+    if self._promptsOff and not self._open and LocalPlayer:GetAttribute("InFrame") ~= true then
+        self._promptsOff = false
+        ProximityPromptService.Enabled = true
+    end
+end
+
+function u107:_show()
+    -- Line: 937
+    -- upvalues: finish (val), TweenService (val), fadeIn (val), Motion (val), ProximityPromptService (val)
+    local v1
+
+    if self._open then
+        return
+    end
+
+    self._open = true
+    self:_relayout(true)
+
+    for i in self._fades do
+        finish(self, i)
+    end
+
+    self:_paint()
+
+    self.Gui.Enabled = true
+    local v2 = TweenInfo.new(0.3, Enum.EasingStyle.Quad)
+
+    for j, k in self._backdrop do
+        k[1].BackgroundTransparency = 1
+        TweenService:Create(
+            k[1],
+            v2,
+            {BackgroundTransparency = k[2]}
+        ):Play()
+    end
+
+    for n, m in self._rows do
+        v1 = (n - 1) * Motion.Stagger
+        fadeIn(self, m, v1, 40)
+    end
+
+    if ProximityPromptService.Enabled then
+        ProximityPromptService.Enabled = false
+        self._promptsOff = true
+    end
+
+    self:_bind()
+end
+
+function u107:_hide()
+    -- Line: 962
+    -- upvalues: ContextActionService (val), fadeOut (val), Motion (val), TweenService (val), finish (val)
+    if not self._open then
+        return
+    end
+
+    self._open = false
+    ContextActionService:UnbindAction("MenuPage" .. self.Options.Name)
+
+    if self._hold then
+        self._hold.Key = nil
+        local _hold = self._hold
+        _hold.Token = _hold.Token + 1
+    end
+
+    task.defer(function() -- Line: 972; upvalues: self (val)
+        self:_restorePrompts()
+    end)
+
+    for i, j in self._rows do
+        fadeOut(self, j)
+    end
+
+    local v1 = TweenInfo.new(Motion.Out, Enum.EasingStyle.Quad)
+
+    for k, n in self._backdrop do
+        TweenService:Create(
+            n[1],
+            v1,
+            {BackgroundTransparency = 1}
+        ):Play()
+    end
+
+    if self.Options.OnHide then
+        self.Options.OnHide(self)
+    end
+
+    task.delay(
+        Motion.Out + 0.02,
+        function() -- Line: 985; upvalues: self (val), finish (upval)
+            if not self._open then
+                self.Gui.Enabled = false
+                local v1 = self
+
+                for i in v1._fades do
+                    finish(v1, i)
+                end
+            end
+        end
+    )
+end
+
+function u107.IsOpen(a1) -- Line: 995
+    return a1._open
+end
+
+function u107.Open(a1) -- Line: 999; upvalues: UiService (val)
+    UiService:ToggleFrame(a1.Token, true, "SkipAnimation")
+end
+
+function u107:Close() -- Line: 1003; upvalues: UiService (val)
+    if UiService:IsFrameToggled(self.Token) then
+        UiService:ToggleFrame(self.Token, false)
+    end
+
+    self:_hide()
+end
+
+function u107.SetTitle(a1, a2, a3) -- Line: 1010; upvalues: u107 (val); types: a1: table, a2: string, a3: string?
+    a1._titleText = a2
+    a1._subtitleText = a3 or ""
+
+    if a1._title then
+        a1._title.Text = a2
+        a1._subtitle.Text = u107.spaced(a3 or "")
+    end
+end
+
+function u107:SetTab(a2, a3) -- Line: 1020; types: self: table, a2: number, a3: boolean?
+    self.Tab = a2
+    self:_paintTabs()
+
+    if not a3 and self.Options.OnTab then
+        self.Options.OnTab(self, a2)
+    end
+
+    if self.Body and not self.Options.KeepScroll then
+        self.Body.CanvasPosition = Vector2.zero
+    end
+end
+
+function u107.ClearFooter(a1) -- Line: 1031
+    if not a1.Footer then
+        return
+    end
+
+    for i, j in a1.Footer:GetChildren() do
+        if j:IsA("GuiObject") then
+            j:Destroy()
+        end
+    end
+
+    a1:_fitBody()
+end
+
+function u107.Hint(a1, a2, a3, a4, a5, a6)
+    -- Line: 1046
+    -- upvalues: Colors (val), Device (val), UiKit (val), Fonts (val)
+    -- types: a1: table, a2: string?, a3: string, a4: number, a5: function, a6: string?
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "Hint"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    local Accent = if a6 ~= "Go" then
+        if a6 ~= "Bad" then Colors.InkDeep else Colors.Bad
+    else
+        Colors.Accent
+    TextButton.BackgroundColor3 = Accent
+    TextButton.BackgroundTransparency = if not a6 then 0.35 else 0
+    TextButton.BorderSizePixel = 0
+    TextButton.Size = UDim2.fromOffset(0, Device.Hit(a1.L.FooterHeight - 4, a1.Scale))
+    TextButton.AutomaticSize = Enum.AutomaticSize.X
+    TextButton.LayoutOrder = a4
+    TextButton.Parent = a1.Footer
+
+    if not a6 then
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Name = "Edge"
+        UIStroke.Color = Colors.Edge
+        UIStroke.Transparency = 0.82
+        UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        UIStroke.Parent = TextButton
+    end
+
+    local v1 = UiKit.padding(TextButton, if not a2 then 20 else 8)
+
+    if a2 then
+        v1.PaddingRight = UDim.new(0, 16)
+    end
+
+    UiKit.list(TextButton, true, 10, Enum.HorizontalAlignment.Left)
+
+    if a2 then
+        local v2 = UiKit.keyCap(TextButton, a2, 30, 30)
+        v2.LayoutOrder = 1
+    end
+
+    local text = UiKit.text
+    local v3 = {TextSize = 22, AutoX = true, Order = 2, Text = a3}
+    local Heavy = if not a6 then Fonts.Bold else Fonts.Heavy
+    v3.Font = Heavy
+    local KeyText = if a6 ~= "Go" then Colors.Text else Colors.KeyText
+    v3.Color = KeyText
+    v3.Size = UDim2.new(0, 0, 1, 0)
+
+    text("Label", TextButton, v3)
+    TextButton.Activated:Connect(a5)
+    a1:_fitBody()
+
+    return TextButton
+end
+
+function u107.plate(a1, a2, a3) -- Line: 1084; upvalues: Colors (val); types: a1: string, a2: userdata?, a3: number?
+    local InkDeep = Colors.InkDeep
+    local v1 = Instance.new("Frame")
+    v1.Name = a1
+    v1.BackgroundColor3 = InkDeep or Colors.InkDeep
+    v1.BackgroundTransparency = a3 or 0.35 or 1
+    v1.BorderSizePixel = 0
+    v1.Parent = a2
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Name = "Edge"
+    UIStroke.Color = Colors.Edge
+    UIStroke.Transparency = 0.82
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = v1
+
+    return v1
+end
+
+function u107.frame(a1, a2, a3, a4)
+    -- Line: 124
+    -- upvalues: Colors (val)
+    -- types: a1: string, a2: userdata?, a3: userdata?, a4: number?
+    local Frame = Instance.new("Frame")
+    Frame.Name = a1
+    Frame.BackgroundColor3 = a3 or Colors.InkDeep
+    Frame.BackgroundTransparency = a4 or 1
+    Frame.BorderSizePixel = 0
+    Frame.Parent = a2
+
+    return Frame
+end
+
+return u107

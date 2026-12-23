@@ -1,0 +1,1496 @@
+local build, v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Hardware = require(ReplicatedStorage.Balancing.Core.Hardware)
+local Machines = require(ReplicatedStorage.Balancing.Core.Machines)
+local u18 = table.freeze({})
+
+local function split(a1) -- Line: 105; types: a1: string
+    local v1 = {}
+
+    for i in string.gmatch(a1, "[^/]+") do
+        table.insert(v1, i)
+    end
+
+    return v1
+end
+
+function build(a1, a2) -- Line: 113; upvalues: u18 (val), build (val)
+    local copyPart, setIn, validatePart, walk
+    local u2 = {Hardware = a1, Machines = a2}
+    local Kinds = a1.Kinds
+    local Reasons = a1.Reasons
+    local Forms = a1.Forms
+
+    if not Forms then
+        Forms = u18
+    end
+
+    local Rules = a2.Rules
+    local u9 = {}
+
+    for i, j in a1.Parts do
+        u9[j.Id] = j
+    end
+
+    local function reason(a1, a2) -- Line: 131; upvalues: Reasons (val); types: a1: string, a2: string?
+        local v1 = Reasons[a1] or a1
+
+        if a2 then
+            return string.format(v1, a2)
+        end
+
+        return v1
+    end
+
+    local function idOf(a1) -- Line: 139
+        if type(a1) == "table" then
+            return a1.Id
+        end
+
+        return a1
+    end
+
+    local function socketDef(a1, a2) -- Line: 143; upvalues: u18 (upval); types: a2: string
+        for i, j in a1.Sockets or u18 do
+            if j.Id == a2 then
+                return j
+            end
+        end
+
+        return nil
+    end
+
+    local function fits(a1, a2) -- Line: 155
+        if a1.Form == a2.Form then
+            return true
+        end
+
+        if a1.Form ~= nil and a2.Fits then
+            for i, j in a2.Fits do
+                if j == a1.Form then
+                    return true
+                end
+            end
+        end
+
+        return false
+    end
+
+    local function formText(a1, a2) -- Line: 175; upvalues: Forms (val)
+        local Form = a2.Form and Forms[a2.Form]
+
+        if Form and Form.OnlyFirst and Form.Only then
+            return Form.Only
+        end
+
+        if a1.Form then
+            local v1 = Forms[a1.Form]
+            return v1 and (v1.NeedsKind and v1.NeedsKind[a2.Kind] or v1.Needs)
+                or "WrongForm"
+        end
+
+        local v2 = Forms[a2.Form]
+
+        return v2 and v2.Only or "WrongForm"
+    end
+
+    local function seated(a1, a2) -- Line: 189; types: a1: table, a2: string
+        if a1.Sockets then
+            return a1.Sockets[a2]
+        end
+
+        return nil
+    end
+
+    local function locate(a1, a2)
+        -- Line: 195
+        -- upvalues: u9 (val), u18 (upval), reason (val), Kinds (val)
+        -- types: a1: table, a2: string
+        local v1, v2
+        local v3 = {}
+
+        for i in string.gmatch(a2, "[^/]+") do
+            table.insert(v3, i)
+        end
+
+        local Case = a1.Case
+        local v4 = nil
+        local v5 = nil
+
+        for j, k in v3, v4, v5 do
+            v2 = u9[Case.Id]
+            v1 = v2
+
+            if v1 then
+                for n, m in v2.Sockets or u18 do
+                    if m.Id == k then
+                        if not m then
+                            return nil, "NoSocket", reason("NoSocket")
+                        end
+
+                        if j == #v3 then
+                            return Case, v1, nil
+                        end
+
+                        if not (if not Case.Sockets then nil else Case.Sockets[k]) then
+                            return nil, "NoParent", reason("NoParent", Kinds[v1.Kind].Noun)
+                        end
+
+                        Case = v2
+                        break
+                    end
+                end
+
+                v1 = nil
+            end
+
+            if not v1 then
+                return nil, "NoSocket", reason("NoSocket")
+            end
+
+            if j == #v3 then
+                return Case, v1, nil
+            end
+
+            if not (if not Case.Sockets then nil else Case.Sockets[k]) then
+                return nil, "NoParent", reason("NoParent", Kinds[v1.Kind].Noun)
+            end
+
+            Case = v2
+        end
+
+        return nil, "NoSocket", reason("NoSocket")
+    end
+
+    function setIn(a1, a2, a3, a4)
+        -- Line: 218
+        -- upvalues: setIn (val)
+        -- types: a1: table, a2: table, a3: number, a4: table?
+        local v1 = table.clone(a1)
+        local v2 = if not a1.Sockets then {} else table.clone(a1.Sockets)
+        local v3 = a2[a3]
+
+        if a3 ~= #a2 then
+            v2[v3] = (setIn(v2[v3], a2, a3 + 1, a4))
+        else
+            v2[v3] = a4
+        end
+
+        v1.Sockets = if not next(v2) then nil else v2
+
+        return v1
+    end
+
+    local function setAt(a1, a2, a3) -- Line: 231; upvalues: setIn (val); types: a1: table, a2: table, a3: table?
+        local v1 = table.clone(a1)
+        v1.Case = setIn(a1.Case, a2, 1, a3)
+
+        return v1
+    end
+
+    local function blocker(a1, a2) -- Line: 239; upvalues: u9 (val), u18 (upval); types: a1: table
+        local Id
+        local Sockets = u9[a1.Id].Sockets or u18
+        local v1 = nil
+        local v2 = nil
+        local v3, v4 = a2, a1
+
+        for i, j in Sockets, v1, v2 do
+            if j.After == v3.Id then
+                Id = j.Id
+
+                if if not v4.Sockets then nil else v4.Sockets[Id] then
+                    return j
+                end
+            end
+        end
+
+        return nil
+    end
+
+    function walk(a1, a2, a3)
+        -- Line: 249
+        -- upvalues: u9 (val), u18 (upval), walk (val)
+        -- types: a1: table, a2: string, a3: function
+        local Id, v1
+        local v2 = u9[a1.Id]
+
+        if not v2 then
+            return
+        end
+
+        a3(a1, v2, a2)
+
+        local Sockets = v2.Sockets or u18
+        local v3 = nil
+        local v4 = nil
+        local v5 = a1
+
+        for i, j in Sockets, v3, v4 do
+            Id = j.Id
+            v1 = if not v5.Sockets then nil else v5.Sockets[Id]
+
+            if v1 then
+                walk(v1, if v6 ~= "" then v6 .. "/" .. j.Id else j.Id, v7)
+            end
+        end
+    end
+
+    function u2.Part(a1) -- Line: 265; upvalues: u9 (val); types: a1: string
+        return u9[a1]
+    end
+
+    function u2.Fits(a1, a2) -- Line: 269
+        local v1 = false
+
+        if type(a1) == "table" then
+            v1 = false
+
+            if type(a2) == "table" then
+                if a1.Form == a2.Form then
+                    return true
+                end
+
+                if a1.Form ~= nil and a2.Fits then
+                    for i, j in a2.Fits do
+                        if j == a1.Form then
+                            return true
+                        end
+                    end
+                end
+
+                v1 = false
+            end
+        end
+
+        return v1
+    end
+
+    function u2.ReasonText(a1, a2) -- Line: 273; upvalues: reason (val); types: a1: string, a2: string?
+        return reason(a1, a2)
+    end
+
+    function u2.NewPart(a1, a2) -- Line: 277; upvalues: u9 (val); types: a1: string
+        assert(u9[a1], "Machine.NewPart: no part " .. (tostring(a1)))
+        return {Id = a1, Uid = a2}
+    end
+
+    function u2.New(a1, a2) -- Line: 282; upvalues: u9 (val); types: a1: string
+        local v1 = u9[a1]
+        assert(v1 and v1.Kind == "Case", "Machine.New: not a case: " .. (tostring(a1)))
+
+        return {Case = {Id = a1, Uid = a2}}
+    end
+
+    function u2.Sockets(a1) -- Line: 290; upvalues: u9 (val), u18 (upval); types: a1: table
+        local add
+        local u1 = {}
+
+        function add(a1, a2)
+            -- Line: 292
+            -- upvalues: u9 (upval), u18 (upval), u1 (val), add (val)
+            -- types: a1: table, a2: string
+            local Id, Id_2, v1
+            local v2 = u9[a1.Id]
+            local Sockets = v2 and v2.Sockets or u18
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in Sockets, v3, v4 do
+                Id = if a2 ~= "" then a2 .. "/" .. j.Id else j.Id
+                Id_2 = j.Id
+                v1 = if not a1.Sockets then nil else a1.Sockets[Id_2]
+
+                table.insert(
+                    u1,
+                    {
+                        Path = Id,
+                        Id = j.Id,
+                        Kind = j.Kind,
+                        After = j.After,
+                        Form = j.Form,
+                        Need = j.Need,
+                        HotSwap = j.HotSwap,
+                        Part = v1,
+                    }
+                )
+
+                if v1 then
+                    add(v1, Id)
+                end
+            end
+        end
+
+        add(a1.Case, "")
+
+        return u1
+    end
+
+    function u2.Get(a1, a2) -- Line: 316; upvalues: locate (val); types: a1: table, a2: string
+        local v1, v2 = locate(a1, a2)
+
+        if not v1 then
+            return nil
+        end
+
+        local Id = v2.Id
+
+        if v1.Sockets then
+            return v1.Sockets[Id]
+        end
+
+        return nil
+    end
+
+    function u2.Find(a1, a2) -- Line: 324; upvalues: walk (val); types: a1: table, a2: string
+        local u2 = {}
+        walk(
+            a1.Case,
+            "",
+            function(a1, a2_2, a3) -- Line: 326; upvalues: a2 (val), u2 (val)
+                if a2_2.Kind == a2 then
+                    table.insert(
+                        u2,
+                        {Path = a3, Part = a1}
+                    )
+                end
+            end
+        )
+
+        return u2
+    end
+
+    function u2.CanSeat(a1, a2, a3)
+        -- Line: 338
+        -- upvalues: u9 (val), reason (val), locate (val), Kinds (val), formText (val), u18 (upval)
+        -- types: a1: table, a2: string
+        local After, After_2, Id_2, v1
+        local v2 = u9[if type(a3) ~= "table" then a3 else a3.Id]
+
+        if not v2 then
+            return false, "UnknownPart", reason("UnknownPart")
+        end
+
+        local v3, v4, v5 = locate(a1, a2)
+
+        if not v3 then
+            return false, v4, v5
+        end
+
+        if v4.Kind ~= v2.Kind then
+            return false, "WrongKind", reason("WrongKind", Kinds[v2.Kind].Slot)
+        end
+
+        v5 = u9[a1.Case.Id]
+
+        if v2.Kind == "Cooler" and v5 and type(v5.CoolC) == "number" then
+            return false, "WrongForm", reason("WrongForm", reason("LoopCooled"))
+        end
+
+        if v4.Form == v2.Form then
+            v1 = true
+        else
+            if v4.Form ~= nil then
+                if v2.Fits then
+                    for i, j in v2.Fits do
+                        if j == v4.Form then
+                            if false then
+                                return false, "WrongForm", reason("WrongForm", (formText(v4, v2)))
+                            end
+
+                            Id_2 = v4.Id
+
+                            if if not v3.Sockets then nil else v3.Sockets[Id_2] then
+                                return false, "Taken", reason("Taken")
+                            end
+
+                            if type(a3) == "table" and a3.Sockets and next(a3.Sockets) then
+                                return false, "HoldsParts", reason("HoldsParts")
+                            end
+
+                            if v4.After then
+                                After = v4.After
+                                v1 = if not v3.Sockets then nil else v3.Sockets[After]
+
+                                if not v1 then
+                                    v1 = u9[v3.Id]
+                                    After_2 = v4.After
+
+                                    for k, n in v1.Sockets or u18 do
+                                        if n.Id == After_2 then
+                                            return false, "NeedsPart",
+                                                reason("NeedsPart", Kinds[n.Kind].Noun)
+                                        end
+                                    end
+
+                                    return false, "NeedsPart",
+                                        reason("NeedsPart", Kinds[(nil).Kind].Noun)
+                                end
+                            end
+
+                            return true
+                        end
+                    end
+                end
+            end
+
+            v1 = false
+        end
+
+        if not v1 then
+            return false, "WrongForm", reason("WrongForm", (formText(v4, v2)))
+        end
+
+        Id_2 = v4.Id
+
+        if if not v3.Sockets then nil else v3.Sockets[Id_2] then
+            return false, "Taken", reason("Taken")
+        end
+
+        if type(a3) == "table" and a3.Sockets and next(a3.Sockets) then
+            return false, "HoldsParts", reason("HoldsParts")
+        end
+
+        if v4.After then
+            After = v4.After
+            v1 = if not v3.Sockets then nil else v3.Sockets[After]
+
+            if not v1 then
+                v1 = u9[v3.Id]
+                After_2 = v4.After
+
+                for m, i5 in v1.Sockets or u18 do
+                    if i5.Id == After_2 then
+                        return false, "NeedsPart", reason("NeedsPart", Kinds[i5.Kind].Noun)
+                    end
+                end
+
+                return false, "NeedsPart", reason("NeedsPart", Kinds[(nil).Kind].Noun)
+            end
+        end
+
+        return true
+    end
+
+    function u2.Seat(a1, a2, a3) -- Line: 375; upvalues: u2 (val), setIn (val); types: a1: table, a2: string
+        local v1, v2, v3 = u2.CanSeat(a1, a2, a3)
+
+        if not v1 then
+            return nil, v2, v3
+        end
+
+        v3 = if type(a3) ~= "table" then {Id = a3} else table.clone(a3)
+        v3.Sockets = nil
+        local v4 = {}
+
+        for i in string.gmatch(a2, "[^/]+") do
+            table.insert(v4, i)
+        end
+
+        local v5 = table.clone(a1)
+        v5.Case = setIn(a1.Case, v4, 1, v3)
+
+        return v5
+    end
+
+    function u2.FindSocket(a1, a2)
+        -- Line: 391
+        -- upvalues: u9 (val), reason (val), u2 (val), formText (val), Kinds (val)
+        -- types: a1: table
+        local v1, v2, v3
+        local v4 = u9[if type(a2) ~= "table" then a2 else a2.Id]
+
+        if not v4 then
+            return nil, "UnknownPart", reason("UnknownPart")
+        end
+
+        local v5 = false
+        local v6 = false
+        local v7 = nil
+        local v8 = nil
+        local v9 = nil
+        local v10, v11 = a1, a2
+
+        for i, j in u2.Sockets(a1) do
+            if j.Kind == v4.Kind then
+                v5 = true
+
+                if j.Form == v4.Form then
+                    v1 = true
+                else
+                    if j.Form ~= nil then
+                        if v4.Fits then
+                            v3 = nil
+
+                            for k, n in v4.Fits, v3 do
+                                if n == j.Form then
+                                    if true then
+                                        v6 = true
+                                    elseif not v9 then
+                                        v9 = formText(j, v4)
+                                    end
+
+                                    if not j.Part then
+                                        v1, v2, v3 = u2.CanSeat(v10, j.Path, v11)
+
+                                        if v1 then
+                                            return j.Path
+                                        end
+
+                                        if not v7 then
+                                            v7 = v2
+                                            v8 = v3
+                                        end
+                                    end
+
+                                    break
+                                end
+                            end
+                        end
+                    end
+
+                    v1 = false
+                end
+
+                if v1 then
+                    v6 = true
+                elseif not v9 then
+                    v9 = formText(j, v4)
+                end
+
+                if not j.Part then
+                    v1, v2, v3 = u2.CanSeat(v10, j.Path, v11)
+
+                    if v1 then
+                        return j.Path
+                    end
+
+                    if not v7 then
+                        v7 = v2
+                        v8 = v3
+                    end
+                end
+            end
+        end
+
+        if v7 then
+            return nil, v7, v8
+        end
+
+        if v5 and not v6 and v9 then
+            return nil, "WrongForm", reason("WrongForm", v9)
+        end
+
+        if v5 then
+            return nil, "NoFreeSlot", reason("NoFreeSlot", Kinds[v4.Kind].Slot)
+        end
+
+        return nil, "NoSlot", reason("NoSlot", Kinds[v4.Kind].Slot)
+    end
+
+    function u2.CanRemove(a1, a2)
+        -- Line: 432
+        -- upvalues: locate (val), reason (val), blocker (val), Kinds (val)
+        -- types: a1: table, a2: string
+        local v1, v2, v3 = locate(a1, a2)
+
+        if not v1 then
+            return false, v2, v3
+        end
+
+        local Id = v2.Id
+
+        if not (if not v1.Sockets then nil else v1.Sockets[Id]) then
+            return false, "Empty", reason("Empty")
+        end
+
+        local v4 = blocker(v1, v2)
+
+        if v4 then
+            return false, "Blocked", reason("Blocked", Kinds[v4.Kind].Noun)
+        end
+
+        if v3.Sockets and next(v3.Sockets) then
+            return false, "HoldsParts", reason("HoldsParts")
+        end
+
+        return true
+    end
+
+    function u2.Remove(a1, a2) -- Line: 452; upvalues: u2 (val), setIn (val); types: a1: table, a2: string
+        local v1, v2, v3 = u2.CanRemove(a1, a2)
+
+        if not v1 then
+            return nil, v2, v3
+        end
+
+        v3 = table.clone((u2.Get(a1, a2)))
+        v3.Sockets = nil
+        local v4 = {}
+
+        for i in string.gmatch(a2, "[^/]+") do
+            table.insert(v4, i)
+        end
+
+        local v5 = table.clone(a1)
+        v5.Case = setIn(a1.Case, v4, 1, nil)
+
+        return v5, v3
+    end
+
+    local function assemble(a1, a2_2, a3)
+        -- Line: 464
+        -- upvalues: a2 (val), u2 (val)
+        -- types: a1: string, a2_2: function
+        local v1, v2, v3, v4
+        local v5 = a2.Classes[a1]
+
+        assert(v5, "Machine: no class " .. (tostring(a1)))
+
+        local v6 = u2.New(v5.Case, a3 and a3(v5.Case, ""))
+        v6.Class = a1
+        local v7 = {}
+        local Parts = v5.Parts
+        local v8 = nil
+        local v9 = nil
+        local v10, v11, v12 = a2_2, a3, a1
+
+        for i, j in Parts, v8, v9 do
+            v1 = v10(j.Socket)
+
+            if v1 ~= "Fitted" then
+                table.insert(
+                    v7,
+                    {Socket = j.Socket, Part = j.Part, Arrives = v1}
+                )
+            else
+                v2 = u2.NewPart(j.Part, v11 and v11(j.Part, j.Socket))
+                v3, _, v4 = u2.Seat(v6, j.Socket, v2)
+
+                assert(v3, (("Machine: class %* cannot fit %* in %*: %*"):format(v12, j.Part, j.Socket, v4)))
+
+                v6 = v3
+            end
+        end
+
+        return v6, v7
+    end
+
+    function u2.FromClass(a1, a2_2, a3)
+        -- Line: 484
+        -- upvalues: a2 (val), u18 (upval), assemble (val)
+        -- types: a1: string, a2_2: string?
+        local v1 = a2.Classes[a1]
+        assert(v1, "Machine.FromClass: no class " .. (tostring(a1)))
+
+        local Kits = v1.Kits
+        local u19 = Kits[a2_2 or v1.DefaultKit]
+
+        assert(u19, "Machine.FromClass: no kit " .. (tostring(a2_2)))
+
+        local u29 = {}
+
+        for i, j in u19.Loose or u18 do
+            u29[j] = "Loose"
+        end
+
+        for k, n in u19.Boxed or u18 do
+            u29[n] = "Boxed"
+        end
+
+        return assemble(
+            a1,
+            function(a1) -- Line: 496; upvalues: u29 (val), u19 (val)
+                return u29[a1] or u19.Default or "Fitted"
+            end,
+            a3
+        )
+    end
+
+    function u2.Built(a1, a2) -- Line: 501; upvalues: assemble (val); types: a1: string
+        return (assemble(
+            a1,
+            function() -- Line: 502
+                return "Fitted"
+            end,
+            a2
+        ))
+    end
+
+    local u57 = setmetatable(
+        {},
+        {__mode = "k"}
+    )
+    local sumOf = nil
+
+    local function summarise(a1) -- Line: 519; upvalues: u57 (val), sumOf (ref); types: a1: table
+        local Case = a1.Case
+        local v1 = u57[Case]
+
+        if v1 == nil then
+            u57[Case] = (sumOf(a1))
+        end
+
+        return v1
+    end
+
+    function u2.Summary(a1) -- Line: 529; upvalues: u57 (val), sumOf (ref); types: a1: table
+        local clone = table.clone
+        local Case = a1.Case
+        local v1 = u57[Case]
+
+        if v1 == nil then
+            u57[Case] = (sumOf(a1))
+        end
+
+        local v2 = clone(v1)
+        v2.Count = table.clone(v2.Count)
+        v2.Free = table.clone(v2.Free)
+        v2.NeedFree = table.clone(v2.NeedFree)
+
+        return v2
+    end
+
+    local u64 = setmetatable(
+        {},
+        {__mode = "k"}
+    )
+
+    function u2.Seated(a1) -- Line: 542; upvalues: u64 (val), u9 (val), u18 (upval); types: a1: table
+        local Case = a1.Case
+        local u4 = u64[Case]
+
+        if u4 == nil then
+            local add
+            u4 = 0
+
+            function add(a1) -- Line: 547; upvalues: u9 (upval), u18 (upval), u4 (ref), add (val); types: a1: table
+                local Id, v1
+                local v2 = u9[a1.Id]
+                local Sockets = v2 and v2.Sockets or u18
+                local v3 = nil
+                local v4 = nil
+
+                for i, j in Sockets, v3, v4 do
+                    Id = j.Id
+                    v1 = if not a1.Sockets then nil else a1.Sockets[Id]
+
+                    if v1 then
+                        u4 = u4 + 1
+                        add(v1)
+                    end
+                end
+            end
+
+            add(Case)
+
+            u64[Case] = u4
+        end
+
+        return u4
+    end
+
+    function sumOf(a1_2) -- Line: 564; upvalues: u9 (val), a1 (val), walk (val), u18 (upval); types: a1_2: table
+        local v1 = u9[a1_2.Case.Id]
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = v1.OpenAir == true
+        end
+
+        local v3 = false
+
+        if v1 ~= nil then
+            v3 = v1.Liquid == true
+        end
+
+        local u14 = {
+            Draw = 0,
+            PsuCapacity = 0,
+            RamGB = 0,
+            RamNeedGB = 0,
+            Airflow = 0,
+            StorageGB = 0,
+            Compute = 0,
+            Count = {},
+            Free = {},
+            NeedFree = {},
+            OpenAir = v2,
+        }
+        local v4 = false
+
+        if v1 ~= nil then
+            v4 = v1.Passive == true
+        end
+
+        u14.Passive = v4
+        v4 = false
+
+        if v1 ~= nil then
+            v4 = v1.Redundant == true
+        end
+
+        u14.Redundant = v4
+        u14.Liquid = v3
+        v4 = v2
+
+        if not v4 then
+            v4 = v3
+
+            if not v4 then
+                v4 = false
+
+                if v1 ~= nil then
+                    v4 = v1.Fanless == true
+                end
+            end
+        end
+
+        u14.Fanless = v4
+
+        for i, j in a1.KindOrder do
+            u14.Count[j] = 0
+            u14.Free[j] = 0
+            u14.NeedFree[j] = 0
+        end
+
+        walk(
+            a1_2.Case,
+            "",
+            function(a1, a2) -- Line: 591; upvalues: u18 (upval), u14 (val)
+                local Id
+                local Kind = a2.Kind
+                local Sockets = a2.Sockets or u18
+                local v1 = nil
+                local v2 = nil
+                local v3, v4 = a2, a1
+
+                for i, j in Sockets, v1, v2 do
+                    Id = j.Id
+
+                    if not (if not v4.Sockets then nil else v4.Sockets[Id]) then
+                        u14.Free[j.Kind] = (u14.Free[j.Kind] or 0) + 1
+
+                        if j.Need then
+                            u14.NeedFree[j.Kind] = (u14.NeedFree[j.Kind] or 0) + 1
+                        end
+                    end
+                end
+
+                u14.Count[Kind] = (u14.Count[Kind] or 0) + 1
+                u14.Draw = u14.Draw + (v3.Watts or 0)
+                u14.PsuCapacity = u14.PsuCapacity + (v3.CapacityWatts or 0)
+                u14.RamGB = u14.RamGB + (v3.RamGB or 0)
+                u14.RamNeedGB = u14.RamNeedGB + (v3.RamNeedGB or 0)
+                u14.Airflow = u14.Airflow + (v3.Airflow or 0)
+                u14.StorageGB = u14.StorageGB + (v3.StorageGB or 0)
+                u14.Compute = u14.Compute + (v3.Compute or 0)
+            end
+        )
+
+        return u14
+    end
+
+    local u68 = {}
+
+    function u68.Has(a1, a2) -- Line: 614
+        return 0 < (a2.Count[a1.Kind] or 0)
+    end
+
+    function u68.PsuRoom(a1, a2) -- Line: 618
+        local v1 = false
+
+        if a2.PsuCapacity < a2.Draw then
+            v1 = 0 < (a2.Free.Psu or 0)
+        end
+
+        return not v1
+    end
+
+    function u68.PsuCapacity(a1, a2) -- Line: 621
+        return a2.Draw <= a2.PsuCapacity
+    end
+
+    function u68.Needed(a1, a2) -- Line: 625
+        return (a2.NeedFree[a1.Kind] or 0) == 0
+    end
+
+    function u68.Spare(a1, a2) -- Line: 629
+        local Redundant = a2.Redundant and 0 < (a2.Free.Psu or 0)
+        return not Redundant
+    end
+
+    function u68.Context(a1, a2, a3) -- Line: 632
+        return a3[a1.Key] == true
+    end
+
+    for k, n in a2.BootNeeds do
+        assert(u68[n.Check], "Machines.BootNeeds: no check " .. (tostring(n.Check)))
+    end
+
+    local function flagged(a1, a2) -- Line: 642
+        if type(a2) == "table" then
+            for i, j in a2 do
+                if a1[j] == true then
+                    return true
+                end
+            end
+
+            return false
+        end
+
+        local v1 = false
+
+        if a2 ~= nil then
+            v1 = a1[a2] == true
+        end
+
+        return v1
+    end
+
+    local function bootCheck(a1, a2_2, a3)
+        -- Line: 654
+        -- upvalues: u18 (upval), a2 (val), u68 (val)
+        -- types: a2_2: table?, a3: boolean?
+        local BootNeeds, Unless, When, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+        local dispatch = 0
+
+        while true do
+            if not (dispatch < 2) then
+                if not (dispatch < 32) then
+                    if not (dispatch < 34) then
+                        return true, nil
+                    end
+
+                    return false, i7
+                end
+
+                BootNeeds = a2.BootNeeds
+                v9 = nil
+                v10 = nil
+                local dispatchExit = nil
+                v1, v7 = a1, a3
+
+                for i6, i7 in BootNeeds, v9, v10 do
+                    local dispatch2 = 3
+
+                    while true do
+                        if dispatch2 < 20 then
+                            if dispatch2 < 11 then
+                                if dispatch2 < 8 then
+                                    if dispatch2 < 4 then
+                                        Unless = i7.Unless
+                                        dispatch2 = if type(Unless) ~= "table" then 9 else 4
+                                    else
+                                        v3 = Unless
+                                        v4 = nil
+                                        v5 = nil
+                                        local dispatchExit2 = nil
+
+                                        for i8, i9 in v3, v4, v5 do
+                                            local dispatch3 = 5
+
+                                            while true do
+                                                if not (dispatch3 < 6) then
+                                                    v11 = true
+                                                    dispatchExit2 = 13
+                                                    break
+                                                end
+
+                                                if v1[i9] ~= true then
+                                                    break
+                                                else
+                                                    dispatch3 = 6
+                                                end
+                                            end
+
+                                            if dispatchExit2 then
+                                                break
+                                            end
+                                        end
+
+                                        dispatch2 = if dispatchExit2 == 13 then 13 else 8
+                                    end
+                                elseif dispatch2 < 9 then
+                                    v11 = false
+                                    dispatch2 = 13
+                                elseif dispatch2 < 10 then
+                                    v11 = false
+                                    dispatch2 = if Unless == nil then 13 else 10
+                                else
+                                    dispatch2 = if v1[Unless] == true then 12 else 11
+                                end
+                            elseif dispatch2 < 14 then
+                                if dispatch2 < 12 then
+                                    v11 = false
+                                    dispatch2 = 13
+                                elseif dispatch2 < 13 then
+                                    v11 = true
+                                    dispatch2 = 13
+                                else
+                                    dispatch2 = if v11 then 30 else 14
+                                end
+                            elseif dispatch2 < 15 then
+                                dispatch2 = if i7.When == nil then 26 else 15
+                            elseif dispatch2 < 16 then
+                                When = i7.When
+                                dispatch2 = if type(When) ~= "table" then 21 else 16
+                            else
+                                v4 = When
+                                v5 = nil
+                                v6 = nil
+                                local dispatchExit3 = nil
+
+                                for i10, i11 in v4, v5, v6 do
+                                    local dispatch4 = 17
+
+                                    while true do
+                                        if not (dispatch4 < 18) then
+                                            v2 = true
+                                            dispatchExit3 = 25
+                                            break
+                                        end
+
+                                        if v1[i11] ~= true then
+                                            break
+                                        else
+                                            dispatch4 = 18
+                                        end
+                                    end
+
+                                    if dispatchExit3 then
+                                        break
+                                    end
+                                end
+
+                                dispatch2 = if dispatchExit3 == 25 then 25 else 20
+                            end
+                        elseif dispatch2 < 26 then
+                            if dispatch2 < 23 then
+                                if dispatch2 < 21 then
+                                    v2 = false
+                                    dispatch2 = 25
+                                elseif dispatch2 < 22 then
+                                    v2 = false
+                                    dispatch2 = if When == nil then 25 else 22
+                                else
+                                    dispatch2 = if v1[When] == true then 24 else 23
+                                end
+                            elseif dispatch2 < 24 then
+                                v2 = false
+                                dispatch2 = 25
+                            elseif dispatch2 < 25 then
+                                v2 = true
+                                dispatch2 = 25
+                            else
+                                v11 = not v2
+                                dispatch2 = if v11 then 30 else 26
+                            end
+                        elseif dispatch2 < 29 then
+                            if dispatch2 < 27 then
+                                v11 = false
+                                dispatch2 = if v7 ~= true then 30 else 27
+                            elseif dispatch2 < 28 then
+                                dispatch2 = if i7.StartOnly == true then 29 else 28
+                            else
+                                v11 = false
+                                dispatch2 = 30
+                            end
+                        elseif dispatch2 < 30 then
+                            v11 = true
+                            dispatch2 = 30
+                        else
+                            if not (dispatch2 < 31) then
+                                if not u68[i7.Check](i7, v1, v8) then
+                                    return false, i7
+                                end
+
+                                break
+                            end
+
+                            if v11 then
+                                break
+                            else
+                                dispatch2 = 31
+                            end
+                        end
+                    end
+
+                    if dispatchExit then
+                        break
+                    end
+                end
+
+                dispatch = 34
+            elseif dispatch < 1 then
+                v8 = a2_2
+                dispatch = if v8 then 2 else 1
+            else
+                v8 = u18
+                dispatch = 2
+            end
+        end
+    end
+
+    local function compute(a1, a2) -- Line: 671; upvalues: Rules (val); types: a2: number?
+        local LowRamFactor = if not (a1.RamNeedGB <= a1.RamGB) then Rules.LowRamFactor else 1
+        local LowAirflowFactor = if a1.Fanless then
+            1
+        else
+            if not (a1.Draw <= a1.Airflow) then Rules.LowAirflowFactor else 1
+        local v1 = math.clamp(a2 or 1, 0, 1)
+
+        return a1.Compute * LowRamFactor * LowAirflowFactor * v1,
+            {
+                Base = a1.Compute,
+                RamFactor = LowRamFactor,
+                AirflowFactor = LowAirflowFactor,
+                Throttle = v1,
+            }
+    end
+
+    function u2.BootCheck(a1, a2, a3)
+        -- Line: 685
+        -- upvalues: bootCheck (val), u57 (val), sumOf (ref)
+        -- types: a1: table, a2: table?, a3: boolean?
+        local Case = a1.Case
+        local v1 = u57[Case]
+
+        if v1 == nil then
+            u57[Case] = (sumOf(a1))
+        end
+
+        return bootCheck(v1, a2, a3)
+    end
+
+    function u2.Draw(a1) -- Line: 689; upvalues: u57 (val), sumOf (ref); types: a1: table
+        local Case = a1.Case
+        local v1 = u57[Case]
+
+        if v1 == nil then
+            u57[Case] = (sumOf(a1))
+        end
+
+        return v1.Draw
+    end
+
+    function u2.Compute(a1, a2)
+        -- Line: 693
+        -- upvalues: compute (val), u57 (val), sumOf (ref)
+        -- types: a1: table, a2: number?
+        local Case = a1.Case
+        local v1 = u57[Case]
+
+        if v1 == nil then
+            u57[Case] = (sumOf(a1))
+        end
+
+        return compute(v1, a2)
+    end
+
+    function u2.Status(a1, a2, a3, a4)
+        -- Line: 697
+        -- upvalues: u57 (val), sumOf (ref), bootCheck (val), compute (val)
+        -- types: a1: table, a2: table?, a3: number?, a4: boolean?
+        local Case = a1.Case
+        local v1 = u57[Case]
+
+        if v1 == nil then
+            u57[Case] = (sumOf(a1))
+        end
+
+        local v2, v3 = bootCheck(v1, a2, a4)
+
+        if not v2 then
+            return {Running = false, Draw = 0, Compute = 0, Need = v3}
+        end
+
+        return {Running = true, Draw = v1.Draw, Compute = compute(v1, a3)}
+    end
+
+    function copyPart(a1) -- Line: 708; upvalues: copyPart (val); types: a1: table
+        local v1 = table.clone(a1)
+
+        if a1.Sockets then
+            local v2 = {}
+
+            for i, j in a1.Sockets do
+                v2[i] = (copyPart(j))
+            end
+
+            v1.Sockets = v2
+        end
+
+        return v1
+    end
+
+    function u2.Serialise(a1) -- Line: 720; upvalues: copyPart (val); types: a1: table
+        local v1 = table.clone(a1)
+        v1.Case = copyPart(a1.Case)
+
+        return v1
+    end
+
+    function validatePart(a1, a2, a3)
+        -- Line: 726
+        -- upvalues: u9 (val), u18 (upval), validatePart (val)
+        -- types: a2: string, a3: string
+        local Fits, Kind, Sockets_2, Sockets_3, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+        local dispatch = 0
+
+        while true do
+            if not (dispatch < 8) then
+                if not (dispatch < 21) then
+                    if not (dispatch < 41) then
+                        if not (dispatch < 43) then
+                            return true
+                        end
+
+                        return false, v4
+                    end
+
+                    if not (dispatch < 36) then
+                        return false, (("%*: %* does not fit %*'s %*"):format(v7, i7.Id, v1.Id, i6))
+                    end
+
+                    return false, (("%*: %* has no socket %*"):format(v7, v1.Id, (tostring(i6))))
+                end
+
+                if dispatch < 10 then
+                    if dispatch < 9 then
+                        return false, (("%*: Sockets is not a table"):format(a3))
+                    else
+                        Sockets_2 = a1.Sockets
+                        dispatch = if Sockets_2 then 11 else 10
+                    end
+                elseif dispatch < 11 then
+                    Sockets_2 = u18
+                    dispatch = 11
+                else
+                    v9 = nil
+                    v10 = nil
+                    local dispatchExit = nil
+                    v7, v1 = a3, a1
+
+                    for i6, i7 in Sockets_2, v9, v10 do
+                        local dispatch2 = 12
+
+                        while true do
+                            if dispatch2 < 26 then
+                                if dispatch2 < 20 then
+                                    if dispatch2 < 14 then
+                                        if dispatch2 < 13 then
+                                            v11 = false
+                                            dispatch2 = if type(i6) ~= "string" then 20 else 13
+                                        else
+                                            Sockets_3 = v8.Sockets
+                                            dispatch2 = if Sockets_3 then 15 else 14
+                                        end
+                                    elseif dispatch2 < 15 then
+                                        Sockets_3 = u18
+                                        dispatch2 = 15
+                                    elseif dispatch2 < 19 then
+                                        v3 = nil
+                                        v4 = nil
+                                        local dispatchExit2 = nil
+
+                                        for i8, i9 in Sockets_3, v3, v4 do
+                                            local dispatch3 = 16
+
+                                            while true do
+                                                if not (dispatch3 < 17) then
+                                                    v11 = i9
+                                                    dispatchExit2 = 20
+                                                    break
+                                                end
+
+                                                if i9.Id ~= i6 then
+                                                    break
+                                                else
+                                                    dispatch3 = 17
+                                                end
+                                            end
+
+                                            if dispatchExit2 then
+                                                break
+                                            end
+                                        end
+
+                                        dispatch2 = if dispatchExit2 == 20 then 20 else 19
+                                    else
+                                        v11 = nil
+                                        dispatch2 = 20
+                                    end
+                                elseif dispatch2 < 23 then
+                                    if dispatch2 < 22 then
+                                        if not v11 then
+                                            return false,
+                                                (("%*: %* has no socket %*"):format(v7, v1.Id, (tostring(i6))))
+                                        end
+
+                                        dispatch2 = 22
+                                    else
+                                        v2 = false
+                                        dispatch2 = if type(i7) ~= "table" then 24 else 23
+                                    end
+                                elseif dispatch2 < 24 then
+                                    v2 = u9[i7.Id]
+                                    dispatch2 = 24
+                                else
+                                    dispatch2 = if dispatch2 < 25 then
+                                        if not v2 then 37 else 25
+                                    else
+                                        if v2.Kind ~= v11.Kind then 37 else 26
+                                end
+                            elseif dispatch2 < 34 then
+                                if dispatch2 < 28 then
+                                    if dispatch2 < 27 then
+                                        dispatch2 = if v11.Form ~= v2.Form then 28 else 27
+                                    else
+                                        v3 = true
+                                        dispatch2 = 35
+                                    end
+                                elseif dispatch2 < 29 then
+                                    dispatch2 = if v11.Form == nil then 34 else 29
+                                elseif dispatch2 < 30 then
+                                    dispatch2 = if not v2.Fits then 34 else 30
+                                else
+                                    Fits = v2.Fits
+                                    v5 = nil
+                                    v6 = nil
+                                    local dispatchExit3 = nil
+
+                                    for i10, i11 in Fits, v5, v6 do
+                                        local dispatch4 = 31
+
+                                        while true do
+                                            if not (dispatch4 < 32) then
+                                                v3 = true
+                                                dispatchExit3 = 35
+                                                break
+                                            end
+
+                                            if i11 ~= v11.Form then
+                                                break
+                                            else
+                                                dispatch4 = 32
+                                            end
+                                        end
+
+                                        if dispatchExit3 then
+                                            break
+                                        end
+                                    end
+
+                                    if dispatchExit3 == 35 then
+                                        dispatch2 = 35
+                                    else
+                                        if not dispatchExit3 then end
+
+                                        dispatch2 = 34
+                                    end
+                                end
+                            elseif dispatch2 < 38 then
+                                if dispatch2 < 35 then
+                                    v3 = false
+                                    dispatch2 = 35
+                                elseif dispatch2 < 37 then
+                                    if not v3 then
+                                        return false,
+                                            (("%*: %* does not fit %*'s %*"):format(v7, i7.Id, v1.Id, i6))
+                                    end
+
+                                    dispatch2 = 37
+                                else
+                                    v3 = validatePart
+                                    Kind = v11.Kind
+                                    dispatch2 = if v7 ~= "Case" then 39 else 38
+                                end
+                            else
+                                if dispatch2 < 39 then
+                                    v6 = i6
+                                else
+                                    if not (dispatch2 < 40) then
+                                        v3, v4 = v3(i7, Kind, v6)
+
+                                        if not v3 then
+                                            return false, v4
+                                        end
+
+                                        break
+                                    end
+
+                                    v6 = v7 .. "/" .. i6
+                                end
+
+                                dispatch2 = 40
+                            end
+                        end
+
+                        if dispatchExit then
+                            break
+                        end
+                    end
+
+                    dispatch = 43
+                end
+            elseif dispatch < 4 then
+                if dispatch < 2 then
+                    if not (dispatch < 1) then
+                        return false, (("%*: not a table"):format(a3))
+                    end
+
+                    dispatch = if type(a1) == "table" then 2 else 1
+                else
+                    if not (dispatch < 3) then
+                        return false, (("%*: no part %*"):format(a3, (tostring(a1.Id))))
+                    end
+
+                    v8 = u9[a1.Id]
+                    dispatch = if v8 then 4 else 3
+                end
+            elseif dispatch < 6 then
+                if not (dispatch < 5) then
+                    return false, (("%*: %* is not a %*"):format(a3, a1.Id, a2))
+                end
+
+                dispatch = if v8.Kind == a2 then 6 else 5
+            else
+                dispatch = if dispatch < 7 then
+                    if a1.Sockets == nil then 9 else 7
+                else
+                    if type(a1.Sockets) == "table" then 9 else 8
+            end
+        end
+    end
+
+    function u2.Validate(a1) -- Line: 757; upvalues: a2 (val), validatePart (val)
+        if type(a1) ~= "table" then
+            return false, "not a table"
+        end
+
+        if a1.Class ~= nil and not a2.Classes[a1.Class] then
+            return false, (("no class %*"):format((tostring(a1.Class))))
+        end
+
+        return validatePart(a1.Case, "Case", "Case")
+    end
+
+    function u2.Deserialise(a1) -- Line: 767; upvalues: u2 (val)
+        local v1, v2 = u2.Validate(a1)
+
+        if not v1 then
+            return nil, v2
+        end
+
+        return u2.Serialise(a1)
+    end
+
+    function u2.With(a1_2) -- Line: 775; upvalues: build (upval), a1 (val), a2 (val)
+        return build(a1_2.Hardware or a1, a1_2.Machines or a2)
+    end
+
+    return u2
+end
+
+return (build(Hardware, Machines))

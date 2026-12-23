@@ -1,0 +1,279 @@
+local u0 = {Order = {"Power", "Net", "PduIn", "Up1", "CoolIn"}}
+
+function u0.Context(a1) -- Line: 57; types: a1: table?
+    local v1 = {}
+
+    for i, j in a1 or {} do
+        if type(j) == "table" and j.Check == "Context" and type(j.Id) == "string" then
+            v1[j.Id] = true
+        end
+    end
+
+    return v1
+end
+
+function u0.Copper(a1) -- Line: 69
+    if type(a1) == "table" and #a1 ~= 0 then
+        for i, j in a1 do
+            if j ~= "Fiber" then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    return true
+end
+
+local function empty(a1, a2) -- Line: 81; types: a2: string
+    local v1 = if type(a1) ~= "table" then nil else a1[a2]
+    local v2 = false
+
+    if type(v1) == "table" then
+        v2 = v1.Plugged ~= true
+    end
+
+    return v2
+end
+
+local function typeOf(a1, a2) -- Line: 86; types: a2: string
+    local v1 = a1[a2]
+
+    if type(v1.Type) == "string" then
+        return v1.Type
+    end
+
+    return ""
+end
+
+function u0.Of(a1, a2) -- Line: 91; upvalues: u0 (val); types: a2: table?
+    local v1 = {}
+
+    if type(a1) == "table" and a1.State == "Loose" then
+        local v2, v3, v4, v5, v6, v7
+        local Ports_2 = if type(a1.Ports) ~= "table" then {} else a1.Ports
+        local v8 = {}
+
+        if a1.Kind == "Rack" then
+            if a1.Bolted ~= true then
+                return v1
+            end
+
+            v8.PduIn = true
+            local Up2 = Ports_2.Up2
+
+            if type(Up2) ~= "table" then
+                if u0.Copper(a1.Nodes) then
+                    v8.Up1 = true
+                end
+            elseif Up2.Plugged ~= true and u0.Copper(a1.Nodes) then
+                v8.Up1 = true
+            end
+
+            v8.CoolIn = true
+            v6 = nil
+            v7 = nil
+
+            for i6, i7 in u0.Order, v6, v7 do
+                if v8[i7] then
+                    v3 = if type(Ports_2) ~= "table" then nil else Ports_2[i7]
+                    v2 = false
+
+                    if type(v3) == "table" then
+                        v2 = v3.Plugged ~= true
+                    end
+
+                    if v2 then
+                        v4 = {Name = i7}
+                        v5 = Ports_2[i7]
+                        v4.Type = if type(v5.Type) ~= "string" then "" else v5.Type
+
+                        table.insert(v1, v4)
+                    end
+                end
+            end
+
+            return v1
+        end
+
+        if a1.Kind ~= "Case" then
+            return v1
+        end
+
+        if a1.Racked == true then
+            if a1.RackBolted ~= true then
+                return v1
+            end
+
+            v8.Power = true
+            v8.Net = true
+            v6 = nil
+            v7 = nil
+
+            for m, i5 in u0.Order, v6, v7 do
+                if v8[i5] then
+                    v3 = if type(Ports_2) ~= "table" then nil else Ports_2[i5]
+                    v2 = false
+
+                    if type(v3) == "table" then
+                        v2 = v3.Plugged ~= true
+                    end
+
+                    if v2 then
+                        v4 = {Name = i5}
+                        v5 = Ports_2[i5]
+                        v4.Type = if type(v5.Type) ~= "string" then "" else v5.Type
+
+                        table.insert(v1, v4)
+                    end
+                end
+            end
+
+            return v1
+        end
+
+        local Need_2 = if type(a1.Need) ~= "string" then nil else a1.Need
+
+        if a1.Server ~= true and Need_2 ~= nil then
+            if Need_2 == "" then
+                v8.Power = true
+                v8.Net = true
+                v6 = nil
+                v7 = nil
+
+                for k, n in u0.Order, v6, v7 do
+                    if v8[n] then
+                        v3 = if type(Ports_2) ~= "table" then nil else Ports_2[n]
+                        v2 = false
+
+                        if type(v3) == "table" then
+                            v2 = v3.Plugged ~= true
+                        end
+
+                        if v2 then
+                            v4 = {Name = n}
+                            v5 = Ports_2[n]
+                            v4.Type = if type(v5.Type) ~= "string" then "" else v5.Type
+
+                            table.insert(v1, v4)
+                        end
+                    end
+                end
+
+                return v1
+            end
+
+            if a2 and a2[Need_2] then
+                v8.Power = true
+                v8.Net = true
+                v6 = nil
+                v7 = nil
+
+                for i, j in u0.Order, v6, v7 do
+                    if v8[j] then
+                        v3 = if type(Ports_2) ~= "table" then nil else Ports_2[j]
+                        v2 = false
+
+                        if type(v3) == "table" then
+                            v2 = v3.Plugged ~= true
+                        end
+
+                        if v2 then
+                            v4 = {Name = j}
+                            v5 = Ports_2[j]
+                            v4.Type = if type(v5.Type) ~= "string" then "" else v5.Type
+
+                            table.insert(v1, v4)
+                        end
+                    end
+                end
+
+                return v1
+            end
+
+            return v1
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+function u0.Plan(a1, a2) -- Line: 137; types: a1: table
+    local v1, v2, v3, v4
+    local v5 = tonumber(a2.Near) or 0
+    local v6 = tonumber(a2.Far) or 0
+    local v7 = math.max(math.floor((tonumber(a2.Max)) or 0), 0)
+    local v8 = {}
+
+    for i, j in a1 do
+        if type(j) == "table" and type(j.Ports) == "table" and #j.Ports > 0 then
+            table.insert(v8, i)
+        end
+    end
+
+    table.sort(
+        v8,
+        function(a1_2, a2) -- Line: 147; upvalues: a1 (val); types: a1_2: number, a2: number
+            local v1 = a1[a1_2].Dist or (1 / 0)
+            local v2 = a1[a2].Dist or (1 / 0)
+
+            if v1 ~= v2 then
+                return v1 < v2
+            end
+
+            return a1_2 < a2
+        end
+    )
+
+    local v9 = {}
+    local v10 = nil
+    local v11 = nil
+
+    for k, n in v8, v10, v11 do
+        if v7 <= 0 then
+            break
+        end
+
+        v1 = a1[n]
+        v2 = v1.Dist or (1 / 0)
+
+        if v6 < v2 then
+            break
+        end
+
+        v3 = #v1.Ports
+
+        if not (v2 <= v5) or not (v3 <= v7) then
+            table.insert(
+                v9,
+                {Thing = n, Count = v3}
+            )
+
+            v7 = v7 - 1
+        else
+            v4 = table.clone(v1.Ports)
+            table.sort(
+                v4,
+                function(a1, a2) -- Line: 168
+                    return (a1.Dist or 0) < (a2.Dist or 0)
+                end
+            )
+
+            for m, i5 in v4 do
+                table.insert(
+                    v9,
+                    {Count = 1, Thing = n, Port = i5.Name}
+                )
+            end
+
+            v7 = v7 - v3
+        end
+    end
+
+    return v9
+end
+
+return u0

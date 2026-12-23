@@ -1,0 +1,66 @@
+local build
+
+function build(a1) -- Line: 27; upvalues: build (val)
+    local u1 = {}
+    local u2 = {}
+
+    for i, j in if type(a1) ~= "table" then {} else if type(a1.Parts) ~= "table" then {} else a1.Parts do
+        if type(j) == "table" and type(j.Id) == "string" then
+            u1[j.Id] = j
+            table.insert(u2, j.Id)
+        end
+    end
+
+    local u21 = {}
+
+    function u21.Of(a1) -- Line: 39; upvalues: u1 (val)
+        if type(a1) ~= "string" then
+            return nil
+        end
+
+        local v1 = u1[a1]
+        local Like = if not v1 then nil else v1.Like
+
+        if type(Like) == "string" and Like ~= "" then
+            return Like
+        end
+
+        return a1
+    end
+
+    function u21.Is(a1, a2) -- Line: 48; upvalues: u21 (val)
+        local v1 = false
+
+        if type(a2) == "string" then
+            v1 = u21.Of(a1) == a2
+        end
+
+        return v1
+    end
+
+    function u21.Twins(a1) -- Line: 52; upvalues: u2 (val), u1 (val)
+        local v1 = {}
+
+        if type(a1) ~= "string" then
+            return v1
+        end
+
+        table.insert(v1, a1)
+
+        for i, j in u2 do
+            if j ~= a1 and u1[j].Like == a1 then
+                table.insert(v1, j)
+            end
+        end
+
+        return v1
+    end
+
+    function u21.With(a1) -- Line: 66; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u21
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Hardware))))

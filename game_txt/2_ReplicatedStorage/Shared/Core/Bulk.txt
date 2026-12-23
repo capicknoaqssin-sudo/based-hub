@@ -1,0 +1,1483 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Bulk = require(ReplicatedStorage.Balancing.Core.Bulk)
+local Economy = require(ReplicatedStorage.Balancing.Core.Economy)
+local Shop = require(ReplicatedStorage.Balancing.Core.Shop)
+local Handling = require(ReplicatedStorage.Balancing.Core.Handling)
+local u25 = {Data = Bulk}
+local Text = Bulk.Text
+local Box = Handling.Names.Box
+
+function u25.Role(a1) -- Line: 190; upvalues: Box (val), Bulk (val)
+    if type(a1) == "string" and (string.sub(a1, 1, #Box)) == Box then
+        return Bulk.Roles[string.sub(a1, #Box + 1)]
+    end
+
+    return nil
+end
+
+function u25.IsHolder(a1) -- Line: 197; upvalues: u25 (val)
+    local v1 = u25.Role(a1)
+    local v2 = true
+
+    if v1 ~= "Pack" then
+        v2 = v1 == "LeadBox"
+    end
+
+    return v2
+end
+
+local function tierRule(a1) -- Line: 204; upvalues: Bulk (val)
+    return not (type(a1) ~= "string") and Bulk.Tiers[a1] or {}
+end
+
+local function hands(a1) -- Line: 209
+    local Row = a1.Row
+
+    if type(Row) == "table" and type(Row.Hands) == "number" then
+        return Row.Hands
+    end
+
+    return 1
+end
+
+function u25.PackOf(a1, a2) -- Line: 214; upvalues: Bulk (val)
+    if type(a1) == "table" then
+        local v1 = not (type(a2) ~= "string") and Bulk.Tiers[a2] or {}
+
+        if v1.Pack then
+            if a1.Source == "Part" then
+                if type(a1.Row) == "table" and a1.Row.NoPack == true then
+                    return nil, nil
+                end
+
+                v1 = Bulk.Packs[a1.Box]
+
+                if v1 then
+                    return v1.Box, v1.Holds
+                end
+
+                return nil, nil
+            end
+
+            if a1.Source == "Cable" then
+                local Holds = Bulk.LeadBox.ById and Bulk.LeadBox.ById[a1.Id]
+                    or Bulk.LeadBox.Holds
+                return Bulk.LeadBox.Box, Holds
+            end
+
+            if a1.Source == "Device" then
+                local Row_2 = a1.Row
+
+                if (if type(Row_2) ~= "table" then
+                    1
+                else
+                    if type(Row_2.Hands) ~= "number" then 1 else Row_2.Hands)
+                    == 1 then
+                    return Bulk.DeviceBox.Box, Bulk.DeviceBox.Holds
+                end
+            end
+
+            return nil, nil
+        end
+    end
+
+    return nil, nil
+end
+
+local function perPallet(a1) -- Line: 238; upvalues: Bulk (val); types: a1: string
+    local v1 = Bulk.Pallet.Grid[a1]
+
+    if v1 then
+        return v1[1] * v1[2] * v1[3]
+    end
+
+    return 0
+end
+
+local u35 = {
+    Pallet = true,
+    Crate = true,
+    Built = true,
+    Wide = true,
+    Large = true,
+}
+
+local function cellKey(a1) -- Line: 245
+    if a1.Kind ~= "Pallet" and a1.Kind ~= "Crate" and a1.Kind ~= "Built" then
+        if a1.Kind ~= "Pack" and a1.Kind ~= "LeadBox" then
+            if a1.Kind ~= "Box" then
+                return "Box"
+            end
+
+            if a1.Box ~= "Wide" and a1.Box ~= "Large" then
+                return "Box"
+            end
+
+            return a1.Box
+        end
+
+        return a1.Box
+    end
+
+    return a1.Kind
+end
+
+local function assign(a1, a2) -- Line: 260; upvalues: Bulk (val), u35 (val); types: a1: table, a2: number?
+    local Box, Cell, v1, v2
+    local v3 = 0
+    local v4 = {}
+    local v5 = {}
+    local v6 = nil
+    local v7 = false
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in a1, v8, v9 do
+        v1 = math.max(Bulk.Container.PerCell[if j.Kind == "Pallet" then j.Kind else if j.Kind == "Crate" then j.Kind else if j.Kind ~= "Built" then if j.Kind == "Pack" then j.Box else if j.Kind ~= "LeadBox" then if j.Kind ~= "Box" then "Box" else if j.Box == "Wide" then j.Box else if j.Box ~= "Large" then "Box" else j.Box else j.Box else j.Kind] or 1, 1)
+        Cell = nil
+
+        if not u35[Box] then
+            v2 = 1 / v1
+
+            if v6 and v6.Used + v2 <= 1.000000001 then
+                v6.Used = v6.Used + v2
+                Cell = v6.Cell
+            end
+        else
+            v2 = v5[Box]
+
+            if v2 and v2.Used < v1 then
+                v2.Used = v2.Used + 1
+                Cell = v2.Cell
+            end
+        end
+
+        if not Cell then
+            if v10 and v10 <= v3 then
+                return v3, v4, v7
+            end
+
+            v3 = v3 + 1
+            Cell = v3
+
+            if not u35[Box] then
+                v6 = {Cell = Cell, Used = 1 / v1}
+            else
+                v5[Box] = {Used = 1, Cell = Cell}
+            end
+        end
+
+        if u35[Box] then
+            v7 = true
+        end
+
+        v4[i] = Cell
+    end
+
+    return v3, v4, v7
+end
+
+function u25.Cells(a1) -- Line: 304; upvalues: assign (val); types: a1: table
+    local v1, v2
+    v1, _, v2 = assign(
+        if type(a1) ~= "table" then {} else a1
+    )
+
+    return v1, v2
+end
+
+local function split(a1, a2) -- Line: 311; types: a1: number, a2: number
+    local v1 = a1 // a2
+    local v2 = a1 - v1 * a2
+    local v3 = table.create(v1, a2)
+
+    if v2 > 1 then
+        table.insert(v3, v2)
+
+        v2 = 0
+    end
+
+    return v3, v2
+end
+
+function u25.Plan(a1, a2, a3) -- Line: 322; upvalues: Bulk (val), u25 (val)
+    local v1 = {
+        Cells = 0,
+        Container = false,
+        Shape = "Boxes",
+        Count = 0,
+        Units = {},
+        Id = if type(a1) ~= "table" then nil else a1.Id,
+        Tier = a3,
+    }
+
+    if type(a1) == "table" and type(a2) == "number" and a2 % 1 == 0 and not (a2 < 1) then
+        local Built, v2, v3, v4, v5
+        v1.Count = a2
+        local v6 = not (type(a3) ~= "string") and Bulk.Tiers[a3] or {}
+        local Units = v1.Units
+        local Id_2 = a1.Id
+        local v7, v8 = u25.PackOf(a1, a3)
+
+        if not v7 then
+            v5 = a2
+            Built = Bulk.Pallet.Built
+
+            if a1.Source == "Built" and v6.Pallet and Built and Built.Min <= a2 then
+                while Built.Min <= v5 do
+                    v4 = math.min(Built.Max, v5)
+                    table.insert(
+                        Units,
+                        {Kind = "Pallet", Of = "Built", Id = Id_2, Count = v4}
+                    )
+
+                    v5 = v5 - v4
+                end
+            end
+
+            v2 = a1
+
+            for i = 1, v5 do
+                if v2.Source == "Built" then
+                    table.insert(
+                        Units,
+                        {Kind = "Built", Count = 1, Id = Id_2}
+                    )
+                elseif v2.Source ~= "Part" then
+                    if v2.Source ~= "Part" then
+                        table.insert(
+                            Units,
+                            {Kind = "Loose", Count = 1, Id = Id_2}
+                        )
+                    else
+                        table.insert(
+                            Units,
+                            {Kind = "Box", Count = 1, Id = Id_2, Box = v2.Box}
+                        )
+                    end
+                elseif v2.Box == "Crate" then
+                    table.insert(
+                        Units,
+                        {Kind = "Crate", Count = 1, Box = "Crate", Id = Id_2}
+                    )
+                elseif v2.Source ~= "Part" then
+                    table.insert(
+                        Units,
+                        {Kind = "Loose", Count = 1, Id = Id_2}
+                    )
+                else
+                    table.insert(
+                        Units,
+                        {Kind = "Box", Count = 1, Id = Id_2, Box = v2.Box}
+                    )
+                end
+            end
+        elseif not v8 then
+            v5 = a2
+            Built = Bulk.Pallet.Built
+
+            if a1.Source == "Built" and v6.Pallet and Built and Built.Min <= a2 then
+                while Built.Min <= v5 do
+                    v4 = math.min(Built.Max, v5)
+                    table.insert(
+                        Units,
+                        {Kind = "Pallet", Of = "Built", Id = Id_2, Count = v4}
+                    )
+
+                    v5 = v5 - v4
+                end
+            end
+
+            v2 = a1
+
+            for j = 1, v5 do
+                if v2.Source == "Built" then
+                    table.insert(
+                        Units,
+                        {Kind = "Built", Count = 1, Id = Id_2}
+                    )
+                elseif v2.Source ~= "Part" then
+                    if v2.Source ~= "Part" then
+                        table.insert(
+                            Units,
+                            {Kind = "Loose", Count = 1, Id = Id_2}
+                        )
+                    else
+                        table.insert(
+                            Units,
+                            {Kind = "Box", Count = 1, Id = Id_2, Box = v2.Box}
+                        )
+                    end
+                elseif v2.Box == "Crate" then
+                    table.insert(
+                        Units,
+                        {Kind = "Crate", Count = 1, Box = "Crate", Id = Id_2}
+                    )
+                elseif v2.Source ~= "Part" then
+                    table.insert(
+                        Units,
+                        {Kind = "Loose", Count = 1, Id = Id_2}
+                    )
+                else
+                    table.insert(
+                        Units,
+                        {Kind = "Box", Count = 1, Id = Id_2, Box = v2.Box}
+                    )
+                end
+            end
+        else
+            v5 = if v7 ~= Bulk.LeadBox.Box then "Pack" else "LeadBox"
+            local v9 = a2 // v8
+            local v10 = a2 - v9 * v8
+            local v11 = table.create(v9, v8)
+
+            if v10 > 1 then
+                table.insert(v11, v10)
+
+                v10 = 0
+            end
+
+            v3 = v11
+            v4 = v10
+            v10 = Bulk.Pallet.Grid[v7]
+            v9 = if not v10 then 0 else v10[1] * v10[2] * v10[3]
+            v10 = 1
+
+            if not v6.Pallet or not (v9 > 0) then
+                v2 = a1
+            else
+                v11 = #v3
+
+                if not (Bulk.Pallet.Min <= v11) then
+                    v2 = a1
+                else
+                    local v12, v13
+                    v2 = a1
+
+                    while true do
+                        if not (Bulk.Pallet.Min <= #v3 - v10 + 1) then
+                            break
+                        end
+
+                        v11 = math.min(v9, #v3 - v10 + 1)
+                        v12 = table.move(
+                            v3,
+                            v10,
+                            v10 + v11 - 1,
+                            1,
+                            {}
+                        )
+                        v13 = 0
+
+                        for k, n in v12 do
+                            v13 = v13 + n
+                        end
+
+                        table.insert(
+                            Units,
+                            {
+                                Kind = "Pallet",
+                                Id = Id_2,
+                                Count = v13,
+                                Box = v7,
+                                Of = v5,
+                                Packs = v12,
+                            }
+                        )
+
+                        v10 = v10 + v11
+                    end
+                end
+            end
+
+            v11 = #v3
+
+            for m = v10, v11 do
+                table.insert(
+                    Units,
+                    {Kind = v5, Id = Id_2, Count = v3[m], Box = v7}
+                )
+            end
+
+            if v4 == 1 then
+                if v2.Source ~= "Part" then
+                    table.insert(
+                        Units,
+                        {Kind = "Loose", Count = 1, Id = Id_2}
+                    )
+                else
+                    table.insert(
+                        Units,
+                        {Kind = "Box", Count = 1, Id = Id_2, Box = v2.Box}
+                    )
+                end
+            end
+        end
+
+        v5, v3 = u25.Cells(Units)
+        v1.Cells = v5
+        v4 = false
+
+        if v6.Container == true then
+            v4 = v3 and Bulk.Container.Min <= v5
+        end
+
+        v1.Container = v4
+        v3 = {}
+
+        for i5, i6 in Units do
+            v3[i6.Kind] = (v3[i6.Kind] or 0) + 1
+        end
+
+        v1.Shape = if not v1.Container then
+            if not v3.Pallet then
+                if not v3.Pack then
+                    if not v3.LeadBox then
+                        if v3.Built ~= #Units then
+                            if v3.Loose ~= #Units then "Boxes" else "Loose"
+                        else
+                            "Built"
+                    else
+                        "LeadBox"
+                else
+                    "Packs"
+            else
+                "Pallets"
+        else
+            "Container"
+
+        return v1
+    end
+
+    return v1
+end
+
+function u25.Fill(a1, a2) -- Line: 417; upvalues: Bulk (val), assign (val); types: a2: number?
+    local Units_2, v1, v2, v3
+    local v4 = a2 or Bulk.Container.Grid[1] * Bulk.Container.Grid[2]
+    local v5 = {}
+    local v6 = {}
+    local v7 = 0
+    local v8 = false
+    local v9 = if type(a1) ~= "table" then {} else a1
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in v9, v10, v11 do
+        Units_2 = if type(j) ~= "table" then
+            {}
+        else
+            if type(j.Units) ~= "table" then {} else j.Units
+
+        if not v8 then
+            v1, v2 = assign(Units_2, v4 - v7)
+            v3 = #v2
+
+            for k = 1, v3 do
+                table.insert(
+                    v5,
+                    {N = j.N, Unit = Units_2[k], Cell = v7 + v2[k]}
+                )
+            end
+
+            v7 = v7 + v1
+
+            if v3 < #Units_2 then
+                v8 = true
+                v2 = table.clone(j)
+                v2.Units = table.move(
+                    Units_2,
+                    v3 + 1,
+                    #Units_2,
+                    1,
+                    {}
+                )
+
+                table.insert(v6, v2)
+            end
+        elseif #Units_2 > 0 then
+            table.insert(v6, j)
+        end
+    end
+
+    return v5, v6
+end
+
+local function v2(a1, a2) -- Line: 449; types: a2: table
+    if type(a1) == "table" and #a1 >= 3 then
+        return {a1[1], a1[2], a1[3]}
+    end
+
+    return {a2[1], a2[2], a2[3]}
+end
+
+function u25.SizeOf(a1) -- Line: 456; upvalues: Handling (val), v3 (val), Bulk (val)
+    local Boxes = Handling.Fallback.Boxes
+    local Default = Handling.Fallback.Default or {1, 1, 1}
+
+    if type(a1) ~= "table" then
+        return {Default[1], Default[2], Default[3]}
+    end
+
+    if a1.Kind == "Pallet" then
+        return (v1(Bulk.Pallet.Deck, Default))
+    end
+
+    if a1.Kind == "Built" then
+        return (v1(Bulk.Container.BuiltSize, Default))
+    end
+
+    if a1.Kind == "Crate" then
+        return (v1(Boxes.Crate, Default))
+    end
+
+    if a1.Box then
+        return (v1(Boxes[a1.Box], Default))
+    end
+
+    return {Default[1], Default[2], Default[3]}
+end
+
+function u25.PalletLayout(a1, a2, a3)
+    -- Line: 474
+    -- upvalues: Bulk (val), Handling (val)
+    -- types: a1: string, a2: number, a3: table?
+    local v1 = {}
+
+    if a1 == "Built" then
+        local Built = Bulk.Pallet.Built
+        local Size = a3 or Built.Size
+        local Deck = Bulk.Pallet.Deck
+
+        if type(a2) == "number" then
+            local v2 = math.min(a2, Built.Max) - 1
+
+            for j = 0, v2 do
+                table.insert(
+                    v1,
+                    {0, Deck[2] / 2 + j * Size[2] + Size[2] / 2, 0}
+                )
+            end
+        end
+
+        return v1
+    end
+
+    local v3 = Bulk.Pallet.Grid[a1]
+
+    if v3 and type(a2) == "number" and not (a2 < 1) then
+        local v4, v5, v6
+        local Default = Handling.Fallback.Boxes[a1] or Handling.Fallback.Default
+        local Gap = Bulk.Pallet.Gap
+        local Deck_2 = Bulk.Pallet.Deck
+        local v7 = v3[1]
+        local v8 = v3[2]
+        local v9 = v7 * v8
+        local v10 = math.min(a2, v9 * v3[3]) - 1
+
+        for i = 0, v10 do
+            v4 = i // v9
+            v5 = i % v9
+            v6 = v5 // v7
+
+            table.insert(
+                v1,
+                {
+                    (v5 % v7 - (v7 - 1) / 2) * (Default[1] + Gap),
+                    Deck_2[2] / 2 + v4 * Default[2] + Default[2] / 2,
+                    (v6 - (v8 - 1) / 2) * (Default[3] + Gap),
+                }
+            )
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+local function cellCentre(a1) -- Line: 511; upvalues: Bulk (val); types: a1: number
+    local Container = Bulk.Container
+    local v1 = Container.Grid[1]
+    local v2 = Container.Grid[2]
+    local v3 = (a1 - 1) % v1
+    local v4 = (a1 - 1) // v1
+
+    return (v3 - (v1 - 1) / 2) * Container.Cell[1],
+        -v2 * Container.Cell[2] / 2 + (v4 + 0.5) * Container.Cell[2]
+end
+
+function u25.ContainerLayout(a1, a2) -- Line: 519; upvalues: Bulk (val), u25 (val); types: a2: function?
+    local Cell, Container_2, Unit, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18,
+        v19, v20, v21, v22, v23
+    local Container = Bulk.Container
+    local Gap = Container.Gap
+    local v24 = {}
+    local v25 = {}
+    local v26 = {}
+    local v27 = if type(a1) ~= "table" then {} else a1
+    local v28 = nil
+    local v29 = nil
+    local v30, v31 = a1, a2
+
+    for i, j in v27, v28, v29 do
+        Cell = j.Cell
+
+        if not v25[Cell] then
+            v25[Cell] = {}
+            table.insert(v26, Cell)
+        end
+
+        table.insert(v25[Cell], i)
+    end
+
+    v28 = nil
+    v29 = nil
+
+    for k, n in v26, v28, v29 do
+        v1 = v25[n]
+        local u212 = {}
+        v2 = 0
+        v3 = 0
+        v4 = v1
+        v5 = nil
+        v6 = nil
+
+        for m, i5 in v4, v5, v6 do
+            Unit = v30[i5].Unit
+            v10 = if not v31 then u25.SizeOf(Unit) else v31(Unit)
+            u212[i5] = v10
+            v2 = math.max(v2, v10[1])
+            v3 = math.max(v3, v10[3])
+        end
+
+        if Container.Cell[1] + 1e-09 < v2 then
+            v4 = false
+
+            if v3 <= Container.Cell[1] + 1e-09 then
+                v4 = v2 <= Container.Cell[2] + 1e-09
+            end
+        else
+            v4 = false
+
+            if Container.Cell[2] + 1e-09 < v3 then
+                v4 = false
+
+                if v3 <= Container.Cell[1] + 1e-09 then
+                    v4 = v2 <= Container.Cell[2] + 1e-09
+                end
+            end
+        end
+
+        if v4 then
+            v5 = v3
+            v3 = v2
+            v2 = v5
+        end
+
+        v5 = math.max(math.floor((Container.Cell[1] + Gap) / (v2 + Gap) + 1e-09), 1)
+        v6 = math.max(math.floor((Container.Cell[2] + Gap) / (v3 + Gap) + 1e-09), 1)
+        v7 = v5 * v6
+        v8 = table.create(v7, 0)
+        v9 = table.clone(v1)
+
+        table.sort(
+            v9,
+            function(a1, a2) -- Line: 556; upvalues: u212 (val)
+                local v1 = u212[a1]
+                local v2 = u212[a2]
+                local v3 = v1[1] * v1[3]
+                local v4 = v2[1] * v2[3]
+
+                if v3 ~= v4 then
+                    return v4 < v3
+                end
+
+                return a1 < a2
+            end
+        )
+
+        Container_2 = Bulk.Container
+        v12 = Container_2.Grid[1]
+        v13 = Container_2.Grid[2]
+        v14 = (n - 1) % v12
+        v15 = (n - 1) // v12
+        v10 = (v14 - (v12 - 1) / 2) * Container_2.Cell[1]
+        v11 = -v13 * Container_2.Cell[2] / 2 + (v15 + 0.5) * Container_2.Cell[2]
+        v13 = nil
+        v14 = nil
+
+        for i6, i7 in v9, v13, v14 do
+            v16 = 1
+
+            if not (v7 < i6) then
+                v16 = i6
+            else
+                for i8 = 2, v7 do
+                    if v8[i8] < v8[v16] - 1e-09 then
+                        v16 = i8
+                    end
+                end
+            end
+
+            v17 = (v16 - 1) % v5
+            v18 = (v16 - 1) // v5
+            v19 = u212[i7]
+            v20 = {}
+            v21 = v10 + (v17 - (v5 - 1) / 2) * (v2 + Gap)
+            v22 = v8[v16] + v19[2] / 2
+            v23 = v11 + (v18 - (v6 - 1) / 2) * (v3 + Gap)
+            v20[1] = n
+            v20[2] = v21
+            v20[3] = v22
+            v20[4] = v23
+            v20[5] = if not v4 then 0 else 1.5707963267948966
+            v24[i7] = v20
+            v8[v16] = v8[v16] + v19[2]
+        end
+    end
+
+    return v24
+end
+
+function u25.DockSeconds(a1) -- Line: 595; upvalues: Bulk (val)
+    local Container = Bulk.Container
+    local v1 = type(a1) == "string"
+        and not (type(Container.Tiers) ~= "table") and Container.Tiers[a1]
+        or nil
+    local ArriveSeconds_2 = if type(v1) ~= "table" then
+        Container.ArriveSeconds
+    else
+        if type(v1.ArriveSeconds) ~= "number" then
+            Container.ArriveSeconds
+        else
+            v1.ArriveSeconds
+
+    if type(v1) == "table" and type(v1.LeaveSeconds) == "number" then
+        return ArriveSeconds_2, v1.LeaveSeconds
+    end
+
+    return ArriveSeconds_2, Container.LeaveSeconds
+end
+
+local function shifted(a1, a2) -- Line: 608; types: a2: table
+    return {a1[1] + a2[1], a1[2] + a2[2], a1[3] + a2[3]}
+end
+
+function u25.DockDrives(a1, a2) -- Line: 612; upvalues: Bulk (val)
+    local Container = Bulk.Container
+    local v1 = type(a1) == "string"
+        and not (type(Container.Tiers) ~= "table") and Container.Tiers[a1]
+        or nil
+
+    if type(v1) == "table" and type(v1.In) == "table" and type(v1.Out) == "table" then
+        local v2
+
+        if type(if type(a2) ~= "string" then nil else if type(v1.Docks) ~= "table" then nil else v1.Docks[a2])
+            ~= "table" then
+            return v1.In, v1.Out
+        end
+
+        local Shift = v2.Shift
+        local In_2 = v2.In
+        local Out = v2.Out
+
+        if type(Shift) == "table" and type(In_2) == "number" and type(Out) == "number" then
+            local C1, C1_2, C2, C2_2, From, From_2, To, To_2, v3, v4
+            v2 = {}
+            local v5 = nil
+            local v6 = nil
+
+            for i, j in v1.In, v5, v6 do
+                v3 = table.clone(j)
+
+                if In_2 < i then
+                    From_2 = j.From
+                    v4 = {
+                        From_2[1] + Shift[1],
+                        From_2[2] + Shift[2],
+                        From_2[3] + Shift[3],
+                    }
+                    v3.From = v4
+
+                    if not j.C1 then
+                        v4 = nil
+                    else
+                        C1_2 = j.C1
+                        v4 = {
+                            C1_2[1] + Shift[1],
+                            C1_2[2] + Shift[2],
+                            C1_2[3] + Shift[3],
+                        }
+                    end
+
+                    v3.C1 = v4
+                end
+
+                if In_2 <= i then
+                    if not j.C2 then
+                        v4 = nil
+                    else
+                        C2_2 = j.C2
+                        v4 = {
+                            C2_2[1] + Shift[1],
+                            C2_2[2] + Shift[2],
+                            C2_2[3] + Shift[3],
+                        }
+                    end
+
+                    v3.C2 = v4
+                    To_2 = j.To
+                    v3.To = {
+                        To_2[1] + Shift[1],
+                        To_2[2] + Shift[2],
+                        To_2[3] + Shift[3],
+                    }
+                end
+
+                v2[i] = v3
+            end
+
+            local v7 = {}
+            v5 = nil
+            v6 = nil
+
+            for k, n in v1.Out, v5, v6 do
+                v3 = table.clone(n)
+
+                if k <= Out then
+                    From = n.From
+                    v4 = {
+                        From[1] + Shift[1],
+                        From[2] + Shift[2],
+                        From[3] + Shift[3],
+                    }
+                    v3.From = v4
+
+                    if not n.C1 then
+                        v4 = nil
+                    else
+                        C1 = n.C1
+                        v4 = {
+                            C1[1] + Shift[1],
+                            C1[2] + Shift[2],
+                            C1[3] + Shift[3],
+                        }
+                    end
+
+                    v3.C1 = v4
+                end
+
+                if k < Out then
+                    if not n.C2 then
+                        v4 = nil
+                    else
+                        C2 = n.C2
+                        v4 = {
+                            C2[1] + Shift[1],
+                            C2[2] + Shift[2],
+                            C2[3] + Shift[3],
+                        }
+                    end
+
+                    v3.C2 = v4
+                    To = n.To
+                    v3.To = {To[1] + Shift[1], To[2] + Shift[2], To[3] + Shift[3]}
+                end
+
+                v7[k] = v3
+            end
+
+            return v2, v7
+        end
+
+        return v1.In, v1.Out
+    end
+
+    return nil, nil
+end
+
+function u25.Packaging(a1) -- Line: 658; upvalues: u25 (val)
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    if a1.Flat == true then
+        return true
+    end
+
+    local v1 = u25.Role(a1.PartId)
+
+    if v1 == "Container" then
+        return false
+    end
+
+    if v1 == "Pallet" then
+        return true
+    end
+
+    if v1 ~= "Pack" and v1 ~= "LeadBox" then
+        local v2 = false
+
+        if a1.Open == true then
+            v2 = true
+
+            if a1.Content ~= nil then
+                v2 = a1.Content == ""
+            end
+        end
+
+        return v2
+    end
+
+    local Count_2 = if type(a1.Count) ~= "number" then 0 else a1.Count
+    local v3 = false
+
+    if type(a1.Content) == "string" then
+        v3 = a1.Content ~= ""
+    end
+
+    local v4 = false
+
+    if Count_2 <= 0 then
+        v4 = not v3
+    end
+
+    return v4
+end
+
+function u25.Tool(a1) -- Line: 678
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if a1.Cart == true then
+            v1 = a1.Loaded ~= true
+        end
+    end
+
+    return v1
+end
+
+function u25.Overdue(a1, a2, a3) -- Line: 682; upvalues: Bulk (val)
+    if a1 ~= "Arriving" and a1 ~= "Leaving" then
+        return false
+    end
+
+    if type(a2) == "number" and type(a3) == "number" and a2 == a2 then
+        local Docks = Bulk.Docks
+        return a2
+            + (if type(Docks) ~= "table" then
+                15
+            else
+                if type(Docks.Grace) ~= "number" then 15 else Docks.Grace)
+            < a3
+    end
+
+    return false
+end
+
+function u25.Stuck(a1) -- Line: 696
+    if type(a1) ~= "table" or a1.Held == true or a1.Role == "Container" then
+        return false
+    end
+
+    if a1.Role == "Pallet" and a1.Flat ~= true then
+        return false
+    end
+
+    local v1 = false
+
+    if a1.Cart ~= true then
+        v1 = a1.OnPallet ~= true
+    end
+
+    return v1
+end
+
+local function whole(a1) -- Line: 712
+    if type(a1) == "number" and a1 == a1 then
+        return (math.max(math.floor(a1), 0))
+    end
+
+    return 0
+end
+
+function u25.OrderRoom(a1, a2, a3) -- Line: 719
+    local v1 = if type(a1) ~= "number" then
+        0
+    else
+        if a1 == a1 then math.max(math.floor(a1), 0) else 0
+
+    if type(a2) ~= "table" then
+        if type(a3) == "number" and a3 == a3 then
+            v1 = math.min(v1, if type(a3) ~= "number" then 0 else if a3 == a3 then math.max(math.floor(a3), 0) else 0)
+        end
+
+        return v1
+    end
+
+    local Handed = a2.Handed
+    local v2 = if type(Handed) ~= "number" then
+        0
+    else
+        if Handed == Handed then math.max(math.floor(Handed), 0) else 0
+
+    if type(a2.Start) == "number" then
+        local Start_2 = a2.Start
+        v1 = math.min(v1, (math.max((if type(Start_2) ~= "number" then 0 else if Start_2 == Start_2 then math.max(math.floor(Start_2), 0) else 0) - v2, 0)))
+    end
+
+    if type(a3) == "number" and a3 == a3 then
+        return (math.min(v1, (math.max((if type(a3) ~= "number" then 0 else if a3 == a3 then math.max(math.floor(a3), 0) else 0) - v2, 0))))
+    end
+
+    return v1
+end
+
+function u25.TimeFactor(a1, a2) -- Line: 737; upvalues: Economy (val)
+    local v1 = a2 or Economy.Delivery.SizeFactor
+
+    if type(v1) == "table" and type(a1) == "number" and a1 == a1 and not (a1 <= 1) then
+        local v2 = v1.Max or 1
+        local v3 = v1.At or 1
+
+        if v3 <= 1 then
+            return v2
+        end
+
+        return 1 + (v2 - 1) * math.clamp((a1 - 1) / (v3 - 1), 0, 1)
+    end
+
+    return 1
+end
+
+function u25.MaxQuantity(a1, a2) -- Line: 749; upvalues: Economy (val), Shop (val)
+    local v1 = a2 or Economy.Delivery
+    local DefaultPremises = if type(a1) == "string" then a1 else Shop.DefaultPremises
+    local MaxByTier = v1.MaxByTier
+    local v2 = if type(MaxByTier) ~= "table" then nil else MaxByTier[DefaultPremises]
+
+    if type(v2) == "number" then
+        return v2
+    end
+
+    return v1.MaxQuantity
+end
+
+function u25.NextCap(a1, a2) -- Line: 759; upvalues: Shop (val), u25 (val)
+    local v1
+
+    if type(a1) ~= "string" then
+        a1 = Shop.DefaultPremises
+    end
+
+    local v2 = u25.MaxQuantity(a1, a2)
+    local v3 = false
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in Shop.PremisesOrder, v4, v5 do
+        if v3 then
+            v1 = u25.MaxQuantity(j, a2)
+
+            if v2 < v1 then
+                return j, v1
+            end
+        elseif j == a1 then
+            v3 = true
+        end
+    end
+
+    return nil, nil
+end
+
+function u25.CapNote(a1) -- Line: 778; upvalues: Shop (val), Text (val), u25 (val)
+    local v1
+
+    if type(a1) ~= "string" then
+        a1 = Shop.DefaultPremises
+    end
+
+    local CapNote = Text.CapNote and Text.CapNote[a1]
+    _, v1 = u25.NextCap(a1)
+
+    if CapNote and v1 then
+        return string.format(CapNote, v1)
+    end
+
+    return nil
+end
+
+function u25.Step(a1, a2, a3) -- Line: 790; upvalues: Bulk (val)
+    local v1 = if type(a3) ~= "number" then 1 else if not (a3 >= 1) then 1 else math.floor(a3)
+    local v2 = if type(a1) ~= "number" then 1 else if a1 ~= a1 then 1 else math.floor(a1)
+
+    if type(a2) ~= "number" then
+        a2 = 0
+    end
+
+    local Five = Bulk.Store.Hold.Five
+
+    return (math.clamp(if not (Five <= math.abs(a2)) then v2 + a2 else if not (a2 > 0) then (math.ceil(v2 / Five) - 1) * Five else (v2 // Five + 1) * Five, 1, v1))
+end
+
+function u25.Picks(a1) -- Line: 808; upvalues: Bulk (val)
+    local Store = Bulk.Store
+
+    if type(a1) ~= "number" then
+        a1 = 1
+    end
+
+    local SmallPicks = if not (a1 <= Store.SmallCap) then Store.Picks else Store.SmallPicks
+    local v1 = {}
+
+    for i, j in SmallPicks do
+        if j <= a1 then
+            table.insert(v1, j)
+        end
+    end
+
+    if #v1 == 0 or v1[#v1] ~= a1 then
+        table.insert(v1, a1)
+    end
+
+    return v1
+end
+
+function u25.Duration(a1) -- Line: 824; upvalues: Text (val)
+    local v1
+    local Time = Text.Time
+
+    if (math.ceil(if type(a1) ~= "number" then 0 else if a1 ~= a1 then 0 else math.max(a1, 0)))
+        < 60 then
+        return string.format(Time.Seconds, (math.ceil(v1)))
+    end
+
+    local v2 = Time.Round or 5
+    local v3 = math.floor(v1 / v2 + 0.5) * v2
+    local v4 = v3 // 60
+    local v5 = v3 % 60
+
+    return string.format(Time.About, if v5 ~= 0 then string.format(Time.MinutesSeconds, v4, v5) else string.format(Time.Minutes, v4))
+end
+
+function u25.Arrives(a1) -- Line: 839; upvalues: Text (val), u25 (val)
+    return string.format(Text.Arrives, u25.Duration(a1))
+end
+
+function u25.AtDoor(a1) -- Line: 843; upvalues: Text (val), u25 (val)
+    return string.format(Text.AtDoor, u25.Duration(a1))
+end
+
+local function join(a1) -- Line: 850; upvalues: Text (val); types: a1: table
+    if #a1 <= 1 then
+        return a1[1] or ""
+    end
+
+    return (table.concat(a1, Text.Comma, 1, #a1 - 1)) .. Text.And .. a1[#a1]
+end
+
+local function counted(a1, a2, a3) -- Line: 857; types: a1: number, a2: string, a3: string
+    if a1 == 1 then
+        return a2
+    end
+
+    return (string.format(a3, a1))
+end
+
+local function tally(a1) -- Line: 862
+    local Of, Of_2
+    local v1 = {
+        Pallets = 0,
+        Holders = 0,
+        Boxes = 0,
+        Loose = 0,
+        Per = 0,
+        Counts = {},
+    }
+    local Units_2 = if type(a1) ~= "table" then
+        {}
+    else
+        if type(a1.Units) ~= "table" then {} else a1.Units
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in Units_2, v2, v3 do
+        if j.Kind == "Pallet" then
+            v1.Pallets = v1.Pallets + 1
+            Of = v1.Of or j.Of
+            v1.Of = Of
+            v1.Per = math.max(v1.Per, if j.Of ~= "Built" then j.Packs and j.Packs[1] or 0 else j.Count)
+        elseif j.Kind == "Pack" or j.Kind == "LeadBox" then
+            v1.Holders = v1.Holders + 1
+            Of_2 = v1.Of or j.Kind
+            v1.Of = Of_2
+            v1.Per = math.max(v1.Per, j.Count)
+
+            table.insert(v1.Counts, j.Count)
+        elseif j.Kind ~= "Loose" then
+            v1.Boxes = v1.Boxes + 1
+        else
+            v1.Loose = v1.Loose + 1
+        end
+    end
+
+    return v1
+end
+
+function u25.Words(a1, a2) -- Line: 883; upvalues: Text (val), tally (val); types: a2: boolean?
+    local v1, v2
+
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    if a1.Container then
+        if a2 then
+            return Text.ShortContainer
+        end
+
+        return Text.Container
+    end
+
+    local v3 = tally(a1)
+
+    if v3.Pallets == 0 and v3.Holders == 0 then
+        return nil
+    end
+
+    if not (v3.Of == "LeadBox") then
+        local Holders_2 = v3.Holders
+        local Pack = Text.Pack
+        local Packs = Text.Packs
+        v2 = if Holders_2 ~= 1 then string.format(Packs, Holders_2) else Pack
+    else
+        local Holders = v3.Holders
+        local LeadBox = Text.LeadBox
+        local LeadBoxes = Text.LeadBoxes
+        v2 = if Holders ~= 1 then string.format(LeadBoxes, Holders) else LeadBox
+    end
+
+    local v4 = false
+
+    if v3.Pallets == 0 then
+        v4 = false
+
+        if v3.Boxes == 0 then
+            v4 = v3.Loose == 0
+        end
+    end
+
+    local v5 = {}
+
+    if 0 < v3.Pallets then
+        local Pallets = v3.Pallets
+        local Pallet = Text.Pallet
+        local Pallets_2 = Text.Pallets
+
+        table.insert(v5, if Pallets ~= 1 then string.format(Pallets_2, Pallets) else Pallet)
+    end
+
+    if 0 < v3.Holders then
+        if not a2 or not v4 or v3.Holders ~= 1 then
+            table.insert(v5, v2)
+        else
+            table.insert(v5, (string.format(if not v1 then Text.ShortPackOf else Text.ShortBoxOf, v3.Counts[1])))
+        end
+    end
+
+    if 0 < v3.Boxes then
+        local Boxes = v3.Boxes
+        local Box = Text.Box
+        local Boxes_2 = Text.Boxes
+
+        table.insert(v5, if Boxes ~= 1 then string.format(Boxes_2, Boxes) else Box)
+    end
+
+    if 0 < v3.Loose then
+        local Loose = v3.Loose
+        local Loose_2 = Text.Loose
+        local Looses = Text.Looses
+
+        table.insert(v5, if Loose ~= 1 then string.format(Looses, Loose) else Loose_2)
+    end
+
+    if a2 then
+        return table.concat(v5, Text.ShortJoin)
+    end
+
+    if 0 < v3.Pallets then
+        return string.format(Text.ComesAs, string.format(Text.ToA, if not (#v5 <= 1) then (table.concat(v5, Text.Comma, 1, #v5 - 1)) .. Text.And .. v5[#v5] else v5[1] or "", v3.Per, if v3.Of ~= "Built" then if not v1 then Text.PackNoun else Text.LeadBoxNoun else Text.PalletNoun))
+    end
+
+    if v4 and v3.Holders == 1 then
+        return string.format(Text.ComesIn, string.format(if not v1 then Text.PackOf else Text.LeadBoxOf, v3.Counts[1]))
+    end
+
+    if v4 then
+        local v6 = true
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in v3.Counts, v7, v8 do
+            v6 = v6 and j == v3.Counts[1]
+        end
+
+        if v6 then
+            return string.format(Text.ComesAs, string.format(if not v1 then Text.PacksOf else Text.LeadBoxesOf, v3.Holders, v3.Counts[1]))
+        end
+    end
+
+    return string.format(Text.ComesAs, if not (#v5 <= 1) then (table.concat(v5, Text.Comma, 1, #v5 - 1)) .. Text.And .. v5[#v5] else v5[1] or "")
+end
+
+function u25.Chip(a1) -- Line: 939; upvalues: Text (val), tally (val)
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    if a1.Container then
+        return Text.ChipContainer
+    end
+
+    local v1 = tally(a1)
+
+    if 0 < v1.Pallets then
+        local Pallets = v1.Pallets
+        local Pallet = Text.Pallet
+        local Pallets_2 = Text.Pallets
+
+        if Pallets == 1 then
+            return Pallet
+        end
+
+        return (string.format(Pallets_2, Pallets))
+    end
+
+    if not (0 < v1.Holders) then
+        return nil
+    end
+
+    if v1.Of == "LeadBox" then
+        local Holders = v1.Holders
+        local LeadBox = Text.LeadBox
+        local LeadBoxes = Text.LeadBoxes
+
+        if Holders == 1 then
+            return LeadBox
+        end
+
+        return (string.format(LeadBoxes, Holders))
+    end
+
+    local Holders_2 = v1.Holders
+    local Pack = Text.Pack
+    local Packs = Text.Packs
+
+    if Holders_2 == 1 then
+        return Pack
+    end
+
+    return (string.format(Packs, Holders_2))
+end
+
+function u25.Toast(a1, a2) -- Line: 957; upvalues: Economy (val), tally (val)
+    local Toasts = Economy.Toasts
+    local v1 = tostring(a2 or "")
+    local v2 = tally({Units = if type(a1) ~= "table" then {} else a1})
+
+    if 0 < v2.Pallets then
+        if v2.Pallets == 1 then
+            return (string.format(Toasts.DeliveredPallet, v1))
+        end
+
+        return (string.format(Toasts.DeliveredPallets, v2.Pallets, v1))
+    end
+
+    if 0 < v2.Holders and v2.Of == "LeadBox" then
+        if v2.Holders == 1 then
+            return (string.format(Toasts.DeliveredLeadBox, v1, v2.Counts[1]))
+        end
+
+        return (string.format(Toasts.DeliveredLeadBoxes, v1, v2.Holders))
+    end
+
+    if not (0 < v2.Holders) then
+        return nil
+    end
+
+    if v2.Holders == 1 then
+        return (string.format(Toasts.DeliveredPack, v1))
+    end
+
+    return (string.format(Toasts.DeliveredPacks, v2.Holders, v1))
+end
+
+function u25.Title(a1) -- Line: 977; upvalues: Handling (val), Bulk (val)
+    local Titles = Handling.Titles
+
+    if type(a1) ~= "table" then
+        a1 = {}
+    end
+
+    local v1 = tostring(a1.Name or "")
+    local Count_2 = if type(a1.Count) ~= "number" then 0 else a1.Count
+    local Role = a1.Role
+
+    if Role == "Pack" then
+        if Count_2 <= 0 then
+            return Titles.PackEmpty
+        end
+
+        return string.format(if not a1.Open then Titles.Pack else Titles.PackOpen, v1, Count_2)
+    end
+
+    if Role == "LeadBox" then
+        if Count_2 <= 0 then
+            return Titles.LeadBoxEmpty
+        end
+
+        return (string.format(Titles.LeadBox, v1, Count_2))
+    end
+
+    if Role ~= "Pallet" then
+        if Role == "Container" then
+            if Count_2 <= 0 then
+                return Titles.ContainerEmpty
+            end
+
+            if Count_2 == 1 then
+                return Titles.ContainerOne
+            end
+
+            return (string.format(Titles.Container, Count_2))
+        end
+
+        return v1
+    end
+
+    local Nodes_2 = if type(a1.Nodes) ~= "number" then 0 else a1.Nodes
+
+    if a1.Flat then
+        return Titles.PalletFlat
+    end
+
+    if Nodes_2 > 0 then
+        return string.format(Titles.PalletNodes, Nodes_2, Bulk.Pallet.Built.Max)
+    end
+
+    if Count_2 <= 0 then
+        return Titles.PalletEmpty
+    end
+
+    if a1.Open then
+        return Titles.PalletOpen
+    end
+
+    return string.format(Titles.Pallet, Count_2, v1)
+end
+
+return u25

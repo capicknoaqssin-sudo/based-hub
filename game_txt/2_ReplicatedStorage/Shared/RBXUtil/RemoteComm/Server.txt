@@ -1,0 +1,156 @@
+local Util = require(script.Parent.Util)
+local RemoteSignal = require(script.RemoteSignal)
+local RemoteProperty = require(script.RemoteProperty)
+
+require(script.Parent.Types)
+
+local u18 = {}
+
+function u18.BindFunction(a1, a2, a3, a4, a5) -- Line: 37; upvalues: Util (val); types: a1: userdata, a2: string
+    assert(Util.IsServer, "BindFunction must be called from the server")
+
+    local v1 = (Util.GetCommSubFolder(a1, "RF")):Expect("Failed to get Comm RF folder")
+    local RemoteFunction = Instance.new("RemoteFunction")
+    RemoteFunction.Name = a2
+    local v2 = false
+
+    if type(a4) == "table" then
+        v2 = #a4 > 0
+    end
+
+    local v3 = false
+
+    if type(a5) == "table" then
+        v3 = #a5 > 0
+    end
+
+    local function ProcessOutbound(a1, ...) -- Line: 50; upvalues: a5 (val)
+        local v1
+        local v2 = table.pack(...)
+
+        for i, v in ipairs(a5) do
+            v1 = table.pack(v(a1, v2))
+
+            if not v1[1] then
+                return table.unpack(v1, 2, v1.n)
+            end
+
+            v2.n = #v2
+        end
+
+        return table.unpack(v2, 1, v2.n)
+    end
+
+    if not v2 then
+        if v2 then
+            function RemoteFunction.OnServerInvoke(a1, ...) -- Line: 75; upvalues: a4 (val), a3 (val)
+                local v1
+                local v2 = table.pack(...)
+
+                for i, v in ipairs(a4) do
+                    v1 = table.pack(v(a1, v2))
+
+                    if not v1[1] then
+                        return table.unpack(v1, 2, v1.n)
+                    end
+
+                    v2.n = #v2
+                end
+
+                return a3(a1, table.unpack(v2, 1, v2.n))
+            end
+        elseif not v3 then
+            RemoteFunction.OnServerInvoke = a3
+        else
+            function RemoteFunction.OnServerInvoke(a1, ...) -- Line: 88; upvalues: ProcessOutbound (val), a3 (val)
+                return ProcessOutbound(a1, a3(a1, ...))
+            end
+        end
+    elseif v3 then
+        function RemoteFunction.OnServerInvoke(a1, ...)
+            -- Line: 62
+            -- upvalues: a4 (val), ProcessOutbound (val), a3 (val)
+            local v1
+            local v2 = table.pack(...)
+
+            for i, v in ipairs(a4) do
+                v1 = table.pack(v(a1, v2))
+
+                if not v1[1] then
+                    return table.unpack(v1, 2, v1.n)
+                end
+
+                v2.n = #v2
+            end
+
+            return ProcessOutbound(a1, a3(a1, table.unpack(v2, 1, v2.n)))
+        end
+    elseif v2 then
+        function RemoteFunction.OnServerInvoke(a1, ...) -- Line: 75; upvalues: a4 (val), a3 (val)
+            local v1
+            local v2 = table.pack(...)
+
+            for i, v in ipairs(a4) do
+                v1 = table.pack(v(a1, v2))
+
+                if not v1[1] then
+                    return table.unpack(v1, 2, v1.n)
+                end
+
+                v2.n = #v2
+            end
+
+            return a3(a1, table.unpack(v2, 1, v2.n))
+        end
+    elseif not v3 then
+        RemoteFunction.OnServerInvoke = a3
+    else
+        function RemoteFunction.OnServerInvoke(a1, ...) -- Line: 88; upvalues: ProcessOutbound (val), a3 (val)
+            return ProcessOutbound(a1, a3(a1, ...))
+        end
+    end
+
+    RemoteFunction.Parent = v1
+
+    return RemoteFunction
+end
+
+function u18.WrapMethod(a1, a2, a3, a4, a5)
+    -- Line: 99
+    -- upvalues: Util (val), u18 (val)
+    -- types: a1: userdata, a2: table, a3: string
+    assert(Util.IsServer, "WrapMethod must be called from the server")
+
+    local u10 = a2[a3]
+    local v1 = "Value at index " .. a3 .. " must be a function; got " .. (type(u10))
+
+    assert(type(u10) == "function", v1)
+
+    return u18.BindFunction(
+        a1,
+        a3,
+        function(...) -- Line: 109; upvalues: u10 (val), a2 (val)
+            return u10(a2, ...)
+        end,
+        a4,
+        a5
+    )
+end
+
+function u18.CreateSignal(a1, a2, a3, a4)
+    -- Line: 114
+    -- upvalues: Util (val), RemoteSignal (val)
+    -- types: a1: userdata, a2: string
+    assert(Util.IsServer, "CreateSignal must be called from the server")
+    return (RemoteSignal.new((Util.GetCommSubFolder(a1, "RE")):Expect("Failed to get Comm RE folder"), a2, a3, a4))
+end
+
+function u18.CreateProperty(a1, a2, a3, a4, a5)
+    -- Line: 126
+    -- upvalues: Util (val), RemoteProperty (val)
+    -- types: a1: userdata, a2: string
+    assert(Util.IsServer, "CreateProperty must be called from the server")
+    return (RemoteProperty.new((Util.GetCommSubFolder(a1, "RP")):Expect("Failed to get Comm RP folder"), a2, a3, a4, a5))
+end
+
+return u18

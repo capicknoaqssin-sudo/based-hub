@@ -1,0 +1,95 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cars = require(ReplicatedStorage.Balancing.Vehicles.Cars)
+local u10 = {WHEELS = {"FL", "RL"}, ALL = {"FL", "FR", "RL", "RR"}, RIDE_HEIGHT = 1.9}
+
+function u10.Is(a1) -- Line: 32; upvalues: Cars (val)
+    local v1
+
+    if type(a1) == "string" then
+        local v2 = Cars[a1]
+        v1 = false
+
+        if type(v2) == "table" then
+            v1 = v2.Kind == "Bike"
+        end
+
+        return v1
+    end
+
+    if typeof(a1) == "Instance" then
+        if a1:GetAttribute("Kind") == "Bike" then
+            return true
+        end
+
+        local Attribute = a1:GetAttribute("CarId")
+
+        if type(Attribute) == "string" then
+            v1 = Cars[Attribute]
+            local v3 = false
+
+            if type(v1) == "table" then
+                v3 = v1.Kind == "Bike"
+            end
+
+            return v3
+        end
+    end
+
+    return false
+end
+
+function u10.Real(a1) -- Line: 50; types: a1: string
+    local v1 = true
+
+    if a1 ~= "FL" then
+        v1 = a1 == "RL"
+    end
+
+    return v1
+end
+
+function u10.WheelNames(a1) -- Line: 54; upvalues: u10 (val)
+    if u10.Is(a1) then
+        return u10.WHEELS
+    end
+
+    return u10.ALL
+end
+
+function u10.TuneOf(a1) -- Line: 59; upvalues: Cars (val)
+    local v1 = a1
+
+    if typeof(a1) == "Instance" then
+        v1 = a1:GetAttribute("CarId")
+    end
+
+    local v2 = not (type(v1) ~= "string") and Cars[v1] or nil
+
+    if type(v2) == "table" and v2.Kind == "Bike" then
+        return v2
+    end
+
+    return nil
+end
+
+function u10.StandCFrame(a1, a2, a3) -- Line: 70; upvalues: u10 (val); types: a1: userdata, a2: number
+    local v1 = a1.LookVector * Vector3.new(1, 0, 1)
+
+    if v1.Magnitude < 0.2 then
+        v1 = a1.UpVector * Vector3.new(1, 0, 1)
+    end
+
+    if v1.Magnitude < 0.05 then
+        v1 = Vector3.new(0, 0, -1)
+    end
+
+    local Bike = a3 and a3.Bike and a3.Bike.Stand
+    local v2 = math.rad(Bike and Bike.Lean or 11)
+    local v3 = a1.Position - a1.UpVector * u10.RIDE_HEIGHT
+    local v4 = Vector3.new(v3.X, a2, v3.Z)
+
+    return CFrame.lookAt(v4, v4 + v1.Unit) * CFrame.Angles(0, 0, v2)
+        * CFrame.new(0, u10.RIDE_HEIGHT, 0)
+end
+
+return u10

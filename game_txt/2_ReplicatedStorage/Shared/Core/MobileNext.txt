@@ -1,0 +1,170 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MobileGuide = require(ReplicatedStorage.Balancing.Core.MobileGuide)
+local Duration = require(ReplicatedStorage.Shared.Core.Duration)
+local u15 = {}
+local Text = MobileGuide.Text
+
+local function share(a1, a2) -- Line: 42
+    if type(a1) == "number" and type(a2) == "number" and not (a2 <= 0) and a1 == a1 then
+        return (math.clamp(a1 / a2, 0, 1))
+    end
+
+    return 0
+end
+
+local function commas(a1) -- Line: 49; types: a1: number
+    local v1, v2
+    local v3 = string.format("%d", a1)
+    local v4 = 1
+
+    while v4 > 0 do
+        v1, v2 = string.gsub(v3, "^(%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+        v4 = v2
+    end
+
+    return v3
+end
+
+function u15.Money(a1) -- Line: 59; upvalues: MobileGuide (val), commas (val); types: a1: number
+    local v1 = math.max(math.floor(a1 + 1e-06), 0)
+
+    if MobileGuide.Short.From <= v1 then
+        local v2, v3, v4, v5, v6
+
+        for i, j in MobileGuide.Short.Units do
+            v4 = j[1]
+
+            if v4 <= v1 then
+                v5 = v1 / v4
+                v2 = 10 ^ (if not (v5 < 10) then if not (v5 < 100) then 0 else 1 else 2)
+                v3 = string.format("%." .. v6 .. "f", math.floor(v5 * v2 + 1e-06) / v2)
+
+                if v6 > 0 then
+                    v3 = string.gsub(string.gsub(v3, "0+$", ""), "%.$", "")
+                end
+
+                return "$" .. v3 .. j[2]
+            end
+        end
+    end
+
+    return "$" .. commas(v1)
+end
+
+function u15.RunWords(a1) -- Line: 79; upvalues: Text (val), Duration (val)
+    if a1.Active ~= true then
+        return Text.Starting
+    end
+
+    if a1.Paused == true then
+        return Text.Paused
+    end
+
+    if a1.Phase == "Test" then
+        return Text.Test
+    end
+
+    if a1.Waiting == true then
+        return Text.Waiting
+    end
+
+    if a1.Left == nil then
+        return Text.Starting
+    end
+
+    local v1 = Duration.Clock(a1.Left)
+
+    if v1 then
+        return (string.format(Text.Left, v1))
+    end
+
+    return Duration.Words.TooSlowShort
+end
+
+function u15.Best(a1) -- Line: 96
+    if a1.Crate == true then
+        return "Crate"
+    end
+
+    if type(a1.Upgrade) == "string" and a1.Upgrade ~= "" then
+        return "Upgrade"
+    end
+
+    return "Watch"
+end
+
+function u15.Row(a1) -- Line: 105; upvalues: MobileGuide (val), u15 (val), Text (val)
+    if a1.On == true and a1.Quiet ~= true then
+        local v1 = MobileGuide.Steps[a1.Step]
+
+        if not v1 then
+            return nil
+        end
+
+        if v1.Run then
+            local v2
+            local Run = a1.Run
+
+            if type(Run) ~= "table" then
+                return nil
+            end
+
+            if Run.Active ~= true and v1.Idle then
+                return {Share = 0, Words = "", Act = v1.Idle}
+            end
+
+            local Act = v1.Act or u15.Best(a1)
+            local v3 = {
+                Meter = "Run",
+                Act = if Run.Active ~= true then
+                    Act
+                else
+                    if Run.Paused ~= true then Act else "Resume",
+            }
+
+            if Run.Active ~= true then
+                v2 = 0
+            else
+                local Share = Run.Share
+                v2 = if type(Share) ~= "number" then
+                    0
+                else
+                    if Share == Share then math.clamp(Share / 1, 0, 1) else 0
+            end
+
+            v3.Share = v2
+            v3.Words = u15.RunWords(Run)
+
+            return v3
+        end
+
+        if not v1.Money then
+            return {Share = 0, Words = "", Act = v1.Act}
+        end
+
+        local Num = a1.Num
+        local Cash = a1.Cash
+
+        if type(Num) == "number" and not (Num <= 0) and type(Cash) == "number" then
+            if Num <= Cash and type(a1.Place) == "string" then
+                return {Act = "Goal", Share = 1, Words = ""}
+            end
+
+            return {
+                Meter = "Money",
+                Share = if type(Cash) ~= "number" or type(Num) ~= "number" or Num <= 0 then
+                    0
+                else
+                    if Cash == Cash then math.clamp(Cash / Num, 0, 1) else 0,
+                Words = string.format(Text.Money, u15.Money(Cash), u15.Money(Num)),
+            }
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+return u15

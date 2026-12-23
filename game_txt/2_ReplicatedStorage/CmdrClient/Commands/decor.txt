@@ -1,0 +1,21 @@
+return {
+    Name = "decor",
+    Description = "Decor: give <player> [item] [count] | list <player> | clear <player> | old / oldceiling <player> [item].",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give | list | clear | old | oldceiling"},
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "item",
+            Description = "give / old: StringLights | LedStrip | StringLightsRgb | LedStripRgb | StringLightsNoel | StringLightsCandy (give, none: one of each)",
+            Optional = true,
+        },
+        {
+            Type = "number",
+            Name = "count",
+            Description = "give: how many strings, as reels of 3 (1 to 30; none: 3)",
+            Optional = true,
+        },
+    },
+}

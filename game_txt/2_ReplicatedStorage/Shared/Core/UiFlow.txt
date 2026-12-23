@@ -1,0 +1,31 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u10 = {}
+u10.Fired = require(ReplicatedStorage.Shared.RBXUtil.Signal).new()
+local u13 = nil
+local u14 = 0
+
+function u10.Via(a1) -- Line: 38; upvalues: u13 (ref), u14 (ref); types: a1: string
+    u13 = a1
+    u14 = os.clock()
+end
+
+function u10.TakeVia() -- Line: 43; upvalues: u13 (ref), u14 (ref)
+    local v1 = if not u13 then nil else if not (os.clock() - u14 <= 3) then nil else u13
+    u13 = nil
+
+    return v1
+end
+
+function u10.Opened(a1, a2) -- Line: 49; upvalues: u10 (val); types: a1: string, a2: string?
+    u10.Fired:Fire("Opened", a1, a2 or u10.TakeVia() or "Other")
+end
+
+function u10.Step(a1, a2, a3) -- Line: 53; upvalues: u10 (val); types: a1: string, a2: string, a3: table?
+    u10.Fired:Fire("Step", a1, a2, a3)
+end
+
+function u10.Event(a1, a2) -- Line: 57; upvalues: u10 (val); types: a1: string, a2: table?
+    u10.Fired:Fire("Event", a1, a2)
+end
+
+return u10

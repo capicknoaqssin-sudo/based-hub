@@ -1,0 +1,106 @@
+local u0 = {}
+
+function u0.New() -- Line: 43
+    return {
+        N = 0,
+        Turn = 1,
+        Late = 0,
+        List = {},
+        At = {},
+    }
+end
+
+function u0.Add(a1, a2, a3) -- Line: 47; types: a3: number
+    local v1 = a1.N + 1
+    a1.N = v1
+    a1.List[v1] = a2
+    a1.At[v1] = a3
+end
+
+function u0.Start(a1, a2, a3) -- Line: 54; types: a1: table, a2: number, a3: number
+    if not (a2 <= 0) and not (a3 <= a1[1]) and not (a1[a2] < a3) then
+        local v1
+        local v2 = 1
+        local v3 = a2
+        local v4, v5 = a1, a3
+
+        while v2 < v3 do
+            v1 = (v2 + v3) // 2
+
+            if not (v5 <= v4[v1]) then
+                v2 = v1 + 1
+            else
+                v3 = v1
+            end
+        end
+
+        return v2
+    end
+
+    return 1
+end
+
+function u0.Run(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 72
+    -- upvalues: u0 (val)
+    -- types: a2: number, a3: number, a4: number
+    local N = a1.N
+    local v1 = 0
+
+    if N > 0 then
+        local v2, v3, v4, v5, v6
+        local List = a1.List
+        local At = a1.At
+        local v7 = u0.Start(At, N, a1.Turn)
+        local v8 = N - 1
+        local v9, v10 = a3, a2
+
+        for i = 0, v8 do
+            v2 = (v7 + i - 1) % N + 1
+
+            if v1 ~= 0 then
+                if v1 == 0 then
+                    a1.Turn = At[v2]
+                end
+
+                v1 = v1 + 1
+                v6(List[v2])
+            elseif i < v9 then
+                v3 = v4()
+                v5(List[v2])
+
+                a4 = a4 + (v4() - v3)
+            elseif not (a4 < v10) then
+                if v1 == 0 then
+                    a1.Turn = At[v2]
+                end
+
+                v1 = v1 + 1
+                v6(List[v2])
+            else
+                v3 = v4()
+                v5(List[v2])
+
+                a4 = a4 + (v4() - v3)
+            end
+        end
+    end
+
+    a1.Late = v1
+
+    return a4
+end
+
+function u0.Clear(a1) -- Line: 97
+    if 0 < a1.N then
+        table.clear(a1.List)
+
+        a1.N = 0
+    end
+end
+
+function u0.Lost(a1, a2, a3) -- Line: 104; types: a1: number, a2: number, a3: number
+    return (math.max(a1 - math.max(a3 - a2, 0), 0))
+end
+
+return u0

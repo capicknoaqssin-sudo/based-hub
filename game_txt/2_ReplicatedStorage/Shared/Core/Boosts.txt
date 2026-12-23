@@ -1,0 +1,75 @@
+local u0 = {}
+
+local function finite(a1) -- Line: 22
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+function u0.Left(a1, a2) -- Line: 29; types: a2: number
+    local v1
+
+    if not (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) then
+        return 0
+    end
+
+    return (math.max(v1 - a2, 0))
+end
+
+function u0.Extend(a1, a2, a3, a4) -- Line: 37; upvalues: u0 (val); types: a2: number, a3: number, a4: number
+    local v1 = math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+    local v2 = math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4) or 0, 0)
+    local v3 = math.min(u0.Left(a1, a2) + v1, v2)
+
+    return a2 + v3, v3
+end
+
+function u0.Lost(a1, a2, a3, a4) -- Line: 45; upvalues: u0 (val); types: a2: number, a3: number, a4: number
+    return (math.max((math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)) - (math.max(math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4) or 0, 0) - u0.Left(a1, a2), 0)), 0))
+end
+
+function u0.Full(a1, a2, a3, a4) -- Line: 52; upvalues: u0 (val); types: a2: number, a3: number, a4: number?
+    local v1 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+    if v1 and not (v1 <= 0) then
+        local v2 = u0.Left(a1, a2)
+        local v3 = false
+
+        if v2 > 0 then
+            v3 = v1
+                - math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4) or 0, 0)
+                <= v2
+        end
+
+        return v3
+    end
+
+    return false
+end
+
+function u0.Factor(a1, a2, a3) -- Line: 61; upvalues: u0 (val); types: a2: number
+    local v1 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+    if v1 and not (v1 < 0) then
+        if 0 < (u0.Left(a1, a2)) then
+            return v1
+        end
+
+        return 1
+    end
+
+    return 1
+end
+
+return u0

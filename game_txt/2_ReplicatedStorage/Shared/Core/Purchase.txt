@@ -1,0 +1,282 @@
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Passes = require(ReplicatedStorage.Shared.Passes)
+local AdminAccess = require(ReplicatedStorage.Shared.Core.AdminAccess)
+local QAAccess = require(ReplicatedStorage.Shared.Core.QAAccess)
+local QA = require(ReplicatedStorage.Balancing.Core.QA)
+local Signal = require(ReplicatedStorage.Shared.RBXUtil.Signal)
+local UiFlow = require(ReplicatedStorage.Shared.Core.UiFlow)
+local u44 = {}
+u44.PriceReady = Signal.new()
+u44.Finished = Signal.new()
+local u49 = {}
+local u50 = {}
+local u51 = {}
+local u52 = {}
+
+function u44.IsPass(a1) -- Line: 66; upvalues: Passes (val); types: a1: string
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = Passes:GetGamepasses()[a1] ~= nil
+    end
+
+    return v1
+end
+
+function u44.IdOf(a1) -- Line: 70; upvalues: Passes (val); types: a1: string
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1 = Passes:GetGamepasses()[a1]
+
+    if v1 ~= nil then
+        if type(v1) == "number" and v1 > 0 then
+            return v1
+        end
+
+        return nil
+    end
+
+    v1 = Passes:GetDevProducts()[a1]
+    local v2 = if type(v1) ~= "table" then v1 else v1[1]
+
+    if type(v2) == "number" and v2 > 0 then
+        return v2
+    end
+
+    return nil
+end
+
+function u44.Exists(a1) -- Line: 83; upvalues: u44 (val); types: a1: string
+    return u44.IdOf(a1) ~= nil
+end
+
+function u44.Info(a1) -- Line: 87; upvalues: u44 (val), u49 (val), MarketplaceService (val); types: a1: string
+    local v1 = u44.IdOf(a1)
+
+    if not v1 then
+        return nil
+    end
+
+    local v2 = u49[a1]
+
+    if v2 and os.clock() - v2.At < 300 then
+        return v2.Info
+    end
+
+    local success, err = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, v1, if not u44.IsPass(a1) then Enum.InfoType.Product else Enum.InfoType.GamePass)
+
+    if success and type(err) == "table" then
+        u49[a1] = {Info = err, At = os.clock()}
+        return err
+    end
+
+    if v2 then
+        return v2.Info
+    end
+
+    return nil
+end
+
+local function listPrice(a1) -- Line: 105
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local v1 = tonumber(a1.UserBasePriceInRobux)
+
+    if v1 and v1 > 0 then
+        return v1
+    end
+
+    return (tonumber(a1.PriceInRobux))
+end
+
+function u44.Price(a1) -- Line: 116; upvalues: u44 (val); types: a1: string
+    local v1 = u44.Info(a1)
+
+    if type(v1) ~= "table" then
+        return nil
+    end
+
+    local v2 = tonumber(v1.UserBasePriceInRobux)
+
+    if v2 and v2 > 0 then
+        return v2
+    end
+
+    return (tonumber(v1.PriceInRobux))
+end
+
+function u44.ForSale(a1) -- Line: 120; upvalues: u44 (val); types: a1: string
+    local v1 = u44.Info(a1)
+
+    if type(v1) ~= "table" then
+        return nil
+    end
+
+    if u44.IsPass(a1) then
+        return v1.IsForSale == true
+    end
+
+    return true
+end
+
+local function withCommas(a1) -- Line: 131; types: a1: number
+    local v1, v2
+    local v3 = tostring((math.floor(a1)))
+
+    repeat
+        v1, v2 = v3:gsub("^(%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+    until v2 == 0
+
+    return v3
+end
+
+function u44.PriceText(a1)
+    -- Line: 143
+    -- upvalues: u49 (val), u50 (val), u44 (val), withCommas (val)
+    -- types: a1: string
+    local v1 = u49[a1]
+    local v2 = v1
+
+    if v2 then
+        local Info = v1.Info
+
+        if type(Info) == "table" then
+            local v3 = tonumber(Info.UserBasePriceInRobux)
+            v2 = if not v3 or not (v3 > 0) then tonumber(Info.PriceInRobux) else v3
+        else
+            v2 = nil
+        end
+    end
+
+    if not v1 then
+        if not u50[a1] and u44.IdOf(a1) then
+            u50[a1] = true
+            task.spawn(function() -- Line: 148; upvalues: u44 (upval), a1 (val), u50 (upval)
+                u44.Info(a1)
+
+                u50[a1] = nil
+                u44.PriceReady:Fire(a1)
+            end)
+        end
+    elseif not (os.clock() - v1.At < 300) and not u50[a1] and u44.IdOf(a1) then
+        u50[a1] = true
+        task.spawn(function() -- Line: 148; upvalues: u44 (upval), a1 (val), u50 (upval)
+            u44.Info(a1)
+
+            u50[a1] = nil
+            u44.PriceReady:Fire(a1)
+        end)
+    end
+
+    if v2 then
+        return ((" %*"):format((withCommas(v2))))
+    end
+
+    return " …"
+end
+
+function u44.Shown(a1, a2) -- Line: 160; upvalues: u44 (val), u51 (val), UiFlow (val); types: a1: string, a2: string
+    if type(a1) == "string" and type(a2) == "string" and u44.Exists(a1) then
+        local v1 = a1 .. "|" .. a2
+
+        if u51[v1] then
+            return
+        end
+
+        u51[v1] = true
+        UiFlow.Event(
+            "OfferShown",
+            {Product = a1, Place = a2}
+        )
+    end
+end
+
+function u44.Blocked(a1)
+    -- Line: 172
+    -- upvalues: u44 (val), Players (val), QAAccess (val), AdminAccess (val), QA (val)
+    -- types: a1: string
+    if u44.IsPass(a1) then
+        return nil
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+    local v1 = QAAccess.IsTestPlace(game.PlaceId)
+        or workspace:GetAttribute("QACopyTest") == true
+
+    if QAAccess.RobuxHere(v1, AdminAccess.IsAdmin(LocalPlayer)) then
+        return nil
+    end
+
+    return QA.Text.BuyOnMain
+end
+
+function u44.Prompt(a1, a2)
+    -- Line: 184
+    -- upvalues: u44 (val), Players (val), UiFlow (val), u52 (val), MarketplaceService (val)
+    -- types: a1: string, a2: string?
+    local u5 = u44.IdOf(a1)
+    local LocalPlayer = Players.LocalPlayer
+
+    if u5 and LocalPlayer and not u44.Blocked(a1) then
+        UiFlow.Event(
+            "PurchasePrompted",
+            {Product = a1, Place = a2 or "Other"}
+        )
+
+        u52[u5] = a1
+
+        return (pcall(function()
+            -- Line: 193
+            -- upvalues: u44 (upval), a1 (val), MarketplaceService (upval), LocalPlayer (val), u5 (val)
+            if u44.IsPass(a1) then
+                MarketplaceService:PromptGamePassPurchase(LocalPlayer, u5)
+                return
+            end
+
+            MarketplaceService:PromptProductPurchase(LocalPlayer, u5)
+        end))
+    end
+
+    return false
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(a1, a2, a3)
+    -- Line: 204
+    -- upvalues: Players (val), u52 (val), u44 (val)
+    -- types: a1: userdata, a2: number, a3: boolean
+    if a1 ~= Players.LocalPlayer then
+        return
+    end
+
+    local v1 = u52[a2]
+
+    if v1 then
+        u52[a2] = nil
+        u44.Finished:Fire(v1, a3 == true)
+    end
+end)
+
+MarketplaceService.PromptProductPurchaseFinished:Connect(function(a1, a2, a3)
+    -- Line: 214
+    -- upvalues: Players (val), u52 (val), u44 (val)
+    -- types: a1: number, a2: number, a3: boolean
+    local LocalPlayer = Players.LocalPlayer
+
+    if LocalPlayer and a1 == LocalPlayer.UserId then
+        local v1 = u52[a2]
+
+        if v1 then
+            u52[a2] = nil
+            u44.Finished:Fire(v1, a3 == true)
+        end
+    end
+end)
+
+return u44

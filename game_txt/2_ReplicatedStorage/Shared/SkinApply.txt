@@ -1,0 +1,1235 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Skin = require(ReplicatedStorage.Shared.Core.Skin)
+local Skins = require(ReplicatedStorage.Balancing.Core.Skins)
+local Lots = require(ReplicatedStorage.Balancing.Core.Lots)
+local v1 = {}
+local Attributes = Skins.Attributes
+local u22 = {Warned = {}}
+u22.Parked = setmetatable(
+    {},
+    {__mode = "k"}
+)
+u22.Watch = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local Glow = Skins.Glow
+
+local function WarnOnce(a1) -- Line: 101; upvalues: u22 (val); types: a1: string
+    if not u22.Warned[a1] then
+        u22.Warned[a1] = true
+        warn("[SkinApply] " .. a1)
+    end
+end
+
+local function ToColor(a1) -- Line: 110; upvalues: Skin (val)
+    local v1, v2, v3 = Skin.ParseColor(a1)
+
+    if v1 and v2 and v3 then
+        return Color3.new(v1, v2, v3)
+    end
+
+    return nil
+end
+
+local function ToMaterial(a1) -- Line: 118
+    if typeof(a1) == "EnumItem" and a1.EnumType == Enum.Material then
+        return a1
+    end
+
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(function() -- Line: 125; upvalues: a1 (val)
+        return Enum.Material[a1]
+    end)
+
+    if success and typeof(err) == "EnumItem" then
+        return err
+    end
+
+    return nil
+end
+
+local function IsNumber(a1) -- Line: 131
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function ReadPower(a1) -- Line: 140; upvalues: Attributes (val), Skin (val); types: a1: userdata
+    return {
+        Main = a1:GetAttribute(Attributes.Powered) ~= false,
+        Live = Skin.ParseLive(a1:GetAttribute(Attributes.LiveCircuits)),
+    }
+end
+
+local function CircuitOf(a1, a2) -- Line: 149; upvalues: Glow (val); types: a1: userdata, a2: userdata?
+    local v1
+    local Parent = a1
+
+    while Parent do
+        v1 = tonumber((Parent:GetAttribute(Glow.Circuit)))
+
+        if v1 then
+            return v1
+        end
+
+        if a2 and Parent ~= a2 then
+            Parent = Parent.Parent
+            continue
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+local function PieceLit(a1, a2, a3)
+    -- Line: 164
+    -- upvalues: Skin (val), CircuitOf (val)
+    -- types: a1: userdata, a2: table, a3: userdata?
+    return Skin.PieceLit(CircuitOf(a1, a3), a2.Main, a2.Live)
+end
+
+local function StylePart(a1, a2, a3, a4)
+    -- Line: 170
+    -- upvalues: ToMaterial (val), u22 (val), Skin (val), Glow (val)
+    -- types: a1: userdata, a2: string, a4: boolean
+    local Reflectance, u275, v1, v2, v3
+    local u259 = if not a3 then
+        nil
+    else
+        if a3.Material == nil then nil else ToMaterial(a3.Material)
+
+    if a3 and a3.Material ~= nil and not u259 then
+        local v4 = ("slot %*: Material %* is not an Enum.Material name"):format(a2, (tostring(a3.Material)))
+
+        if not u22.Warned[v4] then
+            u22.Warned[v4] = true
+            warn("[SkinApply] " .. v4)
+        end
+    end
+
+    if not u259 then
+        u259 = ToMaterial(a1:GetAttribute("SkinBaseMaterial"))
+    end
+
+    if not a3 or a3.Color == nil then
+        u275 = nil
+    else
+        local v5
+        v5, v2, v3 = Skin.ParseColor(a3.Color)
+        u275 = if not v5 then
+            nil
+        else
+            if not v2 then nil else if not v3 then nil else Color3.new(v5, v2, v3)
+    end
+
+    if a3 and a3.Color ~= nil and not u275 then
+        local v6 = ("slot %*: Color %* does not parse"):format(a2, (tostring(a3.Color)))
+
+        if not u22.Warned[v6] then
+            u22.Warned[v6] = true
+            warn("[SkinApply] " .. v6)
+        end
+    end
+
+    if not u275 then
+        local Attribute = a1:GetAttribute("SkinBaseColor")
+        u275 = if typeof(Attribute) ~= "Color3" then nil else Attribute
+    end
+
+    local MaterialVariant = if not a3 then
+        nil
+    else
+        if type(a3.MaterialVariant) ~= "string" then nil else a3.MaterialVariant
+
+    if MaterialVariant == nil then
+        local Attribute_2 = a1:GetAttribute("SkinBaseVariant")
+        MaterialVariant = if type(Attribute_2) ~= "string" then nil else Attribute_2
+    end
+
+    if not a3 then
+        Reflectance = nil
+    else
+        local Reflectance_2 = a3.Reflectance
+        v2 = false
+
+        if type(Reflectance_2) == "number" then
+            v2 = false
+
+            if Reflectance_2 == Reflectance_2 then
+                v2 = false
+
+                if Reflectance_2 ~= (1 / 0) then
+                    v2 = Reflectance_2 ~= (-1 / 0)
+                end
+            end
+        end
+
+        Reflectance = if not v2 then nil else a3.Reflectance
+    end
+
+    if Reflectance == nil then
+        local Attribute_3 = a1:GetAttribute("SkinBaseReflectance")
+        v3 = false
+
+        if type(Attribute_3) == "number" then
+            v3 = false
+
+            if Attribute_3 == Attribute_3 then
+                v3 = false
+
+                if Attribute_3 ~= (1 / 0) then
+                    v3 = Attribute_3 ~= (-1 / 0)
+                end
+            end
+        end
+
+        Reflectance = if not v3 then nil else Attribute_3
+    end
+
+    if not u259 then
+        u259 = ToMaterial(a1:GetAttribute(Glow.GlowMaterial))
+    end
+
+    if not u275 then
+        local Attribute_4 = a1:GetAttribute(Glow.GlowColor)
+        u275 = if typeof(Attribute_4) ~= "Color3" then nil else Attribute_4
+    end
+
+    local u223 = Skin.PaletteGlows(a3)
+
+    if u223 then
+        u223 = u259 == Enum.Material.Neon
+    end
+
+    local u246 = u223
+
+    if u246 then
+        u246 = not a4
+    end
+
+    local u249 = u259
+    local u253 = u275
+
+    if u246 then
+        u259 = ToMaterial(Glow.OffMaterial) or u259
+
+        if u275 then
+            local v7, v8
+            v7, v8, v1 = Skin.DimColor(u275.R, u275.G, u275.B, Glow.Dim)
+            u275 = Color3.new(v7, v8, v1)
+        end
+    end
+
+    local success, err = pcall(function()
+        -- Line: 225
+        -- upvalues: u259 (ref), a1 (val), u275 (ref), Glow (upval), u223 (val), u246 (val), u249 (val), u253 (val)
+        -- upvalues: MaterialVariant (ref), Reflectance (ref)
+        if u259 and a1.Material ~= u259 then
+            a1.Material = u259
+        end
+
+        if u275 and a1.Color ~= u275 then
+            a1.Color = u275
+        end
+
+        local v1 = if not u223 then nil else true
+        a1:SetAttribute(Glow.Slot, v1)
+
+        v1 = if not u246 then nil else true
+        a1:SetAttribute(Glow.Dark, v1)
+        a1:SetAttribute(Glow.GlowMaterial, if not u246 then nil else if not u249 then nil else u249.Name)
+
+        v1 = if not u246 then nil else u253
+        a1:SetAttribute(Glow.GlowColor, v1)
+
+        if MaterialVariant ~= nil and a1.MaterialVariant ~= MaterialVariant then
+            a1.MaterialVariant = MaterialVariant
+        end
+
+        if Reflectance ~= nil and a1.Reflectance ~= Reflectance then
+            a1.Reflectance = Reflectance
+        end
+    end)
+
+    if not success then
+        v1 = ("slot %*: %*"):format(a2, (tostring(err)))
+
+        if not u22.Warned[v1] then
+            u22.Warned[v1] = true
+            warn("[SkinApply] " .. v1)
+        end
+    end
+end
+
+local function StyleLight(a1, a2, a3) -- Line: 248; upvalues: Skin (val), u22 (val); types: a1: userdata, a2: string
+    local Brightness, Range, u59, v1, v2, v3
+
+    if not a3 or a3.Color == nil then
+        u59 = nil
+    else
+        v1, v2, v3 = Skin.ParseColor(a3.Color)
+        u59 = if not v1 then
+            nil
+        else
+            if not v2 then nil else if not v3 then nil else Color3.new(v1, v2, v3)
+    end
+
+    if a3 and a3.Color ~= nil and not u59 then
+        local v4 = ("light %*: Color %* does not parse"):format(a2, (tostring(a3.Color)))
+
+        if not u22.Warned[v4] then
+            u22.Warned[v4] = true
+            warn("[SkinApply] " .. v4)
+        end
+    end
+
+    if not u59 then
+        local Attribute = a1:GetAttribute("SkinBaseLightColor")
+        u59 = if typeof(Attribute) ~= "Color3" then nil else Attribute
+    end
+
+    if not a3 then
+        Brightness = nil
+    else
+        local Brightness_2 = a3.Brightness
+        v1 = false
+
+        if type(Brightness_2) == "number" then
+            v1 = false
+
+            if Brightness_2 == Brightness_2 then
+                v1 = false
+
+                if Brightness_2 ~= (1 / 0) then
+                    v1 = Brightness_2 ~= (-1 / 0)
+                end
+            end
+        end
+
+        Brightness = if not v1 then nil else a3.Brightness
+    end
+
+    if Brightness == nil then
+        local Attribute_2 = a1:GetAttribute("SkinBaseBrightness")
+        v2 = false
+
+        if type(Attribute_2) == "number" then
+            v2 = false
+
+            if Attribute_2 == Attribute_2 then
+                v2 = false
+
+                if Attribute_2 ~= (1 / 0) then
+                    v2 = Attribute_2 ~= (-1 / 0)
+                end
+            end
+        end
+
+        Brightness = if not v2 then nil else Attribute_2
+    end
+
+    if not a3 then
+        Range = nil
+    else
+        local Range_2 = a3.Range
+        v2 = false
+
+        if type(Range_2) == "number" then
+            v2 = false
+
+            if Range_2 == Range_2 then
+                v2 = false
+
+                if Range_2 ~= (1 / 0) then
+                    v2 = Range_2 ~= (-1 / 0)
+                end
+            end
+        end
+
+        Range = if not v2 then nil else a3.Range
+    end
+
+    if Range == nil then
+        local Attribute_3 = a1:GetAttribute("SkinBaseRange")
+        v3 = false
+
+        if type(Attribute_3) == "number" then
+            v3 = false
+
+            if Attribute_3 == Attribute_3 then
+                v3 = false
+
+                if Attribute_3 ~= (1 / 0) then
+                    v3 = Attribute_3 ~= (-1 / 0)
+                end
+            end
+        end
+
+        Range = if not v3 then nil else Attribute_3
+    end
+
+    local success, err = pcall(function() -- Line: 268; upvalues: u59 (ref), a1 (val), Brightness (ref), Range (ref)
+        if u59 and a1.Color ~= u59 then
+            a1.Color = u59
+        end
+
+        if Brightness ~= nil and a1.Brightness ~= Brightness then
+            a1.Brightness = Brightness
+        end
+
+        if Range ~= nil and a1.Range ~= Range then
+            a1.Range = Range
+        end
+    end)
+
+    if not success then
+        local v5 = ("light %*: %*"):format(a2, (tostring(err)))
+
+        if not u22.Warned[v5] then
+            u22.Warned[v5] = true
+            warn("[SkinApply] " .. v5)
+        end
+    end
+end
+
+local function Restyle(a1, a2)
+    -- Line: 284
+    -- upvalues: Attributes (val), Skin (val), Skins (val), StylePart (val), PieceLit (val), StyleLight (val)
+    -- types: a1: userdata
+    local Attribute, Attribute_2, v1, v2
+    local v3 = {Main = a1:GetAttribute(Attributes.Powered) ~= false}
+    v3.Live = Skin.ParseLive(a1:GetAttribute(Attributes.LiveCircuits))
+    local Palette_2 = if type(a2.Palette) ~= "table" then {} else a2.Palette
+    local Lights_2 = if type(a2.Lights) ~= "table" then {} else a2.Lights
+    local u195 = {}
+
+    for i, j in a1:GetChildren() do
+        if j.Name == Skins.DecorName or j.Name == Skins.PreviewDecorName then
+            table.insert(u195, j)
+        end
+    end
+
+    local function InDecor(a1) -- Line: 295; upvalues: u195 (val); types: a1: userdata
+        for i, j in u195 do
+            if a1:IsDescendantOf(j) then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    for k, n in a1:GetDescendants() do
+        Attribute = n:GetAttribute("SkinSlot")
+
+        if type(Attribute) ~= "string" then
+            Attribute_2 = n:GetAttribute("SkinLight")
+
+            if type(Attribute_2) == "string" and n:IsA("Light") then
+                for m, i5 in u195 do
+                    if n:IsDescendantOf(i5) then
+                        v1 = true
+
+                        if not v1 then
+                            v1 = Lights_2[Attribute_2]
+                            v2 = if type(v1) ~= "table" then nil else v1
+
+                            StyleLight(n, Attribute_2, v2)
+                        end
+
+                        break
+                    end
+                end
+
+                v1 = false
+
+                if not v1 then
+                    v1 = Lights_2[Attribute_2]
+                    v2 = if type(v1) ~= "table" then nil else v1
+
+                    StyleLight(n, Attribute_2, v2)
+                end
+            end
+        elseif not n:IsA("BasePart") then
+            Attribute_2 = n:GetAttribute("SkinLight")
+
+            if type(Attribute_2) == "string" and n:IsA("Light") then
+                for i6, i7 in u195 do
+                    if n:IsDescendantOf(i7) then
+                        v1 = true
+
+                        if not v1 then
+                            v1 = Lights_2[Attribute_2]
+                            v2 = if type(v1) ~= "table" then nil else v1
+
+                            StyleLight(n, Attribute_2, v2)
+                        end
+
+                        break
+                    end
+                end
+
+                v1 = false
+
+                if not v1 then
+                    v1 = Lights_2[Attribute_2]
+                    v2 = if type(v1) ~= "table" then nil else v1
+
+                    StyleLight(n, Attribute_2, v2)
+                end
+            end
+        else
+            for i8, i9 in u195 do
+                if n:IsDescendantOf(i9) then
+                    v1 = true
+
+                    if not v1 then
+                        v1 = Palette_2[Attribute]
+                        v2 = if type(v1) ~= "table" then nil else v1
+
+                        StylePart(n, Attribute, v2, PieceLit(n, v3, nil))
+                    end
+
+                    break
+                end
+            end
+
+            v1 = false
+
+            if not v1 then
+                v1 = Palette_2[Attribute]
+                v2 = if type(v1) ~= "table" then nil else v1
+
+                StylePart(n, Attribute, v2, PieceLit(n, v3, nil))
+            end
+        end
+    end
+end
+
+local function OriginOf(a1) -- Line: 323; upvalues: Lots (val); types: a1: userdata
+    local v1 = a1:FindFirstChild(Lots.Building.Origin)
+
+    if v1 and v1:IsA("BasePart") then
+        return v1.CFrame
+    end
+
+    if a1:IsA("Model") then
+        return a1:GetPivot()
+    end
+
+    return nil
+end
+
+local function DecorModel(a1, a2)
+    -- Line: 334
+    -- upvalues: ReplicatedStorage (val), Skins (val), u22 (val)
+    -- types: a1: string
+    local Decor = a2.Decor
+
+    if type(Decor) == "string" and Decor ~= "" then
+        local Assets = ReplicatedStorage:FindFirstChild("Assets")
+        local v1 = Assets and Assets:FindFirstChild(Skins.DecorFolder)
+        local v2 = v1 and v1:FindFirstChild(a1)
+        v1 = v2 and v2:FindFirstChild(Decor)
+
+        if v1 then
+            return v1
+        end
+
+        local v3 = ("no decor model ReplicatedStorage.Assets.%*.%*.%*: %* goes on without it"):format(Skins.DecorFolder, a1, Decor, a2.Id)
+
+        if not u22.Warned[v3] then
+            u22.Warned[v3] = true
+            warn("[SkinApply] " .. v3)
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+local function Inert(a1) -- Line: 353; types: a1: userdata
+    local function Fix(a1) -- Line: 354; types: a1: userdata
+        if a1:IsA("BasePart") then
+            a1.Anchored = true
+            a1.CanCollide = false
+            a1.CanQuery = false
+            a1.CanTouch = false
+        end
+    end
+
+    if a1:IsA("BasePart") then
+        a1.Anchored = true
+        a1.CanCollide = false
+        a1.CanQuery = false
+        a1.CanTouch = false
+    end
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            j.Anchored = true
+            j.CanCollide = false
+            j.CanQuery = false
+            j.CanTouch = false
+        end
+    end
+end
+
+local function BuildDecor(a1, a2, a3, a4)
+    -- Line: 371
+    -- upvalues: DecorModel (val), Lots (val), u22 (val), Inert (val)
+    -- types: a1: userdata, a2: string, a4: string
+    local u7 = DecorModel(a2, a3)
+
+    if not u7 then
+        return nil
+    end
+
+    local v1 = a1:FindFirstChild(Lots.Building.Origin)
+    local CFrame = if not v1 then
+        if not a1:IsA("Model") then nil else a1:GetPivot()
+    else
+        if not v1:IsA("BasePart") then
+            if not a1:IsA("Model") then nil else a1:GetPivot()
+        else
+            v1.CFrame
+
+    if not CFrame then
+        v1 = ("%* has no %*: no decor"):format(a1:GetFullName(), Lots.Building.Origin)
+
+        if not u22.Warned[v1] then
+            u22.Warned[v1] = true
+            warn("[SkinApply] " .. v1)
+        end
+
+        return nil
+    end
+
+    local success, err = pcall(function()
+        -- Line: 381
+        -- upvalues: u7 (val), Inert (upval), CFrame (val), a4 (val), a3 (val), a1 (val)
+        local v1 = u7:Clone()
+        Inert(v1)
+
+        if v1:IsA("PVInstance") then
+            v1:PivotTo(CFrame)
+        end
+
+        local Folder = Instance.new("Folder")
+        Folder.Name = a4
+
+        Folder:SetAttribute("SkinId", a3.Id)
+
+        v1.Parent = Folder
+        Folder.Parent = a1
+
+        return Folder
+    end)
+
+    if success then
+        return err
+    end
+
+    local v2 = ("the decor of %* failed: %*"):format(tostring(a3.Id), (tostring(err)))
+
+    if not u22.Warned[v2] then
+        u22.Warned[v2] = true
+        warn("[SkinApply] " .. v2)
+    end
+
+    return nil
+end
+
+local function DestroyChildren(a1, a2, a3) -- Line: 401; types: a1: userdata, a2: string, a3: userdata?
+    for i, j in a1:GetChildren() do
+        if j.Name == a2 and j ~= a3 then
+            j:Destroy()
+        end
+    end
+end
+
+local function PlaceDecor(a1, a2, a3)
+    -- Line: 411
+    -- upvalues: Skins (val), DestroyChildren (val), BuildDecor (val)
+    -- types: a1: userdata, a2: string
+    local v1 = a1:FindFirstChild(Skins.DecorName)
+    local v2 = false
+
+    if type(a3.Decor) == "string" then
+        v2 = a3.Decor ~= ""
+    end
+
+    if v1 and v2 and (v1:GetAttribute("SkinId")) == a3.Id and #v1:GetChildren() > 0 then
+        DestroyChildren(a1, Skins.DecorName, v1)
+        return
+    end
+
+    DestroyChildren(a1, Skins.DecorName, nil)
+
+    if v2 then
+        BuildDecor(a1, a2, a3, Skins.DecorName)
+    end
+end
+
+local function GlowPart(a1, a2)
+    -- Line: 426
+    -- upvalues: Glow (val), ToMaterial (val), u22 (val), Skin (val)
+    -- types: a1: userdata, a2: boolean
+    local v1
+    local v2 = a1:GetAttribute(Glow.Dark) == true
+
+    if not a2 and not v2 then
+        local v3, v4, v5
+        a1:SetAttribute(Glow.GlowMaterial, a1.Material.Name)
+        a1:SetAttribute(Glow.GlowColor, a1.Color)
+        a1:SetAttribute(Glow.Dark, true)
+
+        if a1.Material == Enum.Material.Neon then
+            v1 = ToMaterial(Glow.OffMaterial)
+
+            if not v1 then
+                v3 = ("Glow.OffMaterial %* is not an Enum.Material name"):format((tostring(Glow.OffMaterial)))
+
+                if not u22.Warned[v3] then
+                    u22.Warned[v3] = true
+                    warn("[SkinApply] " .. v3)
+                end
+            else
+                a1.Material = v1
+            end
+        end
+
+        local Color_2 = a1.Color
+        v3, v4, v5 = Skin.DimColor(Color_2.R, Color_2.G, Color_2.B, Glow.Dim)
+        a1.Color = Color3.new(v3, v4, v5)
+
+        return
+    end
+
+    if a2 and v2 then
+        v1 = ToMaterial(a1:GetAttribute(Glow.GlowMaterial))
+
+        if v1 then
+            a1.Material = v1
+        end
+
+        local Attribute = a1:GetAttribute(Glow.GlowColor)
+
+        if typeof(Attribute) == "Color3" then
+            a1.Color = Attribute
+        end
+
+        a1:SetAttribute(Glow.Dark, nil)
+        a1:SetAttribute(Glow.GlowMaterial, nil)
+        a1:SetAttribute(Glow.GlowColor, nil)
+    end
+end
+
+local function GlowLight(a1, a2) -- Line: 458; upvalues: Glow (val); types: a1: userdata, a2: boolean
+    local v1 = a1:GetAttribute(Glow.Dark) == true
+
+    if not a2 and not v1 then
+        a1:SetAttribute(Glow.GlowEnabled, a1.Enabled)
+        a1:SetAttribute(Glow.Dark, true)
+
+        a1.Enabled = false
+
+        return
+    end
+
+    if a2 and v1 then
+        a1.Enabled = a1:GetAttribute(Glow.GlowEnabled) ~= false
+        a1:SetAttribute(Glow.Dark, nil)
+    end
+end
+
+local function Glow_2(a1, a2)
+    -- Line: 472
+    -- upvalues: Glow (val), GlowPart (val), PieceLit (val), u22 (val), GlowLight (val)
+    -- types: a1: userdata?, a2: table
+    local Tag, err, err_2, success, success_2, v1, v2
+
+    if typeof(a1) ~= "Instance" then
+        return
+    end
+
+    local v3 = {}
+    local v4, v5 = a1, a2
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            Tag = Glow.Tag
+
+            if j:GetAttribute(Tag) == true then
+                v2 = PieceLit(j, v5, v4)
+                success_2, err_2 = pcall(GlowPart, j, v2)
+
+                if not success_2 then
+                    v1 = ("glow part: %*"):format((tostring(err_2)))
+
+                    if not u22.Warned[v1] then
+                        u22.Warned[v1] = true
+                        warn("[SkinApply] " .. v1)
+                    end
+                end
+
+                for i6, i7 in j:GetDescendants() do
+                    if i7:IsA("Light") then
+                        v3[i7] = true
+                    end
+                end
+            elseif j:IsA("Folder") and j.Name == Glow.LightsFolder then
+                for m, i5 in j:GetDescendants() do
+                    if i5:IsA("Light") then
+                        v3[i5] = true
+                    end
+                end
+            end
+        elseif j:IsA("Folder") and j.Name == Glow.LightsFolder then
+            for k, n in j:GetDescendants() do
+                if n:IsA("Light") then
+                    v3[n] = true
+                end
+            end
+        end
+    end
+
+    for i8 in v3 do
+        v2 = PieceLit(i8, v5, v4)
+        success, err = pcall(GlowLight, i8, v2)
+
+        if not success then
+            v1 = ("glow light: %*"):format((tostring(err)))
+
+            if not u22.Warned[v1] then
+                u22.Warned[v1] = true
+                warn("[SkinApply] " .. v1)
+            end
+        end
+    end
+end
+
+local function GlowFollows(a1, a2, a3)
+    -- Line: 507
+    -- upvalues: Attributes (val), Skin (val), Skins (val), Glow_2 (val), Glow (val), GlowPart (val), PieceLit (val)
+    -- upvalues: u22 (val)
+    -- types: a1: userdata, a2: boolean?, a3: table?
+    local Slot, err, success, v1, v2
+    local v3 = a3
+
+    if not v3 then
+        v3 = {Main = a1:GetAttribute(Attributes.Powered) ~= false}
+        v3.Live = Skin.ParseLive(a1:GetAttribute(Attributes.LiveCircuits))
+    end
+
+    for i, j in a1:GetChildren() do
+        if j.Name == Skins.DecorName or j.Name == Skins.PreviewDecorName then
+            Glow_2(j, v3)
+        end
+    end
+
+    if not a2 then
+        return
+    end
+
+    for k, n in a1:GetDescendants() do
+        if n:IsA("BasePart") then
+            Slot = Glow.Slot
+
+            if n:GetAttribute(Slot) == true then
+                v2 = PieceLit(n, v3, nil)
+                success, err = pcall(GlowPart, n, v2)
+
+                if not success then
+                    v1 = ("glow slot: %*"):format((tostring(err)))
+
+                    if not u22.Warned[v1] then
+                        u22.Warned[v1] = true
+                        warn("[SkinApply] " .. v1)
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function EntryFor(a1, a2) -- Line: 531; upvalues: Skin (val), u22 (val)
+    if not Skin.Skinned(a1) then
+        return nil
+    end
+
+    if Skin.TierOf(a2) == a1 then
+        return Skin.Get(a2)
+    end
+
+    if a2 ~= nil then
+        local v1 = ("%* is not a skin of the %*: its Default is applied"):format(tostring(a2), (tostring(a1)))
+
+        if not u22.Warned[v1] then
+            u22.Warned[v1] = true
+            warn("[SkinApply] " .. v1)
+        end
+    end
+
+    return Skin.Get(Skin.Default(a1))
+end
+
+local function TierOfBuilding(a1)
+    -- Line: 544
+    -- upvalues: Lots (val), Attributes (val), Skin (val)
+    -- types: a1: userdata
+    local Parent = a1.Parent
+    local Attribute = Parent and Parent:GetAttribute(Lots.PremisesAttribute)
+
+    if type(Attribute) == "string" then
+        return Attribute
+    end
+
+    local Attribute_2 = a1:GetAttribute(Attributes.Building)
+
+    if type(Attribute_2) == "string" then
+        return (Skin.TierOf(Attribute_2))
+    end
+
+    return nil
+end
+
+function v1.Apply(a1, a2, a3)
+    -- Line: 557
+    -- upvalues: EntryFor (val), Restyle (val), PlaceDecor (val), Attributes (val), Skin (val), Skins (val)
+    -- upvalues: Glow_2 (val), u22 (val)
+    -- types: a1: userdata?
+    if typeof(a1) ~= "Instance" then
+        return false
+    end
+
+    local success, err = pcall(function()
+        -- Line: 561
+        -- upvalues: EntryFor (upval), a2 (val), a3 (val), Restyle (upval), a1 (val), PlaceDecor (upval)
+        -- upvalues: Attributes (upval), Skin (upval), Skins (upval), Glow_2 (upval)
+        local v1 = EntryFor(a2, a3)
+
+        if not v1 then
+            return false
+        end
+
+        Restyle(a1, v1)
+        PlaceDecor(a1, a2, v1)
+
+        local v2 = a1
+        local v3 = {Main = v2:GetAttribute(Attributes.Powered) ~= false}
+        v3.Live = Skin.ParseLive(v2:GetAttribute(Attributes.LiveCircuits))
+
+        for i, j in v2:GetChildren() do
+            if j.Name == Skins.DecorName or j.Name == Skins.PreviewDecorName then
+                Glow_2(j, v3)
+            end
+        end
+
+        if (a1:GetAttribute(Attributes.Building)) ~= v1.Id then
+            a1:SetAttribute(Attributes.Building, v1.Id)
+        end
+
+        return true
+    end)
+
+    if success then
+        return err == true
+    end
+
+    local v1 = ("Apply failed: %*"):format((tostring(err)))
+
+    if not u22.Warned[v1] then
+        u22.Warned[v1] = true
+        warn("[SkinApply] " .. v1)
+    end
+
+    return false
+end
+
+function v1.Preview(a1, a2, a3)
+    -- Line: 581
+    -- upvalues: EntryFor (val), Restyle (val), Skins (val), u22 (val), DestroyChildren (val), BuildDecor (val)
+    -- upvalues: Attributes (val), Skin (val), Glow_2 (val), Lots (val)
+    -- types: a1: userdata?
+    if typeof(a1) ~= "Instance" then
+        return false
+    end
+
+    local success, err = pcall(function()
+        -- Line: 585
+        -- upvalues: EntryFor (upval), a2 (val), a3 (val), Restyle (upval), a1 (val), Skins (upval), u22 (upval)
+        -- upvalues: DestroyChildren (upval), BuildDecor (upval), Attributes (upval), Skin (upval), Glow_2 (upval)
+        -- upvalues: Lots (upval)
+        local v1 = EntryFor(a2, a3)
+
+        if not v1 then
+            return false
+        end
+
+        Restyle(a1, v1)
+
+        local v2 = a1:FindFirstChild(Skins.DecorName)
+
+        if v2 and not u22.Parked[a1] then
+            u22.Parked[a1] = v2
+            v2.Parent = nil
+        end
+
+        DestroyChildren(a1, Skins.PreviewDecorName, nil)
+        BuildDecor(a1, a2, v1, Skins.PreviewDecorName)
+
+        local v3 = a1
+        v2 = {Main = v3:GetAttribute(Attributes.Powered) ~= false}
+        v2.Live = Skin.ParseLive(v3:GetAttribute(Attributes.LiveCircuits))
+
+        for i, j in v3:GetChildren() do
+            if j.Name == Skins.DecorName or j.Name == Skins.PreviewDecorName then
+                Glow_2(j, v2)
+            end
+        end
+
+        if not u22.Watch[a1] then
+            local function Follow()
+                -- Line: 604
+                -- upvalues: EntryFor (upval), a1 (upval), Lots (upval), Attributes (upval), Skin (upval)
+                -- upvalues: Restyle (upval), Skins (upval), Glow_2 (upval)
+                pcall(function()
+                    -- Line: 605
+                    -- upvalues: EntryFor (upval), a1 (upval), Lots (upval), Attributes (upval), Skin (upval)
+                    -- upvalues: Restyle (upval), Skins (upval), Glow_2 (upval)
+                    local v1
+                    local v2 = EntryFor
+                    local v3 = a1
+                    local Parent = v3.Parent
+                    local Attribute = Parent and Parent:GetAttribute(Lots.PremisesAttribute)
+
+                    if type(Attribute) ~= "string" then
+                        local Attribute_2 = v3:GetAttribute(Attributes.Building)
+                        v1 = if type(Attribute_2) ~= "string" then nil else Skin.TierOf(Attribute_2)
+                    else
+                        v1 = Attribute
+                    end
+
+                    v2 = v2(v1, a1:GetAttribute(Attributes.Preview))
+
+                    if v2 then
+                        Restyle(a1, v2)
+                    end
+
+                    v1 = a1
+                    v2 = {Main = v1:GetAttribute(Attributes.Powered) ~= false}
+                    v2.Live = Skin.ParseLive(v1:GetAttribute(Attributes.LiveCircuits))
+
+                    for i, j in v1:GetChildren() do
+                        if j.Name == Skins.DecorName or j.Name == Skins.PreviewDecorName then
+                            Glow_2(j, v2)
+                        end
+                    end
+                end)
+            end
+
+            local Watch = u22.Watch
+            local v4 = a1
+            Watch[v4] = {
+                (a1:GetAttributeChangedSignal(Attributes.Powered)):Connect(Follow),
+                ((a1:GetAttributeChangedSignal(Attributes.LiveCircuits)):Connect(Follow)),
+            }
+        end
+
+        a1:SetAttribute(Attributes.Preview, v1.Id)
+
+        return true
+    end)
+
+    if success then
+        return err == true
+    end
+
+    local v1 = ("Preview failed: %*"):format((tostring(err)))
+
+    if not u22.Warned[v1] then
+        u22.Warned[v1] = true
+        warn("[SkinApply] " .. v1)
+    end
+
+    return false
+end
+
+function v1.Revert(a1)
+    -- Line: 628
+    -- upvalues: DestroyChildren (val), Skins (val), Attributes (val), u22 (val), Lots (val), Skin (val), EntryFor (val)
+    -- upvalues: Glow_2 (val), Restyle (val)
+    -- types: a1: userdata?
+    if typeof(a1) ~= "Instance" then
+        return false
+    end
+
+    local success, err = pcall(function()
+        -- Line: 632
+        -- upvalues: DestroyChildren (upval), a1 (val), Skins (upval), Attributes (upval), u22 (upval), Lots (upval)
+        -- upvalues: Skin (upval), EntryFor (upval), Glow_2 (upval), Restyle (upval)
+        DestroyChildren(a1, Skins.PreviewDecorName, nil)
+        a1:SetAttribute(Attributes.Preview, nil)
+
+        local v1 = u22.Watch[a1]
+        u22.Watch[a1] = nil
+        local v2 = v1 or {}
+
+        for i, j in v2 do
+            j:Disconnect()
+        end
+
+        local Attribute = a1:GetAttribute(Attributes.Building)
+        local v3 = a1
+        local Parent = v3.Parent
+        local Attribute_2 = Parent and Parent:GetAttribute(Lots.PremisesAttribute)
+
+        if type(Attribute_2) ~= "string" then
+            local Attribute_3 = v3:GetAttribute(Attributes.Building)
+            v2 = if type(Attribute_3) ~= "string" then nil else Skin.TierOf(Attribute_3)
+        else
+            v2 = Attribute_2
+        end
+
+        v3 = EntryFor(v2, Attribute)
+        v2 = u22.Parked[a1]
+        u22.Parked[a1] = nil
+
+        if v2 then
+            if a1:FindFirstChild(Skins.DecorName)
+                or not v3
+                or (v2:GetAttribute("SkinId")) ~= v3.Id then
+                v2:Destroy()
+            else
+                v2.Parent = a1
+            end
+        end
+
+        local v4 = a1
+        v2 = {Main = v4:GetAttribute(Attributes.Powered) ~= false}
+        v2.Live = Skin.ParseLive(v4:GetAttribute(Attributes.LiveCircuits))
+
+        for k, n in v4:GetChildren() do
+            if n.Name == Skins.DecorName or n.Name == Skins.PreviewDecorName then
+                Glow_2(n, v2)
+            end
+        end
+
+        if not v3 then
+            return false
+        end
+
+        Restyle(a1, v3)
+
+        return true
+    end)
+
+    if success then
+        return err == true
+    end
+
+    local v1 = ("Revert failed: %*"):format((tostring(err)))
+
+    if not u22.Warned[v1] then
+        u22.Warned[v1] = true
+        warn("[SkinApply] " .. v1)
+    end
+
+    return false
+end
+
+function v1.SetPowered(a1, a2, a3)
+    -- Line: 670
+    -- upvalues: Attributes (val), GlowFollows (val), Skin (val), u22 (val)
+    -- types: a1: userdata?
+    if typeof(a1) ~= "Instance" then
+        return false
+    end
+
+    local u8 = a2 ~= false
+    local u14 = if type(a3) ~= "string" then nil else a3
+
+    if a1:GetAttribute(Attributes.Powered) == u8
+        and a1:GetAttribute(Attributes.LiveCircuits) == u14 then
+        return true
+    end
+
+    local success, err = pcall(function()
+        -- Line: 679
+        -- upvalues: GlowFollows (upval), a1 (val), u8 (val), Skin (upval), u14 (val), Attributes (upval)
+        GlowFollows(
+            a1,
+            true,
+            {Main = u8, Live = Skin.ParseLive(u14)}
+        )
+
+        a1:SetAttribute(Attributes.LiveCircuits, u14)
+        a1:SetAttribute(Attributes.Powered, u8)
+    end)
+
+    if success then
+        return true
+    end
+
+    local v1 = ("SetPowered failed: %*"):format((tostring(err)))
+
+    if not u22.Warned[v1] then
+        u22.Warned[v1] = true
+        warn("[SkinApply] " .. v1)
+    end
+
+    return false
+end
+
+function v1.SetGlow(a1, a2) -- Line: 693; upvalues: Glow_2 (val), u22 (val); types: a1: userdata?
+    local success, err = pcall(
+        Glow_2,
+        a1,
+        {Main = a2 ~= false}
+    )
+
+    if not success then
+        local v1 = ("SetGlow failed: %*"):format((tostring(err)))
+
+        if not u22.Warned[v1] then
+            u22.Warned[v1] = true
+            warn("[SkinApply] " .. v1)
+        end
+    end
+end
+
+function v1.Previewing(a1) -- Line: 700; upvalues: Attributes (val); types: a1: userdata?
+    if typeof(a1) ~= "Instance" then
+        return nil
+    end
+
+    local Attribute = a1:GetAttribute(Attributes.Preview)
+
+    if type(Attribute) == "string" then
+        return Attribute
+    end
+
+    return nil
+end
+
+return v1

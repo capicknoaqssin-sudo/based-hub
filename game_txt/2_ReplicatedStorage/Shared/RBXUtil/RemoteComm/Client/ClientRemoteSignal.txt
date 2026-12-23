@@ -1,0 +1,86 @@
+local Signal = require(script.Parent.Parent.Parent.Signal)
+require(script.Parent.Parent.Types)
+
+local u13 = {}
+u13.__index = u13
+
+function u13.new(a1, a2, a3) -- Line: 22; upvalues: u13 (val), Signal (val); types: a1: userdata
+    local u6 = setmetatable(
+        {},
+        u13
+    )
+    u6._re = a1
+
+    if not a3 or not (#a3 > 0) then
+        u6._hasOutbound = false
+    else
+        u6._hasOutbound = true
+        u6._outbound = a3
+    end
+
+    if a2 and #a2 > 0 then
+        u6._directConnect = false
+        u6._signal = Signal.new()
+        u6._reConn = u6._re.OnClientEvent:Connect(function(...) -- Line: 38; upvalues: a2 (val), u6 (val)
+            local v1 = table.pack(...)
+
+            for i, v in ipairs(a2) do
+                if not table.pack(v(v1))[1] then
+                    return
+                end
+
+                v1.n = #v1
+            end
+
+            u6._signal:Fire((table.unpack(v1, 1, v1.n)))
+        end)
+
+        return u6
+    end
+
+    u6._directConnect = true
+
+    return u6
+end
+
+function u13:_processOutboundMiddleware(...) -- Line: 55
+    local v1
+    local v2 = table.pack(...)
+
+    for i, v in ipairs(self._outbound) do
+        v1 = table.pack(v(v2))
+
+        if not v1[1] then
+            return table.unpack(v1, 2, v1.n)
+        end
+
+        v2.n = #v2
+    end
+
+    return table.unpack(v2, 1, v2.n)
+end
+
+function u13:Connect(a2) -- Line: 74; types: self: table, a2: function
+    if self._directConnect then
+        return self._re.OnClientEvent:Connect(a2)
+    end
+
+    return self._signal:Connect(a2)
+end
+
+function u13:Fire(...) -- Line: 90
+    if self._hasOutbound then
+        self._re:FireServer((self:_processOutboundMiddleware(...)))
+        return
+    end
+
+    self._re:FireServer(...)
+end
+
+function u13:Destroy() -- Line: 101
+    if self._signal then
+        self._signal:Destroy()
+    end
+end
+
+return u13

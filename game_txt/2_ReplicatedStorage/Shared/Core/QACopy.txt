@@ -1,0 +1,99 @@
+local deep
+local u0 = {}
+
+function deep(a1, a2) -- Line: 31; upvalues: deep (val); types: a2: table
+    local v1
+
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    if a2[a1] then
+        return nil
+    end
+
+    a2[a1] = true
+    local v2 = {}
+
+    for i, j in a1 do
+        v1 = deep(i, a2)
+        v2[v1] = (deep(j, a2))
+    end
+
+    a2[a1] = nil
+
+    return v2
+end
+
+function u0.Deep(a1) -- Line: 47; upvalues: deep (val)
+    return (deep(
+        a1,
+        {}
+    ))
+end
+
+function u0.Needs(a1, a2) -- Line: 51; types: a2: number
+    if type(a1) ~= "table" then
+        return true
+    end
+
+    local Epoch = a1.Epoch
+
+    if type(Epoch) == "number" and Epoch == Epoch then
+        return Epoch < a2
+    end
+
+    return true
+end
+
+function u0.Record(a1, a2, a3) -- Line: 62; types: a1: number, a2: number, a3: string
+    return {Epoch = a1, At = a2, From = a3}
+end
+
+function u0.Fill(a1, a2, a3) -- Line: 66; upvalues: u0 (val); types: a1: table, a3: string?
+    local v1 = if type(a2) ~= "table" then {} else u0.Deep(a2)
+
+    if a3 ~= nil then
+        v1[a3] = nil
+    end
+
+    for i in a1 do
+        a1[i] = nil
+    end
+
+    for j, k in v1 do
+        a1[j] = k
+    end
+
+    return a1
+end
+
+function u0.Parked(a1) -- Line: 80
+    local v1 = {}
+    local SaveSlots = false
+
+    if type(a1) == "table" then
+        SaveSlots = a1.SaveSlots
+    end
+
+    if type(SaveSlots) == "table" and type(SaveSlots.List) == "table" then
+        local v2
+        local v3 = tonumber(SaveSlots.Active)
+
+        for i in SaveSlots.List do
+            v2 = tonumber(i)
+
+            if v2 and v2 >= 1 and v2 % 1 == 0 and v2 ~= v3 then
+                table.insert(v1, v2)
+            end
+        end
+
+        table.sort(v1)
+
+        return v1
+    end
+
+    return v1
+end
+
+return u0

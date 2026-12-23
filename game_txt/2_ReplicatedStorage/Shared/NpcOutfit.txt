@@ -1,0 +1,276 @@
+local v1
+local Players = game:GetService("Players")
+local u5 = {}
+
+local function rgb(a1, a2) -- Line: 28; types: a1: table?, a2: userdata
+    if type(a1) == "table" then
+        return Color3.fromRGB(a1[1] or 0, a1[2] or 0, a1[3] or 0)
+    end
+
+    return a2
+end
+
+local function id(a1) -- Line: 35
+    if type(a1) == "number" and a1 > 0 then
+        return (tostring(a1))
+    end
+
+    return ""
+end
+
+local function ids(...) -- Line: 40
+    local v1
+    local v2 = {}
+    local v3 = {...}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v3, v4, v5 do
+        v1 = if type(j) ~= "number" then "" else if not (j > 0) then "" else tostring(j)
+
+        if v1 ~= "" then
+            table.insert(v2, v1)
+        end
+    end
+
+    return table.concat(v2, ",")
+end
+
+function u5.Describe(a1, a2, a3) -- Line: 51; upvalues: ids (val); types: a3: boolean?
+    local HumanoidDescription = Instance.new("HumanoidDescription")
+    local Skin = a1.Skin
+    local v1 = Color3.fromRGB(224, 172, 105)
+    local v2 = if type(Skin) ~= "table" then
+        v1
+    else
+        Color3.fromRGB(Skin[1] or 0, Skin[2] or 0, Skin[3] or 0)
+    local Fallback = a1.Fallback or {}
+
+    if not a3 then
+        HumanoidDescription.HeadColor = v2
+        HumanoidDescription.TorsoColor = v2
+        HumanoidDescription.LeftArmColor = v2
+        HumanoidDescription.RightArmColor = v2
+        HumanoidDescription.LeftLegColor = v2
+        HumanoidDescription.RightLegColor = v2
+        HumanoidDescription.Shirt = if type(a1.Shirt) ~= "number" then 0 else a1.Shirt
+        HumanoidDescription.Pants = if type(a1.Pants) ~= "number" then 0 else a1.Pants
+        local Hair = a1.Hair
+        HumanoidDescription.HairAccessory = if type(Hair) ~= "number" then
+            ""
+        else
+            if not (Hair > 0) then "" else tostring(Hair)
+        local Hat = a1.Hat
+        HumanoidDescription.HatAccessory = if type(Hat) ~= "number" then
+            ""
+        else
+            if not (Hat > 0) then "" else tostring(Hat)
+        HumanoidDescription.FaceAccessory = ids(a1.Glasses, a1.Moustache)
+        local Neck = a1.Neck
+        HumanoidDescription.NeckAccessory = if type(Neck) ~= "number" then
+            ""
+        else
+            if not (Neck > 0) then "" else tostring(Neck)
+        local Waist = a1.Waist
+        HumanoidDescription.WaistAccessory = if type(Waist) ~= "number" then
+            ""
+        else
+            if not (Waist > 0) then "" else tostring(Waist)
+        local Back = a1.Back
+        HumanoidDescription.BackAccessory = if type(Back) ~= "number" then
+            ""
+        else
+            if not (Back > 0) then "" else tostring(Back)
+        local Front = a1.Front
+        HumanoidDescription.FrontAccessory = if type(Front) ~= "number" then
+            ""
+        else
+            if not (Front > 0) then "" else tostring(Front)
+
+        return HumanoidDescription
+    end
+
+    HumanoidDescription.HeadColor = v2
+    local Torso = Fallback.Torso
+    HumanoidDescription.TorsoColor = if type(Torso) ~= "table" then
+        v2
+    else
+        Color3.fromRGB(Torso[1] or 0, Torso[2] or 0, Torso[3] or 0)
+    local Arms = Fallback.Arms
+    HumanoidDescription.LeftArmColor = if type(Arms) ~= "table" then
+        v2
+    else
+        Color3.fromRGB(Arms[1] or 0, Arms[2] or 0, Arms[3] or 0)
+    local Arms_2 = Fallback.Arms
+    HumanoidDescription.RightArmColor = if type(Arms_2) ~= "table" then
+        v2
+    else
+        Color3.fromRGB(Arms_2[1] or 0, Arms_2[2] or 0, Arms_2[3] or 0)
+    local Legs = Fallback.Legs
+    HumanoidDescription.LeftLegColor = if type(Legs) ~= "table" then
+        v2
+    else
+        Color3.fromRGB(Legs[1] or 0, Legs[2] or 0, Legs[3] or 0)
+    local Legs_2 = Fallback.Legs
+    HumanoidDescription.RightLegColor = if type(Legs_2) ~= "table" then
+        v2
+    else
+        Color3.fromRGB(Legs_2[1] or 0, Legs_2[2] or 0, Legs_2[3] or 0)
+
+    return HumanoidDescription
+end
+
+function u5.ClassicHead(a1, a2, a3) -- Line: 82; types: a1: userdata
+    local Head = a1:FindFirstChild("Head")
+
+    if Head and Head:IsA("BasePart") then
+        local Head_2 = a3.Head or {Size = 1.2, Scale = 1}
+        local Part = Instance.new("Part")
+        Part.Name = "Head"
+        Part.Size = Vector3.new(1, 1, 1) * Head_2.Size
+        Part.CFrame = Head.CFrame
+        Part.Color = Head.Color
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.TopSurface = Enum.SurfaceType.Smooth
+        Part.BottomSurface = Enum.SurfaceType.Smooth
+        Part.Anchored = Head.Anchored
+        Part.CanCollide = false
+        Part.CanTouch = Head.CanTouch
+        Part.CanQuery = Head.CanQuery
+        Part.CastShadow = Head.CastShadow
+        Part.Massless = Head.Massless
+        local SpecialMesh = Instance.new("SpecialMesh")
+        SpecialMesh.MeshType = Enum.MeshType.Head
+        SpecialMesh.Scale = Vector3.new(1, 1, 1) * Head_2.Scale
+        SpecialMesh.Parent = Part
+        local v1 = a2
+
+        for i, j in Head:GetChildren() do
+            if not j:IsA("Decal")
+                and not j:IsA("SurfaceAppearance")
+                and not j:IsA("WrapTarget")
+                and not j:IsA("FaceControls") then
+                j.Parent = Part
+            end
+        end
+
+        if type(v1.Face) == "number" and 0 < v1.Face then
+            local v2 = Instance.new("Decal")
+            v2.Name = "face"
+            v2.Face = Enum.NormalId.Front
+            v2.Texture = "rbxassetid://" .. v1.Face
+            v2.Parent = Part
+        end
+
+        Part.Parent = v3
+
+        for k, n in v3:GetDescendants() do
+            if n:IsA("JointInstance") or n:IsA("WeldConstraint") then
+                if n.Part0 == Head then
+                    n.Part0 = Part
+                end
+
+                if n.Part1 == Head then
+                    n.Part1 = Part
+                end
+            end
+        end
+
+        Head:Destroy()
+    end
+end
+
+local function create(a1) -- Line: 137; upvalues: Players (val); types: a1: userdata
+    local success, err = pcall(function() -- Line: 138; upvalues: Players (upval), a1 (val)
+        return Players:CreateHumanoidModelFromDescriptionAsync(a1, Enum.HumanoidRigType.R15)
+    end)
+
+    if not success or not err then
+        local success_2, err_2 = pcall(function() -- Line: 142; upvalues: Players (upval), a1 (val)
+            return Players:CreateHumanoidModelFromDescription(a1, Enum.HumanoidRigType.R15)
+        end)
+        success = success_2
+        err = err_2
+    end
+
+    local v1 = success
+
+    if v1 then
+        v1 = false
+
+        if typeof(err) == "Instance" then
+            v1 = err:IsA("Model")
+        end
+    end
+
+    return v1, err
+end
+
+function u5.Motors(a1) -- Line: 155; types: a1: userdata
+    local Attachment0, Attachment1, Motor6D, Parent, Parent_2
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BallSocketConstraint") then
+            j:Destroy()
+        elseif j:IsA("AnimationConstraint") then
+            Attachment0 = j.Attachment0
+            Attachment1 = j.Attachment1
+            Parent = Attachment0 and Attachment0.Parent
+            Parent_2 = Attachment1 and Attachment1.Parent
+
+            if Attachment0
+                and Attachment1
+                and Parent
+                and Parent_2
+                and Parent:IsA("BasePart")
+                and Parent_2:IsA("BasePart") then
+                Motor6D = Instance.new("Motor6D")
+                Motor6D.Name = j.Name
+                Motor6D.Part0 = Parent
+                Motor6D.Part1 = Parent_2
+                Motor6D.C0 = Attachment0.CFrame
+                Motor6D.C1 = Attachment1.CFrame
+                Motor6D.Parent = j.Parent
+            end
+
+            j:Destroy()
+        end
+    end
+end
+
+function u5.Make(a1, a2) -- Line: 177; upvalues: create (val), u5 (val); types: a1: string
+    local Rows = a2.Rows and a2.Rows[a1]
+
+    if not Rows then
+        return nil, (("no NpcLooks row \"%*\""):format(a1))
+    end
+
+    local v1, v2 = create(u5.Describe(Rows, a2))
+
+    if not v1 then
+        warn((("[NpcOutfit] %*: the catalog outfit would not load (%*): a plain rig instead"):format(a1, (tostring(v2)))))
+
+        local v3, v4 = create(u5.Describe(Rows, a2, true))
+
+        if not v3 then
+            return nil, (("could not make the rig: %*"):format((tostring(v4))))
+        end
+    end
+
+    v1 = v2
+    v1.Name = a1
+
+    for i, j in v1:GetChildren() do
+        if j:IsA("Accessory") and j:FindFirstChildWhichIsA("WrapLayer", true) then
+            warn((("[NpcOutfit] %*: %* is layered, dropped (pick a rigid one)"):format(a1, j.Name)))
+            j:Destroy()
+        end
+    end
+
+    u5.ClassicHead(v1, Rows, a2)
+    u5.Motors(v1)
+
+    return v1, nil
+end
+
+return u5

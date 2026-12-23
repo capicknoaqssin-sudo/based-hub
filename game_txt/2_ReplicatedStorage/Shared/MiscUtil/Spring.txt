@@ -1,0 +1,427 @@
+local v1
+local RunService = game:GetService("RunService")
+local exp = math.exp
+local sin = math.sin
+local cos = math.cos
+local min = math.min
+local sqrt = math.sqrt
+local floor = math.floor
+local round = math.round
+
+local function magnitudeSq(a1) -- Line: 46
+    local v1 = 0
+
+    for i, v in ipairs(a1) do
+        v1 = v1 + v ^ 2
+    end
+
+    return v1
+end
+
+local function distanceSq(a1, a2) -- Line: 56
+    local v1 = 0
+
+    for i, v in ipairs(a1) do
+        v1 = v1 + (a2[i] - v) ^ 2
+    end
+
+    return v1
+end
+
+local u18 = table.freeze({
+    __index = function(a1, a2) -- Line: 68
+        error(("Attempt to read nonexistent key %q from a locked table"):format((tostring(a2))), 2)
+    end,
+})
+
+local function lockTable(a1) -- Line: 76; upvalues: u18 (val)
+    return table.freeze((setmetatable(a1, u18)))
+end
+
+local u20 = {}
+u20.__index = u20
+
+function u20.new(a1, a2, a3, a4, a5) -- Line: 85; upvalues: u20 (val)
+    local v1 = a4.toIntermediate(a3)
+    return (setmetatable(
+        {
+            d = a1,
+            f = a2,
+            g = v1,
+            p = v1,
+            v = table.create(#v1, 0),
+            typedat = a4,
+            rawTarget = a5,
+        },
+        u20
+    ))
+end
+
+function u20:setGoal(a2) -- Line: 101
+    self.rawTarget = a2
+    self.g = self.typedat.toIntermediate(a2)
+end
+
+function u20:canSleep() -- Line: 106
+    local v1 = 0
+
+    for i, i2 in ipairs(self.v) do
+        v1 = v1 + i2 ^ 2
+    end
+
+    if v1 > 0.0001 then
+        return false
+    end
+
+    v1 = 0
+
+    for i3, j in ipairs(self.p) do
+        v1 = v1 + (self.g[i3] - j) ^ 2
+    end
+
+    if v1 > 6.781684027777778e-08 then
+        return false
+    end
+
+    return true
+end
+
+function u20:step(a2) -- Line: 118; upvalues: exp (val), sqrt (val), cos (val), sin (val)
+    local v1, v2, v3, v4, v5, v6
+    local d = self.d
+    local v7 = self.f * 2 * 3.141592653589793
+    local g = self.g
+    local p = self.p
+    local v = self.v
+
+    if d == 1 then
+        local v8
+        v4 = exp(-v7 * a2)
+        v5 = a2 * v4
+        v6 = v4 + v5 * v7
+        v1 = v4 - v5 * v7
+        v4 = v5 * v7 * v7
+        v2 = #p
+
+        for k = 1, v2 do
+            v8 = p[k] - g[k]
+            v3 = v8 * v6 + v[k] * v5
+            p[k] = v3 + g[k]
+            v3 = v[k] * v1
+            v[k] = v3 - v8 * v4
+        end
+    else
+        local v9, v10
+
+        if not (d < 1) then
+            local v11, v12
+            v4 = sqrt(d * d - 1)
+            v5 = -v7 * (d - v4)
+            v6 = -v7 * (d + v4)
+            v1 = exp(v5 * a2)
+            v2 = exp(v6 * a2)
+            v9 = #p
+
+            for i = 1, v9 do
+                v11 = p[i] - g[i]
+                v3 = (v[i] - v11 * v5) / (2 * v7 * v4)
+                v10 = v1 * (v11 - v3)
+                v12 = v10 + v3 * v2
+                p[i] = v12 + g[i]
+                v[i] = v10 * v5 + v3 * v2 * v6
+            end
+        else
+            local v13, v14
+            v4 = exp(-d * v7 * a2)
+            v5 = sqrt(1 - d * d)
+            v6 = cos(a2 * v7 * v5)
+            v1 = sin(a2 * v7 * v5)
+
+            if not (v5 > 1e-05) then
+                v9 = a2 * v7
+                v2 = v9
+                    + (v9 * v9 * (v5 * v5) * (v5 * v5) / 20 - v5 * v5)
+                        * (v9 * v9 * v9)
+                        / 6
+            else
+                v2 = v1 / v5
+            end
+
+            if not (1e-05 < v7 * v5) then
+                v13 = v7 * v5
+                v9 = a2
+                    + (a2 * a2 * (v13 * v13) * (v13 * v13) / 20 - v13 * v13)
+                        * (a2 * a2 * a2)
+                        / 6
+            else
+                v9 = v1 / (v7 * v5)
+            end
+
+            v13 = #p
+
+            for j = 1, v13 do
+                v1 = p[j] - g[j]
+                v10 = (v1 * (v6 + v2 * d) + v[j] * v9) * v4
+                p[j] = v10 + g[j]
+                v14 = v[j] * (v6 - v2 * d)
+                v[j] = (v14 - v1 * (v2 * v7)) * v4
+            end
+        end
+    end
+
+    return self.typedat.fromIntermediate(self.p)
+end
+
+local u25 = {}
+u25.number = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 227
+        return {a1}
+    end,
+    fromIntermediate = function(a1) -- Line: 231
+        return a1[1]
+    end,
+}
+u25.NumberRange = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 239
+        return {a1.Min, a1.Max}
+    end,
+    fromIntermediate = function(a1) -- Line: 243
+        return NumberRange.new(a1[1], a1[2])
+    end,
+}
+u25.UDim = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 251
+        return {a1.Scale, a1.Offset}
+    end,
+    fromIntermediate = function(a1) -- Line: 255; upvalues: round (val)
+        return UDim.new(a1[1], (round(a1[2])))
+    end,
+}
+u25.UDim2 = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 263
+        local X = a1.X
+        local Y = a1.Y
+
+        return {X.Scale, X.Offset, Y.Scale, Y.Offset}
+    end,
+    fromIntermediate = function(a1) -- Line: 269; upvalues: round (val)
+        return UDim2.new(a1[1], round(a1[2]), a1[3], (round(a1[4])))
+    end,
+}
+u25.Vector2 = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 277
+        return {a1.X, a1.Y}
+    end,
+    fromIntermediate = function(a1) -- Line: 281
+        return Vector2.new(a1[1], a1[2])
+    end,
+}
+u25.Vector3 = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 289
+        return {a1.X, a1.Y, a1.Z}
+    end,
+    fromIntermediate = function(a1) -- Line: 293
+        return (Vector3.new(a1[1], a1[2], a1[3]))
+    end,
+}
+u25.Color3 = {
+    springType = u20.new,
+    toIntermediate = function(a1) -- Line: 301
+        local v1, v2
+        local R = a1.R
+        local G = a1.G
+        local B = a1.B
+        local v3 = R < 0.0404482362771076 and R / 12.92 or 0.87941546140213 * (R + 0.055) ^ 2.4
+        local v4 = G < 0.0404482362771076 and G / 12.92 or 0.87941546140213 * (G + 0.055) ^ 2.4
+        local v5 = B < 0.0404482362771076 and B / 12.92 or 0.87941546140213 * (B + 0.055) ^ 2.4
+        local v6 = 0.9257063972951867 * v3 - 0.8333736323779866 * v4 - 0.09209820666085898 * v5
+        local v7 = 0.2125862307855956 * v3 + 0.7151703037034108 * v4 + 0.0722004986433362 * v5
+        local v8 = 3.6590806972265884 * v3 + 11.442689580057424 * v4 + 4.114991502426484 * v5
+        v5 = v7 > 0.008856451679035631 and 116 * v7 ^ 0.3333333333333333 - 16
+            or 903.296296296296 * v7
+
+        if not (v8 > 1e-14) then
+            v1 = -0.19783 * v5
+            v2 = -0.46832 * v5
+        else
+            v1 = v5 * v6 / v8
+            v2 = v5 * (9 * v7 / v8 - 0.46832)
+        end
+
+        return {v5, v1, v2}
+    end,
+    fromIntermediate = function(a1) -- Line: 330; upvalues: min (val)
+        local v1 = a1[1]
+
+        if v1 < 0.0197955 then
+            return Color3.new(0, 0, 0)
+        end
+
+        local v2 = a1[2] / v1 + 0.19783
+        local v3 = a1[3] / v1 + 0.46832
+        local v4 = (v1 + 16) / 116
+        v4 = v4 > 0.20689655172413793 and v4 * v4 * v4
+            or 0.12841854934601665 * v4 - 0.01771290335807126
+        v1 = v4 * v2 / v3
+        local v5 = v4 * ((3 - 0.75 * v2) / v3 - 5)
+        v3 = 7.2914074 * v1 - 1.537208 * v4 - 0.4986286 * v5
+        v2 = -2.180094 * v1 + 1.8757561 * v4 + 0.0415175 * v5
+        local v6 = 0.1253477 * v1 - 0.2040211 * v4 + 1.0569959 * v5
+
+        if not (v3 < 0) or not (v3 < v2) then
+            if not (v2 < 0) then
+                if v6 < 0 then
+                    v3 = v3 - v6
+                    v2 = v2 - v6
+                    v6 = 0
+                end
+            elseif v2 < v6 then
+                v3 = v3 - v2
+                v6 = v6 - v2
+                v2 = 0
+            elseif v6 < 0 then
+                v3 = v3 - v6
+                v2 = v2 - v6
+                v6 = 0
+            end
+        elseif v3 < v6 then
+            v2 = v2 - v3
+            v6 = v6 - v3
+            v3 = 0
+        elseif not (v2 < 0) then
+            if v6 < 0 then
+                v3 = v3 - v6
+                v2 = v2 - v6
+                v6 = 0
+            end
+        elseif v2 < v6 then
+            v3 = v3 - v2
+            v6 = v6 - v2
+            v2 = 0
+        elseif v6 < 0 then
+            v3 = v3 - v6
+            v2 = v2 - v6
+            v6 = 0
+        end
+
+        return Color3.new(min(v3 < 0.0031306684425 and 12.92 * v3 or 1.055 * v3 ^ 0.4166666666666667 - 0.055, 1), min(v2 < 0.0031306684425 and 12.92 * v2 or 1.055 * v2 ^ 0.4166666666666667 - 0.055, 1), (min(v6 < 0.0031306684425 and 12.92 * v6 or 1.055 * v6 ^ 0.4166666666666667 - 0.055, 1)))
+    end,
+}
+local u54 = {}
+
+RunService.Heartbeat:Connect(function(a1) -- Line: 373; upvalues: u54 (val)
+    for k, v in pairs(u54) do
+        for k2, i in pairs(v) do
+            if not i:canSleep() then
+                k[k2] = (i:step(v1))
+            else
+                v[k2] = nil
+                k[k2] = i.rawTarget
+            end
+        end
+
+        if not next(v) then
+            u54[k] = nil
+        end
+    end
+end)
+
+local function assertType(a1, a2, a3, a4) -- Line: 390
+    if not a3:find((typeof(a4))) then
+        error(("bad argument #%d to %s (%s expected, got %s)"):format(a1, a2, a3, (typeof(a4))), 3)
+    end
+end
+
+return lockTable({
+    target = function(a1, a2, a3, a4) -- Line: 410; upvalues: u54 (val), u25 (val)
+        local _error_7, v1, v2, v3, v4, v5, v6, v7
+
+        if not ("Instance"):find((typeof(a1))) then
+            error(("bad argument #%d to %s (%s expected, got %s)"):format(1, "spr.target", "Instance", (typeof(a1))), 3)
+        end
+
+        if not ("number"):find((typeof(a2))) then
+            error(("bad argument #%d to %s (%s expected, got %s)"):format(2, "spr.target", "number", (typeof(a2))), 3)
+        end
+
+        if not ("number"):find((typeof(a3))) then
+            error(("bad argument #%d to %s (%s expected, got %s)"):format(3, "spr.target", "number", (typeof(a3))), 3)
+        end
+
+        if not ("table"):find((typeof(a4))) then
+            error(("bad argument #%d to %s (%s expected, got %s)"):format(4, "spr.target", "table", (typeof(a4))), 3)
+        end
+
+        if a2 ~= a2 or a2 < 0 then
+            error(("expected damping ratio >= 0; got %.2f"):format(a2), 2)
+        end
+
+        if a3 ~= a3 or a3 < 0 then
+            error(("expected undamped frequency >= 0; got %.2f"):format(a3), 2)
+        end
+
+        local v8 = u54[a1]
+
+        if not v8 then
+            u54[a1] = {}
+        end
+
+        for k, v in pairs(a4) do
+            v2 = a1[k]
+
+            if (typeof(v)) ~= typeof(v2) then
+                _error_7 = error
+                v5 = typeof(v2)
+                v6 = typeof(v)
+
+                _error_7(("bad property %s to spr.target (%s expected, got %s)"):format(k, v5, v6), 2)
+            end
+
+            v3 = v8[k]
+
+            if not v3 then
+                v4 = u25[typeof(v)]
+
+                if not v4 then
+                    error("unsupported type: " .. typeof(v), 2)
+                end
+
+                v3 = v4.springType(v1, v7, v2, v4, v)
+                v8[k] = v3
+            end
+
+            v3.d = v1
+            v3.f = v7
+
+            v3:setGoal(v)
+        end
+    end,
+    stop = function(a1, a2) -- Line: 463; upvalues: u54 (val)
+        if not ("Instance"):find((typeof(a1))) then
+            error(("bad argument #%d to %s (%s expected, got %s)"):format(1, "spr.stop", "Instance", (typeof(a1))), 3)
+        end
+
+        if not ("string|nil"):find((typeof(a2))) then
+            error(("bad argument #%d to %s (%s expected, got %s)"):format(2, "spr.stop", "string|nil", (typeof(a2))), 3)
+        end
+
+        if not a2 then
+            u54[a1] = nil
+            return
+        end
+
+        local v1 = u54[a1]
+
+        if not v1 then
+            return
+        end
+
+        v1[a2] = nil
+    end,
+})

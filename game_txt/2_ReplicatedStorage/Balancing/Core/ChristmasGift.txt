@@ -1,0 +1,9 @@
+return {
+    Enabled = true,
+    Vehicle = "Pika",
+    Window = {From = 1798020000, To = 1798286400},
+    Every = 60,
+    TestAttribute = "ChristmasGiftTest",
+    Preset = "Success",
+    Text = {Toast = "Merry Christmas! A %s is yours to keep. Ride it out from Dustline Motors."},
+}

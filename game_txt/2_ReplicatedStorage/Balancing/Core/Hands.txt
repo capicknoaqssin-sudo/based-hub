@@ -1,0 +1,28 @@
+return {
+    RenderOffset = 2,
+    ForearmTwist = 1,
+    OneHand = "R",
+    Pole = {Out = 0.7, Down = 1, Back = 0.25},
+    Palm = {Inset = 0.3, Along = 0},
+    Time = {Reach = 0.18, Regrip = 0.14, Withdraw = 0.22},
+    Reach = {
+        Hand = "R",
+        Orient = "Arm",
+        Time = 0.6,
+        Out = 0.16,
+        Back = 0.2,
+        MaxShare = 0.4,
+        Roll = 25,
+        MaxStretch = 0.97,
+    },
+    Push = {Time = 0.25, Distance = 0.35, Peak = 0.4},
+    FirstPerson = {Range = 2.5},
+    Body = {Hide = true},
+    Near = {Hide = 0.35},
+    Others = {Range = 60, Scan = 0.3, Margin = 10},
+    Debug = {
+        Size = 0.15,
+        Target = Color3.fromRGB(255, 255, 255),
+        Shoulder = Color3.fromRGB(255, 200, 0),
+    },
+}

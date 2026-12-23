@@ -1,0 +1,999 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Heartbeat = RunService.Heartbeat
+local LocalPlayer = RunService:IsClient()
+
+if LocalPlayer then
+    LocalPlayer = Players.LocalPlayer
+end
+
+game:GetService("ReplicatedStorage")
+
+local u26 = game:GetService("HttpService")
+local enums = require(script.Enum).enums
+local u36 = require(script.Janitor)
+local Signal = require(script.Signal)
+local ZonePlusReference = require(script.ZonePlusReference)
+local v1 = ZonePlusReference.getObject()
+local ZoneController = script.ZoneController
+local Tracker = ZoneController.Tracker
+local CollectiveWorldModel = ZoneController.CollectiveWorldModel
+local u53 = require(ZoneController)
+local v2 = if not game:GetService("RunService"):IsClient() then "Server" else "Client"
+local v3 = v1 and v1:FindFirstChild(v2)
+
+if v3 then
+    return require(v1.Value)
+end
+
+local u76 = {}
+u76.__index = u76
+
+if not v3 then
+    ZonePlusReference.addToReplicatedStorage()
+end
+
+u76.enum = enums
+
+function u76.new(a1)
+    -- Line: 34
+    -- upvalues: u76 (val), enums (val), u36 (val), u26 (val), u53 (val), Signal (val), LocalPlayer (val)
+    local v1
+    local u147 = {}
+
+    setmetatable(u147, u76)
+
+    local v2 = typeof(a1)
+
+    if v2 ~= "table" and v2 ~= "Instance" then
+        error("The zone container must be a model, folder, basepart or table!")
+    end
+
+    u147.accuracy = enums.Accuracy.High
+    u147.autoUpdate = true
+    u147.respectUpdateQueue = true
+    v2 = u36.new()
+    u147.janitor = v2
+    u147._updateConnections = v2:add(u36.new(), "destroy")
+    u147.container = a1
+    u147.zoneParts = {}
+    u147.overlapParams = {}
+    u147.region = nil
+    u147.volume = nil
+    u147.boundMin = nil
+    u147.boundMax = nil
+    u147.recommendedMaxParts = nil
+    u147.zoneId = u26:GenerateGUID()
+    u147.activeTriggers = {}
+    u147.occupants = {}
+    u147.trackingTouchedTriggers = {}
+    u147.enterDetection = enums.Detection.Centre
+    u147.exitDetection = enums.Detection.Centre
+    u147._currentEnterDetection = nil
+    u147._currentExitDetection = nil
+    u147.totalPartVolume = 0
+    u147.allZonePartsAreBlocks = true
+    u147.trackedItems = {}
+    u147.settingsGroupName = nil
+    u147.worldModel = workspace
+    u147.onItemDetails = {}
+    u147.itemsToUntrack = {}
+
+    u53.updateDetection(u147)
+
+    u147.updated = v2:add(Signal.new(), "destroy")
+    local v3 = {"player", "part", "localPlayer", "item"}
+    local v4 = {"entered", "exited"}
+
+    for k, v in pairs(v3) do
+        local u132 = 0
+        local u133 = 0
+
+        for k2, i in pairs(v4) do
+            v1 = v2:add(Signal.new(true), "destroy")
+            local u174 = (i:sub(1, 1):upper()) .. i:sub(2)
+            u147[v .. u174] = v1
+
+            v1.connectionsChanged:Connect(function(a1)
+                -- Line: 105
+                -- upvalues: v (val), LocalPlayer (upval), u174 (val), u133 (ref), u132 (ref), u53 (upval), u147 (val)
+                if v == "localPlayer" and not LocalPlayer and a1 == 1 then
+                    error(("Can only connect to 'localPlayer%s' on the client!"):format(u174))
+                end
+
+                u133 = u132
+                u132 = u132 + a1
+
+                if u133 == 0 and u132 > 0 then
+                    u53._registerConnection(u147, v, u174)
+                    return
+                end
+
+                if u133 > 0 and u132 == 0 then
+                    u53._deregisterConnection(u147, v)
+                end
+            end)
+        end
+    end
+
+    u76.touchedConnectionActions = {}
+
+    for k3, j in pairs(v3) do
+        local u124 = u147[("_%sTouchedZone"):format(j)]
+
+        if u124 then
+            u147.trackingTouchedTriggers[j] = {}
+
+            u76.touchedConnectionActions[j] = function(a1) -- Line: 129; upvalues: u124 (val), u147 (val)
+                u124(u147, a1)
+            end
+        end
+    end
+
+    u147:_update()
+    u53._registerZone(u147)
+
+    v2:add(
+        function() -- Line: 140; upvalues: u53 (upval), u147 (val)
+            u53._deregisterZone(u147)
+        end,
+        true
+    )
+
+    return u147
+end
+
+function u76.fromRegion(a1, a2) -- Line: 147; upvalues: u76 (val)
+    local createCube
+    local Model = Instance.new("Model")
+
+    function createCube(a1, a2) -- Line: 150; upvalues: createCube (val), Model (val)
+        if not (2024 < a2.X) and not (2024 < a2.Y) and not (2024 < a2.Z) then
+            local Part = Instance.new("Part")
+            Part.CFrame = a1
+            Part.Size = a2
+            Part.Anchored = true
+            Part.Parent = Model
+
+            return
+        end
+
+        local v1 = a2 * 0.25
+        local v2 = a2 * 0.5
+
+        createCube(a1 * CFrame.new(-v1.X, -v1.Y, -v1.Z), v2)
+        createCube(a1 * CFrame.new(-v1.X, -v1.Y, v1.Z), v2)
+        createCube(a1 * CFrame.new(-v1.X, v1.Y, -v1.Z), v2)
+        createCube(a1 * CFrame.new(-v1.X, v1.Y, v1.Z), v2)
+        createCube(a1 * CFrame.new(v1.X, -v1.Y, -v1.Z), v2)
+        createCube(a1 * CFrame.new(v1.X, -v1.Y, v1.Z), v2)
+        createCube(a1 * CFrame.new(v1.X, v1.Y, -v1.Z), v2)
+        createCube(a1 * CFrame.new(v1.X, v1.Y, v1.Z), v2)
+    end
+
+    createCube(a1, a2)
+
+    local v1 = u76.new(Model)
+    v1:relocate()
+
+    return v1
+end
+
+function u76._calculateRegion(a1, a2, a3) -- Line: 179
+    local Components, Components_2, Components_3, v1, v2, v3
+    local v4 = {Min = {}, Max = {}}
+
+    for k, v in pairs(v4) do
+        v.Values = {}
+
+        function v.parseCheck(a1, a2) -- Line: 183; upvalues: k (val)
+            if k == "Min" then
+                return a1 <= a2
+            end
+
+            if k == "Max" then
+                return a2 <= a1
+            end
+        end
+
+        function v:parse(a2) -- Line: 190
+            local v1
+
+            for k, v in pairs(a2) do
+                v1 = self.Values[k] or v
+
+                if self.parseCheck(v, v1) then
+                    self.Values[k] = v
+                end
+            end
+        end
+    end
+
+    for k2, i in pairs(a2) do
+        v3 = i.Size * 0.5
+
+        for k3, j in pairs({
+            i.CFrame * CFrame.new(-v3.X, -v3.Y, -v3.Z),
+            i.CFrame * CFrame.new(-v3.X, -v3.Y, v3.Z),
+            i.CFrame * CFrame.new(-v3.X, v3.Y, -v3.Z),
+            i.CFrame * CFrame.new(-v3.X, v3.Y, v3.Z),
+            i.CFrame * CFrame.new(v3.X, -v3.Y, -v3.Z),
+            i.CFrame * CFrame.new(v3.X, -v3.Y, v3.Z),
+            i.CFrame * CFrame.new(v3.X, v3.Y, -v3.Z),
+            i.CFrame * CFrame.new(v3.X, v3.Y, v3.Z),
+        }) do
+            Components, Components_2, Components_3 = j:GetComponents()
+            v3 = {Components, Components_2, Components_3}
+
+            v4.Min:parse(v3)
+            v4.Max:parse(v3)
+        end
+    end
+
+    local v5 = {}
+    local v6 = {}
+
+    local function roundToFour(a1) -- Line: 222
+        return math.floor((a1 + 2) / 4) * 4
+    end
+
+    for k4, k5 in pairs(v4) do
+        for k6, n in pairs(k5.Values) do
+            v1 = n
+
+            if not a3 then
+                v2 = if k4 ~= "Min" then 2 else -2
+                v1 = math.floor((n + v2 + 2) / 4) * 4
+            end
+
+            table.insert(not (k4 ~= "Min") and v5 or v6, v1)
+        end
+    end
+
+    local v7 = Vector3.new((unpack(v5)))
+    v5 = Vector3.new((unpack(v6)))
+
+    return (Region3.new(v7, v5)), v7, v5
+end
+
+function u76._displayBounds(a1) -- Line: 245
+    if not a1.displayBoundParts then
+        local Part
+        a1.displayBoundParts = true
+
+        for k, v in pairs({BoundMin = a1.boundMin, BoundMax = a1.boundMax}) do
+            Part = Instance.new("Part")
+            Part.Anchored = true
+            Part.CanCollide = false
+            Part.Transparency = 0.5
+            Part.Size = Vector3.new(1, 1, 1)
+            Part.Color = Color3.fromRGB(255, 0, 0)
+            Part.CFrame = CFrame.new(v)
+            Part.Name = k
+            Part.Parent = workspace
+
+            a1.janitor:add(Part, "Destroy")
+        end
+    end
+end
+
+function u76:_update() -- Line: 264; upvalues: RunService (val)
+    local err
+    local container = self.container
+    local v1 = {}
+    local u241 = 0
+
+    self._updateConnections:clean()
+
+    local v2 = typeof(container)
+    local v3 = {}
+
+    if v2 == "table" then
+        for k2, i in pairs(container) do
+            if i:IsA("BasePart") then
+                table.insert(v1, i)
+            end
+        end
+    elseif v2 == "Instance" then
+        if not container:IsA("BasePart") then
+            table.insert(v3, container)
+
+            for k, v in pairs(container:GetDescendants()) do
+                if not v:IsA("BasePart") then
+                    table.insert(v3, v)
+                else
+                    table.insert(v1, v)
+                end
+            end
+        else
+            table.insert(v1, container)
+        end
+    end
+
+    self.zoneParts = v1
+    self.overlapParams = {}
+    v2 = true
+
+    for k3, j in pairs(v1) do
+        _, err = pcall(function() -- Line: 298; upvalues: j (val)
+            return j.Shape.Name
+        end)
+
+        if err ~= "Block" then
+            v2 = false
+        end
+    end
+
+    self.allZonePartsAreBlocks = v2
+    v2 = OverlapParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Whitelist
+    v2.MaxParts = #v1
+    v2.FilterDescendantsInstances = v1
+    self.overlapParams.zonePartsWhitelist = v2
+    v2 = OverlapParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Blacklist
+    v2.FilterDescendantsInstances = v1
+    self.overlapParams.zonePartsIgnorelist = v2
+
+    local function update() -- Line: 318; upvalues: self (val), u241 (ref), RunService (upval)
+        if self.autoUpdate then
+            local u8 = os.clock()
+
+            if self.respectUpdateQueue then
+                u241 = u241 + 1
+                u8 = u8 + 0.1
+            end
+
+            local u9 = nil
+            u9 = (RunService.Heartbeat:Connect(function()
+                -- Line: 326
+                -- upvalues: u8 (ref), u9 (ref), self (upval), u241 (upval)
+                local v1 = os.clock()
+
+                if u8 <= v1 then
+                    u9:Disconnect()
+
+                    if self.respectUpdateQueue then
+                        u241 = u241 - 1
+                    end
+
+                    if u241 == 0 and self.zoneId then
+                        self:_update()
+                    end
+                end
+            end))
+        end
+    end
+
+    local v4 = {"Size", "Position"}
+
+    local function verifyDefaultCollision(a1) -- Line: 340
+        if a1.CollisionGroupId ~= 0 then
+            error("Zone parts must belong to the 'Default' (0) CollisionGroup! Consider using zone:relocate() if you wish to move zones outside of workspace to prevent them interacting with other parts.")
+        end
+    end
+
+    for k4, k5 in pairs(v1) do
+        for k6, n in pairs(v4) do
+            self._updateConnections:add((k5:GetPropertyChangedSignal(n)):Connect(update), "Disconnect")
+        end
+
+        if k5.CollisionGroupId ~= 0 then
+            error("Zone parts must belong to the 'Default' (0) CollisionGroup! Consider using zone:relocate() if you wish to move zones outside of workspace to prevent them interacting with other parts.")
+        end
+
+        self._updateConnections:add(
+            (k5:GetPropertyChangedSignal("CollisionGroupId")):Connect(function() -- Line: 350; upvalues: k5 (val)
+                if k5.CollisionGroupId ~= 0 then
+                    error("Zone parts must belong to the 'Default' (0) CollisionGroup! Consider using zone:relocate() if you wish to move zones outside of workspace to prevent them interacting with other parts.")
+                end
+            end),
+            "Disconnect"
+        )
+    end
+
+    v4 = {"ChildAdded", "ChildRemoved"}
+
+    for k7, m in pairs(v3) do
+        for k8, i5 in pairs(v4) do
+            self._updateConnections:add(
+                self.container[i5]:Connect(function(a1)
+                    -- Line: 357
+                    -- upvalues: self (val), u241 (ref), RunService (upval)
+                    if a1:IsA("BasePart") and self.autoUpdate then
+                        local u13 = os.clock()
+
+                        if self.respectUpdateQueue then
+                            u241 = u241 + 1
+                            u13 = u13 + 0.1
+                        end
+
+                        local u14 = nil
+                        u14 = (RunService.Heartbeat:Connect(function()
+                            -- Line: 326
+                            -- upvalues: u13 (ref), u14 (ref), self (upval), u241 (upval)
+                            local v1 = os.clock()
+
+                            if u13 <= v1 then
+                                u14:Disconnect()
+
+                                if self.respectUpdateQueue then
+                                    u241 = u241 - 1
+                                end
+
+                                if u241 == 0 and self.zoneId then
+                                    self:_update()
+                                end
+                            end
+                        end))
+                    end
+                end),
+                "Disconnect"
+            )
+        end
+    end
+
+    local v5, v6, v7 = self:_calculateRegion(v1)
+    local v8 = self:_calculateRegion(v1, true)
+    self.region = v5
+    self.exactRegion = v8
+    self.boundMin = v6
+    self.boundMax = v7
+    local Size = v5.Size
+    self.volume = Size.X * Size.Y * Size.Z
+
+    self:_updateTouchedConnections()
+    self.updated:Fire()
+end
+
+function u76._updateOccupants(a1, a2, a3) -- Line: 393
+    local Character, v1
+    local v2 = a1.occupants[a2]
+
+    if not v2 then
+        a1.occupants[a2] = {}
+    end
+
+    local v3 = {}
+    local v4 = a3
+
+    for k, v in pairs(v2) do
+        v1 = v4[k]
+
+        if v1 == nil or v1 ~= v then
+            v2[k] = nil
+
+            if not v3.exited then
+                v3.exited = {}
+            end
+
+            table.insert(v3.exited, k)
+        end
+    end
+
+    for k2, i in pairs(v4) do
+        if v2[k2] == nil then
+            Character = k2:IsA("Player") and k2.Character or true
+            v2[k2] = Character
+
+            if not v3.entered then
+                v3.entered = {}
+            end
+
+            table.insert(v3.entered, k2)
+        end
+    end
+
+    return v3
+end
+
+function u76._formTouchedConnection(a1, a2) -- Line: 423; upvalues: u36 (val)
+    local v1 = "_touchedJanitor" .. a2
+    local v2 = a1[v1]
+
+    if not v2 then
+        a1[v1] = (a1.janitor:add(u36.new(), "destroy"))
+    else
+        v2:clean()
+    end
+
+    a1:_updateTouchedConnection(a2)
+end
+
+function u76:_updateTouchedConnection(a2) -- Line: 435
+    local v1 = self["_touchedJanitor" .. a2]
+
+    if not v1 then
+        return
+    end
+
+    for k, v in pairs(self.zoneParts) do
+        v1:add(v.Touched:Connect(self.touchedConnectionActions[a2], self), "Disconnect")
+    end
+end
+
+function u76:_updateTouchedConnections() -- Line: 444
+    local v1
+
+    for k, v in pairs(self.touchedConnectionActions) do
+        v1 = self["_touchedJanitor" .. k]
+
+        if v1 then
+            v1:cleanup()
+            self:_updateTouchedConnection(k)
+        end
+    end
+end
+
+function u76._disconnectTouchedConnection(a1, a2) -- Line: 455
+    local v1 = "_touchedJanitor" .. a2
+    local v2 = a1[v1]
+
+    if v2 then
+        v2:cleanup()
+
+        a1[v1] = nil
+    end
+end
+
+local function round(a1, a2) -- Line: 464
+    return (math.round(a1 * 10 ^ a2)) * 10 ^ (-a2)
+end
+
+function u76._partTouchedZone(a1, a2) -- Line: 467; upvalues: u36 (val), Heartbeat (val), enums (val)
+    local part = a1.trackingTouchedTriggers.part
+
+    if part[a2] then
+        return
+    end
+
+    local u5 = 0
+    local u6 = false
+    local Position = a2.Position
+    local u9 = os.clock()
+    local u17 = a1.janitor:add(u36.new(), "destroy")
+    part[a2] = u17
+    local v1 = {Seat = true, VehicleSeat = true}
+    local v2 = {HumanoidRootPart = true}
+
+    if not v1[a2.ClassName] and v2[a2.Name] then
+        a2.CanTouch = false
+    end
+
+    local u37 = math.round(a2.Size.X * a2.Size.Y * a2.Size.Z * 100000)
+        * 1e-05
+    a1.totalPartVolume = a1.totalPartVolume + u37
+
+    u17:add(
+        Heartbeat:Connect(function()
+            -- Line: 485
+            -- upvalues: u5 (ref), enums (upval), a1 (val), a2 (val), u6 (ref), Position (ref), u9 (ref), u17 (val)
+            local v1 = os.clock()
+
+            if u5 <= v1 then
+                local v2 = enums.Accuracy.getProperty(a1.accuracy)
+                u5 = v1 + v2
+                local v3 = a1:findPoint(a2.CFrame) or a1:findPart(a2)
+
+                if not u6 then
+                    if v3 then
+                        u6 = true
+                        a1.partEntered:Fire(a2)
+
+                        return
+                    end
+
+                    if 1.5 < (a2.Position - Position).Magnitude and v2 <= v1 - u9 then
+                        u17:cleanup()
+                    end
+                elseif not v3 then
+                    u6 = false
+                    Position = a2.Position
+                    u9 = os.clock()
+
+                    a1.partExited:Fire(a2)
+                end
+            end
+        end),
+        "Disconnect"
+    )
+
+    u17:add(
+        function() -- Line: 516; upvalues: part (val), a2 (val), a1 (val), u37 (val)
+            part[a2] = nil
+            a2.CanTouch = true
+            a1.totalPartVolume = math.round((a1.totalPartVolume - u37) * 100000) * 1e-05
+        end,
+        true
+    )
+end
+
+local u121 = {}
+
+function u121.Ball(a1) -- Line: 524
+    return "GetPartBoundsInRadius", {a1.Position, a1.Size.X}
+end
+
+function u121.Block(a1) -- Line: 527
+    return "GetPartBoundsInBox", {a1.CFrame, a1.Size}
+end
+
+function u121.Other(a1) -- Line: 530
+    return "GetPartsInPart", {a1}
+end
+
+function u76:_getRegionConstructor(a2, a3) -- Line: 534; upvalues: u121 (val)
+    local success, err = pcall(function() -- Line: 535; upvalues: a2 (val)
+        return a2.Shape.Name
+    end)
+    local v1 = nil
+    local v2 = nil
+
+    if success and self.allZonePartsAreBlocks then
+        local v3 = u121[err]
+
+        if v3 then
+            local v4, v5 = v3(a2)
+            v1 = v4
+            v2 = v5
+        end
+    end
+
+    if not v1 then
+        v1 = "GetPartsInPart"
+        v2 = {a2}
+    end
+
+    if a3 then
+        table.insert(v2, a3)
+    end
+
+    return v1, v2
+end
+
+function u76.findLocalPlayer(a1) -- Line: 555; upvalues: LocalPlayer (val)
+    if not LocalPlayer then
+        error("Can only call 'findLocalPlayer' on the client!")
+    end
+
+    return a1:findPlayer(LocalPlayer)
+end
+
+function u76:_find(a2, a3) -- Line: 562; upvalues: u53 (val)
+    u53.updateDetection(self)
+
+    for k, v in pairs((u53.getTouchingZones(a3, false, self._currentEnterDetection, u53.trackers[a2]))) do
+        if v == self then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u76:findPlayer(a2) -- Line: 574
+    local Character = a2.Character
+
+    if not Character or not Character:FindFirstChildOfClass("Humanoid") then
+        return false
+    end
+
+    return self:_find("player", a2.Character)
+end
+
+function u76:findItem(a2) -- Line: 583
+    return self:_find("item", a2)
+end
+
+function u76:findPart(a2) -- Line: 587
+    local v1, v2 = self:_getRegionConstructor(a2, self.overlapParams.zonePartsWhitelist)
+    local v3 = self.worldModel[v1](self.worldModel, unpack(v2))
+
+    if #v3 > 0 then
+        return true, v3
+    end
+
+    return false
+end
+
+function u76:getCheckerPart() -- Line: 597; upvalues: u53 (val)
+    local checkerPart = self.checkerPart
+
+    if not checkerPart then
+        checkerPart = self.janitor:add(Instance.new("Part"), "Destroy")
+        checkerPart.Size = Vector3.new(0.10000000149011612, 0.10000000149011612, 0.10000000149011612)
+        checkerPart.Name = "ZonePlusCheckerPart"
+        checkerPart.Anchored = true
+        checkerPart.Transparency = 1
+        checkerPart.CanCollide = false
+        self.checkerPart = checkerPart
+    end
+
+    local worldModel = self.worldModel
+
+    if worldModel == workspace then
+        worldModel = u53.getWorkspaceContainer()
+    end
+
+    if checkerPart.Parent ~= worldModel then
+        checkerPart.Parent = worldModel
+    end
+
+    return checkerPart
+end
+
+function u76:findPoint(a2) -- Line: 618
+    local v1 = a2
+
+    if typeof(a2) == "Vector3" then
+        v1 = CFrame.new(a2)
+    end
+
+    local v2 = self:getCheckerPart()
+    v2.CFrame = v1
+    local v3, v4 = self:_getRegionConstructor(v2, self.overlapParams.zonePartsWhitelist)
+    v2 = self.worldModel[v3](self.worldModel, unpack(v4))
+
+    if #v2 > 0 then
+        return true, v2
+    end
+
+    return false
+end
+
+function u76:_getAll(a2) -- Line: 635; upvalues: u53 (val)
+    u53.updateDetection(self)
+
+    local v1 = {}
+    local v2 = u53._getZonesAndItems(
+        a2,
+        {self = true},
+        self.volume,
+        false,
+        self._currentEnterDetection
+    )[self]
+
+    if v2 then
+        for k, v in pairs(v2) do
+            table.insert(v1, k)
+        end
+    end
+
+    return v1
+end
+
+function u76.getPlayers(a1) -- Line: 648
+    return a1:_getAll("player")
+end
+
+function u76.getItems(a1) -- Line: 652
+    return a1:_getAll("item")
+end
+
+function u76.getParts(a1) -- Line: 656
+    local v1 = {}
+
+    if a1.activeTriggers.part then
+        for k2, i in pairs(a1.trackingTouchedTriggers.part) do
+            table.insert(v1, k2)
+        end
+
+        return v1
+    end
+
+    for k, v in pairs((a1.worldModel:GetPartBoundsInBox(a1.region.CFrame, a1.region.Size, a1.overlapParams.zonePartsIgnorelist))) do
+        if a1:findPart(v) then
+            table.insert(v1, v)
+        end
+    end
+
+    return v1
+end
+
+function u76.getRandomPoint(a1) -- Line: 677
+    local v1, v2, v3
+    local exactRegion = a1.exactRegion
+    local Size = exactRegion.Size
+    local CFrame_2 = exactRegion.CFrame
+    local v4 = Random.new()
+    local v5 = nil
+
+    repeat
+        v2, v3 = a1:findPoint(CFrame_2 * CFrame.new(v4:NextNumber(-Size.X / 2, Size.X / 2), v4:NextNumber(-Size.Y / 2, Size.Y / 2), v4:NextNumber(-Size.Z / 2, Size.Z / 2)))
+
+        if v2 then
+            v5 = true
+        end
+    until v5
+
+    return v1.Position, v3
+end
+
+function u76.setAccuracy(a1, a2) -- Line: 696; upvalues: enums (val)
+    local v1 = tonumber(a2)
+
+    if not v1 then
+        v1 = enums.Accuracy[a2]
+
+        if not v1 then
+            error(("'%s' is an invalid enumName!"):format(a2))
+        end
+    elseif not enums.Accuracy.getName(v1) then
+        error(("%s is an invalid enumId!"):format(v1))
+    end
+
+    a1.accuracy = v1
+end
+
+function u76.setDetection(a1, a2) -- Line: 712; upvalues: enums (val)
+    local v1 = tonumber(a2)
+
+    if not v1 then
+        v1 = enums.Detection[a2]
+
+        if not v1 then
+            error(("'%s' is an invalid enumName!"):format(a2))
+        end
+    elseif not enums.Detection.getName(v1) then
+        error(("%s is an invalid enumId!"):format(v1))
+    end
+
+    a1.enterDetection = v1
+    a1.exitDetection = v1
+end
+
+function u76:trackItem(a2) -- Line: 729; upvalues: u36 (val), Tracker (val)
+    local v1 = a2:IsA("BasePart")
+    local v2 = false
+
+    if not v1 then
+        v2 = a2:FindFirstChildOfClass("Humanoid") and a2:FindFirstChild("HumanoidRootPart")
+    end
+
+    assert(v1 or v2, "Only BaseParts or Characters/NPCs can be tracked!")
+
+    if self.trackedItems[a2] then
+        return
+    end
+
+    if self.itemsToUntrack[a2] then
+        self.itemsToUntrack[a2] = nil
+    end
+
+    local v3 = self.janitor:add(u36.new(), "destroy")
+    local v4 = {janitor = v3, item = a2, isBasePart = v1, isCharacter = v2}
+    self.trackedItems[a2] = v4
+
+    v3:add(
+        a2.AncestryChanged:Connect(function() -- Line: 754; upvalues: a2 (val), self (val)
+            if not a2:IsDescendantOf(game) then
+                self:untrackItem(a2)
+            end
+        end),
+        "Disconnect"
+    )
+
+    require(Tracker).itemAdded:Fire(v4)
+end
+
+function u76:untrackItem(a2) -- Line: 764; upvalues: Tracker (val)
+    local v1 = self.trackedItems[a2]
+
+    if v1 then
+        v1.janitor:destroy()
+    end
+
+    self.trackedItems[a2] = nil
+    require(Tracker).itemRemoved:Fire(v1)
+end
+
+function u76.bindToGroup(a1, a2) -- Line: 775; upvalues: u53 (val)
+    a1:unbindFromGroup()
+
+    local v1 = u53.getGroup(a2) or u53.setGroup(a2)
+    v1._memberZones[a1.zoneId] = a1
+    a1.settingsGroupName = a2
+end
+
+function u76:unbindFromGroup() -- Line: 782; upvalues: u53 (val)
+    if self.settingsGroupName then
+        local v1 = u53.getGroup(self.settingsGroupName)
+
+        if v1 then
+            v1._memberZones[self.zoneId] = nil
+        end
+
+        self.settingsGroupName = nil
+    end
+end
+
+function u76:relocate() -- Line: 792; upvalues: CollectiveWorldModel (val)
+    if self.hasRelocated then
+        return
+    end
+
+    local v1 = require(CollectiveWorldModel).setupWorldModel(self)
+    self.worldModel = v1
+    self.hasRelocated = true
+    local container = self.container
+
+    if typeof(container) == "table" then
+        container = Instance.new("Folder")
+
+        for k, v in pairs(self.zoneParts) do
+            v.Parent = container
+        end
+    end
+
+    self.relocationContainer = self.janitor:add(container, "Destroy", "RelocationContainer")
+    container.Parent = v1
+end
+
+function u76:_onItemCallback(a2, a3, a4, a5) -- Line: 813
+    local v1 = self.onItemDetails[a4]
+
+    if not v1 then
+        self.onItemDetails[a4] = {}
+    end
+
+    if #v1 == 0 then
+        self.itemsToUntrack[a4] = true
+    end
+
+    table.insert(v1, a4)
+    self:trackItem(a4)
+
+    local function triggerCallback() -- Line: 825; upvalues: a5 (val), self (val), a4 (val)
+        a5()
+
+        if self.itemsToUntrack[a4] then
+            self.itemsToUntrack[a4] = nil
+            self:untrackItem(a4)
+        end
+    end
+
+    if self:findItem(a4) ~= a3 then
+        local u45 = nil
+        u45 = (self[a2]:Connect(function(a1) -- Line: 838; upvalues: u45 (ref), a4 (val), a5 (val), self (val)
+            if u45 and a1 == a4 then
+                u45:Disconnect()
+
+                u45 = nil
+                a5()
+
+                if self.itemsToUntrack[a4] then
+                    self.itemsToUntrack[a4] = nil
+                    self:untrackItem(a4)
+                end
+            end
+        end))
+
+        return
+    end
+
+    a5()
+
+    if not self.itemsToUntrack[a4] then
+        return
+    end
+
+    self.itemsToUntrack[a4] = nil
+    self:untrackItem(a4)
+end
+
+function u76.onItemEnter(a1, ...) -- Line: 860
+    a1:_onItemCallback("itemEntered", true, ...)
+end
+
+function u76.onItemExit(a1, ...) -- Line: 864
+    a1:_onItemCallback("itemExited", false, ...)
+end
+
+function u76:destroy() -- Line: 868
+    self:unbindFromGroup()
+    self.janitor:destroy()
+end
+
+u76.Destroy = u76.destroy
+
+return u76

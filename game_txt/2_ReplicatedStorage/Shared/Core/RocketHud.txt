@@ -1,0 +1,1209 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Rocket = require(ReplicatedStorage.Balancing.Core.Rocket)
+local u10 = {}
+
+local function finite(a1) -- Line: 107
+    local v1 = if type(a1) ~= "number" then
+        if type(a1) ~= "string" then nil else tonumber(a1)
+    else
+        a1
+
+    if v1 and v1 == v1 and v1 ~= (1 / 0) and v1 ~= (-1 / 0) then
+        return v1
+    end
+
+    return nil
+end
+
+local function positive(a1) -- Line: 115
+    local v1 = if type(a1) ~= "number" then
+        if type(a1) ~= "string" then nil else tonumber(a1)
+    else
+        a1
+    local v2 = if not v1 then
+        nil
+    else
+        if v1 ~= v1 then nil else if v1 == (1 / 0) then nil else if v1 == (-1 / 0) then nil else v1
+    v1 = false
+
+    if v2 ~= nil then
+        v1 = v2 > 0
+    end
+
+    return v1
+end
+
+local function present(a1) -- Line: 120
+    local v1 = false
+
+    if a1 ~= nil then
+        v1 = false
+
+        if a1 ~= false then
+            v1 = a1 ~= ""
+        end
+    end
+
+    return v1
+end
+
+local function parts(a1) -- Line: 124
+    if type(a1) == "string" and a1 ~= "" then
+        return string.split(a1, ";")
+    end
+
+    return {}
+end
+
+local function sectionName(a1, a2) -- Line: 131; types: a2: string
+    for i, j in a1.Sections or {} do
+        if type(j) == "table" and j.Id == a2 then
+            return j.Name
+        end
+    end
+
+    return nil
+end
+
+local function itemName(a1, a2, a3, a4) -- Line: 142; upvalues: sectionName (val); types: a3: string, a4: string
+    local Items = a2.Items or {}
+
+    if a3 == "Build" then
+        return sectionName(a1, a4) or a4
+    end
+
+    return Items[a3] or a3
+end
+
+local u17 = {Fire = true, NoTeam = true, Team = true}
+
+function u10.Part2(a1, a2) -- Line: 154
+    local PadDamaged, v1, v2, v3, v4, v5
+    local Chips_2 = if type(
+        (if type(a2) ~= "table" then {} else a2).Chips
+    ) ~= "table" then
+        {}
+    else
+        v3.Chips
+    local Hired = a1.Hired
+    local v6 = if type(Hired) ~= "number" then
+        if type(Hired) ~= "string" then nil else tonumber(Hired)
+    else
+        Hired
+    v3 = math.max(math.floor((if not v6 then nil else if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6) or 0), 0)
+    local Left = a1.Left
+    local v7 = if type(Left) ~= "number" then
+        if type(Left) ~= "string" then nil else tonumber(Left)
+    else
+        Left
+    local v8 = if not v7 then
+        nil
+    else
+        if v7 ~= v7 then nil else if v7 == (1 / 0) then nil else if v7 == (-1 / 0) then nil else v7
+    local Practice = a1.Practice
+    local v9 = if type(Practice) ~= "string" then
+        {}
+    else
+        if Practice ~= "" then string.split(Practice, ";") else {}
+
+    if #v9 >= 2 then
+        v4 = v9[1]
+        v5 = if type(v4) ~= "number" then
+            if type(v4) ~= "string" then nil else tonumber(v4)
+        else
+            v4
+        v7 = if not v5 then
+            nil
+        else
+            if v5 ~= v5 then nil else if v5 == (1 / 0) then nil else if v5 == (-1 / 0) then nil else v5
+
+        if v7 then
+            v1 = v9[1]
+            v2 = if type(v1) ~= "number" then
+                if type(v1) ~= "string" then nil else tonumber(v1)
+            else
+                v1
+            v7 = math.clamp(math.floor(((if not v2 then nil else if v2 ~= v2 then nil else if v2 == (1 / 0) then nil else if v2 == (-1 / 0) then nil else v2) or 0) + 1e-06), 0, 100)
+            v5 = v9[2]
+            v6 = if type(v5) ~= "number" then
+                if type(v5) ~= "string" then nil else tonumber(v5)
+            else
+                v5
+            v4 = if not v6 then
+                nil
+            else
+                if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6
+
+            return {
+                Kind = "Practice",
+                Edge = "Plain",
+                Head = Chips_2.Practice or "PRACTICE",
+                Line = Chips_2.PracticeLine or "",
+                Phone = string.format("%s %d %%", Chips_2.Practice or "PRACTICE", v7),
+                Time = if not v4 then nil else math.max(math.ceil(v4 - 1e-06), 0),
+                Fill = v7 / 100,
+            }
+        end
+    end
+
+    local Work = a1.Work
+
+    if not (#(if type(Work) ~= "string" then
+        {}
+    else
+        if Work ~= "" then string.split(Work, ";") else {})
+        >= 3) then
+        PadDamaged = a1.PadDamaged
+        v7 = false
+
+        if PadDamaged ~= nil then
+            v7 = false
+
+            if PadDamaged ~= false then
+                v7 = PadDamaged ~= ""
+            end
+        end
+
+        if v7 then
+            return {
+                Kind = "PadDamaged",
+                Edge = "Bad",
+                Head = Chips_2.PadDamaged or "",
+                Line = Chips_2.PadDamagedLine or "",
+                Phone = Chips_2.PadDamaged,
+            }
+        end
+
+        return nil
+    end
+
+    if v9[1] ~= "Refurbish" and v9[1] ~= "Load" then
+        PadDamaged = a1.PadDamaged
+        v7 = false
+
+        if PadDamaged ~= nil then
+            v7 = false
+
+            if PadDamaged ~= false then
+                v7 = PadDamaged ~= ""
+            end
+        end
+
+        if v7 then
+            return {
+                Kind = "PadDamaged",
+                Edge = "Bad",
+                Head = Chips_2.PadDamaged or "",
+                Line = Chips_2.PadDamagedLine or "",
+                Phone = Chips_2.PadDamaged,
+            }
+        end
+
+        return nil
+    end
+
+    v1 = v9[3]
+    v2 = if type(v1) ~= "number" then
+        if type(v1) ~= "string" then nil else tonumber(v1)
+    else
+        v1
+    v7 = math.clamp(math.floor(((if not v2 then nil else if v2 ~= v2 then nil else if v2 == (1 / 0) then nil else if v2 == (-1 / 0) then nil else v2) or 0) + 1e-06), 0, 100)
+    v5 = if not (v9[1] == "Refurbish") then
+        Chips_2.Loading or "LOADING"
+    else
+        Chips_2.Refurb or "REFURBISHING"
+
+    if not v4 then
+        local format_3 = string.format
+        v1 = Chips_2.LoadingLine or "%d %d"
+        local Pallets = a1.Pallets
+        local v10 = if type(Pallets) ~= "number" then
+            if type(Pallets) ~= "string" then nil else tonumber(Pallets)
+        else
+            Pallets
+        v6 = format_3(v1, math.max(math.floor((if not v10 then nil else if v10 ~= v10 then nil else if v10 == (1 / 0) then nil else if v10 == (-1 / 0) then nil else v10) or 0), 0), v3)
+    else
+        v6 = string.format(Chips_2.RefurbLine or "%d", v3)
+    end
+
+    return {
+        Edge = "Plain",
+        Kind = if not v4 then "Loading" else "Refurb",
+        Head = v5,
+        Line = v6,
+        Phone = string.format("%s %d %%", v5, v7),
+        Time = if not v8 then nil else math.max(math.ceil(v8 - 1e-06), 0),
+        Fill = v7 / 100,
+    }
+end
+
+function u10.Chip(a1, a2, a3, a4)
+    -- Line: 206
+    -- upvalues: Rocket (val), u10 (val), u17 (val), sectionName (val)
+    -- types: a2: number
+    local v1 = a4 or Rocket
+    local v2 = a3 or {}
+    local Phone = v2.Phone or {}
+    local v3 = if type(a1) ~= "table" then {} else a1
+    local Stall = v3.Stall
+    local Paused = v3.Paused
+    local v4 = false
+
+    if Paused ~= nil then
+        v4 = false
+
+        if Paused ~= false then
+            v4 = Paused ~= ""
+        end
+    end
+
+    if not v4 and Stall ~= "Cash" then
+        local v5, v6, v7, v8, v9
+        local Unread = v3.Unread
+        local v10 = if type(Unread) ~= "number" then
+            if type(Unread) ~= "string" then nil else tonumber(Unread)
+        else
+            Unread
+        local v11 = if not v10 then
+            nil
+        else
+            if v10 ~= v10 then nil else if v10 == (1 / 0) then nil else if v10 == (-1 / 0) then nil else v10
+        v4 = false
+
+        if v11 ~= nil then
+            v4 = v11 > 0
+        end
+
+        if v4 then
+            return {
+                Kind = "Report",
+                Edge = "Guide",
+                Head = v2.ReportHead,
+                Line = v2.ReportLine,
+                Phone = Phone.Report,
+            }
+        end
+
+        local Held = v3.Held
+        v10 = if type(Held) ~= "number" then
+            if type(Held) ~= "string" then nil else tonumber(Held)
+        else
+            Held
+        v11 = if not v10 then
+            nil
+        else
+            if v10 ~= v10 then nil else if v10 == (1 / 0) then nil else if v10 == (-1 / 0) then nil else v10
+        v4 = false
+
+        if v11 ~= nil then
+            v4 = v11 > 0
+        end
+
+        if v4 then
+            return {
+                Kind = "Hold",
+                Edge = "Guide",
+                Head = v2.HoldHead,
+                Line = v2.HoldLine,
+                Phone = Phone.Hold,
+            }
+        end
+
+        local Waiting = v3.Waiting
+        v10 = if type(Waiting) ~= "number" then
+            if type(Waiting) ~= "string" then nil else tonumber(Waiting)
+        else
+            Waiting
+        v11 = if not v10 then
+            nil
+        else
+            if v10 ~= v10 then nil else if v10 == (1 / 0) then nil else if v10 == (-1 / 0) then nil else v10
+        v4 = false
+
+        if v11 ~= nil then
+            v4 = v11 > 0
+        end
+
+        if v4 then
+            return {
+                Kind = "Reps",
+                Edge = "Guide",
+                Head = v2.RepsHead,
+                Line = v2.RepsLine,
+                Phone = Phone.Reps,
+            }
+        end
+
+        local Move = v3.Move
+        v4 = if type(Move) ~= "string" then
+            {}
+        else
+            if Move ~= "" then string.split(Move, ";") else {}
+
+        if #v4 >= 3 then
+            v9 = v4[1]
+            v5 = v4[2]
+            v6 = if type(v5) ~= "number" then
+                if type(v5) ~= "string" then nil else tonumber(v5)
+            else
+                v5
+            v11 = if not v6 then
+                nil
+            else
+                if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6
+            v5 = v4[3]
+            v6 = if type(v5) ~= "number" then
+                if type(v5) ~= "string" then nil else tonumber(v5)
+            else
+                v5
+            v10 = if not v6 then
+                nil
+            else
+                if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6
+
+            if v11 and v10 and v10 > 0 then
+                v5 = v11 + v10 - a2
+
+                if v5 > 0 then
+                    local Moves = v1.Moves or {}
+                    v6 = Moves[v9]
+                    v7 = {Kind = "Move", Edge = "Plain", Head = v2.MoveHead}
+                    v7.Line = if type(v6) ~= "table" then
+                        v9
+                    else
+                        if type(v6.Name) ~= "string" then v9 else v6.Name
+                    v7.Phone = Phone.Move
+                    v7.Time = math.ceil(v5 - 1e-06)
+                    v7.Fill = math.clamp(1 - v5 / v10, 0, 1)
+
+                    return v7
+                end
+            end
+        end
+
+        if v3.Open == true then
+            v4 = u10.Part2(v3, v2)
+
+            if v4 then
+                return v4
+            end
+        end
+
+        if type(Stall) == "string" and u17[Stall] then
+            v9 = {Kind = "Stall", Edge = "Plain", Head = v2.StallHead}
+            local StallLine = v2.StallLine or {}
+            v9.Line = StallLine[Stall]
+            v9.Phone = Phone.Stall
+
+            return v9
+        end
+
+        local Work = v3.Work
+
+        if not (#(if type(Work) ~= "string" then
+            {}
+        else
+            if Work ~= "" then string.split(Work, ";") else {})
+            >= 3) then
+            return {Kind = "Idle", Edge = "Plain", Head = v2.IdleHead, Line = v2.IdleLine}
+        end
+
+        v7 = v8[3]
+        local v12 = if type(v7) ~= "number" then
+            if type(v7) ~= "string" then nil else tonumber(v7)
+        else
+            v7
+        v9 = math.clamp(math.floor(((if not v12 then nil else if v12 ~= v12 then nil else if v12 == (1 / 0) then nil else if v12 == (-1 / 0) then nil else v12) or 0) + 1e-06), 0, 100)
+        local Hired = v3.Hired
+        v12 = if type(Hired) ~= "number" then
+            if type(Hired) ~= "string" then nil else tonumber(Hired)
+        else
+            Hired
+        v11 = math.max(math.floor((if not v12 then nil else if v12 ~= v12 then nil else if v12 == (1 / 0) then nil else if v12 == (-1 / 0) then nil else v12) or 0), 0)
+        local Left = v3.Left
+        v6 = if type(Left) ~= "number" then
+            if type(Left) ~= "string" then nil else tonumber(Left)
+        else
+            Left
+        v10 = if not v6 then
+            nil
+        else
+            if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6
+        v5 = {Kind = "Work", Edge = "Plain"}
+        local format = string.format
+        v7 = v2.Head or "%s"
+        local upper = string.upper
+        local v13 = v8[1]
+        local v14 = v8[2]
+        v5.Head = format(
+            v7,
+            upper(
+                if v13 ~= "Build" then
+                    (v2.Items or {})[v13] or v13
+                else
+                    sectionName(v1, v14) or v14
+            )
+        )
+        v5.Line = string.format(v2.Line or "%d %d", v11, v9)
+        v5.Phone = string.format(Phone.Work or "%d", v9)
+        v5.Time = if not v10 then nil else math.max(math.ceil(v10 - 1e-06), 0)
+        v5.Fill = v9 / 100
+
+        return v5
+    end
+
+    return {
+        Kind = "Paused",
+        Edge = "Bad",
+        Head = v2.PausedHead,
+        Line = v2.PausedLine,
+        Phone = Phone.Paused,
+    }
+end
+
+function u10.Fire(a1) -- Line: 284
+    local v1
+    local v2 = (if type(a1) ~= "string" then {} else if a1 ~= "" then string.split(a1, ";") else {})[2]
+    local v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v4 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+    v2 = v1[3]
+    v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v5 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+
+    if not (#v1 < 3) and v1[1] ~= "" and v4 and v5 then
+        return {Test = v1[1], N = v4, T0 = v5}
+    end
+
+    return nil
+end
+
+function u10.CardWait(a1, a2) -- Line: 295
+    local v1, v2
+    local v3 = if type(a1) ~= "table" then {} else a1
+
+    if a2 ~= "Blast" then
+        v1 = nil
+    else
+        local BlastCard = v3.BlastCard
+        v2 = if type(BlastCard) ~= "number" then
+            if type(BlastCard) ~= "string" then nil else tonumber(BlastCard)
+        else
+            BlastCard
+        v1 = if not v2 then
+            nil
+        else
+            if v2 ~= v2 then nil else if v2 == (1 / 0) then nil else if v2 == (-1 / 0) then nil else v2
+    end
+
+    if not v1 then
+        local Card = v3.Card
+        v2 = if type(Card) ~= "number" then
+            if type(Card) ~= "string" then nil else tonumber(Card)
+        else
+            Card
+        v1 = (if not v2 then
+            nil
+        else
+            if v2 ~= v2 then nil else if v2 == (1 / 0) then nil else if v2 == (-1 / 0) then nil else v2)
+            or 0
+    end
+
+    return v1
+end
+
+function u10.FireEnd(a1) -- Line: 300
+    local v1
+    local v2 = (if type(a1) ~= "string" then {} else if a1 ~= "" then string.split(a1, ";") else {})[1]
+    local v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v4 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+    v2 = v1[3]
+    v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v5 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+
+    if not (#v1 < 3) and v1[2] ~= "" and v4 and v5 then
+        return {N = v4, Outcome = v1[2], End = v5}
+    end
+
+    return nil
+end
+
+function u10.Count(a1, a2, a3, a4) -- Line: 309; upvalues: Rocket (val), u10 (val); types: a3: number
+    local v1, v2
+    local v3 = u10.Fire(a1)
+
+    if not v3 then
+        return nil
+    end
+
+    local Tests = (a4 or Rocket).Tests or {}
+    local v4 = Tests[v3.Test]
+    local Timing = if type(v4) ~= "table" then nil else v4.Timing
+
+    if type(Timing) ~= "table" then
+        v1 = nil
+    else
+        local Countdown = Timing.Countdown
+        v2 = if type(Countdown) ~= "number" then
+            if type(Countdown) ~= "string" then nil else tonumber(Countdown)
+        else
+            Countdown
+        v1 = if not v2 then
+            nil
+        else
+            if v2 ~= v2 then nil else if v2 == (1 / 0) then nil else if v2 == (-1 / 0) then nil else v2
+    end
+
+    if v1 and not (v1 <= 0) then
+        local At, v5, v6
+        v2 = a3 - (v3.T0 + v1)
+        local Beats_2 = if type(v4.Beats) ~= "table" then {} else v4.Beats
+        local v7 = 0
+        local v8 = (-1 / 0)
+        local v9 = Beats_2
+        local v10 = nil
+        local v11 = nil
+
+        for i, j in v9, v10, v11 do
+            At = j.At
+            v6 = if type(At) ~= "number" then
+                if type(At) ~= "string" then nil else tonumber(At)
+            else
+                At
+            v4 = if not v6 then
+                nil
+            else
+                if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6
+
+            if v4 and v4 <= v2 + 1e-06 and v8 <= v4 then
+                v7 = i
+                v8 = v4
+            end
+        end
+
+        if v7 == 0 and #Beats_2 > 0 then
+            v7 = 1
+        end
+
+        local v12 = {
+            Bad = false,
+            Meter = 1,
+            Test = v3.Test,
+            N = v3.N,
+            Beat = v7,
+            BeatText = if not (v7 > 0) then "" else Beats_2[v7].Text,
+        }
+        v8 = u10.FireEnd(v5)
+
+        if v8 and v8.N == v3.N then
+            local v13
+
+            if v8.End + (u10.CardWait(Timing, v8.Outcome)) <= v13 then
+                return nil
+            end
+
+            if v8.Outcome == "Blast" then
+                local End = v8.End
+                local BlastHush = Timing.BlastHush
+                v9 = if type(BlastHush) ~= "number" then
+                    if type(BlastHush) ~= "string" then nil else tonumber(BlastHush)
+                else
+                    BlastHush
+
+                if v13
+                    < End
+                        + ((if not v9 then
+                            nil
+                        else
+                            if v9 ~= v9 then
+                                nil
+                            else
+                                if v9 == (1 / 0) then nil else if v9 == (-1 / 0) then nil else v9)
+                            or 0) then
+                    return nil
+                end
+            end
+
+            v12.Stage = "Off"
+            v12.T = 0
+            v12.Outcome = v8.Outcome
+            v12.Bad = v8.Outcome == "Blast"
+            v12.Key = string.format("RocketCount%d:%s:%d", v12.N, v12.Stage, v7)
+
+            return v12
+        end
+
+        if not (v2 < 0) then
+            v12.Stage = "Burn"
+            v12.T = math.max(math.floor(v2 + 1e-06), 0)
+        else
+            v12.Stage = "Count"
+            v12.T = math.clamp(math.ceil(-v2 - 1e-06), 0, v1)
+            v12.Meter = math.clamp(-v2 / v1, 0, 1)
+        end
+
+        v12.Key = string.format("RocketCount%d:%s:%d", v12.N, v12.Stage, v7)
+
+        return v12
+    end
+
+    return nil
+end
+
+function u10.CountText(a1, a2, a3) -- Line: 370; upvalues: Rocket (val)
+    local v1
+    local v2 = a3 or Rocket
+    local v3 = a2 or {}
+    local Tests = v2.Tests or {}
+    local v4 = Tests[a1.Test]
+    local v5 = string.upper(if type(v4) ~= "table" then a1.Test else if type(v4.Name) ~= "string" then a1.Test else v4.Name)
+    local PhoneName = v3.PhoneName or {}
+    v4 = PhoneName[a1.Test] or v5
+
+    if a1.Stage == "Count" then
+        v1 = string.format(v3.Count or "T-%d %s", a1.T, v5)
+        local format_2 = string.format
+
+        return v1, (format_2(v3.CountPhone or v3.Count or "T-%d %s", a1.T, v4)), a1.BeatText or ""
+    end
+
+    if a1.Stage == "Burn" then
+        v1 = string.format(v3.Burn or "+%d", a1.T)
+        return v1, v1, a1.BeatText or ""
+    end
+
+    local Outcomes = v2.Outcomes or {}
+    v5 = Outcomes[a1.Outcome]
+    local Name_4 = if not a1.Bad or type(v5) ~= "table" then
+        v3.Off or ""
+    else
+        if type(v5.Name) ~= "string" then v3.Off or "" else v5.Name
+
+    return Name_4, Name_4, v3.OffLine or ""
+end
+
+local u25 = nil
+
+local function flightData(a1) -- Line: 396; upvalues: u25 (ref), ReplicatedStorage (val)
+    if a1 then
+        return a1
+    end
+
+    if not u25 then
+        u25 = require(ReplicatedStorage.Balancing.Core.Flight)
+    end
+
+    return u25
+end
+
+function u10.FlightWire(a1) -- Line: 406
+    local v1
+    local v2 = (if type(a1) ~= "string" then {} else if a1 ~= "" then string.split(a1, ";") else {})[1]
+    local v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v4 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+    v2 = v1[2]
+    v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v5 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+
+    if not (#v1 < 2) and v4 and v5 then
+        v2 = {N = v4, T0 = v5}
+        local v6 = v1[3]
+        local v7 = if type(v6) ~= "number" then
+            if type(v6) ~= "string" then nil else tonumber(v6)
+        else
+            v6
+        v2.Pallets = math.max(math.floor((if not v7 then nil else if v7 ~= v7 then nil else if v7 == (1 / 0) then nil else if v7 == (-1 / 0) then nil else v7) or 0), 0)
+
+        return v2
+    end
+
+    return nil
+end
+
+function u10.FlightBeats(a1, a2) -- Line: 415
+    local v1 = if type(a1) ~= "string" then
+        {}
+    else
+        if a1 ~= "" then string.split(a1, ";") else {}
+    local v2 = {}
+
+    if not (#v1 < 2) then
+        local v3 = v1[1]
+        local v4 = if type(v3) ~= "number" then
+            if type(v3) ~= "string" then nil else tonumber(v3)
+        else
+            v3
+        local v5 = if not v4 then
+            nil
+        else
+            if v4 ~= v4 then nil else if v4 == (1 / 0) then nil else if v4 == (-1 / 0) then nil else v4
+
+        if v5 == a2 then
+            local v6
+            v5 = #v1
+
+            for i = 2, v5 do
+                v6 = string.split(v1[i], ":")
+
+                if #v6 == 2 and v6[1] ~= "" and v6[2] ~= "" then
+                    table.insert(
+                        v2,
+                        {Moment = v6[1], Result = v6[2]}
+                    )
+                end
+            end
+
+            return v2
+        end
+    end
+
+    return v2
+end
+
+function u10.FlightEnd(a1) -- Line: 430
+    local v1
+    local v2 = (if type(a1) ~= "string" then {} else if a1 ~= "" then string.split(a1, ";") else {})[1]
+    local v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v4 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+    v2 = v1[5]
+    v3 = if type(v2) ~= "number" then
+        if type(v2) ~= "string" then nil else tonumber(v2)
+    else
+        v2
+    local v5 = if not v3 then
+        nil
+    else
+        if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3
+
+    if not (#v1 < 5) and v1[2] ~= "" and v4 and v5 then
+        return {
+            N = v4,
+            Ending = v1[2],
+            Cargo = v1[3],
+            Booster = v1[4],
+            End = v5,
+        }
+    end
+
+    return nil
+end
+
+local function momentAt(a1, a2) -- Line: 439; types: a2: string
+    local At, v1
+
+    for i, j in a1.Moments or {} do
+        if type(j) == "table" and j.Id == a2 then
+            At = j.At
+            v1 = if type(At) ~= "number" then
+                if type(At) ~= "string" then nil else tonumber(At)
+            else
+                At
+
+            if v1 and v1 == v1 and v1 ~= (1 / 0) and v1 ~= (-1 / 0) then
+                return v1
+            end
+
+            return nil
+        end
+    end
+
+    return nil
+end
+
+local function failed(a1, a2, a3) -- Line: 450; types: a2: string, a3: string
+    local Results = a1.Results or {}
+    local v1 = Results[a2]
+
+    if type(v1) == "table" and v1[1] ~= a3 then
+        local v2 = false
+
+        if a3 ~= "Saved" then
+            v2 = a3 ~= "Spent"
+        end
+
+        return v2
+    end
+
+    return false
+end
+
+local u32 = {Scrub = true, LandingLost = true, DoorStuck = true}
+
+function u10.Flight(a1, a2, a3, a4, a5, a6)
+    -- Line: 460
+    -- upvalues: u25 (ref), ReplicatedStorage (val), u10 (val), u32 (val)
+    -- types: a4: number
+    local At, v1, v2
+
+    if not a6 then
+        if not u25 then
+            u25 = require(ReplicatedStorage.Balancing.Core.Flight)
+        end
+
+        v2 = u25
+    else
+        v2 = a6
+    end
+
+    local v3 = u10.FlightWire(a1)
+
+    if not v3 then
+        return nil
+    end
+
+    local Countdown = v2.Countdown
+    local v4 = if type(Countdown) ~= "number" then
+        if type(Countdown) ~= "string" then nil else tonumber(Countdown)
+    else
+        Countdown
+    local v5 = (if not v4 then
+        nil
+    else
+        if v4 ~= v4 then nil else if v4 == (1 / 0) then nil else if v4 == (-1 / 0) then nil else v4)
+        or 30
+    local v6 = a4 - (v3.T0 + v5)
+    local v7 = {Tone = "Warn", Meter = 1, N = v3.N, Pallets = v3.Pallets}
+    v4 = u10.FlightBeats(a2, v3.N)
+    local v8 = v4[#v4]
+
+    if v8 then
+        local Moment = v8.Moment
+        local Result = v8.Result
+        v7.Moment = Moment
+        v7.Result = Result
+    end
+
+    v4 = u10.FlightEnd(a3)
+    local v9 = 0
+    local Moments = v2.Moments or {}
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in Moments, v10, v11 do
+        At = j.At
+        v1 = if type(At) ~= "number" then
+            if type(At) ~= "string" then nil else tonumber(At)
+        else
+            At
+        v9 = math.max(v9, (if not v1 then nil else if v1 ~= v1 then nil else if v1 == (1 / 0) then nil else if v1 == (-1 / 0) then nil else v1) or 0)
+    end
+
+    if v4 and v4.N == v3.N then
+        local End = v4.End
+        local v12 = if type(a5) ~= "number" then
+            if type(a5) ~= "string" then nil else tonumber(a5)
+        else
+            a5
+
+        if End
+            + ((if not v12 then
+                nil
+            else
+                if v12 ~= v12 then
+                    nil
+                else
+                    if v12 == (1 / 0) then nil else if v12 == (-1 / 0) then nil else v12)
+                or 0)
+            <= a4 then
+            return nil
+        end
+
+        v7.Stage = "End"
+        local Ending = v4.Ending
+        local Booster = v4.Booster
+        local Cargo = v4.Cargo
+        v7.Ending = Ending
+        v7.Booster = Booster
+        v7.Cargo = Cargo
+        v7.T = math.max(math.floor(v6 + 1e-06), 0)
+        v7.Tone = if v4.Ending ~= "Home" then
+            if not u32[v4.Ending] then "Bad" else "Warn"
+        else
+            "Good"
+        v7.Clock = u10.Clock(v7.T)
+        v7.Key = string.format("RocketFlight%d:%s:%s", v7.N, v7.Stage, v7.Ending or v7.Moment or "")
+
+        return v7
+    end
+
+    if not (v6 < 0) then
+        v7.Stage = "Up"
+        v7.T = math.max(math.floor(v6 + 1e-06), 0)
+        v7.Meter = if not (v9 > 0) then 1 else math.clamp(v6 / v9, 0, 1)
+
+        if v8 then
+            local v13
+            local Moment_2 = v8.Moment
+            local Result_2 = v8.Result
+            local Results = v2.Results or {}
+            local v14 = Results[Moment_2]
+
+            if type(v14) ~= "table" then
+                v13 = false
+            elseif v14[1] ~= Result_2 then
+                v13 = false
+
+                if Result_2 ~= "Saved" then
+                    v13 = Result_2 ~= "Spent"
+                end
+            else
+                v13 = false
+            end
+
+            if v13 then
+                v7.Tone = "Bad"
+            end
+        end
+    else
+        v7.Stage = "Count"
+        v7.T = math.clamp(math.ceil(-v6 - 1e-06), 0, v5)
+        v7.Meter = math.clamp(-v6 / v5, 0, 1)
+    end
+
+    v7.Clock = u10.Clock(v7.T)
+    v7.Key = string.format("RocketFlight%d:%s:%s", v7.N, v7.Stage, v7.Ending or v7.Moment or "")
+
+    return v7
+end
+
+function u10.Clock(a1) -- Line: 505
+    local v1 = if type(a1) ~= "number" then
+        if type(a1) ~= "string" then nil else tonumber(a1)
+    else
+        a1
+    local v2 = math.max(math.floor((if not v1 then nil else if v1 ~= v1 then nil else if v1 == (1 / 0) then nil else if v1 == (-1 / 0) then nil else v1) or 0), 0)
+
+    return string.format("%d:%02d", v2 // 60, v2 % 60)
+end
+
+function u10.Height(a1, a2) -- Line: 510
+    local v1, v2, v3, v4
+    local v5 = if type(a1) ~= "table" then {} else a1
+    local v6 = if type(a2) ~= "number" then
+        if type(a2) ~= "string" then nil else tonumber(a2)
+    else
+        a2
+    local v7 = (if not v6 then
+        nil
+    else
+        if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6)
+        or 0
+
+    if #v5 == 0 then
+        return 0
+    end
+
+    if v7 <= (v5[1][1] or 0) then
+        return v5[1][2] or 0
+    end
+
+    local v8 = #v5
+
+    for i = 2, v8 do
+        v2 = v5[i - 1]
+        v3 = v5[i]
+
+        if v7 <= v3[1] then
+            v4 = v3[1] - v2[1]
+            v1 = if not (v4 > 0) then 1 else (v7 - v2[1]) / v4
+
+            return v2[2] + (v3[2] - v2[2]) * v1
+        end
+    end
+
+    return v5[#v5][2] or 0
+end
+
+function u10.Stamp(a1) -- Line: 533
+    if a1.Cargo ~= "None" then
+        if a1.Ending == "Home" and a1.Booster == "Spent" then
+            return "Delivered"
+        end
+
+        return a1.Ending or ""
+    end
+
+    if a1.Ending == "Home" then
+        if a1.Booster == "Spent" then
+            return "EmptySpent"
+        end
+
+        return "Empty"
+    end
+
+    if a1.Ending == "LandingLost" then
+        return "LandingLostEmpty"
+    end
+
+    return a1.Ending or ""
+end
+
+local function fmt(a1, ...) -- Line: 548
+    if type(a1) ~= "string" then
+        return ""
+    end
+
+    local success, err = pcall(string.format, a1, ...)
+
+    if success then
+        return err
+    end
+
+    return a1
+end
+
+local function trim(a1) -- Line: 556; types: a1: string
+    return (string.gsub(string.gsub(a1, "^%s+", ""), "%s+$", ""))
+end
+
+function u10.FlightText(a1, a2, a3) -- Line: 560; upvalues: fmt (val), u10 (val)
+    local v1, v2, v3
+    local v4 = if type(a2) ~= "table" then {} else a2
+    local v5 = (if type(a3) ~= "table" then {} else a3).Name or ""
+    local Who = v2.Who
+    local Moments = v2.Moments or {}
+    local Moment = if not a1.Moment then nil else Moments[a1.Moment] or a1.Moment
+
+    if a1.Stage == "Count" then
+        local v6 = tostring(a1.T)
+
+        if Who then
+            return (fmt(v4.Other, Who)), (fmt(v4.PhoneOther, Who)), fmt(v4.OtherLine, v6)
+        end
+
+        return (fmt(v4.Count, v6, v5)), (fmt(v4.PhoneCount, v6)), v4.CountLine or ""
+    end
+
+    if a1.Stage ~= "Up" then
+        local v7 = u10.Stamp(a1)
+        local Stamps = v2.Stamps or {}
+        local v8 = Stamps[v7] or string.upper(v7)
+        v3 = fmt(if a1.Tone ~= "Good" then v4.Loss else v4.Good, v8, v5)
+
+        if a1.Tone == "Bad" then
+            v1 = v4.LossLine or ""
+        else
+            local Endings
+
+            if not (0 < (v2.Delivered or 0)) then
+                Endings = v2.Endings or {}
+                v1 = Endings[v7] or Endings[a1.Ending] or ""
+            else
+                local Cargo = v2.Cargo or {}
+
+                if type(Cargo.Delivered) ~= "string" then
+                    Endings = v2.Endings or {}
+                    v1 = Endings[v7] or Endings[a1.Ending] or ""
+                else
+                    v1 = fmt(v2.Cargo.Delivered, v2.Delivered)
+                end
+            end
+        end
+
+        return v3, v8, v1
+    end
+
+    if Who then
+        v3 = fmt(v4.OtherUp, Who)
+        local PhoneOtherUp = v4.PhoneOtherUp or fmt(v4.OtherUp, Who)
+
+        return v3, PhoneOtherUp, fmt(v4.OtherUpLine, a1.Clock, Moment or "")
+    end
+
+    local Empty_2 = ""
+
+    if not a1.Moment then
+        v1 = nil
+    else
+        local Captions = v2.Captions or {}
+        v1 = Captions[a1.Moment]
+    end
+
+    if type(v1) == "table" and type(v1[a1.Result]) == "string" then
+        Empty_2 = v1[a1.Result]
+
+        if a1.Result == "Ok" and a1.Pallets == 0 and type(v1.Empty) == "string" then
+            Empty_2 = v1.Empty
+        end
+
+        if string.find(Empty_2, "%%d") then
+            Empty_2 = fmt(Empty_2, a1.Pallets or 0)
+        end
+    end
+
+    v1 = math.floor((u10.Height(v2.Profile, a1.T)) + 0.5)
+
+    return (fmt(v4.Up, a1.Clock, v5)),
+        (fmt(v4.PhoneUp, a1.Clock, string.upper(Moment or ""))),
+        (string.gsub(string.gsub(fmt(v4.UpLine, Empty_2, v1), "^%s+", ""), "%s+$", ""))
+end
+
+local u40 = {
+    Count = {Back = 6},
+    Up = {Back = 82, Beats = "Ignition:Ok;MaxStress:Ok;Separation:Ok"},
+    Saved = {Back = 80, Beats = "Ignition:Ok;MaxStress:Ok;Separation:Saved"},
+    Home = {
+        Back = 146,
+        Beats = "Ignition:Ok;MaxStress:Ok;Separation:Ok;Orbit:Ok;Landing:Ok;Release:Ok",
+        End = "Home;Delivered;Home",
+    },
+    Lost = {Back = 100, Beats = "Ignition:Ok;MaxStress:Ok;Separation:Ok;Orbit:Fail", End = "NoOrbit;Lost;Home"},
+    Scrub = {Back = 35, Beats = "Ignition:Scrub", End = "Scrub;Home;Home"},
+}
+
+function u10.Scene(a1, a2) -- Line: 625; upvalues: u40 (val); types: a2: number
+    local v1
+
+    if not (if type(a1) ~= "string" then nil else u40[a1]) then
+        return nil
+    end
+
+    return {
+        Flight = string.format("3;%.3f;6", a2 - v1.Back),
+        Beats = if not v1.Beats then nil else "3;" .. v1.Beats,
+        End = if not v1.End then nil else string.format("3;%s;%.3f", v1.End, a2 - 2),
+    }
+end
+
+return u10

@@ -1,0 +1,169 @@
+return {
+    Zone = function(a1, a2) -- Line: 50
+        local v1
+        local Default = a1.Zone.Default
+
+        if type(if a2 == nil then nil else if not a1.Zone.Sites then nil else a1.Zone.Sites[a2])
+            ~= "table" then
+            return Default
+        end
+
+        local v2 = {}
+        local Front = if v1.Front == nil then Default.Front else v1.Front
+        v2.Front = Front
+        local Side = if v1.Side == nil then Default.Side else v1.Side
+        v2.Side = Side
+        local Depth = if v1.Depth == nil then Default.Depth else v1.Depth
+        v2.Depth = Depth
+
+        return v2
+    end,
+    Bounds = function(a1) -- Line: 63; types: a1: table
+        local v1 = {MinX = (1 / 0), MaxX = (-1 / 0), MinZ = (1 / 0), MaxZ = (-1 / 0)}
+
+        for i, j in a1 do
+            v1.MinX = math.min(v1.MinX, j[1])
+            v1.MaxX = math.max(v1.MaxX, j[1])
+            v1.MinZ = math.min(v1.MinZ, j[2])
+            v1.MaxZ = math.max(v1.MaxZ, j[2])
+        end
+
+        return v1
+    end,
+    Inside = function(a1, a2, a3, a4, a5) -- Line: 74; types: a3: number, a4: number, a5: number?
+        local v1 = a5 or 0
+
+        if a1.MinX - v1 <= a3
+            and a3 <= a1.MaxX + v1
+            and a1.MinZ - v1 <= a4
+            and a4 <= a1.MaxZ + v1 then
+            return true
+        end
+
+        local v2 = false
+
+        if a1.MinX - a2.Side - v1 <= a3 then
+            v2 = false
+
+            if a3 <= a1.MaxX + a2.Side + v1 then
+                v2 = false
+
+                if a1.MinZ - a2.Front - v1 <= a4 then
+                    v2 = a4 <= a1.MinZ + a2.Depth + v1
+                end
+            end
+        end
+
+        return v2
+    end,
+    OnPad = function(a1, a2, a3) -- Line: 87; types: a2: number, a3: number
+        local v1 = false
+
+        if a1.MinX <= a2 then
+            v1 = false
+
+            if a2 <= a1.MaxX then
+                v1 = false
+
+                if a1.MinZ <= a3 then
+                    v1 = a3 <= a1.MaxZ
+                end
+            end
+        end
+
+        return v1
+    end,
+    New = function() -- Line: 91
+        return {Shown = true, OutSince = (-1 / 0)}
+    end,
+    Step = function(a1, a2, a3, a4) -- Line: 95; types: a3: number
+        if a2.Hold and not a2.Off then
+            a1.Shown = false
+            a1.OutSince = nil
+            a1.InSince = nil
+
+            return false
+        end
+
+        if not a2.Off and not a2.Mine and not a2.On then
+            if not a2.In then
+                a1.InSince = nil
+
+                if a2.Near then
+                    a1.OutSince = nil
+                    return a1.Shown
+                end
+
+                if not a1.Shown then
+                    return false
+                end
+
+                a1.OutSince = a1.OutSince or a3
+
+                if a4.HideAfter <= a3 - a1.OutSince then
+                    a1.Shown = false
+                    a1.OutSince = nil
+                end
+
+                return a1.Shown
+            end
+
+            a1.OutSince = nil
+
+            if a1.Shown then
+                return true
+            end
+
+            if a2.Fast or a1.InSince == nil then
+                a1.InSince = a3
+            end
+
+            local v1 = a3 - a1.InSince
+
+            if (a4.ShowAfter or 0) <= v1 then
+                a1.Shown = true
+                a1.InSince = nil
+            end
+
+            return a1.Shown
+        end
+
+        a1.Shown = true
+        a1.OutSince = nil
+        a1.InSince = nil
+
+        return true
+    end,
+    Keeps = function(a1, a2) -- Line: 144
+        local KeepStates = a1.KeepStates
+
+        if type(KeepStates) == "table" and a2 ~= nil then
+            for i, j in KeepStates do
+                if j == a2 then
+                    return true
+                end
+            end
+
+            return false
+        end
+
+        return false
+    end,
+    Street = function(a1, a2, a3, a4) -- Line: 157
+        if a3 == false then
+            return false
+        end
+
+        local StreetMax = a1.StreetMax
+
+        if type(StreetMax) == "number" and type(a2) == "number" then
+            if a4 == true then
+                StreetMax = StreetMax + (a1.StreetBand or 0)
+            end
+
+            return a2 <= StreetMax
+        end
+
+        return true
+    end,
+}

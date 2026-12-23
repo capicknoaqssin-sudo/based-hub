@@ -1,0 +1,429 @@
+local u0 = {}
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local Net = require(ReplicatedStorage.Shared.RBXUtil.Net)
+local Release = require(ReplicatedStorage.Balancing.Core.Release)
+local u35 = Net:RemoteFunction("OwnsGamepassViaGems")
+local u36 = {}
+local u37 = {
+    ["2x Cash"] = 2099111657,
+    ["2x Compute"] = 2101840884,
+    VIP = 2099207690,
+    ["Express Delivery"] = 2098373670,
+    ["Starter Pack"] = 2099651649,
+    ["OP Pack"] = 2102086823,
+    ["Borealis PC Pass"] = 2114713008,
+    ["Christmas Pack Pass"] = 0,
+    ["Third Contract Slot"] = 2122308907,
+}
+local u47 = {
+    ["GPU Crate"] = {3736096374, "Crate", "Gpu", 1},
+    ["3 GPU Crates"] = {3736096410, "Crate", "Gpu", 3},
+    ["10 GPU Crates"] = {3736096451, "Crate", "Gpu", 10},
+    ["Parts Crate"] = {3736096490, "Crate", "Parts", 1},
+    ["3 Parts Crates"] = {3736096511, "Crate", "Parts", 3},
+    ["10 Parts Crates"] = {3736096546, "Crate", "Parts", 10},
+    ["Cash Pack S"] = {3736096572, "Cash", "CashS"},
+    ["Cash Pack M"] = {3736096597, "Cash", "CashM"},
+    ["Cash Pack L"] = {3736096629, "Cash", "CashL"},
+    ["Cash Pack XL"] = {3736096648, "Cash", "CashXL"},
+    ["Cash Pack XXL"] = {3742145844, "Cash", "CashXXL"},
+    ["Server Crate"] = {3739245546, "Crate", "Server", 1},
+    ["3 Server Crates"] = {3739245802, "Crate", "Server", 3},
+    ["10 Server Crates"] = {3739246103, "Crate", "Server", 10},
+    ["Skip 1 Hour"] = {3740798839, "Skip", 1},
+    ["Skip 2 Hours"] = {3740798970, "Skip", 2},
+    ["Skip 4 Hours"] = {3740799131, "Skip", 4},
+    ["Skip 8 Hours"] = {3740799421, "Skip", 8},
+    ["Skip 24 Hours"] = {3740799664, "Skip", 24},
+    ["2x Cash Boost"] = {3740799706, "Boost", "Income", 3600},
+    ["2x Training Boost"] = {3740799839, "Boost", "Train", 3600},
+    ["Welcome Back 5x"] = {3740799891, "WelcomeBonus"},
+    ["Small Warehouse Skin 1"] = {3740796352, "Skin", "SW1"},
+    ["Small Warehouse Skin 2"] = {3740796565, "Skin", "SW2"},
+    ["Small Warehouse Skin 3"] = {3740796695, "Skin", "SW3"},
+    ["Big Warehouse Skin 1"] = {3740796839, "Skin", "BW1"},
+    ["Big Warehouse Skin 2"] = {3740796973, "Skin", "BW2"},
+    ["Big Warehouse Skin 3"] = {3740797112, "Skin", "BW3"},
+    ["Apartment Skin 1"] = {3741065848, "Skin", "AP1"},
+    ["Apartment Skin 2"] = {3741066100, "Skin", "AP2"},
+    ["Apartment Skin 3"] = {3741066328, "Skin", "AP3"},
+    ["Gift 2x Cash"] = {3741599483, "Gift", "2x Cash"},
+    ["Gift 2x Compute"] = {3741599884, "Gift", "2x Compute"},
+    ["Gift VIP"] = {3741600317, "Gift", "VIP"},
+    ["Gift Express Delivery"] = {3741600528, "Gift", "Express Delivery"},
+    ["Gift Starter Pack"] = {3741600772, "Gift", "Starter Pack"},
+    ["Gift OP Pack"] = {3741601019, "Gift", "OP Pack"},
+    ["Gift Small Warehouse Skin 1"] = {3741601125, "Gift", "Small Warehouse Skin 1"},
+    ["Gift Small Warehouse Skin 2"] = {3741601241, "Gift", "Small Warehouse Skin 2"},
+    ["Gift Small Warehouse Skin 3"] = {3741601491, "Gift", "Small Warehouse Skin 3"},
+    ["Gift Big Warehouse Skin 1"] = {3741601576, "Gift", "Big Warehouse Skin 1"},
+    ["Gift Big Warehouse Skin 2"] = {3741601660, "Gift", "Big Warehouse Skin 2"},
+    ["Gift Big Warehouse Skin 3"] = {3741601742, "Gift", "Big Warehouse Skin 3"},
+    ["Gift Apartment Skin 1"] = {3741601979, "Gift", "Apartment Skin 1"},
+    ["Gift Apartment Skin 2"] = {3741602061, "Gift", "Apartment Skin 2"},
+    ["Gift Apartment Skin 3"] = {3741602167, "Gift", "Apartment Skin 3"},
+    ["Gift GPU Crate"] = {3741602260, "Gift", "GPU Crate"},
+    ["Gift 3 GPU Crates"] = {3741602521, "Gift", "3 GPU Crates"},
+    ["Gift 10 GPU Crates"] = {3741602616, "Gift", "10 GPU Crates"},
+    ["Gift Parts Crate"] = {3741602712, "Gift", "Parts Crate"},
+    ["Gift 3 Parts Crates"] = {3741602791, "Gift", "3 Parts Crates"},
+    ["Gift 10 Parts Crates"] = {3741602996, "Gift", "10 Parts Crates"},
+    ["Gift Server Crate"] = {3741603070, "Gift", "Server Crate"},
+    ["Gift 3 Server Crates"] = {3741603144, "Gift", "3 Server Crates"},
+    ["Gift 10 Server Crates"] = {3741603233, "Gift", "10 Server Crates"},
+    ["Gift Cash Pack S"] = {3741603415, "Gift", "Cash Pack S"},
+    ["Gift Cash Pack M"] = {3741603488, "Gift", "Cash Pack M"},
+    ["Gift Cash Pack L"] = {3741603579, "Gift", "Cash Pack L"},
+    ["Gift Cash Pack XL"] = {3741603675, "Gift", "Cash Pack XL"},
+    ["Gift Borealis PC"] = {3741664300, "Gift", "Borealis PC"},
+    ["Gift Cash Pack XXL"] = {3742145966, "Gift", "Cash Pack XXL"},
+    ["Gift Christmas Pack"] = {3742145749, "Gift", "Christmas Pack"},
+    ["Christmas Pack"] = {3742145628, "Built", "Christmas"},
+    ["Borealis PC"] = {3741727332, "Built", "Borealis"},
+    ["Strix V10"] = {3742535028, "Vehicle", "Strix"},
+    ["Rocket Livery Midnight Gold"] = {3746584784, "Livery", "MidnightGold"},
+    ["Rocket Livery Glowline"] = {3746584795, "Livery", "Glowline"},
+    ["Rocket Livery Daybreak"] = {3746584805, "Livery", "Daybreak"},
+    ["Frost Pass Premium"] = {3748224334, "Season", "Premium"},
+    ["Frost Pass Tier Skip"] = {3748224569, "Season", "Skip", 1},
+    ["Frost Pass 10 Tier Skips"] = {3748224722, "Season", "Skip", 10},
+    ["Gift Frost Pass Premium"] = {3748224891, "Gift", "Frost Pass Premium"},
+    ["Frost Crate"] = {3748225046, "Crate", "Frost", 1},
+    ["3 Frost Crates"] = {3748225223, "Crate", "Frost", 3},
+    ["10 Frost Crates"] = {3748225460, "Crate", "Frost", 10},
+    ["Gift Frost Crate"] = {3748225543, "Gift", "Frost Crate"},
+    ["Gift 3 Frost Crates"] = {3748225909, "Gift", "3 Frost Crates"},
+    ["Gift 10 Frost Crates"] = {3748225996, "Gift", "10 Frost Crates"},
+    ["Blizzard Box Fan"] = {3748226086, "Season", "Good", "Blizzard"},
+    ["Winter Yard Set"] = {3748226379, "Season", "Good", "Yard"},
+    ["Gift Blizzard Box Fan"] = {3748226471, "Gift", "Blizzard Box Fan"},
+    ["Gift Winter Yard Set"] = {3748226553, "Gift", "Winter Yard Set"},
+}
+
+function u0.PromptPremium(a1, a2) -- Line: 193; upvalues: MarketplaceService (val)
+    if a2.MembershipType == Enum.MembershipType.Premium then
+        return
+    end
+
+    MarketplaceService:PromptPremiumPurchase(a2)
+end
+
+function u0.CheckPremium(a1, a2) -- Line: 200
+    return a2.MembershipType == Enum.MembershipType.Premium
+end
+
+function u0.GetDevProducts(a1) -- Line: 204; upvalues: u47 (val)
+    return u47
+end
+
+function u0.GetGamepasses(a1) -- Line: 208; upvalues: u37 (val)
+    return u37
+end
+
+function u0.GetDevProductInfo(a1, a2) -- Line: 212; upvalues: u47 (val), MarketplaceService (val)
+    if u47[a2] == nil then
+        warn((("'%*' is not a valid product name!"):format(a2)))
+        return nil
+    end
+
+    local u13 = u47[a2]
+    local success, err = pcall(function() -- Line: 221; upvalues: MarketplaceService (upval), u13 (val)
+        return MarketplaceService:GetProductInfoAsync(if typeof(u13) ~= "table" then u13 else u13[1], Enum.InfoType.Product)
+    end)
+
+    if success then
+        return err
+    end
+
+    warn(err)
+end
+
+function u0.GetGamepassInfo(a1, a2) -- Line: 231; upvalues: u37 (val), MarketplaceService (val)
+    if u37[a2] == nil then
+        warn("Not a valid Name!")
+        return {ImageAssetID = 0, PriceInRobux = 0}
+    end
+
+    local u9 = u37[a2]
+    local success, err = pcall(function() -- Line: 237; upvalues: MarketplaceService (upval), u9 (val)
+        return MarketplaceService:GetProductInfoAsync(u9, Enum.InfoType.GamePass)
+    end)
+
+    if success then
+        return err
+    end
+
+    warn(err)
+end
+
+function u0.CheckPass(a1, a2, a3)
+    -- Line: 247
+    -- upvalues: u37 (val), u36 (val), MarketplaceService (val), RunService (val), u35 (val)
+    -- types: a1: table, a2: userdata
+    if a2 and a3 and u37[a3] ~= nil then
+        local err, success, u21
+        local u43 = u37[a3]
+        local UserId = a2.UserId
+        local v1 = u36[UserId]
+
+        if not v1 then
+            u36[UserId] = {}
+            v1 = u36[UserId]
+            u21 = false
+            success, err = pcall(function()
+                -- Line: 267
+                -- upvalues: u21 (ref), MarketplaceService (upval), a2 (val), u43 (val), RunService (upval), u35 (upval)
+                u21 = MarketplaceService:UserOwnsGamePassAsync(a2.UserId, u43)
+
+                if not u21 and RunService:IsClient() and u35:InvokeServer(u43) then
+                    u21 = true
+                end
+            end)
+
+            if not success then
+                warn((("Error checking pass! Response: %*"):format(err)))
+            end
+
+            v1[u43] = {Result = u21, Time = os.clock()}
+
+            return u21
+        end
+
+        local v2 = v1[u43]
+
+        if v2 and os.clock() - v2.Time < 60 then
+            return v2.Result
+        end
+
+        u21 = false
+        success, err = pcall(function()
+            -- Line: 267
+            -- upvalues: u21 (ref), MarketplaceService (upval), a2 (val), u43 (val), RunService (upval), u35 (upval)
+            u21 = MarketplaceService:UserOwnsGamePassAsync(a2.UserId, u43)
+
+            if not u21 and RunService:IsClient() and u35:InvokeServer(u43) then
+                u21 = true
+            end
+        end)
+
+        if not success then
+            warn((("Error checking pass! Response: %*"):format(err)))
+        end
+
+        v1[u43] = {Result = u21, Time = os.clock()}
+
+        return u21
+    end
+end
+
+function u0.InvalidateCache(a1, a2) -- Line: 287; upvalues: u36 (val); types: a1: table, a2: userdata
+    if a2 then
+        u36[a2.UserId] = nil
+    end
+end
+
+u0.OwnedAttribute = "OwnedPasses"
+
+function u0.IdOf(a1, a2) -- Line: 299; upvalues: u37 (val); types: a1: table, a2: string?
+    if type(a2) == "string" then
+        return u37[a2]
+    end
+
+    return nil
+end
+
+function u0.OnSale(a1, a2) -- Line: 304; upvalues: u0 (val); types: a1: table, a2: string?
+    local v1 = u0:IdOf(a2)
+    local v2 = false
+
+    if type(v1) == "number" then
+        v2 = v1 > 0
+    end
+
+    return v2
+end
+
+function u0.Owns(a1, a2, a3)
+    -- Line: 316
+    -- upvalues: u0 (val), RunService (val), Release (val), u36 (val), MarketplaceService (val)
+    -- types: a1: table, a2: userdata?, a3: string?
+    local u7 = u0:IdOf(a3)
+
+    if a2 and type(u7) == "number" then
+        local err, success, v1, v2, v3
+        local Attribute = a2:GetAttribute(u0.OwnedAttribute)
+
+        if u7 > 0
+            and type(Attribute) == "string"
+            and string.find(Attribute, "," .. u7 .. ",", 1, true) then
+            return true
+        end
+
+        if not RunService:IsStudio() and not Release.Open() then
+            if u7 <= 0 then
+                return false
+            end
+
+            v1 = u36[a2.UserId]
+            v2 = v1 and v1[u7]
+
+            if not v2 then
+                success, err = pcall(function() -- Line: 339; upvalues: MarketplaceService (upval), a2 (val), u7 (val)
+                    return MarketplaceService:UserOwnsGamePassAsync(a2.UserId, u7)
+                end)
+
+                if not success then
+                    warn((("[Passes] ownership check for '%*' failed: %*"):format(a3, err)))
+                    return false
+                end
+
+                if not u36[a2.UserId] then
+                    u36[a2.UserId] = {}
+                end
+
+                v3 = u36[a2.UserId]
+                v3[u7] = {Result = err == true, Time = os.clock()}
+
+                return err == true
+            end
+
+            if not v2.Result and not (os.clock() - v2.Time < 60) then
+                success, err = pcall(function() -- Line: 339; upvalues: MarketplaceService (upval), a2 (val), u7 (val)
+                    return MarketplaceService:UserOwnsGamePassAsync(a2.UserId, u7)
+                end)
+
+                if not success then
+                    warn((("[Passes] ownership check for '%*' failed: %*"):format(a3, err)))
+                    return false
+                end
+
+                if not u36[a2.UserId] then
+                    u36[a2.UserId] = {}
+                end
+
+                v3 = u36[a2.UserId]
+                v3[u7] = {Result = err == true, Time = os.clock()}
+
+                return err == true
+            end
+
+            return v2.Result
+        end
+
+        if workspace:GetAttribute("PassTestLocked") ~= true then
+            return true
+        end
+
+        if u7 <= 0 then
+            return false
+        end
+
+        v1 = u36[a2.UserId]
+        v2 = v1 and v1[u7]
+
+        if not v2 then
+            success, err = pcall(function() -- Line: 339; upvalues: MarketplaceService (upval), a2 (val), u7 (val)
+                return MarketplaceService:UserOwnsGamePassAsync(a2.UserId, u7)
+            end)
+
+            if not success then
+                warn((("[Passes] ownership check for '%*' failed: %*"):format(a3, err)))
+                return false
+            end
+
+            if not u36[a2.UserId] then
+                u36[a2.UserId] = {}
+            end
+
+            v3 = u36[a2.UserId]
+            v3[u7] = {Result = err == true, Time = os.clock()}
+
+            return err == true
+        end
+
+        if not v2.Result and not (os.clock() - v2.Time < 60) then
+            success, err = pcall(function() -- Line: 339; upvalues: MarketplaceService (upval), a2 (val), u7 (val)
+                return MarketplaceService:UserOwnsGamePassAsync(a2.UserId, u7)
+            end)
+
+            if not success then
+                warn((("[Passes] ownership check for '%*' failed: %*"):format(a3, err)))
+                return false
+            end
+
+            if not u36[a2.UserId] then
+                u36[a2.UserId] = {}
+            end
+
+            v3 = u36[a2.UserId]
+            v3[u7] = {Result = err == true, Time = os.clock()}
+
+            return err == true
+        end
+
+        return v2.Result
+    end
+
+    return false
+end
+
+function u0.MarkOwned(a1, a2, a3) -- Line: 355; upvalues: u36 (val); types: a1: table, a2: userdata?, a3: number?
+    if a2 and type(a3) == "number" and not (a3 <= 0) then
+        if not u36[a2.UserId] then
+            u36[a2.UserId] = {}
+        end
+
+        local v1 = u36[a2.UserId]
+        v1[a3] = {Result = true, Time = os.clock()}
+    end
+end
+
+function u0.PromptDevProduct(a1, a2, a3) -- Line: 365; upvalues: u47 (val), MarketplaceService (val)
+    if not a2 then
+        warn("Not a valid Player!")
+        return
+    end
+
+    if u47[a3] == nil then
+        warn("Dev Product ID \"" .. (tostring(a3)) .. "\" is nil!")
+        return
+    end
+
+    local v1 = u47[a3]
+    local v2 = if typeof(v1) ~= "table" then v1 else v1[1]
+
+    if typeof(v2) == "number" and not (v2 <= 0) then
+        MarketplaceService:PromptProductPurchase(a2, v2)
+        return
+    end
+
+    warn((("Dev product \"%*\" is not on sale yet (id 0): not prompted"):format((tostring(a3)))))
+end
+
+function u0.PromptGamepass(a1, a2, a3) -- Line: 384; upvalues: u37 (val), MarketplaceService (val)
+    if a2 and a3 and u37[a3] ~= nil then
+        MarketplaceService:PromptGamePassPurchase(a2, u37[a3])
+        return
+    end
+
+    warn("Not Valid!")
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(a1, a2, a3)
+    -- Line: 393
+    -- upvalues: u0 (val)
+    -- types: a1: userdata, a2: number, a3: boolean
+    if a3 then
+        u0:InvalidateCache(a1)
+        u0:MarkOwned(a1, a2)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(a1) -- Line: 401; upvalues: u36 (val); types: a1: userdata
+    u36[a1.UserId] = nil
+end)
+
+return u0

@@ -1,0 +1,69 @@
+local v1 = {Vector3 = {}, Color3 = {}, CFrame = {}}
+
+function v1.Color3.Serialize(a1) -- Line: 9; types: a1: CFrame
+    if typeof(a1) ~= "Color3" then
+        error((("Color3 expected, got %*"):format((typeof(a1)))))
+    end
+
+    return string.format("%d,%d,%d", math.floor(a1.R * 255 + 0.5), math.floor(a1.G * 255 + 0.5), (math.floor(a1.B * 255 + 0.5)))
+end
+
+function v1.Color3.Deserialize(a1) -- Line: 21; types: a1: string
+    if typeof(a1) ~= "string" then
+        error((("String expected, got %*"):format((typeof(a1)))))
+    end
+
+    local v1, v2, v3 = string.match(a1, "^(%d+),(%d+),(%d+)$")
+
+    if not v1 then
+        error("Invalid color string format. Expected 'R,G,B'")
+    end
+
+    return Color3.fromRGB(tonumber(v1), tonumber(v2), (tonumber(v3)))
+end
+
+function v1.Vector3.Serialize(a1) -- Line: 36; types: a1: vector
+    if typeof(a1) ~= "Vector3" then
+        error((("Vector3 expected, got %*"):format((typeof(a1)))))
+    end
+
+    return string.format("%.3f,%.3f,%.3f", a1.X, a1.Y, a1.Z)
+end
+
+function v1.Vector3.Deserialize(a1) -- Line: 44; types: a1: string
+    if typeof(a1) ~= "string" then
+        error((("String expected, got %*"):format((typeof(a1)))))
+    end
+
+    local v1, v2, v3 = a1:match("^(-?%d+%.?%d*),(-?%d+%.?%d*),(-?%d+%.?%d*)$")
+    assert(v1 and v2 and v3, "Malformed serialized Vector3: " .. (tostring(a1)))
+
+    return (Vector3.new(tonumber(v1), tonumber(v2), (tonumber(v3))))
+end
+
+function v1.CFrame.Serialize(a1) -- Line: 57; types: a1: userdata
+    if typeof(a1) ~= "CFrame" then
+        error((("CFrame expected, got %*"):format((typeof(a1)))))
+    end
+
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v1, v2, v3 = a1:ToEulerAnglesYXZ()
+
+    return string.format("%.3f,%.3f,%.3f,%.4f,%.4f,%.4f", X, Y, Z, v1, v2, v3)
+end
+
+function v1.CFrame.Deserialize(a1) -- Line: 68; types: a1: string
+    if typeof(a1) ~= "string" then
+        error((("String expected, got %*"):format((typeof(a1)))))
+    end
+
+    local v1, v2, v3, v4, v5, v6 = a1:match("^(-?%d+%.?%d*),(-?%d+%.?%d*),(-?%d+%.?%d*),(-?%d+%.?%d*),(-?%d+%.?%d*),(-?%d+%.?%d*)$")
+    assert(v1 and v2 and v3 and v4 and v5 and v6, "Malformed serialized CFrame: " .. (tostring(a1)))
+
+    return (CFrame.new(tonumber(v1), tonumber(v2), (tonumber(v3))))
+        * CFrame.fromEulerAnglesYXZ(tonumber(v4), tonumber(v5), (tonumber(v6)))
+end
+
+return v1

@@ -1,0 +1,48 @@
+local u0 = {}
+u0.None = newproxy()
+
+function u0.DeepFreeze(a1) -- Line: 14; upvalues: u0 (val); types: a1: table
+    table.freeze(a1)
+
+    for k, v in pairs(a1) do
+        if type(v) == "table" then
+            u0.DeepFreeze(v)
+        end
+    end
+
+    return a1
+end
+
+function u0.DeepCopy(a1) -- Line: 25; upvalues: u0 (val); types: a1: table
+    local v1 = table.clone(a1)
+
+    for k, v in pairs(v1) do
+        if type(v) == "table" then
+            v1[k] = (u0.DeepCopy(v))
+        end
+    end
+
+    return v1
+end
+
+function u0.Extend(a1, a2) -- Line: 37; upvalues: u0 (val); types: a1: table, a2: table
+    local v1 = u0.DeepCopy(a1)
+
+    for k, v in pairs(a2) do
+        if type(v) ~= "table" then
+            if v ~= u0.None then
+                v1[k] = v
+            else
+                v1[k] = nil
+            end
+        elseif type(a1[k]) ~= "table" then
+            v1[k] = (u0.DeepCopy(v))
+        else
+            v1[k] = (u0.Extend(a1[k], v))
+        end
+    end
+
+    return v1
+end
+
+return u0

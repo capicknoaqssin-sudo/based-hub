@@ -1,0 +1,27 @@
+return {
+    Mode = {
+        Setting = "PerfMode",
+        Rows = {
+            {Setting = "CableView", Light = 2},
+            {Setting = "Shadows", Light = false},
+            {Setting = "Effects", Light = false},
+            {Setting = "RackDoors", Light = false},
+            {Setting = "OtherBases", Light = false},
+        },
+    },
+    Cables = {
+        Setting = "CableView",
+        All = 1,
+        Near = 2,
+        Hand = 3,
+        AimEvery = 0.1,
+        Bands = {Desktop = {Near = 10, Sim = 16, Draw = 24}, Phone = {Near = 8, Sim = 12, Draw = 18}},
+        Heads = {
+            Desktop = {Proxy = {In = 8, Out = 9}, Hide = {In = 22, Out = 24}},
+            Phone = {Proxy = {In = 6, Out = 7}, Hide = {In = 16, Out = 18}},
+        },
+    },
+    Shadows = {Setting = "Shadows"},
+    Effects = {Setting = "Effects", AnimateDistance = 40, LightBars = {Desktop = 4, Phone = 2}},
+    OtherBases = {Setting = "OtherBases"},
+}

@@ -1,0 +1,235 @@
+local v1 = {}
+
+local function finite(a1) -- Line: 35
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.Place(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 39
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    if v1 then
+        v1 = false
+
+        if type(a2) == "number" then
+            v1 = false
+
+            if a2 == a2 then
+                v1 = false
+
+                if a2 ~= (1 / 0) then
+                    v1 = a2 ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v1 then
+            v1 = false
+
+            if type(a3) == "number" then
+                v1 = false
+
+                if a3 == a3 then
+                    v1 = false
+
+                    if a3 ~= (1 / 0) then
+                        v1 = a3 ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if v1 and type(a6) == "table" and type(a7) == "table" then
+                local Radius = a6.Radius
+                local Low = a6.Low
+                local High = a6.High
+                local v2 = false
+
+                if type(Radius) == "number" then
+                    v2 = false
+
+                    if Radius == Radius then
+                        v2 = false
+
+                        if Radius ~= (1 / 0) then
+                            v2 = Radius ~= (-1 / 0)
+                        end
+                    end
+                end
+
+                if v2 then
+                    v2 = false
+
+                    if type(Low) == "number" then
+                        v2 = false
+
+                        if Low == Low then
+                            v2 = false
+
+                            if Low ~= (1 / 0) then
+                                v2 = Low ~= (-1 / 0)
+                            end
+                        end
+                    end
+
+                    if v2 then
+                        v2 = false
+
+                        if type(High) == "number" then
+                            v2 = false
+
+                            if High == High then
+                                v2 = false
+
+                                if High ~= (1 / 0) then
+                                    v2 = High ~= (-1 / 0)
+                                end
+                            end
+                        end
+
+                        if v2 and not (High < Low) then
+                            local v3, v4, v5, v6
+                            local Clear = a7.Clear
+                            local v7 = false
+
+                            if type(Clear) == "number" then
+                                v7 = false
+
+                                if Clear == Clear then
+                                    v7 = false
+
+                                    if Clear ~= (1 / 0) then
+                                        v7 = Clear ~= (-1 / 0)
+                                    end
+                                end
+                            end
+
+                            local Clear_2 = if not v7 then 1 else a7.Clear
+                            local Out = a7.Out
+                            local v8 = false
+
+                            if type(Out) == "number" then
+                                v8 = false
+
+                                if Out == Out then
+                                    v8 = false
+
+                                    if Out ~= (1 / 0) then
+                                        v8 = Out ~= (-1 / 0)
+                                    end
+                                end
+                            end
+
+                            local Out_2 = if not v8 then 0 else a7.Out
+                            local Lift = a7.Lift
+                            local v9 = false
+
+                            if type(Lift) == "number" then
+                                v9 = false
+
+                                if Lift == Lift then
+                                    v9 = false
+
+                                    if Lift ~= (1 / 0) then
+                                        v9 = Lift ~= (-1 / 0)
+                                    end
+                                end
+                            end
+
+                            local Lift_2 = if not v9 then 0 else a7.Lift
+                            v9 = math.sqrt(a2 * a2 + a3 * a3)
+
+                            if not (v9 > 0.5) then
+                                v6 = false
+
+                                if type(a4) == "number" then
+                                    v6 = false
+
+                                    if a4 == a4 then
+                                        v6 = false
+
+                                        if a4 ~= (1 / 0) then
+                                            v6 = a4 ~= (-1 / 0)
+                                        end
+                                    end
+                                end
+
+                                if not v6 then
+                                    v5 = 0
+                                else
+                                    v6 = false
+
+                                    if type(a5) == "number" then
+                                        v6 = false
+
+                                        if a5 == a5 then
+                                            v6 = false
+
+                                            if a5 ~= (1 / 0) then
+                                                v6 = a5 ~= (-1 / 0)
+                                            end
+                                        end
+                                    end
+
+                                    v5 = if not v6 then 0 else math.sqrt(a4 * a4 + a5 * a5)
+                                end
+
+                                if not (v5 > 0.001) then
+                                    v3 = 0
+                                    v4 = 1
+                                else
+                                    v3 = a4 / v5
+                                    v4 = a5 / v5
+                                end
+                            else
+                                v3 = a2 / v9
+                                v4 = a3 / v9
+                            end
+
+                            v5 = math.max(v9 + Out_2, Radius + Clear_2)
+                            v6 = Low + Lift_2
+                            local v10 = High - Lift_2
+
+                            return if not (v6 <= v10) then
+                                (Low + High) / 2
+                            else
+                                math.clamp(a1, v6, v10), v3 * v5, v4 * v5
+                        end
+                    end
+                end
+
+                return a1, a2, a3
+            end
+        end
+    end
+
+    return a1, a2, a3
+end
+
+return v1

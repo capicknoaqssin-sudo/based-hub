@@ -1,0 +1,52 @@
+return {
+    Set = function(a1) -- Line: 21; types: a1: table?
+        if a1 == nil then
+            return nil
+        end
+
+        if type(a1) ~= "table" then
+            error((("[Hidden]: the hidden keys must be a list of strings, got %*"):format((typeof(a1)))))
+        end
+
+        local v1 = nil
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a1, v2, v3 do
+            if type(j) ~= "string" then
+                error((("[Hidden]: a hidden key must be a string, got %* (%*)"):format(typeof(j), (tostring(j)))))
+            end
+
+            v1 = v1 or {}
+            v1[j] = true
+        end
+
+        return v1
+    end,
+    Strip = function(a1, a2) -- Line: 39; types: a1: table, a2: table?
+        if a2 == nil then
+            return a1
+        end
+
+        local v1 = table.clone(a1)
+
+        for i in a2 do
+            v1[i] = nil
+        end
+
+        return v1
+    end,
+    Is = function(a1, a2) -- Line: 50; types: a1: table?, a2: table
+        local v1 = false
+
+        if a1 ~= nil then
+            v1 = false
+
+            if type(a2) == "table" then
+                v1 = a1[a2[1]] == true
+            end
+        end
+
+        return v1
+    end,
+}

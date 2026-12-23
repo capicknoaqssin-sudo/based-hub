@@ -1,0 +1,193 @@
+local u0 = {}
+u0.__index = u0
+
+function u0._new(a1) -- Line: 94; upvalues: u0 (val)
+    return (setmetatable(
+        {ClassName = "Option", _v = a1, _s = a1 ~= nil},
+        u0
+    ))
+end
+
+function u0.Some(a1) -- Line: 110; upvalues: u0 (val)
+    assert(a1 ~= nil, "Option.Some() value cannot be nil")
+    return u0._new(a1)
+end
+
+function u0.Wrap(a1) -- Line: 123; upvalues: u0 (val)
+    if a1 == nil then
+        return u0.None
+    end
+
+    return u0.Some(a1)
+end
+
+function u0.Is(a1) -- Line: 136; upvalues: u0 (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = (getmetatable(a1)) == u0
+    end
+
+    return v1
+end
+
+function u0.Assert(a1) -- Line: 144; upvalues: u0 (val)
+    assert(u0.Is(a1), "Result was not of type Option")
+end
+
+function u0.Deserialize(a1) -- Line: 154; upvalues: u0 (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = a1.ClassName == "Option"
+    end
+
+    assert(v1, "Invalid data for deserializing Option")
+
+    return not (a1.Value ~= nil) and u0.None or u0.Some(a1.Value)
+end
+
+function u0.Serialize(a1) -- Line: 163
+    return {ClassName = a1.ClassName, Value = a1._v}
+end
+
+function u0.Match(a1, a2) -- Line: 184
+    local Some = a2.Some
+    local None = a2.None
+
+    assert(type(Some) == "function", "Missing 'Some' match")
+    assert(type(None) == "function", "Missing 'None' match")
+
+    if a1:IsSome() then
+        return Some(a1:Unwrap())
+    end
+
+    return None()
+end
+
+function u0:IsSome() -- Line: 200
+    return self._s
+end
+
+function u0:IsNone() -- Line: 208
+    return not self._s
+end
+
+function u0:Expect(a2) -- Line: 222
+    assert(self:IsSome(), a2)
+    return self._v
+end
+
+function u0.ExpectNone(a1, a2) -- Line: 231
+    assert(a1:IsNone(), a2)
+end
+
+function u0:Unwrap() -- Line: 239
+    return self:Expect("Cannot unwrap option of None type")
+end
+
+function u0.UnwrapOr(a1, a2) -- Line: 248
+    if a1:IsSome() then
+        return a1:Unwrap()
+    end
+
+    return a2
+end
+
+function u0.UnwrapOrElse(a1, a2) -- Line: 262
+    if a1:IsSome() then
+        return a1:Unwrap()
+    end
+
+    return a2()
+end
+
+function u0.And(a1, a2) -- Line: 288; upvalues: u0 (val)
+    if a1:IsSome() then
+        return a2
+    end
+
+    return u0.None
+end
+
+function u0.AndThen(a1, a2) -- Line: 312; upvalues: u0 (val)
+    if not a1:IsSome() then
+        return u0.None
+    end
+
+    local v1 = a2(a1:Unwrap())
+    u0.Assert(v1)
+
+    return v1
+end
+
+function u0.Or(a1, a2) -- Line: 327
+    if a1:IsSome() then
+        return a1
+    end
+
+    return a2
+end
+
+function u0.OrElse(a1, a2) -- Line: 341; upvalues: u0 (val)
+    if a1:IsSome() then
+        return a1
+    end
+
+    local v1 = a2()
+    u0.Assert(v1)
+
+    return v1
+end
+
+function u0.XOr(a1, a2) -- Line: 358; upvalues: u0 (val)
+    local v1 = a1:IsSome()
+
+    if v1 == a2:IsSome() then
+        return u0.None
+    end
+
+    if v1 then
+        return a1
+    end
+
+    return a2
+end
+
+function u0.Filter(a1, a2) -- Line: 376; upvalues: u0 (val)
+    if not a1:IsNone() and a2(a1._v) then
+        return a1
+    end
+
+    return u0.None
+end
+
+function u0.Contains(a1, a2) -- Line: 389
+    return a1:IsSome() and a1._v == a2
+end
+
+function u0.__tostring(a1) -- Line: 403
+    if a1:IsSome() then
+        return "Option<" .. (typeof(a1._v)) .. ">"
+    end
+
+    return "Option<None>"
+end
+
+function u0.__eq(a1, a2) -- Line: 429; upvalues: u0 (val)
+    if u0.Is(a2) then
+        if a1:IsSome() and a2:IsSome() then
+            return (a1:Unwrap()) == a2:Unwrap()
+        end
+
+        if a1:IsNone() and a2:IsNone() then
+            return true
+        end
+    end
+
+    return false
+end
+
+u0.None = u0._new()
+
+return u0

@@ -1,0 +1,166 @@
+local u41
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = RunService:IsStudio()
+local u15 = RunService:IsServer()
+local u16 = {}
+local u45 = nil
+
+if u15 ~= true then
+    u41 = ReplicatedStorage:FindFirstChild("RemoteEvents")
+
+    if u41 == nil then
+        u45 = Instance.new("BindableEvent")
+        task.spawn(function() -- Line: 50; upvalues: u41 (ref), ReplicatedStorage (val), u45 (ref)
+            while task.wait() do
+                u41 = ReplicatedStorage:FindFirstChild("RemoteEvents")
+
+                if u41 ~= nil then
+                    u45:Fire()
+                    return
+                end
+            end
+        end)
+    end
+else
+    u41 = ReplicatedStorage:FindFirstChild("RemoteEvents")
+
+    if u41 == nil then
+        u41 = Instance.new("Folder")
+        u41.Name = "RemoteEvents"
+        u41.Parent = ReplicatedStorage
+    elseif v1 == true then
+        warn((("[%*]: ReplicatedStorage \"RemoteEvents\" container was already defined"):format(script.Name)))
+    end
+end
+
+local u49 = {}
+u49.__index = u49
+
+function u49.New(a1) -- Line: 71; upvalues: u49 (val)
+    return (setmetatable(
+        {is_disconnected = false, fn = a1},
+        u49
+    ))
+end
+
+function u49:Disconnect() -- Line: 79
+    self.is_disconnected = true
+
+    if self.real_connection ~= nil then
+        self.real_connection:Disconnect()
+    end
+end
+
+local u52 = {}
+u52.__index = u52
+
+function u52.New(a1, a2)
+    -- Line: 89
+    -- upvalues: u15 (val), u16 (val), u41 (ref), u49 (val), u52 (val), u45 (ref)
+    -- types: a1: string, a2: boolean?
+    if type(a1) ~= "string" then
+        error((("[%*]: name must be a string"):format(script.Name)))
+    end
+
+    if u15 == true then
+        if u16[a1] ~= nil then
+            error((("[%*]: RemoteEvent %* was already defined"):format(script.Name, a1)))
+        end
+
+        u16[a1] = true
+        local v1 = Instance.new(if a2 ~= true then "RemoteEvent" else "UnreliableRemoteEvent")
+        v1.Name = a1
+        v1.Parent = u41
+
+        return v1
+    end
+
+    local u44 = u41
+
+    if u44 then
+        u44 = u41:FindFirstChild(a1)
+    end
+
+    if u44 ~= nil then
+        return u44
+    end
+
+    local u46 = {}
+    local v2 = {
+        OnClientEvent = {
+            Connect = function(a1, a2) -- Line: 121; upvalues: u44 (ref), u49 (upval), u46 (ref)
+                if u44 ~= nil then
+                    return u44.OnClientEvent:Connect(a2)
+                end
+
+                local v1 = u49.New(a2)
+                table.insert(u46, v1)
+
+                return v1
+            end,
+        },
+        OnServerEvent = {
+            Connect = function() -- Line: 134
+                error((("[%*]: Can't connect to \"OnServerEvent\" client-side"):format(script.Name)))
+            end,
+        },
+    }
+    local u54 = setmetatable(v2, u52)
+
+    local function on_container_ready() -- Line: 141; upvalues: u44 (ref), u41 (upval), a1 (val), u46 (ref), u54 (val)
+        local v1 = os.clock()
+
+        while true do
+            u44 = u41:FindFirstChild(a1)
+
+            if u44 ~= nil then
+                break
+            end
+
+            if v1 ~= nil and 20 < os.clock() - v1 then
+                v1 = nil
+                warn((("[%*]: RemoteEvent \"%*\" hasn't been defined server-side"):format(script.Name, a1)))
+            end
+
+            task.wait()
+        end
+
+        for i, v in ipairs(u46) do
+            if v.is_disconnected == false then
+                v.real_connection = u44.OnClientEvent:Connect(v.fn)
+            end
+        end
+
+        u54.RemoteEvent = u44
+        u46 = nil
+    end
+
+    if u41 == nil then
+        local u61 = nil
+        u61 = (u45.Event:Connect(function() -- Line: 173; upvalues: u61 (ref), on_container_ready (val)
+            u61:Disconnect()
+            on_container_ready()
+        end))
+    else
+        task.spawn(on_container_ready)
+    end
+
+    return u54
+end
+
+function u52:FireServer(...) -- Line: 185
+    if self.RemoteEvent ~= nil then
+        self.RemoteEvent:FireServer(...)
+    end
+end
+
+function u52.FireClient(a1) -- Line: 191
+    error((("[%*]: Can't use \"FireClient\" client-side"):format(script.Name)))
+end
+
+function u52.FireAllClients(a1) -- Line: 195
+    error((("[%*]: Can't use \"FireAllClients\" client-side"):format(script.Name)))
+end
+
+return u52

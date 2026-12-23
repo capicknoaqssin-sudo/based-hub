@@ -1,0 +1,828 @@
+local build, v1
+
+function build(a1) -- Line: 79; upvalues: build (val)
+    local u1 = {Data = a1}
+    local u3 = {}
+
+    for i, j in a1.Order do
+        u3[j] = i
+    end
+
+    function u1.Job(a1_2) -- Line: 92; upvalues: a1 (val)
+        if type(a1_2) == "string" then
+            return a1.Jobs[a1_2]
+        end
+
+        return nil
+    end
+
+    local function listOf(a1) -- Line: 97
+        local v1 = {}
+
+        if type(a1) == "string" then
+            for m in string.gmatch(a1, "[^,%s]+") do
+                table.insert(v1, m)
+            end
+
+            return v1
+        end
+
+        if type(a1) == "table" then
+            if #a1 > 0 then
+                for k, n in a1 do
+                    if type(n) == "string" then
+                        table.insert(v1, n)
+                    end
+                end
+
+                return v1
+            end
+
+            for i, j in a1 do
+                if type(i) == "string" and j == true then
+                    table.insert(v1, i)
+                end
+            end
+        end
+
+        return v1
+    end
+
+    function u1.Normalize(a1_2) -- Line: 121; upvalues: listOf (val), a1 (val), u3 (val)
+        local v1 = {}
+        local v2 = {}
+
+        for i, j in listOf(a1_2) do
+            if a1.Jobs[j] and not v1[j] then
+                v1[j] = true
+                table.insert(v2, j)
+            end
+        end
+
+        table.sort(
+            v2,
+            function(a1, a2) -- Line: 130; upvalues: u3 (upval)
+                return (u3[a1] or (1 / 0)) < (u3[a2] or (1 / 0))
+            end
+        )
+
+        return v2
+    end
+
+    function u1.Join(a1) -- Line: 136; upvalues: u1 (val)
+        return table.concat(u1.Normalize(a1), ",")
+    end
+
+    function u1.Set(a1) -- Line: 140; upvalues: u1 (val)
+        local v1 = {}
+
+        for i, j in u1.Normalize(a1) do
+            v1[j] = true
+        end
+
+        return v1
+    end
+
+    function u1.ForPremises(a1_2, a2) -- Line: 148; upvalues: u1 (val), a1 (val)
+        local v1 = {}
+
+        for i, j in u1.Normalize(a1_2) do
+            if a1.Jobs[j].Premises == a2 then
+                table.insert(v1, j)
+            end
+        end
+
+        return v1
+    end
+
+    function u1.Shown(a1_2, a2, a3) -- Line: 158; upvalues: u1 (val), a1 (val)
+        local Series
+        local v1 = u1.Set(a3)
+        local v2 = {}
+        local v3 = {}
+
+        for i, j in u1.ForPremises(a1_2, a2) do
+            Series = a1.Jobs[j].Series
+
+            if type(Series) ~= "string" then
+                table.insert(v2, j)
+            elseif not v3[Series] then
+                table.insert(v2, j)
+
+                v3[Series] = #v2
+            elseif v1[v2[v3[Series]]] then
+                v2[v3[Series]] = j
+            end
+        end
+
+        return v2
+    end
+
+    function u1.Missing(a1, a2) -- Line: 177; upvalues: u1 (val)
+        local v1 = u1.Job(a1)
+
+        if not v1 then
+            return nil
+        end
+
+        local v2 = u1.Set(a2)
+
+        for i, j in v1.Requires or {} do
+            if not v2[j] then
+                return j
+            end
+        end
+
+        return nil
+    end
+
+    local function refuse(a1_2, ...) -- Line: 191; upvalues: a1 (val); types: a1_2: string
+        local v1 = a1.Text[a1_2] or a1_2
+
+        if 0 < (select("#", ...)) then
+            v1 = string.format(v1, ...)
+        end
+
+        return false, a1_2, v1
+    end
+
+    function u1.CanOrder(a1_2, a2) -- Line: 199; upvalues: refuse (val), u1 (val), a1 (val)
+        local v1 = a2 or {}
+
+        if v1.Loaded == false then
+            return refuse("NotLoaded")
+        end
+
+        local v2 = u1.Job(a1_2)
+
+        if not v2 then
+            return refuse("UnknownJob")
+        end
+
+        if v1.Premises ~= nil and v2.Premises ~= v1.Premises then
+            local Places = a1.Places and a1.Places[v2.Premises]
+
+            if type(Places) == "string" and type(a1.Text.OnlyAt) == "string" then
+                return false, "WrongPremises", string.format(a1.Text.OnlyAt, Places)
+            end
+
+            return refuse("WrongPremises")
+        end
+
+        if v1.Active == a1_2 then
+            return refuse("InProgress")
+        end
+
+        local v3 = u1.Set(v1.Owned)
+
+        if v3[a1_2] then
+            return refuse("Owned")
+        end
+
+        if v1.Active ~= nil then
+            return refuse("Occupied")
+        end
+
+        local v4 = u1.Missing(a1_2, v3)
+
+        if v4 then
+            return refuse("Needs", a1.Jobs[v4].Name)
+        end
+
+        local Cash = v1.Cash
+
+        if type(Cash) == "number" and Cash == Cash and not (Cash < v2.Price) then
+            return true, nil, nil
+        end
+
+        return refuse("CantAfford")
+    end
+
+    function u1.Status(a1, a2) -- Line: 237; upvalues: u1 (val)
+        local v1 = a2 or {}
+        local v2, v3, v4 = u1.CanOrder(a1, v1)
+
+        if v1.Active == a1 then
+            return "InProgress", v2, v3, v4
+        end
+
+        if u1.Set(v1.Owned)[a1] then
+            return "Installed", v2, v3, v4
+        end
+
+        if v3 == "Needs" then
+            return "Locked", v2, v3, v4
+        end
+
+        return "Available", v2, v3, v4
+    end
+
+    function u1.Circuits(a1, a2) -- Line: 252; upvalues: u1 (val), u3 (val)
+        local v1 = u1.Set(a2)
+        local Circuits = not (type(a1) ~= "table") and a1.Circuits or {}
+        local UpgradeCircuits = not (type(a1) ~= "table") and a1.UpgradeCircuits or {}
+        local v2 = {}
+
+        for i, j in Circuits do
+            if v2[j.Id] == nil then
+                v2[j.Id] = j
+            end
+        end
+
+        for k, n in UpgradeCircuits do
+            if n.Over ~= true and v1[n.Upgrade] and v2[n.Id] == nil then
+                v2[n.Id] = n
+            end
+        end
+
+        local v3 = {}
+
+        for m, i5 in UpgradeCircuits do
+            if i5.Over == true and v1[i5.Upgrade] then
+                table.insert(
+                    v3,
+                    {Row = i5, Rank = u3[i5.Upgrade] or (1 / 0), Index = m}
+                )
+            end
+        end
+
+        table.sort(
+            v3,
+            function(a1, a2) -- Line: 276
+                if a1.Rank ~= a2.Rank then
+                    return a1.Rank < a2.Rank
+                end
+
+                return a1.Index < a2.Index
+            end
+        )
+
+        for i6, i7 in v3 do
+            if v2[i7.Row.Id] ~= nil then
+                v2[i7.Row.Id] = i7.Row
+            end
+        end
+
+        local v4 = {}
+
+        for i8, i9 in v2 do
+            table.insert(v4, i9)
+        end
+
+        table.sort(
+            v4,
+            function(a1, a2) -- Line: 291
+                return a1.Id < a2.Id
+            end
+        )
+
+        return v4
+    end
+
+    function u1.AllCircuitIds(a1) -- Line: 298
+        local v1 = {}
+        local v2 = {"Circuits", "UpgradeCircuits"}
+        local v3 = nil
+        local v4 = nil
+        local v5 = a1
+
+        for i, j in v2, v3, v4 do
+            for k, n in not (type(v5) ~= "table") and v5[j] or {} do
+                v1[n.Id] = true
+            end
+        end
+
+        return v1
+    end
+
+    function u1.CircuitsOf(a1) -- Line: 308; upvalues: u1 (val)
+        local v1 = u1.Job(a1)
+
+        if not v1 then
+            return {}
+        end
+
+        if type(v1.Circuits) == "table" then
+            return table.clone(v1.Circuits)
+        end
+
+        if type(v1.Circuit) == "number" then
+            return {v1.Circuit}
+        end
+
+        return {}
+    end
+
+    function u1.Crew(a1_2) -- Line: 319; upvalues: u1 (val), a1 (val)
+        local v1 = u1.Job(a1_2)
+        local v2 = v1 and v1.Crew and a1.Crews and a1.Crews[v1.Crew] or {}
+        local Npc = a1.Npc or {}
+        local v3 = {
+            Id = if not v1 then
+                nil
+            else
+                if not v1.Crew then
+                    nil
+                else
+                    if not a1.Crews then
+                        nil
+                    else
+                        if not a1.Crews[v1.Crew] then nil else v1.Crew,
+        }
+        local Name = v2.Name or Npc.Name
+        v3.Name = Name
+        local Title = v2.Title or a1.Label and a1.Label.Title
+        v3.Title = Title
+        local Colours = v2.Colours or Npc.Colours
+        v3.Colours = Colours
+        local Ordered = v2.Ordered or a1.Toasts and a1.Toasts.Ordered
+        v3.Ordered = Ordered
+
+        return v3
+    end
+
+    local u32 = {"Spots", "Doors", "DoorOrder", "Prefer"}
+    local u37 = {}
+
+    function u1.Site(a1_2) -- Line: 337; upvalues: u37 (val), a1 (val), u32 (val)
+        local v1, v2, v3
+        local v4 = u37[if type(a1_2) ~= "string" then "" else a1_2]
+
+        if v4 then
+            return v4
+        end
+
+        local Sites = a1.Sites and a1.Sites[v1]
+
+        if not (type(Sites) == "table") then
+            Sites = {}
+        end
+
+        local v5 = {Tier = v1, Own = v3}
+        v5.Keys = Sites.Keys == true
+        v5.PathLegs = Sites.PathLegs == true
+        v5.Markers = Sites.Markers
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in u32, v6, v7 do
+            v2 = if Sites[j] == nil then a1[j] else Sites[j]
+            v5[j] = v2
+        end
+
+        v3 = table.clone(
+            a1.Van or {}
+        )
+
+        for k, n in Sites.Van or {} do
+            v3[k] = n
+        end
+
+        v5.Van = v3
+        u37[v1] = v5
+
+        return v5
+    end
+
+    function u1.SiteOf(a1) -- Line: 366; upvalues: u1 (val)
+        local v1 = u1.Job(a1)
+        return u1.Site(v1 and v1.Premises)
+    end
+
+    function u1.Way(a1, a2) -- Line: 371; upvalues: u1 (val)
+        local v1 = u1.Job(a1)
+
+        if not v1 then
+            return {}
+        end
+
+        local v2 = u1.SiteOf(a1)
+        local v3 = {}
+        local Doors = false
+
+        if type(a2) == "string" then
+            Doors = v2.Doors and v2.Doors[a2]
+        end
+
+        for i, j in Doors and Doors.Via or {} do
+            table.insert(v3, j)
+        end
+
+        local Spots = v2.Spots and v2.Spots[v1.Spot]
+
+        for k, n in Spots and Spots.Via or {} do
+            table.insert(v3, n)
+        end
+
+        return v3
+    end
+
+    function u1.Progress(a1, a2, a3) -- Line: 389
+        if type(a1) == "number" and type(a2) == "number" and type(a3) == "number" then
+            if a2 <= 0 then
+                return 1
+            end
+
+            return (math.clamp((a3 - a1) / a2, 0, 1))
+        end
+
+        return 0
+    end
+
+    function u1.About(a1) -- Line: 399; types: a1: number
+        if a1 < 90 then
+            return string.format("%d s", (math.max(5, (math.floor(a1 / 5 + 0.5)) * 5)))
+        end
+
+        return string.format("%d min", (math.floor(a1 / 60 + 0.5)))
+    end
+
+    local function point(a1) -- Line: 408
+        return a1[1], a1[2], a1[3]
+    end
+
+    local function at(a1, a2) -- Line: 413; types: a2: number
+        local From = a1.From
+        local v1 = From[1]
+        local v2 = From[2]
+        local v3 = From[3]
+        local To = a1.To
+        local v4 = To[1]
+        local v5 = To[2]
+        local v6 = To[3]
+
+        if not a1.C1 then
+            return v1 + (v4 - v1) * a2, v2 + (v5 - v2) * a2, v3 + (v6 - v3) * a2
+        end
+
+        local C1 = a1.C1
+        local v7 = C1[1]
+        local v8 = C1[2]
+        local v9 = C1[3]
+        local C2 = a1.C2 or a1.C1
+        local v10 = C2[1]
+        local v11 = C2[2]
+        local v12 = C2[3]
+        local v13 = 1 - a2
+        local v14 = v13 * v13 * v13
+        local v15 = v13 * 3 * v13 * a2
+        local v16 = v13 * 3 * a2 * a2
+        local v17 = a2 * a2 * a2
+
+        return v1 * v14 + v7 * v15 + v10 * v16 + v4 * v17,
+            v2 * v14 + v8 * v15 + v11 * v16 + v5 * v17,
+            v3 * v14 + v9 * v15 + v12 * v16 + v6 * v17
+    end
+
+    local function hull(a1) -- Line: 429
+        local v1, v2, v3, v4, v5, v6, v7
+        local v8 = {a1.From}
+
+        if a1.C1 then
+            table.insert(v8, a1.C1)
+            table.insert(v8, a1.C2 or a1.C1)
+        end
+
+        table.insert(v8, a1.To)
+
+        local v9 = 0
+        local v10 = #v8
+
+        for i = 2, v10 do
+            v7 = v8[i - 1]
+            v4 = v7[1]
+            v5 = v7[2]
+            v6 = v7[3]
+            v3 = v8[i]
+            v7 = v3[1]
+            v1 = v3[2]
+            v2 = v3[3]
+            v9 = v9 + math.sqrt((v7 - v4) ^ 2 + (v1 - v5) ^ 2 + (v2 - v6) ^ 2)
+        end
+
+        return v9
+    end
+
+    local function unit(a1, a2) -- Line: 445; types: a1: number, a2: number
+        local v1 = math.sqrt(a1 * a1 + a2 * a2)
+
+        if v1 < 1e-09 then
+            return 0, 0
+        end
+
+        return a1 / v1, a2 / v1
+    end
+
+    function u1.BuildRoute(a1, a2) -- Line: 453; upvalues: hull (val), at (val); types: a1: table, a2: number?
+        local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21
+        local v22 = math.max(a2 or 0.5, 0.05)
+        local v23 = {Seconds = 0, Length = 0, Pieces = {}}
+        local v24 = 0
+        local v25 = 0
+        local v26 = 0
+        local v27 = nil
+        local v28 = nil
+
+        for i, j in a1, v27, v28 do
+            v1 = if not j.C1 then 1 else math.max(2, (math.ceil((hull(j)) / v22)))
+            v2 = {}
+            v3 = {}
+            v4 = {}
+            v5 = {}
+            v6 = 0
+
+            for k = 0, v1 do
+                v10, v11, v12 = at(j, k / v1)
+
+                if k > 0 then
+                    v13 = v2[k]
+                    v14 = v3[k]
+                    v15 = v4[k]
+                    v6 = v6
+                        + math.sqrt((v10 - v13) ^ 2 + (v11 - v14) ^ 2 + (v12 - v15) ^ 2)
+                end
+
+                v13 = k + 1
+                v14 = k + 1
+                v15 = k + 1
+                v16 = k + 1
+                v2[v13] = v10
+                v3[v14] = v11
+                v4[v15] = v12
+                v5[v16] = v6
+            end
+
+            v1 = #v2
+            v7 = {}
+            v8 = v1 - 1
+
+            for n = 1, v8 do
+                v13 = v2[n + 1] - v2[n]
+                v14 = v4[n + 1] - v4[n]
+                v15 = math.sqrt(v13 * v13 + v14 * v14)
+
+                if not (v15 < 1e-09) then
+                    v11 = v13 / v15
+                    v12 = v14 / v15
+                else
+                    v11 = 0
+                    v12 = 0
+                end
+
+                v7[n] = {v11, v12}
+            end
+
+            v8 = {}
+            v9 = {}
+
+            for m = 1, v1 do
+                v13 = v7[m - 1] or v7[m]
+                v14 = v7[m] or v7[m - 1]
+                v15 = 0
+                v16 = 1
+
+                if v13 and v14 then
+                    v19 = v13[1] + v14[1]
+                    v20 = v13[2] + v14[2]
+                    v21 = math.sqrt(v19 * v19 + v20 * v20)
+
+                    if not (v21 < 1e-09) then
+                        v17 = v19 / v21
+                        v18 = v20 / v21
+                    else
+                        v17 = 0
+                        v18 = 0
+                    end
+
+                    v15 = v17
+                    v16 = v18
+
+                    if v15 == 0 and v16 == 0 then
+                        v15 = v14[1]
+                        v16 = v14[2]
+                    end
+                end
+
+                v8[m] = v15
+                v9[m] = v16
+            end
+
+            v7 = math.max(j.V and j.V[1] or 10, 0)
+            v1 = math.max(j.V and j.V[2] or 10, 0)
+            v10 = math.max(v7 + v1, 0.001)
+            v11 = v6 * 2 / v10
+
+            table.insert(
+                v23.Pieces,
+                {
+                    X = v2,
+                    Y = v3,
+                    Z = v4,
+                    S = v5,
+                    TX = v8,
+                    TZ = v9,
+                    Length = v6,
+                    V0 = v7,
+                    V1 = v1,
+                    Seconds = v11,
+                    Accel = if not (v11 > 0) then 0 else (v1 - v7) / v11,
+                    T0 = v24,
+                    D0 = v25,
+                    W0 = v26,
+                    Reverse = j.Reverse == true,
+                }
+            )
+
+            v24 = v24 + v11
+            v25 = v25 + v6
+            v26 = v26 + (if not j.Reverse then v6 else -v6)
+        end
+
+        v23.Seconds = v24
+        v23.Length = v25
+
+        return v23
+    end
+
+    function u1.RouteAt(a1, a2) -- Line: 520; types: a2: number
+        local v1, v2
+        local Pieces = a1.Pieces
+        local v3 = Pieces[#Pieces]
+
+        if not v3 then
+            return 0, 0, 0, 0, 1, 0, true
+        end
+
+        local v4 = math.clamp(a2, 0, a1.Seconds)
+        local v5 = v3
+        local v6 = Pieces
+
+        for i, j in v6 do
+            if v4 < j.T0 + j.Seconds then
+                v5 = j
+                break
+            end
+        end
+
+        v3 = math.clamp(v4 - v5.T0, 0, v5.Seconds)
+        local v7 = math.clamp(v5.V0 * v3 + 0.5 * v5.Accel * v3 * v3, 0, v5.Length)
+        local S = v5.S
+        local v8 = 1
+        local v9 = #S
+
+        while 1 < v9 - v8 do
+            v6 = (v8 + v9) // 2
+
+            if not (S[v6] <= v7) then
+                v9 = v6
+            else
+                v8 = v6
+            end
+        end
+
+        local v10 = S[v9] - S[v8]
+        local v11 = if not (v10 > 1e-09) then 0 else (v7 - S[v8]) / v10
+        v10 = v5.X[v8] + (v5.X[v9] - v5.X[v8]) * v11
+        v3 = v5.Y[v8] + (v5.Y[v9] - v5.Y[v8]) * v11
+        local v12 = v5.Z[v8] + (v5.Z[v9] - v5.Z[v8]) * v11
+        local v13 = v5.TX[v8] + (v5.TX[v9] - v5.TX[v8]) * v11
+        local v14 = v5.TZ[v8] + (v5.TZ[v9] - v5.TZ[v8]) * v11
+        local v15 = math.sqrt(v13 * v13 + v14 * v14)
+
+        if not (v15 < 1e-09) then
+            v1 = v13 / v15
+            v2 = v14 / v15
+        else
+            v1 = 0
+            v2 = 0
+        end
+
+        if v1 == 0 and v2 == 0 then
+            v1 = v5.TX[v9]
+            v2 = v5.TZ[v9]
+        end
+
+        if v5.Reverse then
+            v1 = -v1
+            v2 = -v2
+        end
+
+        local W0 = v5.W0
+
+        return v10, v3, v12, v1, v2, W0 + (if not v5.Reverse then v7 else -v7), v16.Seconds <= v4
+    end
+
+    function u1.RouteName(a1_2, a2) -- Line: 565; upvalues: a1 (val); types: a2: string
+        local Sites = false
+
+        if type(a1_2) == "string" then
+            Sites = a1.Sites and a1.Sites[a1_2]
+        end
+
+        if type(Sites) == "table"
+            and type(Sites.Van) == "table"
+            and type(Sites.Van[a2]) == "table" then
+            return a1_2 .. "/" .. a2
+        end
+
+        return a2
+    end
+
+    local u50 = {}
+
+    function u1.Route(a1_2, a2)
+        -- Line: 574
+        -- upvalues: u1 (val), u50 (val), a1 (val)
+        -- types: a1_2: string, a2: string?
+        local v1
+
+        if a2 ~= nil then
+            a1_2 = u1.RouteName(a2, a1_2)
+        end
+
+        local v2 = u50[a1_2]
+
+        if v2 then
+            return v2
+        end
+
+        local v3, v4 = string.match(a1_2, "^([^/]+)/(.+)$")
+
+        if not v3 then
+            v1 = a1.Van[a1_2]
+        else
+            local Sites = a1.Sites and a1.Sites[v3]
+            v1 = type(Sites) == "table"
+                and not (type(Sites.Van) ~= "table") and Sites.Van[v4]
+                or nil
+        end
+
+        local v5 = "Contractor: no van route " .. (tostring(a1_2))
+        assert(type(v1) == "table", v5)
+
+        v2 = u1.BuildRoute(v1, a1.Van.Step)
+        u50[a1_2] = v2
+
+        return v2
+    end
+
+    function u1.VisitSeconds(a1_2) -- Line: 600; upvalues: u1 (val), a1 (val)
+        local v1
+        local v2 = u1.Job(a1_2)
+
+        if not v2 then
+            return 0
+        end
+
+        local v3 = u1.SiteOf(a1_2)
+        local v4 = v3.Spots[v2.Spot]
+        local v5 = v3.Prefer[v2.Spot] or v3.DoorOrder[1]
+        local v6 = v3.Doors[v5]
+        local v7 = 0
+
+        if v4 and v6 then
+            local v8, v9, v10, v11, v12, v13, v14
+            v1 = {v3.Van.Door}
+
+            for i, j in u1.Way(a1_2, v5) do
+                table.insert(v1, j)
+            end
+
+            table.insert(v1, v4.At)
+
+            local v15 = a1.Npc.Climb or 2
+            local v16 = #v1
+
+            for k = 2, v16 do
+                v11 = v1[k - 1]
+                v8 = v11[1]
+                v9 = v11[2]
+                v10 = v11[3]
+                v14 = v1[k]
+                v11 = v14[1]
+                v12 = v14[2]
+                v13 = v14[3]
+                v7 = v7 + math.sqrt((v11 - v8) ^ 2 + (v13 - v10) ^ 2)
+
+                if 1 < (math.abs(v12 - v9)) then
+                    v7 = v7 + math.abs(v12 - v9) * v15
+                end
+            end
+        end
+
+        v1 = math.max(a1.Npc.WalkSpeed or 10, 1)
+
+        return u1.Route("In", v2.Premises).Seconds
+            + u1.Route("Out", v2.Premises).Seconds
+            + v7 * 2 / v1
+            + v2.Seconds
+    end
+
+    function u1.With(a1) -- Line: 633; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u1
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Contractor))))

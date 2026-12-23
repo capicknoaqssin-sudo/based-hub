@@ -1,0 +1,185 @@
+local v1 = {
+    Catalog = {
+        {
+            Id = "Kelpie",
+            Name = "Kelpie",
+            Asset = "Kelpie",
+            Tune = "Kelpie",
+            Price = 2000000000,
+            Line = "A single cab ute with a flat tray. Two seats, four wheel drive, low range for the desert.",
+            Facts = "2 seats, four wheel drive, low range for the desert",
+            Specs = {
+                {"SEATS", "2, bring a friend"},
+                {"DRIVE", "Four wheel, low range"},
+                {"GOES", "The street, the tunnel, the desert road"},
+            },
+        },
+        {
+            Id = "Strix",
+            Name = "Strix V10",
+            Asset = "Strix",
+            Tune = "Strix",
+            Robux = "Strix V10",
+            RobuxPrice = 1499,
+            Line = "Vantor's mid-engine wedge. Low, loud and quick, two seats and nothing in the boot.",
+            Facts = "2 seats, mid-engine V10, built for the tarmac",
+            Specs = {
+                {"SEATS", "2, bring a friend"},
+                {"DRIVE", "All wheel, rear biased"},
+                {"GOES", "Fast on the street and the desert road"},
+            },
+        },
+        {
+            Id = "Forklift",
+            Name = "Liftrite FL-25",
+            Asset = "Forklift",
+            Tune = "Forklift",
+            Kind = "Forklift",
+            Price = 5000000,
+            Line = "Liftrite's warehouse forklift. Slides its forks under a pallet and lifts it, load and all.",
+            Facts = "1 seat, lifts a pallet 12 studs, stacks them 3 high",
+            Unlock = {Premises = "SmallWarehouse"},
+            Specs = {
+                {"SEATS", "1"},
+                {"LIFTS", "A loaded pallet, 12 studs up"},
+                {"GOES", "Inside your warehouse"},
+            },
+        },
+        {
+            Id = "Pika",
+            Name = "Pika Christmas Special",
+            Asset = "Pika",
+            Tune = "Pika",
+            Pack = "Christmas",
+            Line = "A fat-tyred mini bike wrapped in fairy lights. One seat, four gears, all smiles.",
+            Facts = "In the Christmas Pack, and free to everyone who plays on Christmas Eve or Christmas Day",
+            Specs = {
+                {"SEATS", "1"},
+                {"RIDES", "Lean into the turns"},
+                {"GOES", "The street, the tunnel, the desert road"},
+            },
+        },
+    },
+    ById = {},
+}
+
+for i, j in v1.Catalog do
+    j.Order = i
+    v1.ById[j.Id] = j
+end
+
+v1.Reason = "Vehicle"
+v1.Folder = "Vehicles"
+v1.AssetFolder = "Vehicles"
+v1.Docks = {
+    Tag = "VehicleDock",
+    DealerAttr = "Dealer",
+    Reach = 18,
+    Clear = 7,
+    Level = 2.5,
+    Offsets = {0, -9, 9, -18, 18},
+}
+v1.Dealer = {Tag = "VehicleDealer", Reach = 18, Front = 14}
+v1.Home = {BesidePad = 9, Kerb = {X = 0, Z = -9}, KerbSlide = {0, 12, -12, 24, -24}}
+v1.Spawn = {
+    CallCooldown = 3,
+    EnterReach = 16,
+    RecoverCooldown = 3,
+    RecoverReach = 4,
+    FloorY = -200,
+    RideHeight = 1.9,
+    RideHeightByTune = {Forklift = 1.5},
+    DensityByTune = {Forklift = 60},
+}
+v1.Sanity = {
+    MaxSpeed = 200,
+    Grace = 1.5,
+    Hold = 1,
+    Check = 0.25,
+    OtherLots = true,
+    ByTune = {Forklift = 30},
+}
+v1.Riders = {Attribute = "Riders", Every = 1}
+v1.Groups = {Cars = "Cars", Occupants = "Occupants", OnFoot = "OnFoot", Parked = "CarsParked"}
+v1.Rate = {Count = 6, Window = 3}
+v1.Sound = {
+    Engine = "rbxassetid://9112919271",
+    IdleRpm = 800,
+    MaxRpm = 4000,
+    Fade = 6,
+    Pitch = {Idle = 0.85, Max = 1.6},
+    Volume = {Idle = 0.25, Throttle = 0.55, Others = 0.6},
+    RollOff = {Min = 10, Max = 120},
+}
+v1.Hud = {
+    DisplayOrder = 3,
+    LeaveBelow = 8,
+    OverForks = 8,
+    Slot = {
+        W = 96,
+        H = 44,
+        Gap = 8,
+        Top = 6,
+        Right = 8,
+        Slide = 160,
+        Step = 8,
+        Bottom = 12,
+    },
+    Hint = {
+        W = 112,
+        H = 30,
+        Key = 20,
+        Text = 13,
+        Pad = 8,
+        Alpha = 0.22,
+        Edge = 0.86,
+        Keyboard = {GetOut = "F", Recover = "R", Up = "E", Down = "Q"},
+        Gamepad = {GetOut = "B", Recover = "Y", Up = "▲", Down = "▼"},
+    },
+}
+v1.Text = {
+    Drive = "Drive",
+    Ride = "Ride along",
+    Call = "Bring my truck",
+    CallNone = "Buy a truck at the dealer first",
+    Browse = "Browse vehicles",
+    DockTitle = "Truck bay",
+    DealerTitle = "Dustline Motors",
+    HandsFull = "Put it down first",
+    NotNow = "Not now",
+    NotYours = "Not your truck",
+    RideHelpers = "Only the owner's helpers can ride along",
+    Full = "Both seats are taken",
+    Brought = "Your %s is waiting at %s",
+    DockName = "the dock",
+    HomeName = "your lot",
+    DealerName = "the dealer",
+    DockTaken = "No room there right now",
+    NotYourDock = "Only this lot's owner can call a truck here",
+    Driven = "%s is driving it",
+    TooFar = "Walk up to it",
+    NoCar = "You don't have a truck yet",
+    TooSoon = "One moment",
+    NotOnFoot = "Get out of the truck first",
+    NoDock = "Nowhere to bring it yet",
+    NotLoaded = "Still loading",
+    Speeding = "Easy there",
+    OtherLot = "That's someone else's lot",
+    GetOut = "GET OUT",
+    GetOff = "GET OFF",
+    Recover = "RECOVER",
+    ForksUp = "FORKS ▲",
+    ForksDown = "FORKS ▼",
+    ForksUpHint = "RAISE",
+    ForksDownHint = "LOWER",
+    CallForklift = "Bring my forklift",
+    CallForkliftNone = "Buy a forklift at the dealer first",
+    ForkliftBayTitle = "Forklift bay",
+    ForkliftBayName = "the forklift bay",
+    NotYourForklift = "Not your forklift",
+    NotYourBay = "Only this lot's owner can call a forklift here",
+    NoForklift = "You don't have a forklift yet",
+    NoWarehouse = "You need a warehouse",
+}
+
+return v1

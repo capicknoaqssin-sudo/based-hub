@@ -1,0 +1,790 @@
+game:GetService("RunService")
+
+local BadgeService = game:GetService("BadgeService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+game:GetService("SoundService")
+
+local TeleportService = game:GetService("TeleportService")
+local UserInputService = game:GetService("UserInputService")
+local CollectionService = game:GetService("CollectionService")
+local AvatarEditorService = game:GetService("AvatarEditorService")
+local u50 = {}
+local Spring = require(script.Spring)
+local u55 = {Welcome = 1233486347189558, Rebirthed = 1852986355711228}
+local u58 = {
+    "Jake",
+    "Michael",
+    "Sophia",
+    "Liam",
+    "Emma",
+    "Olivia",
+    "Noah",
+    "Ethan",
+    "Mia",
+    "Lucas",
+    "Ava",
+    "Isabella",
+    "James",
+    "Logan",
+    "Charlotte",
+    "Benjamin",
+    "Amelia",
+    "Mason",
+    "Elijah",
+    "Harper",
+    "Alexander",
+    "Daniel",
+    "Henry",
+    "Chloe",
+    "Ella",
+    "Samuel",
+    "Grace",
+    "David",
+    "Jack",
+    "Zoe",
+    "Leo",
+    "Hannah",
+    "Aiden",
+    "Emily",
+    "Ryan",
+    "Noob",
+    "Oof",
+    "Builderman",
+    "Bacon",
+    "Obby",
+    "Glitch",
+    "Pixel",
+    "Yeet",
+    "Bloxer",
+    "Chonk",
+    "Toast",
+    "Derp",
+    "Vibe",
+    "Waffle",
+    "Spook",
+}
+local u109 = {"Door", "Wheel", "Engine", "Hood", "Window", "Spoiler", "NOS"}
+
+function u50.GetPartTypeFromExtendedName(a1, a2) -- Line: 87; types: a1: table, a2: string
+    if a2:match("Door") then
+        return "Door"
+    end
+
+    return a2
+end
+
+function u50.GetFirstTaggedAncestorFromPartList(a1, a2, a3)
+    -- Line: 95
+    -- upvalues: u109 (val), CollectionService (val)
+    -- types: a1: table, a2: table, a3: table
+    local Parent
+    local v1 = a3 or u109
+
+    for i, v in ipairs(a2) do
+        Parent = v
+
+        while Parent do
+            for i2, i3 in ipairs(v1) do
+                if CollectionService:HasTag(Parent, i3) then
+                    return Parent, i3
+                end
+            end
+
+            Parent = Parent.Parent
+        end
+    end
+
+    return nil, ""
+end
+
+function u50.GetAllTaggedWithMasterList(a1, a2)
+    -- Line: 114
+    -- upvalues: u109 (val), CollectionService (val)
+    -- types: a1: table, a2: userdata
+    local v1 = {}
+
+    for i, v in ipairs(a2:GetDescendants()) do
+        for i2, i3 in ipairs(u109) do
+            if CollectionService:HasTag(v, i3) then
+                v1[v] = i3
+                break
+            end
+        end
+    end
+
+    return v1
+end
+
+function u50.TimeToSeconds(a1, a2) -- Line: 129; types: a1: table, a2: table
+    local v1 = 0
+
+    if a2.Seconds then
+        v1 = v1 + a2.Seconds
+    end
+
+    if a2.Minutes then
+        v1 = v1 + a2.Minutes * 60
+    end
+
+    if a2.Hours then
+        v1 = v1 + a2.Hours * 60 * 60
+    end
+
+    if a2.Days then
+        v1 = v1 + a2.Days * 60 * 60 * 24
+    end
+
+    return (math.floor(v1))
+end
+
+function u50.PromptFavoriteGame(a1, a2)
+    -- Line: 152
+    -- upvalues: AvatarEditorService (val)
+    -- types: a1: table, a2: number
+    AvatarEditorService:PromptSetFavorite(a2, Enum.AvatarItemType.Asset, true)
+end
+
+function u50.CloneTable(a1) -- Line: 156
+    local v1 = {}
+
+    for k, v in pairs(a1) do
+        v1[k] = v
+    end
+
+    return v1
+end
+
+function u50.PlayParticlePartAtPosition(a1, a2, a3)
+    -- Line: 165
+    -- upvalues: Debris (val), RunService (val)
+    -- types: a1: table, a2: userdata, a3: vector
+    local Attribute
+    local v1 = a2:Clone()
+    v1.Transparency = 1
+    v1.CanCollide = false
+    v1.Anchored = true
+    v1.Parent = workspace
+    v1.Position = a3
+
+    Debris:AddItem(v1, 5)
+
+    if RunService:IsServer() then
+        task.wait(0.2)
+    end
+
+    for i, j in v1:GetDescendants() do
+        if j:IsA("ParticleEmitter") then
+            j.Enabled = false
+            Attribute = if not j:GetAttribute("EmitCount") then 1 else j:GetAttribute("EmitCount")
+
+            j:Emit(Attribute)
+        end
+    end
+
+    return v1
+end
+
+function u50.PlaySoundAtPosition(a1, a2, a3) -- Line: 189; types: a1: table, a2: userdata, a3: vector
+    local v1 = a2:Clone()
+    local Part = Instance.new("Part")
+    Part.Transparency = 1
+    Part.CanCollide = false
+    Part.Anchored = true
+    Part.Parent = workspace
+    v1.Parent = Part
+
+    v1.Ended:Once(function() -- Line: 200; upvalues: Part (val)
+        Part:Destroy()
+    end)
+
+    v1:Play()
+end
+
+function u50.AwardBadge(a1, a2, a3)
+    -- Line: 208
+    -- upvalues: BadgeService (val), u55 (val)
+    -- types: a1: table, a3: string
+    local success, err = pcall(function() -- Line: 209; upvalues: BadgeService (upval), u55 (upval), a3 (val)
+        return BadgeService:GetBadgeInfoAsync(u55[a3])
+    end)
+
+    if not success then
+        warn("Error while fetching badge info: " .. err)
+        return
+    end
+
+    if err.IsEnabled then
+        local success_2, err_2 = pcall(function()
+            -- Line: 215
+            -- upvalues: BadgeService (upval), a2 (val), u55 (upval), a3 (val)
+            BadgeService:AwardBadge(a2, u55[a3])
+        end)
+
+        if not success_2 then
+            warn("Error while awarding badge:", err_2)
+        end
+    end
+end
+
+function u50.Weld(a1, a2, a3, a4) -- Line: 230; types: a1: table, a2: userdata, a3: userdata, a4: table?
+    if a2 and a3 then
+        if not a2:IsA("BasePart") or not a3:IsA("BasePart") then
+            return
+        end
+
+        if a4 ~= nil then
+            for k, v in pairs(a4) do
+                a2[k] = v
+            end
+        end
+
+        if a2 == a3 then
+            return
+        end
+
+        local WeldConstraint = Instance.new("WeldConstraint")
+        WeldConstraint.Name = a2.Name .. a3.Name .. "Weld"
+        WeldConstraint.Part0 = a2
+        WeldConstraint.Part1 = a3
+        WeldConstraint.Parent = a2
+    end
+end
+
+function u50.GetRandomName(a1) -- Line: 252; upvalues: u58 (val)
+    return u58[math.random(1, #u58)]
+end
+
+function u50.ConvertToHoursMinutesSeconds(a1, a2) -- Line: 256
+    local function Format(a1) -- Line: 257
+        return string.format("%02i", a1)
+    end
+
+    local v1 = (a2 - a2 % 60) / 60
+    local v2 = a2 - v1 * 60
+    local v3 = (v1 - v1 % 60) / 60
+    v1 = v1 - v3 * 60
+
+    if v3 > 0 then
+        return (string.format("%02i", v3))
+            .. ":" .. (string.format("%02i", v1)) .. ":" .. string.format("%02i", v2)
+    end
+
+    return (string.format("%02i", v1)) .. ":" .. string.format("%02i", v2)
+end
+
+function u50.ConvertToMinutesSeconds(a1, a2) -- Line: 272
+    local function Format(a1) -- Line: 273
+        return string.format("%02i", a1)
+    end
+
+    local v1 = (a2 - a2 % 60) / 60
+    local v2 = a2 - v1 * 60
+    local v3 = (v1 - v1 % 60) / 60
+    v1 = v1 - v3 * 60
+
+    if v3 > 0 then
+        return (string.format("%02i", v3))
+            .. ":" .. (string.format("%02i", v1)) .. ":" .. string.format("%02i", v2)
+    end
+
+    return (string.format("%02i", v1)) .. ":" .. string.format("%02i", v2)
+end
+
+function u50.ConvertToDaysHoursMinutesSeconds(a1, a2) -- Line: 288
+    local function Format(a1) -- Line: 289
+        return string.format("%02i", a1)
+    end
+
+    local v1 = math.floor(a2 / 86400)
+    local v2 = a2 % 86400
+    local v3 = math.floor(v2 / 3600)
+    v2 = v2 % 3600
+    local v4 = math.floor(v2 / 60)
+    v2 = v2 % 60
+
+    if v1 > 0 then
+        return (string.format("%02i", v1))
+            .. ":"
+                .. (string.format("%02i", v3))
+                    .. ":" .. (string.format("%02i", v4)) .. ":" .. string.format("%02i", v2)
+    end
+
+    if v3 > 0 then
+        return (string.format("%02i", v3))
+            .. ":" .. (string.format("%02i", v4)) .. ":" .. string.format("%02i", v2)
+    end
+
+    return (string.format("%02i", v4)) .. ":" .. string.format("%02i", v2)
+end
+
+function u50.sqRootWithIndex(a1, a2, a3) -- Line: 311; types: a1: table, a2: number, a3: number
+    return a2 ^ (1 / a3)
+end
+
+function u50.RandomPositionInRegion3(a1, a2) -- Line: 315; types: a1: table, a2: userdata
+    local function getRandomInBounds(a1) -- Line: 316
+        return math.random(-a1, a1)
+    end
+
+    local v1 = a2.Size.X / 2
+    local v2 = math.random(-v1, v1)
+    local v3 = a2.Size.Y / 2
+    v1 = math.random(-v3, v3)
+    local v4 = a2.Size.Z / 2
+
+    return a2.CFrame.Position + Vector3.new(v2, v1, (math.random(-v4, v4)))
+end
+
+function u50.PlayNewSound(a1, a2) -- Line: 327; upvalues: Debris (val); types: a1: table, a2: userdata
+    local v1 = a2:Clone()
+    v1.Parent = a2.Parent
+
+    v1:Play()
+    Debris:AddItem(v1, a2.TimeLength)
+
+    return v1
+end
+
+function u50.TeleportToTempPlace(a1, a2) -- Line: 336; upvalues: TeleportService (val), Players (val)
+    TeleportService:TeleportAsync(tonumber(a2), (Players:GetPlayers()))
+end
+
+function u50.CreateIndicator(a1, a2, a3, a4, a5)
+    -- Line: 340
+    -- upvalues: Spring (val), Debris (val)
+    -- types: a1: table, a2: userdata, a3: table, a4: table, a5: number?
+    if a2:IsA("Model") and not a2.PrimaryPart then
+        warn("If indicator parent is a model primary part is required!")
+        return
+    end
+
+    local u17 = script.HealthChange:Clone()
+    u17.Parent = a2
+
+    for i, j in a3 do
+        if u17.Amount[i] then
+            u17.Amount[i] = j
+        else
+            warn((tostring(i)) .. " is not a valid property for TextLabel!")
+        end
+    end
+
+    if a4 then
+        for k, n in a4 do
+            if u17[k] then
+                u17[k] = n
+            else
+                warn((tostring(k)) .. " is not a valid property for TextLabel!")
+            end
+        end
+    end
+
+    if a5 then
+        u17.Size = UDim2.fromScale(7 * a5, 2 * a5)
+    end
+
+    u17.Amount.Rotation = 25
+    u17.Amount.UIScale.Scale = 1.35
+    u17.StudsOffsetWorldSpace = Vector3.new(math.random(-5 * a5, 5 * a5), 2, (math.random(-5 * a5, 5 * a5)))
+
+    Spring.target(
+        u17.Amount,
+        0.6,
+        2.5,
+        {Rotation = 0}
+    )
+
+    Spring.target(
+        u17.Amount.UIScale,
+        0.6,
+        2.5,
+        {Scale = 1}
+    )
+
+    Spring.target(
+        u17,
+        0.6,
+        2.5,
+        {
+            StudsOffsetWorldSpace = u17.StudsOffsetWorldSpace + Vector3.new(0, 0.8 * a5, 0),
+        }
+    )
+
+    task.delay(
+        0.3,
+        function() -- Line: 382; upvalues: Spring (upval), u17 (val), a5 (val), Debris (upval)
+            Spring.target(
+                u17.Amount,
+                0.6,
+                2.5,
+                {Rotation = 15}
+            )
+
+            Spring.target(
+                u17.Amount.UIScale,
+                0.6,
+                2.5,
+                {Scale = 0}
+            )
+
+            Spring.target(
+                u17,
+                0.6,
+                2.5,
+                {
+                    StudsOffsetWorldSpace = u17.StudsOffsetWorldSpace - Vector3.new(0, 0.8 * a5, 0),
+                }
+            )
+
+            Debris:AddItem(u17, 0.5)
+        end
+    )
+end
+
+function u50.GetChildrenWithTag(a1, a2, a3, a4) -- Line: 390; types: a1: table, a2: userdata, a3: string, a4: boolean?
+    local Descendants = if not a4 then a2:GetChildren() else a2:GetDescendants()
+    local v1 = {}
+
+    for i, j in Descendants do
+        if j:HasTag(a3) then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+function u50.FindFirstAncestorWithTag(a1, a2, a3) -- Line: 404; types: a1: table, a2: userdata, a3: string
+    local Parent = a2
+
+    while true do
+        if Parent ~= game and Parent ~= nil then
+            if Parent:HasTag(a3) then
+                return Parent
+            end
+
+            Parent = Parent.Parent
+            continue
+        end
+
+        return nil
+    end
+end
+
+function u50.FindFirstChildWithTag(a1, a2, a3, a4)
+    -- Line: 418
+    -- types: a1: table, a2: userdata, a3: string, a4: boolean?
+    if not a4 then
+        for k, n in a2:GetChildren() do
+            if n:HasTag(a3) then
+                return n
+            end
+        end
+
+        return
+    end
+
+    for i, j in a2:GetDescendants() do
+        if j:HasTag(a3) then
+            return j
+        end
+    end
+end
+
+function u50.FindFirstChildWithAttribute(a1, a2, a3, a4, a5)
+    -- Line: 430
+    -- types: a1: table, a2: userdata, a3: string, a4: boolean?, a5: string?
+    local Attribute
+
+    for i, j in if not a4 then a2:GetChildren() else a2:GetDescendants() do
+        Attribute = j:GetAttribute(a3)
+
+        if Attribute then
+            if a5 ~= nil and Attribute ~= a5 then
+                continue
+            end
+
+            return j
+        end
+    end
+end
+
+function u50.FindFirstAncestorWithAttribute(a1, a2, a3, a4)
+    -- Line: 442
+    -- types: a1: table, a2: userdata, a3: string, a4: string?
+    local Attribute, Parent
+
+    while a2 ~= game do
+        Attribute = a2:GetAttribute(a3)
+
+        if Attribute then
+            if a4 ~= nil and Attribute ~= a4 then
+                continue
+            end
+
+            return a2
+        end
+
+        Parent = a2.Parent
+    end
+
+    return nil
+end
+
+function u50.WeldModel(a1, a2, a3, a4)
+    -- Line: 457
+    -- upvalues: u50 (val)
+    -- types: a1: table, a2: userdata, a3: table?, a4: table?
+    local PrimaryPart
+
+    if not a2.PrimaryPart then
+        a2.PrimaryPart = a2:FindFirstChildWhichIsA("BasePart", true)
+    end
+
+    local v1, v2, v3 = a2, a3, a4
+
+    for i, j in a2:GetDescendants() do
+        if j == v1.PrimaryPart then
+            u50:Weld(v1.PrimaryPart, v1.PrimaryPart, if not v3 then v2 or nil else v3)
+        elseif j:IsA("BasePart") then
+            PrimaryPart = v1.PrimaryPart
+            u50:Weld(j, PrimaryPart, v2)
+        end
+    end
+end
+
+function u50.RegularWeld(a1, a2, a3) -- Line: 473; types: a1: table, a2: userdata, a3: userdata
+    local Weld = Instance.new("Weld")
+    Weld.Parent = a2
+    Weld.Name = "Weld"
+    Weld.Part0 = a2
+    Weld.Part1 = a3
+
+    return Weld
+end
+
+function u50.ToggleObjectTransparent(a1, a2, a3) -- Line: 482; types: a1: table, a2: userdata, a3: boolean
+    local Attribute, Transparency, v1
+    local v2 = a3
+
+    for i, j in a2:GetDescendants() do
+        if j:IsA("BasePart") or j:IsA("Decal") or j:IsA("Texture") then
+            if not j:GetAttribute("OriginalTransparency") then
+                Transparency = j.Transparency
+                j:SetAttribute("OriginalTransparency", Transparency)
+            end
+
+            Attribute = if not v2 then j:GetAttribute("OriginalTransparency") else 1
+            j.Transparency = Attribute
+
+            if j:IsA("BasePart") then
+                v1 = v2 ~= 1
+                j.CanCollide = v1
+                v1 = v2 ~= 1
+                j.CanQuery = v1
+            end
+        elseif j:IsA("ParticleEmitter") or j:IsA("Light") then
+            j.Enabled = not v2
+        end
+    end
+end
+
+function u50.TogglePlayerTransparent(a1, a2, a3)
+    -- Line: 504
+    -- upvalues: RunService (val), Players (val)
+    -- types: a1: table, a2: userdata?, a3: boolean
+    if RunService:IsClient() then
+        a2 = Players.LocalPlayer
+    end
+
+    if a2.Character then
+        local v1 = a3
+
+        for i, j in a2.Character:GetDescendants() do
+            if j:IsA("BasePart") then
+                if j.Name ~= "HumanoidRootPart" then
+                    j.Transparency = if not v1 then 0 else 1
+                end
+            elseif not j:IsA("Decal") then
+                if j:IsA("BillboardGui")
+                    or j:IsA("ParticleEmitter")
+                    or string.match(j.Name, "Light") then
+                    j.Enabled = not v1
+                end
+            elseif j.Name ~= "HumanoidRootPart" then
+                j.Transparency = if not v1 then 0 else 1
+            end
+        end
+    end
+end
+
+function u50.IsInFirstPerson(a1) -- Line: 524
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera or CurrentCamera.CameraType.Name == "Scriptable" then
+        return false
+    end
+
+    return (CurrentCamera.Focus.Position - CurrentCamera.CFrame.Position).Magnitude <= 1
+end
+
+function u50.ShortenNumber(a1, a2) -- Line: 541; types: a1: table, a2: number
+    if a2 == nil then
+        return
+    end
+
+    local v1 = ""
+    local v2 = 0
+
+    if a2 >= 1000 then
+        v2 = 1000
+        v1 = "K"
+    end
+
+    if a2 >= 1000000 then
+        v2 = 1000000
+        v1 = "M"
+    end
+
+    if a2 >= 1000000000 then
+        v2 = 1000000000
+        v1 = "B"
+    end
+
+    if a2 >= 1000000000000 then
+        v2 = 1000000000000
+        v1 = "T"
+    end
+
+    if v2 <= 0 then
+        return a2
+    end
+
+    return string.format("%.2f%s", a2 / v2, v1)
+end
+
+function u50.AddCommasToNumber(a1, a2, a3) -- Line: 555; types: a1: table, a2: number, a3: boolean?
+    if not a2 then
+        return
+    end
+
+    if not a3 then
+        a2 = math.floor(a2)
+    end
+
+    return (tostring(a2):reverse():gsub("(%d%d%d)", "%1,")):gsub(",(%-?)$", "%1"):reverse()
+end
+
+u50.MONEY_TEXT_SIZE = 30
+u50.MONEY_CENTS_SIZE = 20
+
+function u50:FormatMoney(a2) -- Line: 578; types: self: table, a2: number
+    local v1 = a2 or 0
+    local v2 = math.round((math.abs(v1)) * 100)
+    local v3 = v2 // 100
+    local v4 = v2 % 100
+
+    return (("%*$%*<font size=\"%*\">.%*</font>"):format(if not (v1 < 0) then "" else "-", self:AddCommasToNumber(v3), self.MONEY_CENTS_SIZE, (string.format("%02d", v4))))
+end
+
+function u50.SetMoneyText(a1, a2, a3, a4) -- Line: 595; types: a1: table, a2: userdata, a3: number, a4: string?
+    a2.RichText = true
+    a2.TextSize = a1.MONEY_TEXT_SIZE
+    a2.Text = (a4 or "") .. a1:FormatMoney(a3)
+end
+
+function u50.FitMoneyText(a1, a2, a3) -- Line: 607; types: a1: table, a2: userdata, a3: string
+    local v1 = ("<font size=\"%*\">"):format(a1.MONEY_CENTS_SIZE)
+
+    if string.find(a3, v1, 1, true) then
+        local v2 = math.max(1, (math.round(a2.TextSize * a1.MONEY_CENTS_SIZE / a1.MONEY_TEXT_SIZE)))
+        a3 = string.gsub(a3, string.gsub(v1, "%p", "%%%0"), (("<font size=\"%*\">"):format(v2)))
+        a2.RichText = true
+    end
+
+    a2.Text = a3
+end
+
+function u50.Typewrite(a1, a2, a3)
+    -- Line: 619
+    -- upvalues: RunService (val)
+    -- types: a1: table, a2: userdata, a3: string
+    if a2:GetAttribute("GoalText") and a3 == a2:GetAttribute("GoalText") then
+        return
+    end
+
+    a2:SetAttribute("GoalText", a3)
+
+    if a3 ~= nil and #a3 ~= 0 then
+        local v1 = #a3 / 45
+        local v2 = 0
+
+        while v2 < v1 do
+            v2 = v2 + RunService.Heartbeat:Wait()
+
+            if a2:GetAttribute("GoalText") ~= a3 then
+                return
+            end
+
+            a2.Text = string.sub(a3, 1, (math.floor(v2 / v1 * #a3)))
+        end
+    end
+end
+
+function u50.GetDevice(a1) -- Line: 638; upvalues: UserInputService (val)
+    if UserInputService.PreferredInput == Enum.PreferredInput.Touch then
+        return "Mobile"
+    end
+
+    if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+        return "Console"
+    end
+
+    return "PC"
+end
+
+function u50.EnsureAnimatableGrip(a1, a2, a3) -- Line: 661; types: a1: table, a2: userdata, a3: number?
+    local v1 = a3 or 3
+    local RightHand = a2:FindFirstChild("RightHand") or a2:FindFirstChild("Right Arm")
+        or a2:WaitForChild("RightHand", v1) or a2:FindFirstChild("Right Arm")
+
+    if RightHand and RightHand:IsA("BasePart") then
+        local RightGrip = RightHand:WaitForChild("RightGrip", v1)
+
+        if RightGrip and RightGrip:IsA("JointInstance") then
+            if RightGrip:IsA("Motor6D") then
+                return RightGrip
+            end
+
+            v1 = RightHand:FindFirstChild("ToolGrip")
+
+            if v1 and v1:IsA("Motor6D") and v1.Part1 == RightGrip.Part1 then
+                return v1
+            end
+
+            local u60 = Instance.new("Motor6D")
+            u60.Name = "ToolGrip"
+            u60.Part0 = RightGrip.Part0
+            u60.Part1 = RightGrip.Part1
+            u60.C0 = RightGrip.C0
+            u60.C1 = RightGrip.C1
+            RightGrip.Enabled = false
+            u60.Parent = RightHand
+
+            RightGrip.Destroying:Once(function() -- Line: 699; upvalues: u60 (val)
+                u60:Destroy()
+            end)
+
+            return u60
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+return u50

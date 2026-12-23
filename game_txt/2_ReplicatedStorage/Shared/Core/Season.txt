@@ -1,0 +1,4815 @@
+local build, copy, v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Season = require(ReplicatedStorage.Balancing.Core.Season)
+local RobuxShop = require(ReplicatedStorage.Balancing.Core.RobuxShop)
+local Boosts = require(ReplicatedStorage.Balancing.Core.Boosts)
+local Duration = require(ReplicatedStorage.Shared.Core.Duration)
+local CrateRoll = require(ReplicatedStorage.Shared.Core.CrateRoll)
+local CrateTrack = require(ReplicatedStorage.Shared.Core.CrateTrack)
+local u35 = {Robux = true, Gift = true, Test = true, Admin = true}
+local u36 = {"Free", "Premium"}
+
+local function finite(a1) -- Line: 91
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function whole(a1, a2) -- Line: 98; types: a2: number?
+    local v1
+
+    if (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        == nil then
+        return a2 or 0
+    end
+
+    v1 = math.floor(v1)
+
+    if a2 ~= nil and v1 < a2 then
+        return a2
+    end
+
+    return v1
+end
+
+function copy(a1) -- Line: 110; upvalues: copy (val)
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[i] = (copy(j))
+    end
+
+    return v1
+end
+
+function build(a1)
+    -- Line: 121
+    -- upvalues: Boosts (val), RobuxShop (val), Duration (val), u35 (val), u36 (val), copy (val), CrateRoll (val)
+    -- upvalues: CrateTrack (val), build (val)
+    local BySlot_2, Slot, v1
+    local u268 = {}
+    local u258 = {}
+    u268.Data = a1
+    u268.Id = a1.Id
+    u268.Text = a1.Text
+    u268.Days = math.floor((a1.Ends - a1.Starts) / 86400)
+    u268.BoostMax = Boosts.MaxSeconds
+    u258.Slots = {}
+    u258.SlotIndex = {}
+
+    for i, j in a1.Slots do
+        u258.Slots[j.Id] = j
+        u258.SlotIndex[j.Id] = i
+    end
+
+    u258.Missions = {}
+    u258.BySlot = {}
+    local v2 = nil
+    local v3 = nil
+
+    for k, n in a1.Missions, v2, v3 do
+        u258.Missions[n.Id] = n
+        BySlot_2 = u258.BySlot
+        Slot = n.Slot
+        v1 = u258.BySlot[n.Slot] or {}
+        BySlot_2[Slot] = v1
+
+        table.insert(u258.BySlot[n.Slot], n.Id)
+    end
+
+    for m, i5 in u258.BySlot do
+        table.sort(i5)
+    end
+
+    u258.Goods = {}
+
+    for i6, i7 in a1.Market do
+        u258.Goods[i7.Id] = i7
+    end
+
+    u258.Buildings = {}
+
+    for i8, i9 in a1.Buildings do
+        u258.Buildings[i9] = true
+    end
+
+    u258.Crates = {}
+
+    for i10, i11 in RobuxShop.Crates do
+        u258.Crates[i11.Id] = i11
+    end
+
+    u258.Cheapest = (1 / 0)
+
+    for i12, i13 in a1.Market do
+        u258.Cheapest = math.min(u258.Cheapest, i13.Price)
+    end
+
+    function u258.say(a1_2, ...) -- Line: 168; upvalues: a1 (val); types: a1_2: string
+        local v1 = a1.Text[a1_2]
+
+        if type(v1) ~= "string" then
+            return a1_2
+        end
+
+        if select("#", ...) == 0 then
+            return v1
+        end
+
+        local success, err = pcall(string.format, v1, ...)
+
+        if success then
+            return err
+        end
+
+        return v1
+    end
+
+    function u268.Commas(a1) -- Line: 180
+        local v1 = math.floor(((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0) + 0.5)
+        local v2 = string.format("%d", (math.abs(v1))):reverse():gsub("(%d%d%d)", "%1,"):reverse()
+
+        if v2:sub(1, 1) == "," then
+            v2 = v2:sub(2)
+        end
+
+        return (if not (v1 < 0) then "" else "-") .. v2
+    end
+
+    function u268.Money(a1) -- Line: 190; upvalues: u258 (val), u268 (val)
+        return u258.say("Ui.Money", u268.Commas((math.floor((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0))))
+    end
+
+    function u268.DateText(a1_2) -- Line: 195; upvalues: u258 (val), a1 (val)
+        local v1 = math.floor(((if type(a1_2) ~= "number" then nil else if a1_2 ~= a1_2 then nil else if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2) or 0) / 86400)
+            + 719468
+        local v2 = v1 - math.floor(v1 / 146097) * 146097
+        local v3 = math.floor((v2 - math.floor(v2 / 1460) + math.floor(v2 / 36524) - (math.floor(v2 / 146096))) / 365)
+        v1 = v2 - (v3 * 365 + math.floor(v3 / 4) - math.floor(v3 / 100))
+        v2 = math.floor((v1 * 5 + 2) / 153)
+
+        return u258.say("Ui.Date", v1 - math.floor((v2 * 153 + 2) / 5) + 1, a1.Months[if not (v2 < 10) then v2 - 9 else v2 + 3] or "")
+    end
+
+    function u268.LeftText(a1) -- Line: 209; upvalues: u258 (val), Duration (upval)
+        local v1 = math.max((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, 0)
+
+        if not (v1 >= 86400) then
+            return Duration.Text(v1, true) or ""
+        end
+
+        local v2 = math.floor(v1 / 3600)
+
+        return u258.say("Ui.DaysHours", v2 // 24, v2 % 24)
+    end
+
+    function u268.Now(a1, a2) -- Line: 220
+        return ((if type(a1) ~= "number" then
+            nil
+        else
+            if a1 ~= a1 then
+                nil
+            else
+                if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+            or 0)
+            + ((if type(a2) ~= "number" then
+                nil
+            else
+                if a2 ~= a2 then
+                    nil
+                else
+                    if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+                or 0)
+    end
+
+    function u268.Day(a1_2) -- Line: 226; upvalues: a1 (val)
+        return math.floor((((if type(a1_2) ~= "number" then nil else if a1_2 ~= a1_2 then nil else if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2) or 0) - a1.Starts) / 86400)
+            + 1
+    end
+
+    function u268.EndsAt() -- Line: 230; upvalues: a1 (val)
+        return a1.Ends
+    end
+
+    function u268.ClaimBy() -- Line: 234; upvalues: a1 (val)
+        return a1.Ends + a1.ClaimDays * 86400
+    end
+
+    function u268.ResetAt(a1_2) -- Line: 239; upvalues: a1 (val), u268 (val)
+        return a1.Starts + u268.Day(a1_2) * 86400
+    end
+
+    function u268.Phase(a1_2, a2) -- Line: 244; upvalues: a1 (val), u268 (val)
+        if a2 == nil then
+            a2 = a1.Enabled == true
+        end
+
+        if a2 ~= true then
+            return "Off"
+        end
+
+        local v1 = (if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2)
+            or 0
+
+        if v1 < a1.Starts then
+            return "Before"
+        end
+
+        if v1 < a1.Ends then
+            return "Live"
+        end
+
+        if v1 < u268.ClaimBy() then
+            return "Grace"
+        end
+
+        return "After"
+    end
+
+    function u268.LastHours(a1_2) -- Line: 262; upvalues: a1 (val)
+        local v1 = (if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2)
+            or 0
+        local v2 = false
+
+        if v1 < a1.Ends then
+            v2 = a1.Ends - v1 <= a1.LastHours * 3600
+        end
+
+        return v2
+    end
+
+    function u268.TestOn(a1) -- Line: 269
+        local v1 = false
+
+        if type(a1) == "string" then
+            v1 = false
+
+            if a1 ~= "" then
+                v1 = a1 ~= "Off"
+            end
+        end
+
+        return v1
+    end
+
+    function u268.OffsetFor(a1_2, a2, a3) -- Line: 284; upvalues: u268 (val), a1 (val)
+        local v1
+        local u11 = (if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2)
+            or 0
+        local v2 = (if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+            or 0
+        local u25 = u11 + v2
+        local u29 = u268.Day(u25)
+        local u35 = false
+
+        if u29 >= 1 then
+            u35 = u29 <= u268.Days
+        end
+
+        local function dayAt(a1_2)
+            -- Line: 290
+            -- upvalues: u35 (val), u25 (val), u29 (val), u11 (val), a1 (upval)
+            -- types: a1_2: number
+            if u35 then
+                return u25 + (a1_2 - u29) * 86400 - u11
+            end
+
+            return a1.Starts + (a1_2 - 1) * 86400 + 60 - u11
+        end
+
+        if type(a3) == "number"
+            and (if type(a3) ~= "number" then
+                nil
+            else
+                if a3 ~= a3 then
+                    nil
+                else
+                    if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) then
+            v1 = math.floor(a3)
+
+            if u35 then
+                return u25 + (v1 - u29) * 86400 - u11
+            end
+
+            return a1.Starts + (v1 - 1) * 86400 + 60 - u11
+        end
+
+        if a3 == "+1" then
+            v1 = if not (u29 < 1) then u29 + 1 else 1
+
+            if u35 then
+                return u25 + (v1 - u29) * 86400 - u11
+            end
+
+            return a1.Starts + (v1 - 1) * 86400 + 60 - u11
+        end
+
+        if a3 == "On" then
+            if u25 < a1.Starts then
+                return a1.Starts + 1 - u11
+            end
+
+            return v2
+        end
+
+        if a3 == "Ended" then
+            return a1.Ends + 1 - u11
+        end
+
+        if a3 == "After" then
+            return u268.ClaimBy() + 1 - u11
+        end
+
+        if a3 == "Off" then
+            return 0
+        end
+
+        return v2
+    end
+
+    function u268.Cost(a1_2) -- Line: 314; upvalues: a1 (val); types: a1_2: number
+        if not (a1_2 < 1) and not (a1.Tiers < a1_2) then
+            if a1_2 <= a1.EarlyTiers then
+                return a1.EarlyCost
+            end
+
+            return a1.TierCost
+        end
+
+        return 0
+    end
+
+    function u268.TierStart(a1_2) -- Line: 322; upvalues: a1 (val), u268 (val)
+        local v1
+        local v2 = if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2
+
+        if v2 ~= nil then
+            v2 = math.floor(v2)
+            v1 = if not (v2 < 0) then v2 else 0
+        else
+            v1 = 0
+        end
+
+        local v3 = math.clamp(v1, 0, a1.Tiers)
+        v1 = 0
+
+        for i = 1, v3 do
+            v1 = v1 + u268.Cost(i)
+        end
+
+        return v1
+    end
+
+    function u268.Tier(a1_2) -- Line: 333; upvalues: a1 (val), u268 (val)
+        local v1
+        local v2 = if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2
+
+        if v2 ~= nil then
+            v2 = math.floor(v2)
+            v1 = if not (v2 < 0) then v2 else 0
+        else
+            v1 = 0
+        end
+
+        v2 = 0
+
+        while v2 < a1.Tiers do
+            if not (u268.Cost(v2 + 1) <= v1) then
+                break
+            end
+
+            v1 = v1 - u268.Cost(v2 + 1)
+            v2 = v2 + 1
+        end
+
+        return v2, v1, u268.Cost(v2 + 1)
+    end
+
+    function u268.SkipCredit(a1_2, a2) -- Line: 345; upvalues: u268 (val), a1 (val)
+        local v1
+        local v2 = u268.Tier(a1_2)
+        local v3 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+        if v3 ~= nil then
+            v3 = math.floor(v3)
+            v1 = if not (v3 < 0) then v3 else 0
+        else
+            v1 = 0
+        end
+
+        local v4 = math.clamp(v1, 0, a1.Tiers - v2)
+        v1 = 0
+        local v5 = v2 + 1
+        v3 = v2 + v4
+
+        for i = v5, v3 do
+            v1 = v1 + u268.Cost(i)
+        end
+
+        return v1, v4
+    end
+
+    function u268.Factor(a1_2, a2) -- Line: 356; upvalues: a1 (val)
+        local v1, v2, v3
+
+        if type(a1_2) ~= "table" then
+            v1 = 0
+        else
+            local First = a1_2.First
+            v3 = if type(First) ~= "number" then
+                nil
+            else
+                if First ~= First then
+                    nil
+                else
+                    if not (First > (-1 / 0)) then nil else if not (First < (1 / 0)) then nil else First
+
+            if v3 ~= nil then
+                v3 = math.floor(v3)
+                v1 = if not (v3 < 0) then v3 else 0
+            else
+                v1 = 0
+            end
+        end
+
+        v3 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+        if v3 ~= nil then
+            v3 = math.floor(v3)
+            v2 = if not (v3 < 0) then v3 else 0
+        else
+            v2 = 0
+        end
+
+        if v1 >= 2 and v1 <= v2 and v2 < v1 * 2 - 1 then
+            return a1.Late.Factor
+        end
+
+        return 1
+    end
+
+    function u268.LateDays(a1, a2) -- Line: 366; upvalues: u268 (val)
+        local v1, v2
+
+        if u268.Factor(a1, a2) == 1 then
+            return 0
+        end
+
+        local First = a1.First
+        local v3 = if type(First) ~= "number" then
+            nil
+        else
+            if First ~= First then
+                nil
+            else
+                if not (First > (-1 / 0)) then nil else if not (First < (1 / 0)) then nil else First
+
+        if v3 ~= nil then
+            v3 = math.floor(v3)
+            v1 = if not (v3 < 0) then v3 else 0
+        else
+            v1 = 0
+        end
+
+        v3 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+        if v3 ~= nil then
+            v3 = math.floor(v3)
+            v2 = if not (v3 < 0) then v3 else 0
+        else
+            v2 = 0
+        end
+
+        return (math.max(math.min(v1 * 2 - 1 - v2, u268.Days - v2 + 1), 0))
+    end
+
+    function u258.counts(a1) -- Line: 377
+        local v1 = {}
+
+        if type(a1) == "table" then
+            local v2 = nil
+            local v3 = nil
+
+            for i, j in a1, v2, v3 do
+                if type(i) == "string"
+                    and (if type(j) ~= "number" then
+                        nil
+                    else
+                        if j ~= j then
+                            nil
+                        else
+                            if not (j > (-1 / 0)) then nil else if not (j < (1 / 0)) then nil else j)
+                    and j > 0 then
+                    v1[i] = (math.floor(j))
+                end
+            end
+        end
+
+        return v1
+    end
+
+    function u258.flags(a1) -- Line: 389
+        local v1 = {}
+
+        if type(a1) == "table" then
+            for i, j in a1 do
+                if type(i) == "string" and j == true then
+                    v1[i] = true
+                end
+            end
+        end
+
+        return v1
+    end
+
+    function u258.ids(a1, a2) -- Line: 401; types: a2: number
+        local v1 = {}
+        local v2 = {}
+
+        if type(a1) == "table" then
+            for i, j in a1 do
+                if a2 <= #v1 then
+                    break
+                end
+
+                if type(j) == "string" and not v2[j] then
+                    v2[j] = true
+                    table.insert(v1, j)
+                end
+            end
+        end
+
+        return v1
+    end
+
+    function u258.readMission(a1) -- Line: 417; upvalues: u258 (val)
+        if type(a1) == "table" and type(a1.Id) == "string" then
+            local v1 = u258.Missions[a1.Id]
+
+            if v1 ~= nil and v1.Slot == a1.Slot then
+                local v2, v3
+                local Need = a1.Need
+                local v4 = if type(Need) ~= "number" then
+                    nil
+                else
+                    if Need ~= Need then
+                        nil
+                    else
+                        if not (Need > (-1 / 0)) then nil else if not (Need < (1 / 0)) then nil else Need
+
+                if v4 ~= nil then
+                    v4 = math.floor(v4)
+                    v2 = if not (v4 < 1) then v4 else 1
+                else
+                    v2 = 1
+                end
+
+                local v5 = {Slot = v1.Slot, Id = v1.Id, Need = v2}
+                local Have = a1.Have
+                local v6 = if type(Have) ~= "number" then
+                    nil
+                else
+                    if Have ~= Have then
+                        nil
+                    else
+                        if not (Have > (-1 / 0)) then nil else if not (Have < (1 / 0)) then nil else Have
+
+                if v6 ~= nil then
+                    v6 = math.floor(v6)
+                    v3 = if not (v6 < 0) then v6 else 0
+                else
+                    v3 = 0
+                end
+
+                v5.Have = math.clamp(v3, 0, v2)
+                v5.Done = a1.Done == true
+                local At = a1.At
+                v5.At = (if type(At) ~= "number" then
+                    nil
+                else
+                    if At ~= At then
+                        nil
+                    else
+                        if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At)
+                    or 0
+
+                if v1.Distinct then
+                    v5.Uids = u258.ids(a1.Uids, v2)
+                end
+
+                if v1.PerSecond then
+                    local Last = a1.Last
+                    v5.Last = (if type(Last) ~= "number" then
+                        nil
+                    else
+                        if Last ~= Last then
+                            nil
+                        else
+                            if not (Last > (-1 / 0)) then nil else if not (Last < (1 / 0)) then nil else Last)
+                        or 0
+                end
+
+                return v5
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    function u258.readToday(a1_2) -- Line: 443; upvalues: u258 (val), a1 (val)
+        local v1 = if type(a1_2) ~= "table" then {} else a1_2
+        local v2 = {}
+        local v3 = {}
+
+        if type(v1.Missions) == "table" then
+            local v4
+
+            for i, j in v1.Missions do
+                v4 = u258.readMission(j)
+
+                if v4 and not v3[v4.Slot] then
+                    v3[v4.Slot] = v4
+                end
+            end
+        end
+
+        local v5 = nil
+
+        for k, n in a1.Slots, nil, v5 do
+            if v3[n.Id] then
+                table.insert(v2, v3[n.Id])
+            end
+        end
+
+        v3 = u258.readMission(v1.Play)
+        local v6 = u258.readMission(v1.Bonus)
+        local v7 = {}
+        local Day = v1.Day
+        local v8 = if type(Day) ~= "number" then
+            nil
+        else
+            if Day ~= Day then
+                nil
+            else
+                if not (Day > (-1 / 0)) then nil else if not (Day < (1 / 0)) then nil else Day
+
+        if v8 ~= nil then
+            v8 = math.floor(v8)
+            v5 = if not (v8 < 0) then v8 else 0
+        else
+            v5 = 0
+        end
+
+        v7.Day = v5
+        v7.Missions = v2
+        v7.Play = if not v3 then nil else if v3.Slot ~= "Play" then nil else v3
+        v7.Bonus = if not v6 then nil else if v6.Slot ~= "Bonus" then nil else v6
+        v7.Swap = v1.Swap == true
+        v7.Out = u258.ids(v1.Out, #a1.Missions)
+        local CheckIn = v1.CheckIn
+        v8 = if type(CheckIn) ~= "number" then
+            nil
+        else
+            if CheckIn ~= CheckIn then
+                nil
+            else
+                if not (CheckIn > (-1 / 0)) then nil else if not (CheckIn < (1 / 0)) then nil else CheckIn
+
+        if v8 ~= nil then
+            v8 = math.floor(v8)
+            v5 = if not (v8 < 0) then v8 else 0
+        else
+            v5 = 0
+        end
+
+        v7.CheckIn = v5
+
+        return v7
+    end
+
+    function u268.Read(a1_2) -- Line: 476; upvalues: u35 (upval), u258 (val), a1 (val)
+        local v1
+        local v2 = if type(a1_2) ~= "table" then {} else a1_2
+        local v3 = {}
+        local Progress = v2.Progress
+        local v4 = if type(Progress) ~= "number" then
+            nil
+        else
+            if Progress ~= Progress then
+                nil
+            else
+                if not (Progress > (-1 / 0)) then nil else if not (Progress < (1 / 0)) then nil else Progress
+
+        if v4 ~= nil then
+            v4 = math.floor(v4)
+            v1 = if not (v4 < 0) then v4 else 0
+        else
+            v1 = 0
+        end
+
+        v3.Progress = v1
+        local Bytes = v2.Bytes
+        v4 = if type(Bytes) ~= "number" then
+            nil
+        else
+            if Bytes ~= Bytes then
+                nil
+            else
+                if not (Bytes > (-1 / 0)) then nil else if not (Bytes < (1 / 0)) then nil else Bytes
+
+        if v4 ~= nil then
+            v4 = math.floor(v4)
+            v1 = if not (v4 < 0) then v4 else 0
+        else
+            v1 = 0
+        end
+
+        v3.Bytes = v1
+        v3.Premium = if not u35[v2.Premium] then nil else v2.Premium
+        v3.Unlocked = v2.Unlocked == true
+        v3.Intro = v2.Intro == true
+        v3.Claimed = u258.flags(v2.Claimed)
+        local First = v2.First
+        v4 = if type(First) ~= "number" then
+            nil
+        else
+            if First ~= First then
+                nil
+            else
+                if not (First > (-1 / 0)) then nil else if not (First < (1 / 0)) then nil else First
+
+        if v4 ~= nil then
+            v4 = math.floor(v4)
+            v1 = if not (v4 < 0) then v4 else 0
+        else
+            v1 = 0
+        end
+
+        v3.First = v1
+        local Last = v2.Last
+        v4 = if type(Last) ~= "number" then
+            nil
+        else
+            if Last ~= Last then
+                nil
+            else
+                if not (Last > (-1 / 0)) then nil else if not (Last < (1 / 0)) then nil else Last
+
+        if v4 ~= nil then
+            v4 = math.floor(v4)
+            v1 = if not (v4 < 0) then v4 else 0
+        else
+            v1 = 0
+        end
+
+        v3.Last = v1
+        local Days = v2.Days
+        v4 = if type(Days) ~= "number" then
+            nil
+        else
+            if Days ~= Days then
+                nil
+            else
+                if not (Days > (-1 / 0)) then nil else if not (Days < (1 / 0)) then nil else Days
+
+        if v4 ~= nil then
+            v4 = math.floor(v4)
+            v1 = if not (v4 < 0) then v4 else 0
+        else
+            v1 = 0
+        end
+
+        v3.Days = v1
+        local Done = v2.Done
+        v4 = if type(Done) ~= "number" then
+            nil
+        else
+            if Done ~= Done then
+                nil
+            else
+                if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done
+
+        if v4 ~= nil then
+            v4 = math.floor(v4)
+            v1 = if not (v4 < 0) then v4 else 0
+        else
+            v1 = 0
+        end
+
+        v3.Done = v1
+        v3.Today = u258.readToday(v2.Today)
+        v3.Warned = v2.Warned == true
+        v3.Over = v2.Over == true
+        local Prev_2 = if type(v2.Prev) ~= "table" then {} else v2.Prev
+        local v5 = {}
+        local Day = Prev_2.Day
+        local v6 = if type(Day) ~= "number" then
+            nil
+        else
+            if Day ~= Day then
+                nil
+            else
+                if not (Day > (-1 / 0)) then nil else if not (Day < (1 / 0)) then nil else Day
+
+        if v6 ~= nil then
+            v6 = math.floor(v6)
+            v4 = if not (v6 < 0) then v6 else 0
+        else
+            v4 = 0
+        end
+
+        v5.Day = v4
+        v5.Ids = u258.ids(Prev_2.Ids, #a1.Slots)
+        v3.Prev = v5
+        local Market_2 = if type(v2.Market) ~= "table" then {} else v2.Market
+        v5 = {}
+        local Day_2 = Market_2.Day
+        v6 = if type(Day_2) ~= "number" then
+            nil
+        else
+            if Day_2 ~= Day_2 then
+                nil
+            else
+                if not (Day_2 > (-1 / 0)) then nil else if not (Day_2 < (1 / 0)) then nil else Day_2
+
+        if v6 ~= nil then
+            v6 = math.floor(v6)
+            v4 = if not (v6 < 0) then v6 else 0
+        else
+            v4 = 0
+        end
+
+        v5.Day = v4
+        v5.Today = u258.counts(Market_2.Today)
+        v5.Season = u258.counts(Market_2.Season)
+        v3.Market = v5
+
+        if type(v2.Converted) == "table" then
+            v5 = {}
+            local Bytes_2 = v2.Converted.Bytes
+            v1 = if type(Bytes_2) ~= "number" then
+                nil
+            else
+                if Bytes_2 ~= Bytes_2 then
+                    nil
+                else
+                    if not (Bytes_2 > (-1 / 0)) then nil else if not (Bytes_2 < (1 / 0)) then nil else Bytes_2
+
+            if v1 ~= nil then
+                v1 = math.floor(v1)
+                v4 = if not (v1 < 0) then v1 else 0
+            else
+                v4 = 0
+            end
+
+            v5.Bytes = v4
+            local Cash = v2.Converted.Cash
+            v6 = if type(Cash) ~= "number" then
+                nil
+            else
+                if Cash ~= Cash then
+                    nil
+                else
+                    if not (Cash > (-1 / 0)) then nil else if not (Cash < (1 / 0)) then nil else Cash
+
+            if v6 ~= nil then
+                v6 = math.floor(v6)
+                v4 = if not (v6 < 0) then v6 else 0
+            else
+                v4 = 0
+            end
+
+            v5.Cash = v4
+            v3.Converted = v5
+        end
+
+        return v3
+    end
+
+    function u268.New() -- Line: 503; upvalues: u268 (val)
+        return u268.Read(nil)
+    end
+
+    function u268.Ids() -- Line: 508; upvalues: u36 (upval), a1 (val)
+        local v1 = {Rewards = {}, Missions = {}, Goods = {}, Slots = {}}
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in u36, v2, v3 do
+            for k, n in a1.Rewards[j] do
+                table.insert(v1.Rewards, n.Id)
+            end
+        end
+
+        for m, i5 in a1.Missions do
+            table.insert(v1.Missions, i5.Id)
+        end
+
+        for i6, i7 in a1.Market do
+            table.insert(v1.Goods, i7.Id)
+        end
+
+        for i8, i9 in a1.Slots do
+            table.insert(v1.Slots, i9.Id)
+        end
+
+        return v1
+    end
+
+    function u258.results(a1) -- Line: 529; upvalues: u268 (val)
+        local v1 = u268.Tier(a1.Progress)
+        return {
+            Changed = false,
+            Earned = 0,
+            TierFrom = v1,
+            TierTo = v1,
+            Offered = {},
+            Done = {},
+            Swapped = {},
+            Grants = {},
+        }
+    end
+
+    function u258.close(a1, a2) -- Line: 543; upvalues: u268 (val)
+        a2.TierTo = u268.Tier(a1.Progress)
+        return a1, a2
+    end
+
+    function u258.earn(a1, a2, a3, a4, a5)
+        -- Line: 550
+        -- upvalues: u268 (val)
+        -- types: a3: number, a4: boolean, a5: number
+        local v1 = a3 * (if not a4 then 1 else u268.Factor(a1, a5))
+        a1.Progress = a1.Progress + v1
+        a1.Bytes = a1.Bytes + v1
+        a2.Earned = a2.Earned + v1
+        a2.Changed = true
+
+        return v1
+    end
+
+    function u258.ctx(a1) -- Line: 559
+        if type(a1) == "table" then
+            return a1
+        end
+
+        return {}
+    end
+
+    function u258.building(a1_2) -- Line: 563; upvalues: u258 (val), a1 (val)
+        if type(a1_2) == "string" and u258.Buildings[a1_2] then
+            return a1_2
+        end
+
+        return a1.Buildings[1]
+    end
+
+    function u268.BuildingOf(a1, a2, a3) -- Line: 569; upvalues: u258 (val)
+        if a1 == "DesertHall" and a2 ~= true then
+            return u258.building(a3)
+        end
+
+        return u258.building(a1)
+    end
+
+    function u258.open(a1) -- Line: 576; types: a1: string
+        local v1 = true
+
+        if a1 ~= "Live" then
+            v1 = a1 == "Grace"
+        end
+
+        return v1
+    end
+
+    function u258.target(a1, a2) -- Line: 582; upvalues: u258 (val); types: a1: string
+        local v1 = u258.Missions[a1]
+
+        if v1 == nil then
+            return nil
+        end
+
+        return v1.Target[u258.building(a2)]
+    end
+
+    function u258.need(a1, a2) -- Line: 590; upvalues: u258 (val); types: a1: string
+        local v1 = u258.Missions[a1]
+        local v2 = u258.target(a1, a2) or 1
+
+        if v1 and v1.Minutes then
+            return v2 * 60
+        end
+
+        return v2
+    end
+
+    function u268.Offered(a1_2, a2) -- Line: 597; upvalues: u258 (val), a1 (val)
+        local v1 = u258.Missions[a1_2]
+        local v2 = u258.target(
+            a1_2,
+            (if type(a2) ~= "table" then {} else a2).Building
+        )
+
+        if v1 ~= nil and v2 ~= nil then
+            local v3, v4, v5, v6
+            local Offer = v1.Offer
+
+            if Offer == "Always" then
+                return true
+            end
+
+            if Offer == "DailyReady" then
+                return v3.DailyReady == true
+            end
+
+            if Offer == "Coffee" then
+                return v3.Coffee == true
+            end
+
+            if Offer == "Decor" then
+                return v3.Decor == true
+            end
+
+            if Offer == "RunIdle" then
+                v4 = false
+
+                if v3.RunGoing ~= true then
+                    v4 = v3.CanStart == true
+                end
+
+                return v4
+            end
+
+            if Offer == "Train" then
+                v4 = true
+
+                if v3.RunGoing ~= true then
+                    v4 = v3.CanStart == true
+                end
+
+                return v4
+            end
+
+            if Offer == "Deals" then
+                v4 = false
+
+                if v3.DealsOn == true then
+                    local Gen = v3.Gen
+                    v1 = if type(Gen) ~= "number" then
+                        nil
+                    else
+                        if Gen ~= Gen then
+                            nil
+                        else
+                            if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen
+
+                    if v1 ~= nil then
+                        v1 = math.floor(v1)
+                        v5 = if not (v1 < -1) then v1 else -1
+                    else
+                        v5 = -1
+                    end
+
+                    v4 = a1.DealsGen <= v5
+                end
+
+                return v4
+            end
+
+            if Offer == "Nodes" then
+                local Nodes = v3.Nodes
+                v6 = if type(Nodes) ~= "number" then
+                    nil
+                else
+                    if Nodes ~= Nodes then
+                        nil
+                    else
+                        if not (Nodes > (-1 / 0)) then nil else if not (Nodes < (1 / 0)) then nil else Nodes
+
+                if v6 ~= nil then
+                    v6 = math.floor(v6)
+                    v5 = if not (v6 < 0) then v6 else 0
+                else
+                    v5 = 0
+                end
+
+                return v2 <= v5
+            end
+
+            if Offer ~= "ShipNext" then
+                if Offer == "Gift" then
+                    return v3.Gift == true
+                end
+
+                return false
+            end
+
+            local Gen_2 = v3.Gen
+            v6 = if type(Gen_2) ~= "number" then
+                nil
+            else
+                if Gen_2 ~= Gen_2 then
+                    nil
+                else
+                    if not (Gen_2 > (-1 / 0)) then nil else if not (Gen_2 < (1 / 0)) then nil else Gen_2
+
+            if v6 ~= nil then
+                v6 = math.floor(v6)
+                v5 = if not (v6 < -1) then v6 else -1
+            else
+                v5 = -1
+            end
+
+            return v5 == 1
+        end
+
+        return false
+    end
+
+    function u268.Possible(a1_2, a2) -- Line: 632; upvalues: u258 (val), a1 (val)
+        local v1 = if type(a2) ~= "table" then {} else a2
+        local v2 = u258.Missions[a1_2]
+
+        if v2 ~= nil and u258.target(a1_2, v1.Building) ~= nil then
+            local v3
+            local Offer = v2.Offer
+
+            if Offer ~= "Deals" then
+                if Offer ~= "RunIdle" and Offer ~= "Train" and Offer ~= "ShipNext" then
+                    return true
+                end
+
+                v3 = true
+
+                if v1.RunGoing ~= true then
+                    v3 = v1.CanStart == true
+                end
+
+                return v3
+            end
+
+            v3 = false
+
+            if v1.DealsOn == true then
+                local v4
+                local Gen = v1.Gen
+                v2 = if type(Gen) ~= "number" then
+                    nil
+                else
+                    if Gen ~= Gen then
+                        nil
+                    else
+                        if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen
+
+                if v2 ~= nil then
+                    v2 = math.floor(v2)
+                    v4 = if not (v2 < -1) then v2 else -1
+                else
+                    v4 = -1
+                end
+
+                v3 = a1.DealsGen <= v4
+            end
+
+            return v3
+        end
+
+        return false
+    end
+
+    function u258.hash(a1) -- Line: 647; types: a1: string
+        local v1 = 2166136261
+        local v2 = #a1
+
+        for i = 1, v2 do
+            v1 = bit32.bxor(v1, (string.byte(a1, i)))
+            v1 = ((bit32.lshift(v1, 24)) + v1 * 403 % 4294967296) % 4294967296
+        end
+
+        return v1
+    end
+
+    function u258.stream(a1) -- Line: 656; types: a1: number
+        local u2 = a1 % 4294967296
+
+        if u2 == 0 then
+            u2 = 2654435769
+        end
+
+        return function() -- Line: 661; upvalues: u2 (ref)
+            u2 = bit32.bxor(u2, (bit32.lshift(u2, 13)))
+            u2 = bit32.bxor(u2, (bit32.rshift(u2, 17)))
+            u2 = bit32.bxor(u2, (bit32.lshift(u2, 5)))
+
+            return u2 / 4294967296
+        end
+    end
+
+    function u258.key(a1) -- Line: 669
+        local v1 = if type(a1) ~= "number" then
+            nil
+        else
+            if a1 ~= a1 then
+                nil
+            else
+                if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+        if v1 and v1 == math.floor(v1) then
+            return string.format("%d", v1)
+        end
+
+        return (tostring(a1))
+    end
+
+    function u268.Order(a1, a2, a3, a4) -- Line: 679; upvalues: u258 (val)
+        local v1, v2, v3
+        local v4 = table.clone(
+            u258.BySlot[a4] or {}
+        )
+        local v5 = u258.stream(u258.hash((("%*|%*|%*|%*"):format(u258.key(a1), tostring(a2), u258.key(a3), (tostring(a4))))))
+
+        for i = #v4, 2, -1 do
+            v3 = math.floor((v5()) * i) + 1
+            v1 = v4[v3]
+            v2 = v4[i]
+            v4[i] = v1
+            v4[v3] = v2
+        end
+
+        return v4
+    end
+
+    function u258.pick(a1, a2, a3, a4, a5) -- Line: 692; upvalues: u268 (val), u258 (val); types: a1: table
+        local v1 = {}
+
+        for i, j in a1 do
+            if not a5[j] and u268.Offered(j, a2) and u268.Possible(j, a2) then
+                table.insert(v1, j)
+            end
+        end
+
+        local v2 = {
+            function(a1) -- Line: 700; upvalues: a3 (val), u258 (upval), a4 (val)
+                return not a3[u258.Missions[a1].Category] and not a4[a1]
+            end,
+            function(a1) -- Line: 703; upvalues: a3 (val), u258 (upval)
+                return not a3[u258.Missions[a1].Category]
+            end,
+            function(a1) -- Line: 706; upvalues: a4 (val)
+                return not a4[a1]
+            end,
+            function(a1) -- Line: 709
+                return true
+            end,
+        }
+        local v3 = nil
+        local v4 = nil
+
+        for k, n in v2, v3, v4 do
+            for m, i5 in v1 do
+                if n(i5) then
+                    return i5
+                end
+            end
+        end
+
+        return nil
+    end
+
+    function u258.mission(a1, a2, a3) -- Line: 723; upvalues: u258 (val); types: a1: string, a3: number
+        local v1 = u258.Missions[a1]
+        local v2 = {
+            Have = 0,
+            Done = false,
+            Slot = v1.Slot,
+            Id = a1,
+            Need = u258.need(a1, if type(a2) ~= "table" then nil else a2.Building),
+            At = a3,
+        }
+
+        if v1.Distinct then
+            v2.Uids = {}
+        end
+
+        if v1.PerSecond then
+            v2.Last = 0
+        end
+
+        return v2
+    end
+
+    function u258.set(a1) -- Line: 742
+        local v1 = {}
+
+        if type(a1) == "table" then
+            for i, j in a1 do
+                if type(j) == "string" then
+                    v1[j] = true
+                end
+            end
+        end
+
+        return v1
+    end
+
+    function u268.Roll(a1_2, a2, a3, a4, a5) -- Line: 757; upvalues: u258 (val), a1 (val), u268 (val)
+        local Universal
+        local v1 = {}
+        local v2 = u258.set(a5)
+        local v3 = {}
+        local Slots = a1.Slots
+        local v4 = nil
+        local v5 = nil
+        local v6, v7, v8, v9 = a1_2, a2, a3, a4
+
+        for i, j in Slots, v4, v5 do
+            Universal = u258.pick(
+                u268.Order(v6, v7, v8, j.Id),
+                v9,
+                v1,
+                v2,
+                {}
+            )
+                or j.Universal
+            v1[u258.Missions[Universal].Category] = true
+
+            table.insert(v3, (u258.mission(Universal, v9, 0)))
+        end
+
+        return v3
+    end
+
+    function u258.today(a1, a2) -- Line: 770; types: a2: number
+        local v1 = false
+
+        if a1.Today.Day == a2 then
+            v1 = a2 >= 1
+        end
+
+        return v1
+    end
+
+    function u258.missionOf(a1, a2) -- Line: 774; types: a2: string
+        for i, j in a1.Today.Missions do
+            if j.Slot == a2 then
+                return j, i
+            end
+        end
+
+        return nil, nil
+    end
+
+    function u258.rows(a1) -- Line: 785
+        local v1 = {}
+
+        if a1.Today.Play then
+            table.insert(v1, a1.Today.Play)
+        end
+
+        for i, j in a1.Today.Missions do
+            table.insert(v1, j)
+        end
+
+        if a1.Today.Bonus then
+            table.insert(v1, a1.Today.Bonus)
+        end
+
+        return v1
+    end
+
+    function u258.payOf(a1_2) -- Line: 800; upvalues: a1 (val), u258 (val); types: a1_2: string
+        if a1_2 == "Play" then
+            return a1.Anchor.Pay, true
+        end
+
+        if a1_2 == "Bonus" then
+            return a1.Bonus.Pay, false
+        end
+
+        local v1 = u258.Slots[a1_2]
+
+        return if not v1 then 0 else v1.Pay, true
+    end
+
+    function u258.finish(a1, a2, a3, a4, a5) -- Line: 810; upvalues: u258 (val); types: a4: number, a5: number
+        a3.Have = a3.Need
+        a3.Done = true
+        a1.Done = a1.Done + 1
+        local v1, v2 = u258.payOf(a3.Slot)
+
+        table.insert(
+            a2.Done,
+            {
+                Slot = a3.Slot,
+                Id = a3.Id,
+                Pay = u258.earn(a1, a2, v1, v2, a5),
+                Minutes = math.max(math.floor((a4 - a3.At) / 60), 0),
+            }
+        )
+    end
+
+    function u268.Unlock(a1_2, a2) -- Line: 824; upvalues: u268 (val), u258 (val), a1 (val)
+        local v1 = u268.Read(a1_2)
+        local v2 = u258.results(v1)
+
+        if not v1.Unlocked then
+            local v3
+            local v4 = if type(a2) ~= "number" then
+                nil
+            else
+                if a2 ~= a2 then
+                    nil
+                else
+                    if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+            if v4 ~= nil then
+                v4 = math.floor(v4)
+                v3 = if not (v4 < -1) then v4 else -1
+            else
+                v3 = -1
+            end
+
+            if a1.UnlockGen <= v3 then
+                v1.Unlocked = true
+                v2.Changed = true
+                v2.Unlocked = true
+            end
+        end
+
+        return u258.close(v1, v2)
+    end
+
+    function u258.checkIn(a1_2, a2, a3) -- Line: 835; upvalues: u268 (val), a1 (val), u258 (val)
+        local Now = a3.Now
+        local v1 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+
+        if u268.Phase(v1, a3.On) == "Live" and a1_2.Unlocked then
+            local v2
+            local v3 = u268.Day(v1)
+
+            if a1_2.Today.Day == v3 then
+                return
+            end
+
+            if 1 <= a1_2.Today.Day then
+                v2 = {}
+
+                for i, j in a1_2.Today.Missions do
+                    table.insert(v2, j.Id)
+                end
+
+                a1_2.Prev = {Day = a1_2.Today.Day, Ids = v2}
+            end
+
+            local Ids = if a1_2.Prev.Day ~= v3 - 1 then {} else a1_2.Prev.Ids
+
+            if a1_2.First == 0 then
+                a1_2.First = v3
+            end
+
+            a1_2.Last = v3
+            a1_2.Days = a1_2.Days + 1
+            local v4 = u268.Roll(a3.UserId, a1.Id, v3, a3.Facts, Ids)
+            v2 = u258.mission(a1.Anchor.Mission, a3.Facts, v1)
+            local v5 = if not u268.Offered(a1.Bonus.Mission, a3.Facts) then
+                nil
+            else
+                u258.mission(a1.Bonus.Mission, a3.Facts, v1)
+
+            table.insert(a2.Offered, v2)
+
+            for k, n in v4 do
+                n.At = v1
+                table.insert(a2.Offered, n)
+            end
+
+            if v5 then
+                table.insert(a2.Offered, v5)
+            end
+
+            a1_2.Today = {
+                Swap = false,
+                CheckIn = 0,
+                Day = v3,
+                Missions = v4,
+                Play = v2,
+                Bonus = v5,
+                Out = {},
+            }
+            v5 = u258.earn(a1_2, a2, a1.Pay.CheckIn, true, v3)
+            a1_2.Today.CheckIn = v5
+            a2.NewDay = {Day = v3, CheckIn = v5, LateDays = u268.LateDays(a1_2, v3)}
+            a2.Changed = true
+        end
+    end
+
+    function u268.CheckIn(a1, a2) -- Line: 882; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u258.results(v1)
+
+        u258.checkIn(v1, v2, u258.ctx(a2))
+
+        return u258.close(v1, v2)
+    end
+
+    function u258.replacement(a1_2, a2, a3, a4)
+        -- Line: 892
+        -- upvalues: u258 (val), u268 (val), a1 (val)
+        -- types: a3: string, a4: boolean
+        local v1 = {}
+        local v2 = {}
+
+        for i, j in a1_2.Today.Missions do
+            v1[j.Id] = true
+
+            if j.Slot ~= a3 then
+                v2[u258.Missions[j.Id].Category] = true
+            end
+        end
+
+        local v3 = u258.set(a1_2.Today.Out)
+
+        for k in v1 do
+            v3[k] = true
+        end
+
+        local Universal = u258.Slots[a3].Universal
+
+        if a4
+            and not v3[Universal]
+            and u268.Offered(Universal, a2.Facts)
+            and u268.Possible(Universal, a2.Facts) then
+            return Universal
+        end
+
+        return u258.pick(
+            u268.Order(a2.UserId, a1.Id, a1_2.Today.Day, a3),
+            a2.Facts,
+            v2,
+            if a1_2.Prev.Day ~= a1_2.Today.Day - 1 then
+                {}
+            else
+                u258.set(a1_2.Prev.Ids),
+            v3
+        )
+    end
+
+    function u258.put(a1, a2, a3) -- Line: 918; upvalues: u258 (val); types: a2: string
+        local v1
+        _, v1 = u258.missionOf(a1, a2)
+
+        if v1 then
+            a1.Today.Missions[v1] = a3
+            return
+        end
+
+        table.insert(a1.Today.Missions, a3)
+
+        table.sort(
+            a1.Today.Missions,
+            function(a1, a2) -- Line: 925; upvalues: u258 (upval)
+                return u258.SlotIndex[a1.Slot] < u258.SlotIndex[a2.Slot]
+            end
+        )
+    end
+
+    function u258.recheck(a1_2, a2, a3) -- Line: 930; upvalues: u268 (val), u258 (val), a1 (val)
+        local Now = a3.Now
+        local v1 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+
+        if u268.Phase(v1, a3.On) == "Live" and a1_2.Unlocked then
+            local v2, v3, v4
+
+            if not u258.today(a1_2, (u268.Day(v1))) then
+                return
+            end
+
+            local v5 = nil
+            local v6 = nil
+
+            for i, j in a1.Slots, v5, v6 do
+                v4 = u258.missionOf(a1_2, j.Id)
+
+                if v4 == nil
+                    or not v4.Done and not u268.Possible(v4.Id, a3.Facts) then
+                    v2 = u258.replacement(a1_2, a3, j.Id, true)
+
+                    if v2 ~= nil then
+                        if v4 then
+                            table.insert(a1_2.Today.Out, v4.Id)
+                        end
+
+                        v3 = u258.mission(v2, a3.Facts, v1)
+                        u258.put(a1_2, j.Id, v3)
+                        table.insert(a2.Offered, v3)
+
+                        table.insert(
+                            a2.Swapped,
+                            {
+                                Why = "Impossible",
+                                Slot = j.Id,
+                                Old = if not v4 then nil else v4.Id,
+                                New = v2,
+                            }
+                        )
+
+                        a2.Changed = true
+                    end
+                end
+            end
+        end
+    end
+
+    function u268.Recheck(a1, a2) -- Line: 963; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u258.results(v1)
+
+        u258.recheck(v1, v2, u258.ctx(a2))
+
+        return u258.close(v1, v2)
+    end
+
+    function u268.Swap(a1_2, a2, a3) -- Line: 974; upvalues: u258 (val), u268 (val), a1 (val)
+        local v1
+        local v2 = u258.ctx(a3)
+        local v3 = u268.Read(a1_2)
+        local Now = v2.Now
+        local v4 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+        local v5 = u268.Phase(v4, v2.On)
+
+        if v5 ~= "Live" then
+            v1 = nil
+
+            if v5 ~= "Grace" and v5 ~= "After" then
+                return v1, "Off"
+            end
+
+            return v1, "Over"
+        end
+
+        if not v3.Unlocked then
+            return nil, "Locked"
+        end
+
+        local Id = if type(a2) ~= "number" then
+            a2
+        else
+            if not a1.Slots[a2] then a2 else a1.Slots[a2].Id
+
+        if Id ~= a1.Anchor.Id and Id ~= a1.Bonus.Id then
+            if type(Id) == "string" and u258.Slots[Id] ~= nil then
+                if not u258.today(v3, u268.Day(v4)) then
+                    return nil, "Busy"
+                end
+
+                if v3.Today.Swap then
+                    return nil, "SwapUsed"
+                end
+
+                v1 = u258.missionOf(v3, Id)
+
+                if v1 == nil then
+                    return nil, "Busy"
+                end
+
+                if v1.Done then
+                    return nil, "SwapDone"
+                end
+
+                local v6 = u258.replacement(v3, v2, Id, false)
+
+                if v6 == nil then
+                    return nil, "SwapNone"
+                end
+
+                local v7 = u258.results(v3)
+                table.insert(v3.Today.Out, v1.Id)
+
+                local v8 = u258.mission(v6, v2.Facts, v4)
+                u258.put(v3, Id, v8)
+
+                v3.Today.Swap = true
+                table.insert(v7.Offered, v8)
+
+                table.insert(
+                    v7.Swapped,
+                    {Why = "Player", Slot = Id, Old = v1.Id, New = v6}
+                )
+
+                v7.Changed = true
+                u258.close(v3, v7)
+
+                return v3, v7
+            end
+
+            return nil, "BadRequest"
+        end
+
+        return nil, "SwapFixed"
+    end
+
+    function u268.Count(a1, a2, a3) -- Line: 1032; upvalues: u258 (val), u268 (val)
+        local v1 = u258.ctx(a3)
+        local v2 = u268.Read(a1)
+        local v3 = u258.results(v2)
+        local Now = v1.Now
+        local v4 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+        local v5 = u268.Day(v4)
+
+        if type(a2) == "table" and type(a2.Kind) == "string" then
+            if u268.Phase(v4, v1.On) == "Live"
+                and v2.Unlocked
+                and u258.today(v2, v5) then
+                local At, Have, Uid, v6, v7, v8, v9, v10
+
+                for i, j in u258.rows(v2) do
+                    v1 = u258.Missions[j.Id]
+
+                    if not j.Done and v1.Event == a2.Kind then
+                        v6 = 0
+
+                        if v1.Distinct then
+                            Uid = a2.Uid
+
+                            if type(Uid) == "string" then
+                                if not table.find(j.Uids, (tostring(Uid))) then
+                                    table.insert(j.Uids, (tostring(Uid)))
+
+                                    v6 = 1
+                                end
+                            elseif type(Uid) == "number"
+                                and not table.find(j.Uids, (tostring(Uid))) then
+                                table.insert(j.Uids, (tostring(Uid)))
+
+                                v6 = 1
+                            end
+                        elseif v1.PerSecond then
+                            At = a2.At
+                            v7 = math.floor((if type(At) ~= "number" then nil else if At ~= At then nil else if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At) or v4)
+
+                            if (j.Last or 0) < v7 then
+                                j.Last = v7
+                                v6 = 1
+                            end
+                        elseif not v1.Amount then
+                            v6 = 1
+                        else
+                            v9 = a2[v1.Amount]
+                            v10 = if type(v9) ~= "number" then
+                                nil
+                            else
+                                if v9 ~= v9 then
+                                    nil
+                                else
+                                    if not (v9 > (-1 / 0)) then nil else if not (v9 < (1 / 0)) then nil else v9
+
+                            if v10 ~= nil then
+                                v10 = math.floor(v10)
+                                v8 = if not (v10 < 0) then v10 else 0
+                            else
+                                v8 = 0
+                            end
+
+                            v6 = math.max(v8, 0)
+                        end
+
+                        if v6 > 0 then
+                            v8 = j.Have + v6
+                            j.Have = math.min(v8, j.Need)
+                            v3.Changed = true
+                            Have = j.Have
+
+                            if j.Need <= Have then
+                                u258.finish(v2, v3, j, v4, v5)
+                            end
+                        end
+                    end
+                end
+
+                return u258.close(v2, v3)
+            end
+
+            return u258.close(v2, v3)
+        end
+
+        return u258.close(v2, v3)
+    end
+
+    function u258.notices(a1_2, a2, a3) -- Line: 1078; upvalues: u268 (val), a1 (val), u258 (val)
+        local Now = a3.Now
+        local v1 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+        local v2 = u268.Phase(v1, a3.On)
+
+        if not a1_2.Unlocked then
+            return
+        end
+
+        if v2 == "Live" and u268.LastHours(v1) and not a1_2.Warned then
+            a1_2.Warned = true
+            a2.EndsSoon = a1.Ends - v1
+            a2.Changed = true
+        end
+
+        if v2 == "Grace" then
+            if not a1_2.Over then
+                a1_2.Over = true
+                a2.Ended = {
+                    Tier = u268.Tier(a1_2.Progress),
+                    Premium = a1_2.Premium ~= nil,
+                    Unclaimed = #u258.claimable(a1_2),
+                    Days = a1_2.Days,
+                }
+                a2.Changed = true
+            end
+        elseif v2 == "After" and not a1_2.Over then
+            a1_2.Over = true
+            a2.Ended = {
+                Tier = u268.Tier(a1_2.Progress),
+                Premium = a1_2.Premium ~= nil,
+                Unclaimed = #u258.claimable(a1_2),
+                Days = a1_2.Days,
+            }
+            a2.Changed = true
+        end
+    end
+
+    function u268.Notices(a1, a2) -- Line: 1103; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u258.results(v1)
+
+        u258.notices(v1, v2, u258.ctx(a2))
+
+        return u258.close(v1, v2)
+    end
+
+    function u268.IntroSeen(a1) -- Line: 1110; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u258.results(v1)
+
+        if not v1.Intro then
+            v1.Intro = true
+            v2.Changed = true
+        end
+
+        return u258.close(v1, v2)
+    end
+
+    function u268.Reward(a1_2, a2) -- Line: 1124; upvalues: a1 (val)
+        local v1
+        local v2 = a1.Rewards[a2]
+
+        if (if type(v2) ~= "table" then nil else if type(a1_2) ~= "number" then nil else v2[a1_2])
+            == nil then
+            return nil
+        end
+
+        if a1.LeadsOn ~= true and a1.Fallback[v1.Id] then
+            v2 = table.clone(a1.Fallback[v1.Id])
+            v2.Id = v1.Id
+
+            return v2
+        end
+
+        return v1
+    end
+
+    function u258.rewardById(a1_2) -- Line: 1138; upvalues: u36 (upval), a1 (val), u268 (val)
+        local v1 = nil
+        local v2 = nil
+
+        for i, j in u36, v1, v2 do
+            for k, n in a1.Rewards[j] do
+                if n.Id == v3 then
+                    return (u268.Reward(k, j)), k, j
+                end
+            end
+        end
+
+        return nil, nil, nil
+    end
+
+    function u268.CashOf(a1, a2, a3) -- Line: 1151; upvalues: RobuxShop (upval)
+        local v1 = math.max((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, 0)
+        local v2 = math.max((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0, 0)
+        local v3 = math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+        local CashRound = RobuxShop.CashRound
+        local v4 = (if type(CashRound) ~= "number" then
+            nil
+        else
+            if CashRound ~= CashRound then
+                nil
+            else
+                if not (CashRound > (-1 / 0)) then nil else if not (CashRound < (1 / 0)) then nil else CashRound)
+            or 1
+
+        if v4 <= 0 then
+            v4 = 1
+        end
+
+        return math.floor((math.max(v2, v1 * v3)) / v4 + 1e-09) * v4
+    end
+
+    function u258.items(a1_2, a2, a3) -- Line: 1162; upvalues: a1 (val); types: a1_2: string, a2: string, a3: number
+        local v1, v2
+        local v3 = a1.Sets[a1_2] and a1.Sets[a1_2][a2] or {}
+        local v4 = {}
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in v3, v5, v6 do
+            if not j.Lead or a1.LeadsOn == true then
+                v1 = {Id = j.Id, Count = j.Count * a3}
+                v2 = true
+
+                if j.Give ~= true then
+                    v2 = nil
+                end
+
+                v1.Give = v2
+                table.insert(v4, v1)
+            end
+        end
+
+        return v4
+    end
+
+    u258.YardSets = {
+        Snowman = true,
+        Globe = true,
+        Wreath = true,
+        Pine = true,
+        Yard = true,
+    }
+
+    function u258.show(a1) -- Line: 1178; upvalues: u258 (val)
+        if a1.Kind == "Boost" then
+            if a1.Boost == "Train" then
+                return "BoostTrain"
+            end
+
+            return "BoostCash"
+        end
+
+        if a1.Kind == "Items" then
+            if u258.YardSets[a1.Set] then
+                return "Yard"
+            end
+
+            return a1.Set
+        end
+
+        if a1.Kind == "Crate" and a1.Crate == "Frost" then
+            return "FrostCrate"
+        end
+
+        return a1.Kind
+    end
+
+    function u268.Resolve(a1_2, a2, a3) -- Line: 1191; upvalues: u258 (val), a1 (val), u268 (val)
+        if type(a1_2) ~= "table" then
+            return nil
+        end
+
+        local v1 = u258.ctx(a3)
+        local v2 = u258.building(a2)
+        local v3 = {Id = a1_2.Id, Kind = a1_2.Kind, Show = u258.show(a1_2)}
+
+        if a1_2.Kind == "Bytes" then
+            v3.Bytes = a1_2.Bytes
+            return v3
+        end
+
+        if a1_2.Kind == "Cash" then
+            v3.Minutes = a1_2.Minutes
+            v3.Floor = a1_2.Minutes * a1.CashFloor
+            v3.Cash = u268.CashOf(v3.Minutes, v3.Floor, v1.Income)
+
+            return v3
+        end
+
+        if a1_2.Kind == "Boost" then
+            v3.Boost = a1_2.Boost
+            v3.Seconds = a1_2.Minutes * 60
+
+            return v3
+        end
+
+        if a1_2.Kind ~= "Items" then
+            if a1_2.Kind == "Crate" then
+                local Crate_2 = if type(a1_2.Crate) ~= "string" then
+                    a1.Crates[v2]
+                else
+                    a1_2.Crate
+                v3.Crate = Crate_2
+                v3.Count = a1_2.Count or 1
+            end
+
+            return v3
+        end
+
+        v3.Items = u258.items(a1_2.Set, v2, a1_2.Count or 1)
+        v3.Lock = true
+
+        if a1_2.Set ~= "Yard" and not u258.YardSets[a1_2.Set] then
+            return v3
+        end
+
+        v3.Set = a1_2.Set
+
+        return v3
+    end
+
+    function u258.reached(a1, a2) -- Line: 1221; upvalues: u268 (val); types: a2: number
+        return a1.Unlocked and a2 <= u268.Tier(a1.Progress)
+    end
+
+    function u258.claimable(a1) -- Line: 1227; upvalues: u268 (val), u36 (upval)
+        local v1, v2, v3
+        local v4 = {}
+        local v5 = u268.Tier(a1.Progress)
+
+        if not a1.Unlocked then
+            return v4
+        end
+
+        local v6 = a1
+
+        for i = 1, v5 do
+            v2 = nil
+            v3 = nil
+
+            for j, k in u36, v2, v3 do
+                v1 = u268.Reward(i, k)
+
+                if v1 and not v6.Claimed[v1.Id] then
+                    if k == "Free" or v6.Premium ~= nil then
+                        table.insert(
+                            v4,
+                            {Tier = i, Row = k, Id = v1.Id}
+                        )
+                    end
+                end
+            end
+        end
+
+        return v4
+    end
+
+    function u268.Claimable(a1, a2, a3) -- Line: 1246; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+
+        if not u258.open(u268.Phase(a2, a3)) then
+            return {}
+        end
+
+        return u258.claimable(v1)
+    end
+
+    function u268.PremiumReady(a1) -- Line: 1256; upvalues: u268 (val)
+        local v1
+        local v2 = u268.Read(a1)
+
+        if not v2.Unlocked then
+            return 0
+        end
+
+        local v3 = 0
+
+        for i = 1, (u268.Tier(v2.Progress)) do
+            v1 = u268.Reward(i, "Premium")
+
+            if v1 and not v2.Claimed[v1.Id] then
+                v3 = v3 + 1
+            end
+        end
+
+        return v3
+    end
+
+    function u258.tryClaim(a1, a2, a3, a4, a5)
+        -- Line: 1272
+        -- upvalues: u268 (val), u258 (val)
+        -- types: a3: number, a4: string
+        local Boost, v1, v2, v3
+        local v4 = u268.Reward(a3, a4)
+
+        if v4 == nil then
+            return nil, "BadRequest"
+        end
+
+        if a1.Claimed[v4.Id] then
+            return nil, "Claimed"
+        end
+
+        if not u258.reached(a1, a3) then
+            return nil, "Tier", a3
+        end
+
+        if a4 == "Premium" and a1.Premium == nil then
+            return nil, "Premium"
+        end
+
+        local v5 = u268.Resolve(v4, a2.Building, a2)
+        v5.Tier = a3
+        v5.Row = a4
+
+        if v5.Kind == "Boost" then
+            local v6 = a5[v5.Boost]
+
+            if u268.BoostMax
+                < (math.max((if type(v6) ~= "number" then nil else if v6 ~= v6 then nil else if not (v6 > (-1 / 0)) then nil else if not (v6 < (1 / 0)) then nil else v6) or 0, 0))
+                    + v5.Seconds then
+                return nil, "BoostFull"
+            end
+
+            v1, v3 = a1, a5
+            v1.Claimed[v4.Id] = true
+
+            if v5.Kind == "Bytes" then
+                v1.Bytes = v1.Bytes + v5.Bytes
+            elseif v5.Kind == "Boost" then
+                Boost = v5.Boost
+                v2 = v3[v5.Boost]
+                v3[Boost] = ((if type(v2) ~= "number" then
+                    nil
+                else
+                    if v2 ~= v2 then
+                        nil
+                    else
+                        if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+                    or 0)
+                    + v5.Seconds
+            end
+
+            return v5, nil
+        end
+
+        if v5.Kind ~= "Items" and v5.Kind ~= "Crate" then
+            v1, v3 = a1, a5
+            v1.Claimed[v4.Id] = true
+
+            if v5.Kind == "Bytes" then
+                v1.Bytes = v1.Bytes + v5.Bytes
+            elseif v5.Kind == "Boost" then
+                Boost = v5.Boost
+                v2 = v3[v5.Boost]
+                v3[Boost] = ((if type(v2) ~= "number" then
+                    nil
+                else
+                    if v2 ~= v2 then
+                        nil
+                    else
+                        if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+                    or 0)
+                    + v5.Seconds
+            end
+
+            return v5, nil
+        end
+
+        if a2.Pad == false then
+            return nil, "Pad"
+        end
+
+        if v5.Kind == "Crate" then
+            if a2.Crate == false then
+                return nil, "Crate"
+            end
+        end
+
+        v1, v3 = a1, a5
+        v1.Claimed[v4.Id] = true
+
+        if v5.Kind == "Bytes" then
+            v1.Bytes = v1.Bytes + v5.Bytes
+        elseif v5.Kind == "Boost" then
+            Boost = v5.Boost
+            v2 = v3[v5.Boost]
+            v3[Boost] = ((if type(v2) ~= "number" then
+                nil
+            else
+                if v2 ~= v2 then
+                    nil
+                else
+                    if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+                or 0)
+                + v5.Seconds
+        end
+
+        return v5, nil
+    end
+
+    function u258.gate(a1, a2) -- Line: 1311; upvalues: u268 (val), u258 (val)
+        local Phase = u268.Phase
+        local Now = a2.Now
+        local v1 = Phase((if type(Now) ~= "number" then nil else if Now ~= Now then nil else if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now) or 0, a2.On)
+
+        if v1 == "After" then
+            return "Over"
+        end
+
+        if not u258.open(v1) then
+            return "Off"
+        end
+
+        if not a1.Unlocked then
+            return "Locked"
+        end
+
+        return nil
+    end
+
+    function u268.Claim(a1_2, a2, a3, a4) -- Line: 1330; upvalues: u258 (val), a1 (val), u268 (val), copy (upval)
+        local v1 = u258.ctx(a4)
+
+        if type(a2) == "number"
+            and a2 == math.floor(a2)
+            and not (a2 < 1)
+            and not (a1.Tiers < a2) then
+            if a3 ~= "Free" and a3 ~= "Premium" then
+                return nil, "BadRequest"
+            end
+
+            local v2 = u268.Read(a1_2)
+            local v3 = u258.gate(v2, v1)
+
+            if v3 then
+                return nil, v3
+            end
+
+            local v4, v5, v6 = u258.tryClaim(
+                v2,
+                v1,
+                a2,
+                a3,
+                (copy(
+                    if type(v1.Boost) ~= "table" then {} else v1.Boost
+                ))
+            )
+
+            if v4 == nil then
+                return nil, v5, v6
+            end
+
+            return v2, v4
+        end
+
+        return nil, "BadRequest"
+    end
+
+    function u268.ClaimAll(a1, a2) -- Line: 1357; upvalues: u258 (val), u268 (val), copy (upval)
+        local v1, v2, v3
+        local v4 = u258.ctx(a2)
+        local v5 = u268.Read(a1)
+        local v6 = u258.gate(v5, v4)
+
+        if v6 then
+            return nil, v6
+        end
+
+        v6 = copy(
+            if type(v4.Boost) ~= "table" then {} else v4.Boost
+        )
+        local v7 = {}
+        local v8 = {}
+        local v9 = 0
+        local v10 = nil
+
+        for i, j in u258.claimable(v5) do
+            if u268.Reward(j.Tier, j.Row).Kind ~= "Crate" then
+                v2, v3 = u258.tryClaim(v5, v4, j.Tier, j.Row, v6)
+
+                if not v2 then
+                    v9 = v9 + 1
+                    v10 = v10 or v3
+                else
+                    table.insert(v7, v2)
+                end
+            else
+                table.insert(v8, j)
+            end
+        end
+
+        for k, n in v8 do
+            v1, v2 = u258.tryClaim(v5, v4, n.Tier, n.Row, v6)
+
+            if not v1 then
+                v9 = v9 + 1
+                v10 = v10 or v2
+            else
+                table.insert(v7, v1)
+            end
+        end
+
+        return v5, v7, v9, v10
+    end
+
+    function u268.Good(a1_2) -- Line: 1395; upvalues: u258 (val), a1 (val)
+        local v1 = u258.Goods[a1_2]
+
+        if v1 == nil then
+            return nil
+        end
+
+        if v1.Leads and a1.LeadsOn ~= true then
+            return nil
+        end
+
+        return v1
+    end
+
+    function u258.soldIn(a1, a2) -- Line: 1404; upvalues: u258 (val)
+        local v1 = true
+
+        if type(a1.Buildings) == "table" then
+            v1 = a1.Buildings[u258.building(a2)] == true
+        end
+
+        return v1
+    end
+
+    function u268.Goods(a1_2) -- Line: 1410; upvalues: a1 (val), u268 (val), u258 (val)
+        local v1 = {}
+        local v2 = nil
+        local v3 = nil
+        local v4 = a1_2
+
+        for i, j in a1.Market, v2, v3 do
+            if u268.Good(j.Id) then
+                if v4 == nil or u258.soldIn(j, v4) then
+                    table.insert(v1, j)
+                end
+            end
+        end
+
+        return v1
+    end
+
+    function u258.limit(a1, a2, a3) -- Line: 1422; types: a3: number
+        local v1, v2
+        local v3 = not (a1.Market.Day ~= a3) and a1.Market.Today[a2.Id] or 0
+        local v4 = a1.Market.Season[a2.Id] or 0
+
+        if a2.Season then
+            v1 = math.max(a2.Season - v4, 0)
+            v2 = v1
+            local v5 = "Season"
+
+            if v1 == 0 then
+                return v2, v5, "SeasonLimit"
+            end
+
+            return v2, v5, nil
+        end
+
+        if a2.Day == nil then
+            return (1 / 0), "None", nil
+        end
+
+        v4 = math.max(a2.Day - v3, 0)
+        v1 = v4
+        v2 = "Day"
+
+        if v4 == 0 then
+            return v1, v2, "DayLimit"
+        end
+
+        return v1, v2, nil
+    end
+
+    function u258.countOf(a1_2, a2) -- Line: 1439; upvalues: a1 (val)
+        if a2 == nil then
+            return 1
+        end
+
+        if type(a2) == "number" and a2 == math.floor(a2) and not (a2 < 1) then
+            if a1_2.Kind == "Crate" then
+                if a2 <= (a1.CrateMax or 10) then
+                    return a2
+                end
+
+                return nil
+            end
+
+            if a2 == 1 then
+                return 1
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    function u268.Buy(a1, a2, a3, a4) -- Line: 1461; upvalues: u258 (val), u268 (val)
+        local v1
+        local v2 = u258.ctx(a3)
+        local v3 = u268.Good(a2)
+
+        if v3 == nil then
+            return nil, "BadRequest"
+        end
+
+        local v4 = u258.countOf(v3, a4)
+
+        if v4 == nil then
+            return nil, "BadRequest"
+        end
+
+        local v5 = u268.Read(a1)
+        local v6 = u258.gate(v5, v2)
+
+        if v6 then
+            return nil, v6
+        end
+
+        if not u258.soldIn(v3, v2.Building) then
+            return nil, "Building"
+        end
+
+        local Now = v2.Now
+        v6 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+        local v7 = u268.Day(v6)
+        _, _, v1 = u258.limit(v5, v3, v7)
+
+        if v1 == "DayLimit" then
+            return nil, v1, u268.ResetAt(v6) - v6
+        end
+
+        if v1 then
+            return nil, v1
+        end
+
+        v1 = v3.Price * v4
+
+        if v5.Bytes < v1 then
+            return nil, "Bytes", v1 - v5.Bytes
+        end
+
+        local v8 = u268.Resolve(v3, v2.Building, v2)
+
+        if v8.Kind == "Boost" then
+            local v9 = if type(v2.Boost) ~= "table" then 0 else v2.Boost[v8.Boost]
+
+            if u268.BoostMax
+                < math.max((if type(v9) ~= "number" then nil else if v9 ~= v9 then nil else if not (v9 > (-1 / 0)) then nil else if not (v9 < (1 / 0)) then nil else v9) or 0, 0)
+                    + v8.Seconds then
+                return nil, "BoostFull"
+            end
+
+            if v8.Kind == "Crate" then
+                if v2.Crate == false then
+                    return nil, "Crate"
+                end
+
+                v8.Count = (v8.Count or 1) * v4
+            end
+
+            v8.Price = v1
+
+            if v5.Market.Day ~= v7 then
+                v5.Market.Day = v7
+                v5.Market.Today = {}
+            end
+
+            v5.Bytes = v5.Bytes - v1
+            v5.Market.Today[v3.Id] = (v5.Market.Today[v3.Id] or 0) + v4
+            v5.Market.Season[v3.Id] = (v5.Market.Season[v3.Id] or 0) + v4
+
+            return v5, v8
+        end
+
+        if v8.Kind ~= "Items" and v8.Kind ~= "Crate" then
+            if v8.Kind == "Crate" then
+                if v2.Crate == false then
+                    return nil, "Crate"
+                end
+
+                v8.Count = (v8.Count or 1) * v4
+            end
+
+            v8.Price = v1
+
+            if v5.Market.Day ~= v7 then
+                v5.Market.Day = v7
+                v5.Market.Today = {}
+            end
+
+            v5.Bytes = v5.Bytes - v1
+            v5.Market.Today[v3.Id] = (v5.Market.Today[v3.Id] or 0) + v4
+            v5.Market.Season[v3.Id] = (v5.Market.Season[v3.Id] or 0) + v4
+
+            return v5, v8
+        end
+
+        if v2.Pad == false then
+            return nil, "Pad"
+        end
+
+        if v8.Kind == "Crate" then
+            if v2.Crate == false then
+                return nil, "Crate"
+            end
+
+            v8.Count = (v8.Count or 1) * v4
+        end
+
+        v8.Price = v1
+
+        if v5.Market.Day ~= v7 then
+            v5.Market.Day = v7
+            v5.Market.Today = {}
+        end
+
+        v5.Bytes = v5.Bytes - v1
+        v5.Market.Today[v3.Id] = (v5.Market.Today[v3.Id] or 0) + v4
+        v5.Market.Season[v3.Id] = (v5.Market.Season[v3.Id] or 0) + v4
+
+        return v5, v8
+    end
+
+    function u258.skip(a1_2, a2, a3) -- Line: 1519; upvalues: u268 (val), a1 (val); types: a3: number
+        local v1, v2 = u268.SkipCredit(a1_2.Progress, a3)
+        a1_2.Progress = a1_2.Progress + v1
+        v1 = (a3 - v2) * a1.SkipOverBytes
+        a1_2.Bytes = a1_2.Bytes + v1
+        a2.Skip = {Asked = a3, Tiers = v2, Over = v1}
+        a2.Changed = true
+    end
+
+    function u258.lateMinutes(a1_2, a2, a3) -- Line: 1528; upvalues: a1 (val); types: a1_2: string, a2: number
+        local LateReceipt = a1.LateReceipt
+
+        if a1_2 == "Premium" then
+            return LateReceipt.Premium
+        end
+
+        if a1_2 ~= "Good" then
+            return a2 // 10 * LateReceipt.Skip10 + a2 % 10 * LateReceipt.Skip1
+        end
+
+        local v1 = LateReceipt[tostring(a3)]
+
+        return (if type(v1) ~= "number" then
+            nil
+        else
+            if v1 ~= v1 then
+                nil
+            else
+                if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1)
+            or 0
+    end
+
+    function u268.Receipt(a1_2, a2, a3, a4) -- Line: 1550; upvalues: u258 (val), u268 (val), a1 (val), u35 (upval)
+        local Product, lateMinutes, v1, v2, v3, v4, v5
+        local v6 = u258.ctx(a4)
+        local v7 = u268.Read(a1_2)
+        local v8 = u258.results(v7)
+        local v9 = if a2 ~= "Good" then nil else u268.Good(a3)
+
+        if a2 ~= "Good" then
+            v1 = if type(a3) ~= "number" then
+                nil
+            else
+                if a3 ~= a3 then
+                    nil
+                else
+                    if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+            if v1 ~= nil then
+                v1 = math.floor(v1)
+                v5 = if not (v1 < 1) then v1 else 1
+            else
+                v5 = 1
+            end
+
+            v4 = math.max(v5, 1)
+        else
+            v4 = 1
+        end
+
+        local Now = v6.Now
+        v5 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+        v1 = u268.Phase(v5, v6.On)
+
+        if v1 == "After" then
+            lateMinutes = u258.lateMinutes
+            Product = if not v9 then nil else v9.Product
+            v3 = lateMinutes(if a2 ~= "Premium" then if a2 ~= "Good" then "Skip" else "Good" else "Premium", v4, Product)
+            v2 = {
+                Id = "Late",
+                Kind = "Cash",
+                Show = "Cash",
+                Minutes = v3,
+                Floor = v3 * a1.CashFloor,
+                Cash = u268.CashOf(v3, v3 * a1.CashFloor, v6.Income),
+            }
+
+            table.insert(v8.Grants, v2)
+
+            v8.Late = {Cash = v2.Cash}
+            v8.Changed = true
+
+            return u258.close(v7, v8)
+        end
+
+        if v1 == "Off" and u268.ClaimBy() <= v5 then
+            lateMinutes = u258.lateMinutes
+            Product = if not v9 then nil else v9.Product
+            v3 = lateMinutes(if a2 ~= "Premium" then if a2 ~= "Good" then "Skip" else "Good" else "Premium", v4, Product)
+            v2 = {
+                Id = "Late",
+                Kind = "Cash",
+                Show = "Cash",
+                Minutes = v3,
+                Floor = v3 * a1.CashFloor,
+                Cash = u268.CashOf(v3, v3 * a1.CashFloor, v6.Income),
+            }
+
+            table.insert(v8.Grants, v2)
+
+            v8.Late = {Cash = v2.Cash}
+            v8.Changed = true
+
+            return u258.close(v7, v8)
+        end
+
+        if a2 == "Good" then
+            if v9 == nil then
+                v8.Bad = true
+                return u258.close(v7, v8)
+            end
+
+            v1 = u268.Resolve(v9, v6.Building, v6)
+            v1.Good = v9.Id
+
+            table.insert(v8.Grants, v1)
+
+            v8.Good = {Id = v9.Id}
+
+            return u258.close(v7, v8)
+        end
+
+        if a2 ~= "Premium" then
+            u258.skip(v7, v8, v4)
+        elseif v7.Premium == nil then
+            v7.Premium = if not u35[v6.How] then "Robux" else v6.How
+            v8.Changed = true
+
+            u258.close(v7, v8)
+
+            v8.Premium = {How = v7.Premium, Ready = #u258.premiumTiles(v7)}
+        else
+            v8.PremiumAgain = true
+            u258.skip(v7, v8, a1.PremiumAgainTiers)
+        end
+
+        return u258.close(v7, v8)
+    end
+
+    function u258.premiumTiles(a1) -- Line: 1604; upvalues: u258 (val)
+        local v1 = {}
+
+        for i, j in u258.claimable(a1) do
+            if j.Row == "Premium" then
+                table.insert(v1, j)
+            end
+        end
+
+        return v1
+    end
+
+    function u258.leftover(a1_2, a2, a3) -- Line: 1614; upvalues: u268 (val), a1 (val), RobuxShop (upval)
+        local Phase = u268.Phase
+        local Now = a3.Now
+        local v1 = (if type(Now) ~= "number" then
+            nil
+        else
+            if Now ~= Now then
+                nil
+            else
+                if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+            or 0
+
+        if Phase(v1, a3.On) == "After" and a1_2.Converted == nil then
+            local Bytes = a1_2.Bytes
+
+            if Bytes <= 0 and not a1_2.Unlocked then
+                return
+            end
+
+            v1 = 0
+
+            if a1.Leftover.Min <= Bytes then
+                local v2 = Bytes / 100 * a1.Leftover.Minutes
+                local v3 = Bytes / 100 * a1.Leftover.Floor
+                local CashRound = RobuxShop.CashRound
+                local v4 = (if type(CashRound) ~= "number" then
+                    nil
+                else
+                    if CashRound ~= CashRound then
+                        nil
+                    else
+                        if not (CashRound > (-1 / 0)) then
+                            nil
+                        else
+                            if not (CashRound < (1 / 0)) then nil else CashRound)
+                    or 1
+
+                if v4 <= 0 then
+                    v4 = 1
+                end
+
+                local Income = a3.Income
+                v1 = math.ceil((math.max(v3, v2 * (math.max((if type(Income) ~= "number" then nil else if Income ~= Income then nil else if not (Income > (-1 / 0)) then nil else if not (Income < (1 / 0)) then nil else Income) or 0, 0)))) / v4 - 1e-09)
+                    * v4
+
+                table.insert(
+                    a2.Grants,
+                    {
+                        Id = "Leftover",
+                        Kind = "Cash",
+                        Show = "Cash",
+                        Minutes = v2,
+                        Floor = v3,
+                        Cash = v1,
+                    }
+                )
+
+                a2.Leftover = {Bytes = Bytes, Cash = v1}
+            end
+
+            a1_2.Converted = {Bytes = Bytes, Cash = v1}
+            a1_2.Bytes = 0
+            a2.Changed = true
+        end
+    end
+
+    function u268.Leftover(a1, a2) -- Line: 1652; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u258.results(v1)
+
+        u258.leftover(v1, v2, u258.ctx(a2))
+
+        return u258.close(v1, v2)
+    end
+
+    function u268.Settle(a1_2, a2) -- Line: 1662; upvalues: u258 (val), u268 (val), a1 (val)
+        local v1 = u258.ctx(a2)
+        local v2 = u268.Read(a1_2)
+        local v3 = u258.results(v2)
+        local Facts_2 = if type(v1.Facts) ~= "table" then {} else v1.Facts
+        local Phase = u268.Phase
+        local Now = v1.Now
+        local v4 = Phase((if type(Now) ~= "number" then nil else if Now ~= Now then nil else if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now) or 0, v1.On)
+            == "After"
+
+        if not v2.Unlocked and not v4 then
+            local v5
+            local Gen = Facts_2.Gen
+            local v6 = if type(Gen) ~= "number" then
+                nil
+            else
+                if Gen ~= Gen then
+                    nil
+                else
+                    if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen
+
+            if v6 ~= nil then
+                v6 = math.floor(v6)
+                v5 = if not (v6 < -1) then v6 else -1
+            else
+                v5 = -1
+            end
+
+            if a1.UnlockGen <= v5 then
+                v2.Unlocked = true
+                v3.Unlocked = true
+                v3.Changed = true
+            end
+        end
+
+        u258.checkIn(v2, v3, v1)
+        u258.recheck(v2, v3, v1)
+        u258.notices(v2, v3, v1)
+        u258.leftover(v2, v3, v1)
+
+        return u258.close(v2, v3)
+    end
+
+    function u268.Admin(a1, a2, a3, a4) -- Line: 1694; upvalues: u258 (val), u268 (val)
+        local Now, v1, v2, v3, v4, v5, v6
+        local dispatch = 0
+
+        while true do
+            if dispatch < 20 then
+                if dispatch < 10 then
+                    if dispatch < 5 then
+                        if dispatch < 2 then
+                            if dispatch < 1 then
+                                v1 = u258.ctx(a4)
+                                v2 = u268.Read(a1)
+                                v3 = u258.results(v2)
+                                v5 = tonumber(a3)
+                                dispatch = if type(v5) ~= "number" then 5 else 1
+                            else
+                                dispatch = if v5 ~= v5 then 5 else 2
+                            end
+                        elseif dispatch < 3 then
+                            dispatch = if not (v5 > (-1 / 0)) then 5 else 3
+                        elseif dispatch < 4 then
+                            dispatch = if not (v5 < (1 / 0)) then 5 else 4
+                        else
+                            v4 = v5
+                            dispatch = 6
+                        end
+                    elseif not (dispatch < 7) then
+                        dispatch = if dispatch < 8 then
+                            if Now ~= Now then 11 else 8
+                        else
+                            if dispatch < 9 then
+                                if not (Now > (-1 / 0)) then 11 else 9
+                            else
+                                if not (Now < (1 / 0)) then 11 else 10
+                    elseif dispatch < 6 then
+                        v4 = nil
+                        dispatch = 6
+                    else
+                        Now = v1.Now
+                        dispatch = if type(Now) ~= "number" then 11 else 7
+                    end
+                elseif dispatch < 15 then
+                    if dispatch < 12 then
+                        v6 = if dispatch < 11 then Now else nil
+                        dispatch = 12
+                    elseif dispatch < 13 then
+                        v5 = v6 or 0
+                        dispatch = if a2 ~= "give" then 15 else 13
+                    elseif dispatch < 14 then
+                        dispatch = if not v4 then 15 else 14
+                    else
+                        u258.earn(v2, v3, math.max(math.floor(v4), 0), false, u268.Day(v5))
+
+                        dispatch = 44
+                    end
+                elseif dispatch < 17 then
+                    dispatch = if dispatch < 16 then
+                        if a2 ~= "bytes" then 18 else 16
+                    else
+                        if not v4 then 18 else 17
+                elseif dispatch < 18 then
+                    v2.Bytes = math.max(v2.Bytes + math.floor(v4), 0)
+                    v3.Changed = true
+                    dispatch = 44
+                else
+                    dispatch = if dispatch < 19 then
+                        if a2 ~= "progress" then 21 else 19
+                    else
+                        if not v4 then 21 else 20
+                end
+            elseif dispatch < 30 then
+                if dispatch < 25 then
+                    if dispatch < 22 then
+                        if dispatch < 21 then
+                            v2.Progress = math.max(math.floor(v4), 0)
+                            v3.Changed = true
+                            dispatch = 44
+                        else
+                            dispatch = if a2 ~= "tier" then 24 else 22
+                        end
+                    elseif dispatch < 23 then
+                        dispatch = if not v4 then 24 else 23
+                    elseif dispatch < 24 then
+                        v2.Progress = u268.TierStart(v4)
+                        v3.Changed = true
+                        dispatch = 44
+                    else
+                        dispatch = if a2 ~= "premium" then 29 else 25
+                    end
+                elseif dispatch < 27 then
+                    if dispatch < 26 then
+                        dispatch = if a3 ~= "off" then 27 else 26
+                    else
+                        v6 = nil
+                        dispatch = 28
+                    end
+                elseif dispatch < 28 then
+                    v6 = v2.Premium or "Test"
+                    dispatch = 28
+                elseif dispatch < 29 then
+                    v2.Premium = v6
+                    v3.Changed = true
+                    dispatch = 44
+                else
+                    dispatch = if a2 ~= "finish" then 38 else 30
+                end
+            elseif dispatch < 40 then
+                if dispatch < 37 then
+                    if dispatch < 31 then
+                        dispatch = if type(a3) ~= "string" then 38 else 31
+                    else
+                        v1 = string.lower(a3)
+                        local dispatchExit = nil
+
+                        for i16, i17 in u258.rows(v2) do
+                            local dispatch2 = 32
+
+                            while true do
+                                if not (dispatch2 < 34) then
+                                    if not (dispatch2 < 35) then
+                                        u258.finish(v2, v3, i17, v5, u268.Day(v5))
+                                        return u258.close(v2, v3)
+                                    end
+
+                                    if string.lower(i17.Id) ~= v1 then
+                                        break
+                                    else
+                                        dispatch2 = 35
+                                    end
+                                elseif not (dispatch2 < 33) then
+                                    dispatch2 = if string.lower(i17.Slot) == v1 then 35 else 34
+                                elseif i17.Done then
+                                    break
+                                else
+                                    dispatch2 = 33
+                                end
+                            end
+
+                            if dispatchExit then
+                                break
+                            end
+                        end
+
+                        dispatch = 37
+                    end
+                elseif dispatch < 38 then
+                    dispatch = 44
+                elseif dispatch < 39 then
+                    dispatch = if a2 ~= "swapreset" then 40 else 39
+                else
+                    v2.Today.Swap = false
+                    v3.Changed = true
+                    dispatch = 44
+                end
+            elseif dispatch < 42 then
+                if dispatch < 41 then
+                    dispatch = if a2 ~= "unlock" then 42 else 41
+                else
+                    v2.Unlocked = true
+                    v3.Changed = true
+                    dispatch = 44
+                end
+            elseif dispatch < 43 then
+                dispatch = if a2 ~= "reset" then 44 else 43
+            else
+                if not (dispatch < 44) then
+                    return u258.close(v2, v3)
+                end
+
+                v2 = u268.New()
+                v3.Changed = true
+                dispatch = 44
+            end
+        end
+    end
+
+    function u268.EndsText(a1_2) -- Line: 1737; upvalues: a1 (val), u258 (val), u268 (val)
+        local Ends = a1.Ends
+        local v1 = Ends
+            - ((if type(a1_2) ~= "number" then
+                nil
+            else
+                if a1_2 ~= a1_2 then
+                    nil
+                else
+                    if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2)
+                or 0)
+
+        if v1 >= 86400 then
+            return u258.say("EndsIn", u268.LeftText(v1))
+        end
+
+        return u258.say("EndsLastDay", u268.LeftText((math.max(v1, 0))))
+    end
+
+    function u268.Words(a1_2, a2) -- Line: 1746; upvalues: u258 (val), u268 (val), Duration (upval), a1 (val)
+        local v1, v2
+
+        if a1_2 == "Tier" then
+            local say = u258.say
+            v2 = if type(a2) ~= "number" then
+                nil
+            else
+                if a2 ~= a2 then
+                    nil
+                else
+                    if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+            if v2 ~= nil then
+                v2 = math.floor(v2)
+                v1 = if not (v2 < 0) then v2 else 0
+            else
+                v1 = 0
+            end
+
+            return say("No.Tier", v1)
+        end
+
+        if a1_2 == "Bytes" then
+            return u258.say("No.Bytes", u268.Commas(a2))
+        end
+
+        if a1_2 == "DayLimit" then
+            return u258.say("No.DayLimit", Duration.Text(math.max((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0, 0), true) or "")
+        end
+
+        if a1_2 ~= "ClaimAllLeft" then
+            if a1_2 == "SwapUsed" then
+                return u258.say("SwapUsed")
+            end
+
+            local v3 = "No." .. tostring(a1_2)
+
+            if a1.Text[v3] then
+                return u258.say(v3)
+            end
+
+            return u258.say("No.Busy")
+        end
+
+        local say_3 = u258.say
+        v2 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+        if v2 ~= nil then
+            v2 = math.floor(v2)
+            v1 = if not (v2 < 0) then v2 else 0
+        else
+            v1 = 0
+        end
+
+        return say_3("No.ClaimAllLeft", v1)
+    end
+
+    function u268.ToastText(a1_2, a2) -- Line: 1766; upvalues: u258 (val), a1 (val), u268 (val)
+        local v1, v2
+        local v3 = if type(a2) ~= "table" then {} else a2
+
+        if a1_2 == "NewDay" then
+            local say = u258.say
+            local CheckIn = v3.CheckIn
+            v2 = if type(CheckIn) ~= "number" then
+                nil
+            else
+                if CheckIn ~= CheckIn then
+                    nil
+                else
+                    if not (CheckIn > (-1 / 0)) then nil else if not (CheckIn < (1 / 0)) then nil else CheckIn
+
+            if v2 ~= nil then
+                v2 = math.floor(v2)
+                v1 = if not (v2 < 0) then v2 else 0
+            else
+                v1 = 0
+            end
+
+            return say("Toast.NewDay", v1)
+        end
+
+        if a1_2 == "Mission" then
+            if v3.Slot == a1.Bonus.Id then
+                local say_2 = u258.say
+                local Pay = v3.Pay
+                v2 = if type(Pay) ~= "number" then
+                    nil
+                else
+                    if Pay ~= Pay then
+                        nil
+                    else
+                        if not (Pay > (-1 / 0)) then nil else if not (Pay < (1 / 0)) then nil else Pay
+
+                if v2 ~= nil then
+                    v2 = math.floor(v2)
+                    v1 = if not (v2 < 0) then v2 else 0
+                else
+                    v1 = 0
+                end
+
+                return say_2("Toast.Bonus", v1)
+            end
+
+            local say_3 = u258.say
+            local Pay_2 = v3.Pay
+            v2 = if type(Pay_2) ~= "number" then
+                nil
+            else
+                if Pay_2 ~= Pay_2 then
+                    nil
+                else
+                    if not (Pay_2 > (-1 / 0)) then nil else if not (Pay_2 < (1 / 0)) then nil else Pay_2
+
+            if v2 ~= nil then
+                v2 = math.floor(v2)
+                v1 = if not (v2 < 0) then v2 else 0
+            else
+                v1 = 0
+            end
+
+            return say_3("Toast.Mission", v1)
+        end
+
+        if a1_2 == "Tier" then
+            local v4
+            local say_4 = u258.say
+            local To = v3.To
+            v2 = if type(To) ~= "number" then
+                nil
+            else
+                if To ~= To then
+                    nil
+                else
+                    if not (To > (-1 / 0)) then nil else if not (To < (1 / 0)) then nil else To
+
+            if v2 ~= nil then
+                v2 = math.floor(v2)
+                v1 = if not (v2 < 0) then v2 else 0
+            else
+                v1 = 0
+            end
+
+            local Ready = v3.Ready
+            local v5 = if type(Ready) ~= "number" then
+                nil
+            else
+                if Ready ~= Ready then
+                    nil
+                else
+                    if not (Ready > (-1 / 0)) then nil else if not (Ready < (1 / 0)) then nil else Ready
+
+            if v5 ~= nil then
+                v5 = math.floor(v5)
+                v4 = if not (v5 < 0) then v5 else 0
+            else
+                v4 = 0
+            end
+
+            return say_4("Toast.Tier", v1, v4)
+        end
+
+        if a1_2 == "Pad" then
+            return u258.say(if v3.Beside ~= true then "Toast.Pad" else "Toast.Beside")
+        end
+
+        if a1_2 == "Swapped" then
+            return u258.say("Toast.Swapped")
+        end
+
+        if a1_2 == "Premium" then
+            local say_6 = u258.say
+            local Ready_2 = v3.Ready
+            v2 = if type(Ready_2) ~= "number" then
+                nil
+            else
+                if Ready_2 ~= Ready_2 then
+                    nil
+                else
+                    if not (Ready_2 > (-1 / 0)) then nil else if not (Ready_2 < (1 / 0)) then nil else Ready_2
+
+            if v2 ~= nil then
+                v2 = math.floor(v2)
+                v1 = if not (v2 < 0) then v2 else 0
+            else
+                v1 = 0
+            end
+
+            return say_6("Toast.Premium", v1)
+        end
+
+        if a1_2 == "SkipOver" then
+            return u258.say("Toast.SkipOver", u268.Commas(v3.Bytes))
+        end
+
+        if a1_2 == "EndsSoon" then
+            return u258.say("Toast.EndsSoon", u268.LeftText(v3.Left))
+        end
+
+        if a1_2 == "Over" then
+            return u258.say("Toast.Over", u268.DateText(u268.ClaimBy()))
+        end
+
+        if a1_2 == "Leftover" then
+            return u258.say("Toast.Leftover", u268.Commas(v3.Bytes), u268.Money(v3.Cash))
+        end
+
+        if a1_2 == "LateReceipt" then
+            return u258.say("Toast.LateReceipt", u268.Money(v3.Cash))
+        end
+
+        if a1_2 == "Gifted" then
+            return u258.say("Toast.Gifted", (tostring(v3.From or "")))
+        end
+
+        if a1_2 == "GiftSent" then
+            return u258.say("Toast.GiftSent", (tostring(v3.To or "")))
+        end
+
+        if a1_2 == "GiftBecameTiers" then
+            return u258.say("Toast.GiftBecameTiers", (tostring(v3.To or "")))
+        end
+
+        return nil
+    end
+
+    function u268.Plate(a1, a2, a3, a4) -- Line: 1807; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u268.Phase(a2, a3)
+
+        if not v1.Unlocked then
+            return false
+        end
+
+        if v2 == "Live" then
+            return true
+        end
+
+        local v3 = false
+
+        if v2 == "Grace" then
+            v3 = true
+
+            if not (#u258.claimable(v1) > 0) then
+                local Bytes = v1.Bytes
+                v3 = u258.cheapestOnSale(v1, a2, a4) <= Bytes
+            end
+        end
+
+        return v3
+    end
+
+    function u258.cheapestOnSale(a1, a2, a3) -- Line: 1823; upvalues: u268 (val), u258 (val)
+        local v1, v2, v3
+        local v4 = u268.Day(a2)
+        local v5 = (1 / 0)
+        local v6, v7 = a3, a1
+
+        for i, j in u268.Goods(nil) do
+            v1 = if v6 ~= nil then u258.soldIn(j, v6) else type(j.Buildings) ~= "table"
+            _, v2, v3 = u258.limit(v7, j, v4)
+
+            if v1 then
+                if v2 ~= "Season" or v3 == nil then
+                    v5 = math.min(v5, j.Price)
+                end
+            end
+        end
+
+        return v5
+    end
+
+    function u268.Attributes(a1, a2, a3) -- Line: 1838; upvalues: u268 (val), u258 (val)
+        local v1 = u268.Read(a1)
+        local v2 = u268.Phase(a2, a3)
+
+        return {
+            SeasonUnlocked = v1.Unlocked,
+            SeasonTier = u268.Tier(v1.Progress),
+            SeasonClaimable = if not u258.open(v2) then 0 else #u258.claimable(v1),
+            SeasonPremium = v1.Premium ~= nil,
+            SeasonShow = u268.Plate(v1, a2, a3),
+            SeasonLeft = u268.Left(v1, a2, a3),
+        }
+    end
+
+    function u268.Left(a1_2, a2, a3) -- Line: 1854; upvalues: u268 (val), u258 (val), a1 (val)
+        local v1 = u268.Read(a1_2)
+        local v2 = (if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+            or 0
+
+        if u268.Phase(v2, a3) == "Live"
+            and v1.Unlocked
+            and u258.today(v1, u268.Day(v2)) then
+            v2 = 0
+
+            for i, j in u258.rows(v1) do
+                if j.Slot ~= a1.Bonus.Id and not j.Done then
+                    v2 = v2 + 1
+                end
+            end
+
+            return v2
+        end
+
+        return 0
+    end
+
+    function u268.DayField(a1) -- Line: 1871; upvalues: u268 (val)
+        local v1 = u268.Day(a1)
+
+        if u268.Days < v1 then
+            return "Grace"
+        end
+
+        return string.format("D%02d", (math.clamp(v1, 1, u268.Days)))
+    end
+
+    function u258.band(a1, a2) -- Line: 1879; types: a2: number
+        local v1 = a1[1][2]
+
+        for i, j in a1 do
+            if j[1] <= a2 then
+                v1 = j[2]
+            end
+        end
+
+        return v1
+    end
+
+    function u268.TierBand(a1_2) -- Line: 1889; upvalues: u258 (val), a1 (val)
+        local v1
+        local band = u258.band
+        local TierBands = a1.TierBands
+        local v2 = if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2
+
+        if v2 ~= nil then
+            v2 = math.floor(v2)
+            v1 = if not (v2 < 0) then v2 else 0
+        else
+            v1 = 0
+        end
+
+        return band(TierBands, v1)
+    end
+
+    function u268.UnclaimedBand(a1_2) -- Line: 1893; upvalues: u258 (val), a1 (val)
+        local v1
+        local band = u258.band
+        local UnclaimedBands = a1.UnclaimedBands
+        local v2 = if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2
+
+        if v2 ~= nil then
+            v2 = math.floor(v2)
+            v1 = if not (v2 < 0) then v2 else 0
+        else
+            v1 = 0
+        end
+
+        return band(UnclaimedBands, v1)
+    end
+
+    function u268.DaysBand(a1_2) -- Line: 1897; upvalues: u258 (val), a1 (val)
+        local v1
+        local band = u258.band
+        local DaysBands = a1.DaysBands
+        local v2 = if type(a1_2) ~= "number" then
+            nil
+        else
+            if a1_2 ~= a1_2 then
+                nil
+            else
+                if not (a1_2 > (-1 / 0)) then nil else if not (a1_2 < (1 / 0)) then nil else a1_2
+
+        if v2 ~= nil then
+            v2 = math.floor(v2)
+            v1 = if not (v2 < 0) then v2 else 0
+        else
+            v1 = 0
+        end
+
+        return band(DaysBands, v1)
+    end
+
+    function u258.counted(a1, a2) -- Line: 1903; upvalues: u258 (val); types: a1: string, a2: number
+        if a2 == 1 then
+            return a1
+        end
+
+        return u258.say("TileItem", a1, a2)
+    end
+
+    function u258.total(a1) -- Line: 1910
+        local v1 = 0
+
+        for i, j in a1 or {} do
+            v1 = v1 + j.Count
+        end
+
+        return v1
+    end
+
+    function u258.art(a1) -- Line: 1918
+        if a1.Show == "Bytes" then
+            return "Season/Byte"
+        end
+
+        if a1.Show == "Cash" then
+            return "Season/Cash"
+        end
+
+        if a1.Show ~= "BoostCash" and a1.Show ~= "BoostTrain" then
+            if a1.Kind == "Crate" then
+                return "Crate/" .. tostring(a1.Crate)
+            end
+
+            if a1.Items and a1.Items[1] then
+                return "Part/" .. a1.Items[1].Id
+            end
+
+            return "Season/Byte"
+        end
+
+        return "Season/" .. a1.Show
+    end
+
+    u258.YardShort = {Snowman = "ShortSnowman", Globe = "ShortGlobe", Wreath = "ShortWreath", Pine = "ShortPine"}
+
+    function u258.beside(a1) -- Line: 1936
+        if a1.Kind == "Items" and type(a1.Items) == "table" and #a1.Items ~= 0 then
+            for i, j in a1.Items do
+                if j.Give ~= true then
+                    return false
+                end
+            end
+
+            return true
+        end
+
+        return false
+    end
+
+    u268.Beside = u258.beside
+    u258.Went = {
+        Items = "Ui.WentBox",
+        Bytes = "Ui.WentBytes",
+        Cash = "Ui.WentCash",
+        Boost = "Ui.WentBoost",
+        Crate = "Ui.WentCrate",
+    }
+
+    function u258.words(a1_2, a2, a3) -- Line: 1959; upvalues: u258 (val), u268 (val), a1 (val); types: a2: string
+        local NameOf = if type(a3.NameOf) ~= "function" then
+            function(a1) -- Line: 1962
+                return nil
+            end
+        else
+            a3.NameOf
+
+        local function name(a1) -- Line: 1965; upvalues: NameOf (val); types: a1: string
+            local success, err = pcall(NameOf, a1)
+
+            if success and type(err) == "string" and err ~= "" then
+                return err
+            end
+
+            return a1
+        end
+
+        local v1 = {}
+        local Show = a1_2.Show
+
+        if Show == "Bytes" then
+            v1.Label1 = u258.say("TileBytes", u268.Commas(a1_2.Bytes))
+            v1.Label2 = u258.say("Ui.SubBytes")
+            v1.Name = v1.Label1
+            v1.Lines = {u258.say("TileBytesNote")}
+        elseif Show == "Cash" then
+            v1.Label1 = u258.say("TileCash", u268.Money(a1_2.Cash))
+            v1.Label2 = u258.say("TileCashNote", a1_2.Minutes)
+            v1.Short2 = u258.say("Ui.SubCash", a1_2.Minutes)
+            v1.Name = v1.Label1
+            v1.Lines = {u258.say("TileCashNote", a1_2.Minutes), (u258.say("Ui.LineCash"))}
+        else
+            local v2
+
+            if Show == "BoostCash" or Show == "BoostTrain" then
+                v2 = math.floor(a1_2.Seconds / 60)
+                v1.Label1 = u258.say(if Show ~= "BoostCash" then "TileBoostTrain" else "TileBoostCash")
+                v1.Label2 = u258.say("TileBoostNote", v2)
+                v1.Name = v1.Label1
+                v1.Lines = {
+                    (u258.say(if Show ~= "BoostCash" then "Ui.LineBoostTrain" else "Ui.LineBoostCash", v2)),
+                }
+            elseif Show == "Lights" or Show == "Strip" or Show == "Fan" then
+                v2 = u258.total(a1_2.Items)
+                local Id_8 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                v1.Label1 = u258.counted(u258.say(if Show ~= "Lights" then if Show ~= "Strip" then "ShortFan" else "ShortStrip" else "ShortLights"), v2)
+                v1.Label2 = u258.say(if Show ~= "Fan" then "Ui.SubDecor" else "Ui.SubFan")
+                local counted_7 = u258.counted
+                local success_8, err_8 = pcall(NameOf, Id_8)
+                v1.Name = counted_7(if not success_8 then Id_8 else if type(err_8) ~= "string" then Id_8 else if err_8 == "" then Id_8 else err_8, v2)
+                v1.Lines = {
+                    u258.say(if Show ~= "Fan" then "Ui.LineDecor" else "Ui.LineFan"),
+                    u258.say("ChaseOnly"),
+                }
+            elseif Show == "Leads" then
+                v2 = u258.total(a1_2.Items)
+                v1.Label1 = u258.say("TileLeads", v2)
+                v1.Short1 = u258.say("Ui.ShortLeads", v2)
+                v1.Label2 = u258.say("TileLeadsNote")
+                v1.Short2 = u258.say("Ui.SubLeads")
+                v1.Name = v1.Label1
+                v1.Lines = {u258.say("TileLeadsNote"), (u258.say("ChaseOnly"))}
+            else
+                local v3
+
+                if Show == "Cards" then
+                    v2 = u258.total(a1_2.Items)
+                    local Id = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                    v1.Label1 = u258.say("ShortCards")
+                    v3 = if v2 ~= 1 then
+                        u258.say("Ui.SubCards", v2)
+                    else
+                        u258.say("Ui.SubCard")
+                    v1.Label2 = v3
+                    local counted = u258.counted
+                    local success, err = pcall(NameOf, Id)
+                    v1.Name = counted(if not success then Id else if type(err) ~= "string" then Id else if err == "" then Id else err, v2)
+                    v1.Lines = {u258.say("TileMachineNote"), (u258.say("TileCardsNote"))}
+                else
+                    local v4
+
+                    if Show == "Machine" then
+                        v2 = u258.total(a1_2.Items)
+                        local Id_2 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                        local success_2, err_2 = pcall(NameOf, Id_2)
+                        v3 = if not success_2 then
+                            Id_2
+                        else
+                            if type(err_2) ~= "string" then
+                                Id_2
+                            else
+                                if err_2 == "" then Id_2 else err_2
+                        local BuiltSuffix = a1.BuiltSuffix
+                        v4 = #v3
+
+                        if #BuiltSuffix < v4 and v3:sub(-#BuiltSuffix) == BuiltSuffix then
+                            v3 = v3:sub(1, #v3 - #BuiltSuffix)
+                        end
+
+                        v1.Label1 = u258.counted(v3, v2)
+                        v1.Label2 = u258.say(if a1.MachineKind[a2] ~= "Server" then "Ui.SubGpu" else "Ui.SubServer")
+                        v1.Name = v1.Label1
+                        v1.Lines = {u258.say("TileMachineNote")}
+                    else
+                        local v5
+
+                        if Show == "Crate" then
+                            v2 = u258.Crates[a1_2.Crate]
+                            v1.Label1 = u258.counted(if not v2 or type(v2.Title) ~= "string" then tostring(a1_2.Crate) else v2.Title, a1_2.Count)
+                            v1.Label2 = u258.say("Ui.SubCrate")
+                            v1.Name = v1.Label1
+                            v5 = if type(a3.CrateFixed) ~= "table" then
+                                nil
+                            else
+                                a3.CrateFixed[a1_2.Crate]
+
+                            if a3.Restricted ~= true or type(v5) ~= "string" or v5 == "" then
+                                v1.Lines = {u258.say("TileCrateNote")}
+                            else
+                                v1.Lines = {u258.say("TileCrateFixed", v5)}
+                            end
+                        elseif Show == "FrostCrate" then
+                            v2 = a1_2.Count or 1
+                            local TileFrostCrate = if v2 ~= 1 then
+                                u258.say("TileFrostCrates", v2)
+                            else
+                                u258.say("TileFrostCrate")
+                            v1.Label1 = TileFrostCrate
+                            v1.Short1 = u258.say("ShortFrostCrate")
+                            v1.Label2 = u258.say("Ui.SubCrate")
+                            v1.Name = v1.Label1
+                            v2 = if type(a3.CrateFixed) ~= "table" then
+                                nil
+                            else
+                                a3.CrateFixed[a1_2.Crate]
+
+                            if a3.Restricted ~= true or type(v2) ~= "string" or v2 == "" then
+                                v1.Lines = {u258.say("Ui.LineFrostCrate")}
+                            else
+                                v1.Lines = {u258.say("TileCrateFixed", v2)}
+                            end
+                        elseif Show == "Blizzard" then
+                            v2 = u258.total(a1_2.Items)
+                            local Id_3 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                            local counted_2 = u258.counted
+                            local success_3, err_3 = pcall(NameOf, Id_3)
+                            v1.Label1 = counted_2(if not success_3 then Id_3 else if type(err_3) ~= "string" then Id_3 else if err_3 == "" then Id_3 else err_3, v2)
+                            v1.Short1 = u258.counted(u258.say("ShortBlizzard"), v2)
+                            v1.Label2 = u258.say("Ui.SubBlizzard")
+                            v1.Name = v1.Label1
+                            v1.Lines = {u258.say("Ui.LineBlizzard"), (u258.say("ChaseOnly"))}
+                        elseif Show == "Frost" then
+                            v2 = u258.total(a1_2.Items)
+                            local Id_4 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                            v3 = a1.FrostKind[a2] or "Rack"
+                            local counted_4 = u258.counted
+                            local success_4, err_4 = pcall(NameOf, Id_4)
+                            v1.Label1 = counted_4(if not success_4 then Id_4 else if type(err_4) ~= "string" then Id_4 else if err_4 == "" then Id_4 else err_4, v2)
+                            v1.Short1 = u258.counted(u258.say(if v3 ~= "Fan" then if v3 ~= "Frame" then "ShortRack" else "ShortFrame" else "ShortFan"), v2)
+                            v1.Label2 = u258.say(if v3 ~= "Fan" then if v3 ~= "Frame" then "Ui.SubRack" else "Ui.SubFrame" else "Ui.SubFan")
+                            v1.Name = v1.Label1
+                            v1.Lines = {
+                                u258.say(if v3 ~= "Fan" then "Ui.LineFrost" else "Ui.LineFan"),
+                                u258.say("ChaseOnly"),
+                            }
+                        elseif Show == "Sled" then
+                            local Id_5 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                            local success_5, err_5 = pcall(NameOf, Id_5)
+                            v1.Label1 = if not success_5 then
+                                Id_5
+                            else
+                                if type(err_5) ~= "string" then
+                                    Id_5
+                                else
+                                    if err_5 == "" then Id_5 else err_5
+                            v1.Short1 = u258.say("ShortSled")
+                            v1.Label2 = u258.say("Ui.SubSled")
+                            v1.Name = v1.Label1
+                            v1.Lines = {u258.say("Ui.LineSled"), (u258.say("ChaseOnly"))}
+                        elseif Show == "Yard" then
+                            local Items = a1_2.Items or {}
+                            v2 = #Items
+                            local Id_6 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                            v3 = u258.YardShort[a1_2.Set or ""]
+
+                            if not (v2 > 1) then
+                                local success_6, err_6 = pcall(NameOf, Id_6)
+                                v1.Label1 = if not success_6 then
+                                    Id_6
+                                else
+                                    if type(err_6) ~= "string" then
+                                        Id_6
+                                    else
+                                        if err_6 == "" then Id_6 else err_6
+                                local Label1 = if not v3 then v1.Label1 else u258.say(v3)
+                                v1.Short1 = Label1
+                                v1.Name = v1.Label1
+                                v1.Lines = {u258.say("Ui.LineYard"), (u258.say("Ui.LineKeep"))}
+                            else
+                                v1.Label1 = u258.say("X.Yard")
+                                v1.Short1 = u258.say("X.Yard")
+                                v1.Name = u258.say("X.Yard")
+                                v1.Lines = {
+                                    u258.say("X.YardNote"),
+                                    u258.say("Ui.LineYard"),
+                                    (u258.say("Ui.LineKeep")),
+                                }
+                            end
+
+                            v1.Label2 = u258.say("Ui.SubYard")
+                        elseif Show == "Plaque" or Show == "Sculpture" then
+                            local Id_7 = a1_2.Items[1] and a1_2.Items[1].Id or ""
+                            local success_7, err_7 = pcall(NameOf, Id_7)
+                            v1.Label1 = if not success_7 then
+                                Id_7
+                            else
+                                if type(err_7) ~= "string" then
+                                    Id_7
+                                else
+                                    if err_7 == "" then Id_7 else err_7
+                            v1.Short1 = u258.say(if Show ~= "Plaque" then "ShortSculpture" else "ShortPlaque")
+                            v1.Label2 = u258.say("Ui.SubKeepsake")
+                            v1.Name = v1.Label1
+                            v1.Lines = {
+                                u258.say(if Show ~= "Plaque" then "Ui.LineSculpture" else "Ui.LinePlaque"),
+                                u258.say("Ui.LineKeep"),
+                            }
+                        elseif Show == "Chase" then
+                            local v6
+                            v1.Label1 = u258.say("Ui.ShortChase")
+                            v1.Label2 = u258.say("Ui.SubChase")
+                            v1.Name = u258.say("TileChase")
+                            v2 = 0
+                            v5 = false
+                            local Items_2 = a1_2.Items or {}
+                            v4 = nil
+                            local v7 = nil
+
+                            for i, j in Items_2, v4, v7 do
+                                v6 = nil
+
+                                for k, n in a1.Sets.Chase[a2] or {} do
+                                    if n.Id == j.Id then
+                                        v6 = n
+                                    end
+                                end
+
+                                if not v6 then
+                                    if i > 1 then
+                                        v2 = v2 + j.Count
+                                    end
+                                elseif v6.Lead then
+                                    v5 = true
+                                elseif i > 1 then
+                                    v2 = v2 + j.Count
+                                end
+                            end
+
+                            v1.Lines = {u258.say("TileChaseNote")}
+
+                            if v2 == 1 then
+                                table.insert(v1.Lines, (u258.say("TileChaseServer")))
+                            elseif v2 > 1 then
+                                table.insert(v1.Lines, (u258.say("TileChaseServers", v2)))
+                            elseif v5 then
+                                table.insert(v1.Lines, (u258.say("TileChaseLeads")))
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        local Short1 = v1.Short1 or v1.Label1
+        v1.Short1 = Short1
+        local Short2 = v1.Short2 or v1.Label2
+        v1.Short2 = Short2
+
+        return v1
+    end
+
+    function u258.bay(a1_2, a2, a3, a4, a5, a6)
+        -- Line: 2130
+        -- upvalues: u268 (val), u258 (val), a1 (val)
+        -- types: a2: number, a3: string, a4: string, a5: string
+        local v1 = u268.Reward(a2, a3)
+        local v2 = u268.Resolve(
+            v1,
+            a5,
+            {Income = a6.Income}
+        )
+        local v3 = u258.reached(a1_2, a2)
+        local Unlocked = u258.open(a4) and a1_2.Unlocked
+        local v4 = if not a1_2.Claimed[v1.Id] then
+            if a3 == "Free" then
+                if not v3 then "Frosted" else if not Unlocked then "Frosted" else "Ready"
+            else
+                if a1_2.Premium == nil then
+                    if not v3 then "Locked" else "Waiting"
+                else
+                    if not v3 then "Frosted" else if not Unlocked then "Frosted" else "Ready"
+        else
+            "Claimed"
+        local v5 = u258.words(v2, a5, a6)
+        local v6 = if not v3 then
+            math.max((u268.TierStart(a2)) - a1_2.Progress, 0)
+        else
+            0
+        v3 = {
+            Tier = a2,
+            Row = a3,
+            Id = v1.Id,
+            State = v4,
+            Kind = v1.Kind,
+            Show = v2.Show,
+        }
+        v3.Chase = v1.Chase == true
+        v3.Grant = v2
+        v3.Art = u258.art(v2)
+        v3.Label1 = v5.Label1
+        v3.Label2 = v5.Label2
+        v3.ShortLabel1 = v5.Short1
+        v3.ShortLabel2 = v5.Short2
+        v3.Name = v5.Name
+        v3.Lines = v5.Lines
+        v3.More = v6
+        v3.MoreText = if not (v6 > 0) then nil else u258.say("Ui.More", u268.Commas(v6))
+        v3.Went = u258.say(if not u258.beside(v2) then u258.Went[v1.Kind] or "Ui.WentBox" else "Ui.WentBeside")
+        v3.PhoneWent = if not u258.beside(v2) then nil else u258.say("Phone.WentBeside")
+        v6 = true
+
+        if a4 ~= "Live" then
+            v6 = false
+
+            if a4 == "Grace" then
+                v6 = a1.SellInGrace == true
+            end
+        end
+
+        v5 = {}
+
+        if v4 == "Ready" then
+            table.insert(
+                v5,
+                {Tone = "Claim", Text = u258.say("Ui.ReadyNow")}
+            )
+
+            v3.Button = "Claim"
+        elseif v4 == "Frosted" then
+            table.insert(
+                v5,
+                {Text = u258.say("TileReach", a2)}
+            )
+
+            if v3.MoreText then
+                table.insert(
+                    v5,
+                    {Tone = "Tint", Text = v3.MoreText}
+                )
+            end
+        elseif v4 ~= "Waiting" then
+            if v4 ~= "Locked" then
+                table.insert(
+                    v5,
+                    {Text = u258.say("Claimed")}
+                )
+
+                table.insert(
+                    v5,
+                    {Tone = "Tint", Text = v3.Went}
+                )
+            else
+                table.insert(
+                    v5,
+                    {Text = u258.say("TileReach", a2)}
+                )
+
+                if v3.MoreText then
+                    table.insert(
+                        v5,
+                        {Tone = "Tint", Text = v3.MoreText}
+                    )
+                end
+
+                table.insert(
+                    v5,
+                    {Text = u258.say("TileNeedPremium")}
+                )
+            end
+        elseif not v6 then
+            table.insert(
+                v5,
+                {Text = u258.say("No.Over")}
+            )
+        else
+            table.insert(
+                v5,
+                {Text = u258.say("TileNeedPremium")}
+            )
+
+            table.insert(
+                v5,
+                {Tone = "Muted", Text = u258.say("PremiumPitch")}
+            )
+
+            v3.Button = "Premium"
+        end
+
+        v3.StateLines = v5
+
+        return v3
+    end
+
+    function u258.goodView(a1_2, a2, a3, a4, a5, a6)
+        -- Line: 2199
+        -- upvalues: u268 (val), u258 (val), a1 (val)
+        -- types: a3: number, a4: string, a5: string
+        local v1
+        local v2 = u268.Day(a3)
+        local v3 = u268.Resolve(
+            a2,
+            a5,
+            {Income = a6.Income}
+        )
+        local v4, v5, v6 = u258.limit(a1_2, a2, v2)
+        local NameOf = if type(a6.NameOf) ~= "function" then nil else a6.NameOf
+
+        local function itemName(a1) -- Line: 2204; upvalues: NameOf (val); types: a1: string
+            local success, err = pcall(function() -- Line: 2205; upvalues: NameOf (upval), a1 (val)
+                return NameOf and NameOf(a1)
+            end)
+
+            if success and type(err) == "string" and err ~= "" then
+                return err
+            end
+
+            return a1
+        end
+
+        local v7 = {Id = a2.Id}
+
+        if not a1.Text["X." .. a2.Id] then
+            local Id
+
+            if not v3.Items or not v3.Items[1] then
+                Id = a2.Id
+            else
+                Id = v3.Items[1].Id
+
+                if not Id then
+                    Id = a2.Id
+                end
+            end
+
+            local success, err = pcall(function() -- Line: 2205; upvalues: NameOf (val), Id (val)
+                return NameOf and NameOf(Id)
+            end)
+            v1 = if not success then
+                Id
+            else
+                if type(err) ~= "string" then Id else if err == "" then Id else err
+        else
+            v1 = u258.say("X." .. a2.Id)
+        end
+
+        v7.Name = v1
+        v7.Art = u258.art(v3)
+        v7.Price = a2.Price
+        v7.PriceText = u268.Commas(a2.Price)
+        v7.Left = v4
+        v7.LeftKind = v5
+        v7.LeftText = if v5 ~= "None" then
+            u258.say(if v5 ~= "Season" then "MarketLeftDay" else "MarketLeftSeason", v4)
+        else
+            nil
+        v7.Grant = v3
+        local v8 = if not a2.Product then nil else a1.Products[a2.Product]
+
+        if not v8 then
+            v7.Show = false
+        else
+            v7.Robux = v8.Robux
+            v7.Product = v8.Name
+            v7.Gift = v8.Name
+            v7.GiftName = v8.Name
+            local Unlocked = false
+
+            if a4 == "Live" then
+                Unlocked = a1_2.Unlocked
+            end
+
+            v7.Show = Unlocked
+        end
+
+        v7.Hidden = false
+        v8 = u258.PhoneNote[a2.Id]
+        v7.PhoneNote = if not v8 then
+            nil
+        else
+            if not a1.Text[v8] then nil else u258.say(v8)
+
+        if a2.Id == "Blizzard" then
+            v7.Note = u258.say("X.BlizzardNote")
+        elseif a2.Id == "Yard" then
+            v7.Note = u258.say("X.YardNote")
+        elseif a2.Id == "Sled" then
+            v7.Note = u258.say("X.SledNote")
+        elseif a2.Id == "Frost" then
+            v7.Note = u258.say("X.FrostNote")
+        elseif a2.Id == "Cash5" then
+            v7.Note = u258.say("X.Cash5Note", u268.Money(v3.Cash))
+        elseif a2.Id == "Cards" then
+            local Id_2
+            v8 = u258.total(v3.Items)
+
+            if not v3.Items[1] then
+                Id_2 = ""
+            else
+                Id_2 = v3.Items[1].Id
+
+                if not Id_2 then
+                    Id_2 = ""
+                end
+            end
+
+            local NameOf_2 = if type(a6.NameOf) ~= "function" then nil else a6.NameOf
+            local success_2, err_2 = pcall(function() -- Line: 2254; upvalues: NameOf_2 (val), Id_2 (val)
+                return NameOf_2 and NameOf_2(Id_2)
+            end)
+            local v9 = if not success_2 then
+                Id_2
+            else
+                if type(err_2) ~= "string" then Id_2 else if err_2 == "" then Id_2 else err_2
+            v7.Note = if v8 ~= 1 then u258.say("X.CardsNote", v9, v8) else v9
+        end
+
+        v1 = nil
+        local v10 = nil
+        v3 = u258.gate(
+            a1_2,
+            {Now = a3, On = not not u258.open(a4)}
+        )
+
+        if not u258.open(a4) then
+            v1 = if a4 ~= "After" then "Off" else "Over"
+        elseif v3 then
+            v1 = v3
+        elseif v6 then
+            v1 = v6
+
+            if v6 == "DayLimit" then
+                v10 = u268.ResetAt(a3) - a3
+                v7.BackIn = v10
+            end
+        elseif a1_2.Bytes < a2.Price then
+            v1 = "Bytes"
+            v10 = a2.Price - a1_2.Bytes
+            v7.Missing = v10
+        end
+
+        if v1 == nil and not u258.soldIn(a2, a5) then
+            v1 = "Building"
+        end
+
+        v7.Can = v1 == nil
+        v7.Code = v1
+        v7.Words = if not v1 then nil else u268.Words(v1, v10)
+
+        return v7
+    end
+
+    u258.PhoneNote = {
+        Blizzard = "Phone.X.BlizzardNote",
+        Yard = "Phone.X.YardNote",
+        Sled = "Phone.X.SledNote",
+        Lights = "Phone.X.DecorNote",
+        Strip = "Phone.X.DecorNote",
+    }
+
+    function u258.crateView(a1, a2, a3, a4, a5)
+        -- Line: 2297
+        -- upvalues: u258 (val), u268 (val)
+        -- types: a3: number, a4: string
+        local Robux_2, v1, v2, v3, v4, v5
+        local Crate = a2.Crate
+        local v6 = u258.Crates[Crate]
+        local v7 = {
+            Id = Crate,
+            Good = a2.Id,
+            Title = u258.say("Crate.Title"),
+            Line = u258.say("Crate.Line"),
+            Inside = u258.say("Crate.Inside"),
+            OnlyText = u258.say("Crate.Only"),
+            ForBuilding = u258.say("Crate.ForBuilding"),
+            Price = a2.Price,
+            PriceText = u268.Commas(a2.Price),
+            Open1Text = u258.say("Crate.Open1"),
+            Open3Text = u258.say("Crate.Open3"),
+        }
+        v7.Products = if not v6 then
+            {}
+        else
+            if type(v6.Products) ~= "table" then {} else table.clone(v6.Products)
+        v7.Robux = if not v6 then
+            {}
+        else
+            if type(v6.Robux) ~= "table" then {} else table.clone(v6.Robux)
+        local Unlocked = false
+
+        if a4 == "Live" then
+            Unlocked = a1.Unlocked
+        end
+
+        v7.ShowRobux = Unlocked
+        v7.Fixed = a5.Restricted == true
+        local v8 = {1, 3}
+        local v9 = nil
+        local v10 = nil
+
+        for i, j in v8, v9, v10 do
+            v1 = nil
+            v2 = nil
+            v3 = u258.gate(
+                a1,
+                {Now = a3, On = not not u258.open(a4)}
+            )
+
+            if not u258.open(a4) then
+                v1 = if a4 ~= "After" then "Off" else "Over"
+            elseif v3 then
+                v1 = v3
+            elseif a1.Bytes < a2.Price * j then
+                v1 = "Bytes"
+                v2 = a2.Price * j - a1.Bytes
+                v7["Missing" .. j] = v2
+            end
+
+            v4 = "Can" .. j
+            v7[v4] = v1 == nil
+            v7["Code" .. j] = v1
+            v4 = "Words" .. j
+            v7[v4] = if not v1 then nil else u268.Words(v1, v2)
+        end
+
+        local CratePity = a5.CratePity
+        v8 = if type(CratePity) ~= "number" then
+            nil
+        else
+            if CratePity ~= CratePity then
+                nil
+            else
+                if not (CratePity > (-1 / 0)) then nil else if not (CratePity < (1 / 0)) then nil else CratePity
+
+        if v8 then
+            v7.PityLeft = math.max(math.floor(v8), 1)
+
+            if not v7.Fixed then
+                v9 = if not (v7.PityLeft <= 1) then
+                    u258.say("Crate.Pity", v7.PityLeft)
+                else
+                    u258.say("Crate.PityNext")
+                v7.PityText = v9
+            end
+        end
+
+        v8 = if type(a5.CrateFixed) ~= "table" then nil else a5.CrateFixed[Crate]
+        v7.FixedText = if not v7.Fixed then
+            nil
+        else
+            if type(v8) ~= "string" then nil else if v8 == "" then nil else v8
+        v7.GraceText = if a4 ~= "Grace" then
+            nil
+        else
+            u258.say("Crate.Grace", u268.DateText(u268.ClaimBy()))
+        v7.Prices = v7.Robux
+        v7.Robux = {}
+        v9 = {1, 3, 10}
+        v10 = nil
+        local v11 = nil
+
+        for k, n in v9, v10, v11 do
+            v8 = v7.Products[n]
+
+            if v8 then
+                Robux_2 = v7.Robux
+                v4 = {Count = n, Name = v8, Price = v7.Prices[n], GiftName = v8}
+                v5 = if n ~= 1 then u258.say("Ui.CratesN", n) else u258.say("Ui.Crates1")
+                v4.Text = v5
+
+                table.insert(Robux_2, v4)
+            end
+        end
+
+        local ShowRobux = v7.ShowRobux and not v7.Fixed
+        v7.ShowGift = ShowRobux
+
+        if v6 then
+            u258.crateOdds(v7, v6, a5)
+        end
+
+        return v7
+    end
+
+    function u258.prize(a1_2, a2, a3) -- Line: 2366; upvalues: a1 (val), RobuxShop (upval); types: a1_2: string
+        local NameOf = if type(a3.NameOf) ~= "function" then nil else a3.NameOf
+        local success, err = pcall(function() -- Line: 2368; upvalues: NameOf (val), a1_2 (val)
+            return NameOf and NameOf(a1_2)
+        end)
+        local v1 = if not success then
+            a1_2
+        else
+            if type(err) ~= "string" then a1_2 else if err == "" then a1_2 else err
+        local v2 = a1.Text["Phone.Item." .. a1_2]
+        local Rarities = RobuxShop.Rarities and RobuxShop.Rarities[a2]
+        local v3 = {Part = a1_2, Rarity = a2}
+        local Name_2 = if type(Rarities) ~= "table" then
+            tostring(a2)
+        else
+            if type(Rarities.Name) ~= "string" then tostring(a2) else Rarities.Name
+        v3.RarityText = Name_2
+        v3.Name = v1
+        v3.PhoneName = if type(v2) ~= "string" then v1 else v2
+        v3.Art = "Part/" .. a1_2
+
+        return v3
+    end
+
+    function u258.percentText(a1) -- Line: 2384; upvalues: RobuxShop (upval); types: a1: number
+        return string.format(RobuxShop.Text and RobuxShop.Text.Odds or "%s%%", if not ((math.abs(a1 - (math.round(a1)))) < 1e-06) then string.format("%.1f", a1) else tostring((math.round(a1))))
+    end
+
+    function u258.crateOdds(a1, a2, a3)
+        -- Line: 2393
+        -- upvalues: CrateRoll (upval), u258 (val), RobuxShop (upval), CrateTrack (upval)
+        local Count, Index, Name_2, Next3, Pool_4, Pool_5, err, success, v1, v2, v3, v4, v5, v6, v7, v8
+        local CratePremises_2 = if type(a3.CratePremises) ~= "string" then
+            nil
+        else
+            a3.CratePremises
+        local u473 = CrateRoll.For(a2, CratePremises_2) or a2
+        local v9 = CrateRoll.Odds(u473)
+        local KindOf_2 = if type(a3.KindOf) ~= "function" then nil else a3.KindOf
+        a1.Odds = {}
+        local Pool = u473.Pool or {}
+        local v10 = nil
+        local v11 = nil
+        local v12, v13 = a1, a2
+
+        for i, j in Pool, v10, v11 do
+            v2 = u258.prize(j.Part, j.Rarity, a3)
+            v2.Index = i
+            v2.Only = j.Only == true
+            v2.Count = CrateRoll.CountOf(j)
+            v2.Percent = v9[i] or 0
+            v2.PercentText = u258.percentText(v2.Percent)
+
+            if v2.Only then
+                v2.Note = u258.say("Crate.Only")
+            elseif KindOf_2 then
+                success, err = pcall(KindOf_2, j.Part)
+                v2.Note = if not success then
+                    nil
+                else
+                    if type(err) ~= "string" then nil else if err == "" then nil else err
+            end
+
+            table.insert(v12.Odds, v2)
+        end
+
+        if not v12.Fixed then
+            return
+        end
+
+        local CrateTrack_2 = a3.CrateTrack
+        v9 = if type(CrateTrack_2) ~= "number" then
+            nil
+        else
+            if CrateTrack_2 ~= CrateTrack_2 then
+                nil
+            else
+                if not (CrateTrack_2 > (-1 / 0)) then
+                    nil
+                else
+                    if not (CrateTrack_2 < (1 / 0)) then nil else CrateTrack_2
+
+        if v9 ~= nil then
+            v9 = math.floor(v9)
+            v8 = if not (v9 < 0) then v9 else 0
+        else
+            v8 = 0
+        end
+
+        local v14 = math.max(v8, 0)
+        local TrackText = RobuxShop.TrackText or {}
+
+        local function item(a1, a2)
+            -- Line: 2419
+            -- upvalues: u473 (val), u258 (upval), a3 (val), CrateRoll (upval)
+            -- types: a1: number, a2: number
+            local Pool = u473.Pool and u473.Pool[a1]
+
+            if type(Pool) ~= "table" then
+                return nil
+            end
+
+            local v1 = u258.prize(Pool.Part, Pool.Rarity, a3)
+            v1.Count = a2
+            v1.Each = CrateRoll.CountOf(Pool)
+
+            return v1
+        end
+
+        v11 = {Next3 = {}, Next10 = {}, FixedText = TrackText.Fixed, Heads = TrackText.Head}
+        local v15 = CrateTrack.Next(v13, CratePremises_2, v14, 1)[1]
+
+        if not v15 then
+            v1 = nil
+        else
+            local Pool_2 = u473.Pool and u473.Pool[v15]
+
+            if type(Pool_2) == "table" then
+                v3 = u258.prize(Pool_2.Part, Pool_2.Rarity, a3)
+                v3.Count = 1
+                v3.Each = CrateRoll.CountOf(Pool_2)
+                v1 = v3
+            else
+                v1 = nil
+            end
+        end
+
+        v11.Next = v1
+
+        for k, n in CrateTrack.Next(v13, CratePremises_2, v14, 3) do
+            Next3 = v11.Next3
+            Pool_5 = u473.Pool and u473.Pool[n]
+
+            if type(Pool_5) == "table" then
+                v6 = u258.prize(Pool_5.Part, Pool_5.Rarity, a3)
+                v6.Count = 1
+                v6.Each = CrateRoll.CountOf(Pool_5)
+                v5 = v6
+            else
+                v5 = nil
+            end
+
+            table.insert(Next3, v5)
+        end
+
+        for m, i5 in CrateTrack.Group(v13, CratePremises_2, CrateTrack.Next(v13, CratePremises_2, v14, 10)) do
+            Index = i5.Index
+            Count = i5.Count
+            Pool_4 = u473.Pool and u473.Pool[Index]
+
+            if type(Pool_4) == "table" then
+                v7 = u258.prize(Pool_4.Part, Pool_4.Rarity, a3)
+                v7.Count = Count
+                v7.Each = CrateRoll.CountOf(Pool_4)
+                v4 = v7
+            else
+                v4 = nil
+            end
+
+            if v4 then
+                Name_2 = if not (1 < i5.Count) then
+                    v4.Name
+                else
+                    if not TrackText.Count then
+                        v4.Name
+                    else
+                        string.format(TrackText.Count, i5.Count, v4.Name)
+                v4.CountText = Name_2
+
+                table.insert(v11.Next10, v4)
+            end
+        end
+
+        v1, v2 = CrateTrack.UntilBest(v13, CratePremises_2, v14)
+
+        if v1 and v2 then
+            local Pool_3 = u473.Pool and u473.Pool[v2]
+
+            if type(Pool_3) == "table" then
+                v3 = u258.prize(Pool_3.Part, Pool_3.Rarity, a3)
+                v3.Count = 1
+                v3.Each = CrateRoll.CountOf(Pool_3)
+                v14 = v3
+            else
+                v14 = nil
+            end
+
+            v11.UntilTop = v1
+            v11.TopName = v14 and v14.Name
+
+            if not (v1 <= 1) then
+                if TrackText.Until then
+                    v11.UntilText = string.format(TrackText.Until, v1, v11.TopName or "")
+                end
+            elseif TrackText.UntilNext then
+                v11.UntilText = string.format(TrackText.UntilNext, v11.TopName or "")
+            elseif TrackText.Until then
+                v11.UntilText = string.format(TrackText.Until, v1, v11.TopName or "")
+            end
+        end
+
+        v12.Track = v11
+    end
+
+    function u268.View(a1_2, a2, a3)
+        -- Line: 2470
+        -- upvalues: u268 (val), a1 (val), u258 (val), u36 (upval), Duration (upval)
+        local v1, v2
+        local v3 = if type(a3) ~= "table" then {} else a3
+        local v4 = u268.Read(a1_2)
+        local v5 = (if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+            or 0
+        local v6 = u268.Phase(v5, if v3.On ~= nil then v3.On == true else a1.Enabled == true)
+        local v7 = v6 == "Live"
+        local v8 = v6 == "Grace"
+        local v9 = u258.building(v3.Building)
+        local v10 = u268.Day(v5)
+        local v11, v12, v13 = u268.Tier(v4.Progress)
+        local v14 = a1.Tiers <= v11
+        local v15 = {Phase = v6, On = v2, Unlocked = v4.Unlocked}
+        local Unlocked = u258.open(v6) and v4.Unlocked
+        v15.Open = Unlocked
+        v15.Now = v5
+        v15.Day = v10
+        v15.Days = u268.Days
+        v15.EndsAt = a1.Ends
+        v15.ClaimBy = u268.ClaimBy()
+        v15.ResetAt = u268.ResetAt(v5)
+        v15.LastHours = v7 and u268.LastHours(v5)
+        v15.EndDateText = u268.DateText(a1.Ends)
+        v15.ClaimByText = u268.DateText(u268.ClaimBy())
+        v15.Building = v9
+        v15.Tier = v11
+        v15.Tiers = a1.Tiers
+        v15.Have = v12
+        v15.Need = v13
+        v15.Top = v14
+        v15.Progress = v4.Progress
+        v15.Balance = v4.Bytes
+        v15.BalanceText = u268.Commas(v4.Bytes)
+        v15.Premium = v4.Premium ~= nil
+        v15.PremiumHow = v4.Premium
+        v15.IntroSeen = v4.Intro
+        v15.TierOfText = u258.say("TierOf", v11, a1.Tiers)
+
+        if not v8 then
+            v15.EndsText = u268.EndsText(v5)
+            local TierTop = if not v14 then
+                u258.say("TierBar", v12, v13, v11 + 1)
+            else
+                u258.say("TierTop")
+            v15.BarText = TierTop
+        else
+            v15.EndsText = u258.say("Over")
+            v15.ClaimByLine = u258.say("ClaimBy", v15.ClaimByText)
+            v15.BarText = u258.say("Ui.FinalTier", v11)
+        end
+
+        v15.TopLine = if not v14 then nil else if not v7 then nil else u258.say("TierTopLine")
+        v15.How = {
+            u258.say("How1"),
+            u258.say("How2"),
+            u258.say("How3"),
+            u258.say("How4"),
+            u258.say("How5"),
+            (u258.say("How6", v15.EndDateText)),
+        }
+        v15.Bays = {}
+        v15.ReadyIds = {}
+        v13 = nil
+        local Tiers = a1.Tiers
+
+        for i = 1, Tiers do
+            v12 = {
+                Free = u258.bay(v4, i, "Free", v6, v9, v3),
+                Premium = u258.bay(v4, i, "Premium", v6, v9, v3),
+            }
+            v15.Bays[i] = v12
+
+            for j, k in u36 do
+                if v12[k].State == "Ready" then
+                    table.insert(v15.ReadyIds, v12[k].Id)
+
+                    v13 = v13 or i
+                end
+            end
+
+            if v12.Free.Chase then
+                v15.ChaseFree = v12.Free
+            end
+
+            if v12.Premium.Chase then
+                v15.ChasePremium = v12.Premium
+            end
+        end
+
+        v15.Claimable = #v15.ReadyIds
+        v15.ClaimAllText = u258.say("ClaimAll", v15.Claimable)
+        v15.Anchor = v13 or math.min(v11 + 1, a1.Tiers)
+        v15.PremiumReady = if v4.Premium ~= nil then 0 else u268.PremiumReady(v4)
+        v15.PremiumReadyText = if not (0 < v15.PremiumReady) then
+            nil
+        else
+            u258.say("PremiumReady", v15.PremiumReady)
+        v15.Chase = {}
+        local v16 = {"Free", "Premium"}
+        local v17 = nil
+        local v18 = nil
+
+        for n, m in v16, v17, v18 do
+            v13 = v15["Chase" .. m]
+
+            if v13 then
+                v1 = {
+                    Bay = v13,
+                    Tier = v13.Tier,
+                    ToGo = math.max(v13.Tier - v11, 0),
+                }
+
+                if v13.State == "Claimed" then
+                    v1.Text = u258.say("Ui.Yours")
+                elseif v1.ToGo ~= 0 then
+                    v1.Text = u258.say("Ui.ToGo", v1.ToGo)
+                else
+                    v1.Text = u258.say("Ui.ReadyNow")
+                end
+
+                v1.Tag = u258.say(if m ~= "Free" then "ChasePremium" else "ChaseFree")
+                v15.Chase[m] = v1
+            end
+        end
+
+        v15.ChaseFree = nil
+        v15.ChasePremium = nil
+        v16 = v15.Bays[a1.Tiers]
+        v17 = math.max(a1.Tiers - v11, 0)
+        v15.End = {
+            Free = v16 and v16.Free,
+            Premium = v16 and v16.Premium,
+            Tier = a1.Tiers,
+            ToGo = v17,
+            ToGoText = if not (v17 > 0) then nil else u258.say("Ui.ToGoShort", v17),
+        }
+        local Unlocked_2 = v7 and v4.Unlocked and u258.today(v4, v10)
+        v16 = if not v7 then 1 else u268.Factor(v4, v10)
+        v15.Missions = {}
+        v15.DoneToday = 0
+        v15.SwapLeft = Unlocked_2 and not v4.Today.Swap
+        v15.SwapText = u258.say(if not Unlocked_2 then "SwapNote" else if not v4.Today.Swap then "SwapNote" else "SwapUsed")
+        local CheckIn = 0
+        local v19 = 0
+
+        if Unlocked_2 then
+            local Have_2, Missions, Need_2, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29
+            CheckIn = v4.Today.CheckIn
+
+            for i5, i6 in u258.rows(v4) do
+                v20 = u258.Missions[i6.Id]
+                v21 = u258.SlotIndex[i6.Slot]
+                v22 = v21 == nil
+                v23 = i6.Slot == a1.Bonus.Id
+                Need_2 = if not v20.Minutes then
+                    i6.Need
+                else
+                    math.floor(i6.Need / 60)
+                v24 = if i6.Id ~= "OrderGpu" or Need_2 ~= 1 then
+                    u258.say("M." .. i6.Id, Need_2)
+                else
+                    u258.say("M.OrderGpu.One")
+                Have_2 = if not v20.Minutes then
+                    i6.Have
+                else
+                    math.floor(i6.Have / 60)
+                v25, v26 = u258.payOf(i6.Slot)
+                v27 = v25 * (if not v26 then 1 else v16)
+
+                if not v23 then
+                    v19 = v19 + 1
+
+                    if i6.Done then
+                        v15.DoneToday = v15.DoneToday + 1
+                        CheckIn = CheckIn + v27
+                    end
+                end
+
+                Missions = v15.Missions
+                v28 = {
+                    Index = v21,
+                    Slot = i6.Slot,
+                    Id = i6.Id,
+                    Text = v24,
+                    Have = Have_2,
+                    Need = Need_2,
+                }
+                v28.Minutes = v20.Minutes == true
+                v28.Fill = if not (0 < i6.Need) then
+                    0
+                else
+                    math.clamp(i6.Have / i6.Need, 0, 1)
+                v28.Pay = v27
+                v28.PayText = u258.say("MissionPay", v27)
+                v29 = if not v20.Minutes then
+                    u258.say("MissionCount", Have_2, Need_2)
+                else
+                    u258.say("MissionMinutes", Have_2, Need_2)
+                v28.CountText = v29
+                v28.Done = i6.Done
+                v28.CanSwap = not v22 and v15.SwapLeft and not i6.Done
+                v28.Kind = if not v23 then if not v22 then "Rolled" else "Play" else "Bonus"
+                v28.Fixed = v22
+                v28.Bonus = v23
+                v28.Tag = if not v23 then nil else u258.say("BonusTag")
+                v28.Note = if not v23 then nil else u258.say("BonusNote")
+                v28.Go = if not v23 then nil else if i6.Done then nil else u258.say("BonusGo")
+
+                table.insert(Missions, v28)
+            end
+        end
+
+        v15.ChipText = u258.say("Ui.Chip", v15.DoneToday, v19)
+        v15.DayHave = CheckIn
+        v15.DayMax = a1.DayMax * v16
+        v15.DayText = u258.say("DayTotal", u268.Commas(v15.DayHave), u268.Commas(v15.DayMax))
+        v15.MissionsLeft = if not Unlocked_2 then 0 else v19 - v15.DoneToday
+        v15.MissionsNext = if not v7 then
+            nil
+        else
+            u258.say("MissionsNext", Duration.Text(v15.ResetAt - v5, true) or "")
+        v15.MissionsOver = if not v8 then nil else u258.say("Ui.MissionsOver", v15.ClaimByText)
+        v15.CheckIn = if not Unlocked_2 then 0 else v4.Today.CheckIn
+        v15.CheckInText = if not Unlocked_2 then
+            nil
+        else
+            u258.say("CheckIn", v4.Today.CheckIn)
+        v15.LateDays = if not v7 then 0 else u268.LateDays(v4, v10)
+        v15.LateText = if not (1 < v15.LateDays) then
+            if v15.LateDays ~= 1 then nil else u258.say("LateBonusLast")
+        else
+            u258.say("LateBonus", v15.LateDays)
+        v15.Today = {
+            Number = v10,
+            Have = v15.DayHave,
+            Total = v15.DayMax,
+            CheckIn = v15.CheckIn,
+            LateDays = v15.LateDays,
+            Text = u258.say("Ui.Today"),
+            CountText = u258.say("Ui.DayCount", u268.Commas(v15.DayHave), u268.Commas(v15.DayMax)),
+            NewInText = if not v7 then
+                nil
+            else
+                u258.say("Ui.NewIn", Duration.Text(v15.ResetAt - v5, true) or ""),
+            CheckInText = u258.say("Ui.CheckIn"),
+            CheckInPayText = u258.say("Ui.CheckInPay", v15.CheckIn),
+            LateText = v15.LateText,
+            GraceText = if not v8 then nil else u258.say("Ui.GraceSheet", v15.ClaimByText),
+        }
+        local MarketLine = if not v8 then
+            u258.say("MarketLine")
+        else
+            u258.say("MarketGrace", v15.ClaimByText)
+        v15.MarketLine = MarketLine
+        v15.Goods = {}
+        v19 = nil
+
+        for i7, i8 in u268.Goods(v9) do
+            if i8.Kind ~= "Crate" then
+                table.insert(v15.Goods, (u258.goodView(v4, i8, v5, v6, v9, v3)))
+            else
+                v19 = v19 or i8
+            end
+        end
+
+        v15.Crate = if not v19 then nil else u258.crateView(v4, v19, v5, v6, v3)
+        local Unlocked_3 = v4.Unlocked and (v7 or v8 and a1.SellInGrace == true)
+        local Unlocked_4 = v7 and v4.Unlocked and not v14
+        local Products = a1.Products
+        v15.Products = {
+            Premium = {
+                Name = Products.Premium.Name,
+                Robux = Products.Premium.Robux,
+                Show = Unlocked_3 and v4.Premium == nil,
+            },
+            Gift = {
+                Name = Products.Gift.Name,
+                Robux = Products.Gift.Robux,
+                Show = Unlocked_3,
+            },
+            Skip1 = {
+                Name = Products.Skip1.Name,
+                Robux = Products.Skip1.Robux,
+                Show = Unlocked_4,
+            },
+            Skip10 = {
+                Name = Products.Skip10.Name,
+                Robux = Products.Skip10.Robux,
+                Show = Unlocked_4,
+                Blocked = a1.Tiers - v11 < Products.Skip10.Tiers,
+            },
+        }
+        v15.CanSkip1 = Unlocked_4
+        v15.CanSkip10 = Unlocked_4 and not v15.Products.Skip10.Blocked
+        v15.BuyLine = if not v7 then
+            nil
+        else
+            if not v15.LastHours then
+                nil
+            else
+                u258.say("BuyEndsSoon", u268.LeftText(a1.Ends - v5))
+        v15.Plate = u268.Plate(v4, v5, v2, v9)
+
+        return v15
+    end
+
+    function u268.With(a1) -- Line: 2707; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u268
+end
+
+return (build(Season))

@@ -1,0 +1,852 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ArchitectLook = require(ReplicatedStorage.Balancing.Core.ArchitectLook)
+local u10 = {Look = ArchitectLook}
+
+local function lookOf(a1) -- Line: 66; upvalues: ArchitectLook (val)
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return ArchitectLook
+end
+
+local function finite(a1) -- Line: 70
+    if type(a1) == "number" and a1 == a1 and a1 ~= (1 / 0) and a1 ~= (-1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+function u10.Loop(a1, a2, a3) -- Line: 79; upvalues: ArchitectLook (val)
+    local v1 = if type(a3) ~= "table" then ArchitectLook else a3
+
+    if a1 == "Stage" then
+        local v2 = v1.Stages[v1.StageIds[(math.clamp(math.floor((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if a2 == (1 / 0) then nil else if a2 == (-1 / 0) then nil else a2) or 1), 1, #v1.StageIds))]]
+        return v2 and v2.Beats or v1.Stages[v1.StageIds[1]].Beats
+    end
+
+    if a1 == "Done" then
+        return v1.Done.Beats
+    end
+
+    if a1 == "Build" then
+        return v1.Build.Beats
+    end
+
+    if a1 == "Ready" then
+        return v1.Build.Ready
+    end
+
+    if a1 == "Paused" then
+        return v1.Build.Paused
+    end
+
+    if a1 == "Office" then
+        return v1.Office.Beats
+    end
+
+    if a1 == "Decide" then
+        return v1.Decide.Beats
+    end
+
+    return v1.Done.Beats
+end
+
+function u10.CoffeeOn(a1, a2, a3) -- Line: 101; upvalues: ArchitectLook (val); types: a1: number
+    local v1 = if type(a3) ~= "table" then ArchitectLook else a3
+
+    if type(a2) == "table" and a2.Mode == "Stage" then
+        local v2
+        local CoffeeFrom = a2.CoffeeFrom
+        local v3 = if type(CoffeeFrom) ~= "number" then
+            nil
+        else
+            if CoffeeFrom ~= CoffeeFrom then
+                nil
+            else
+                if CoffeeFrom == (1 / 0) then nil else if CoffeeFrom == (-1 / 0) then nil else CoffeeFrom
+        local CoffeeUntil = a2.CoffeeUntil
+
+        if not (if type(CoffeeUntil) ~= "number" then
+            nil
+        else
+            if CoffeeUntil ~= CoffeeUntil then
+                nil
+            else
+                if CoffeeUntil == (1 / 0) then nil else if CoffeeUntil == (-1 / 0) then nil else CoffeeUntil) then
+            return false
+        end
+
+        local v4 = a1 * v1.Slot
+        local v5 = false
+
+        if v4 < v2 then
+            v5 = (v3 or (-1 / 0)) <= v4
+        end
+
+        return v5
+    end
+
+    return false
+end
+
+function u10.Plan(a1, a2, a3) -- Line: 114; upvalues: ArchitectLook (val), u10 (val); types: a1: number
+    local v1
+    local Mode = if type(a2) ~= "table" then nil else a2.Mode
+    local Override = if type(a2) ~= "table" then nil else a2.Override
+    local v2 = u10.Loop(Mode, a2 and a2.Stage, if type(a3) ~= "table" then ArchitectLook else a3)
+    local v3 = v2[a1 % math.max(#v2, 1) + 1] or {"LeanOver", 1}
+
+    if type(Override) == "table"
+        and Override.Slot == a1
+        and type(Override.Beat) == "string" then
+        local Beat_2 = Override.Beat
+        local Spot = Override.Spot or v3[2]
+
+        return Beat_2, Spot
+    end
+
+    if Mode == "Stage" and a1 == 0 then
+        local Arrive = v1.Overrides.Arrive
+        return Arrive.Beat, Arrive.Spot
+    end
+
+    local v4 = v3[1]
+    local v5 = v3[2]
+
+    if Mode == "Stage" then
+        if u10.CoffeeOn(a1, a2, v1) then
+            local Sip = v1.Coffee.Sip
+
+            if a1 % Sip.Every == Sip.At then
+                return "Sip", Sip.Spot
+            end
+
+            return v1.Coffee.Brisk[v4] or v4, v5
+        end
+
+        local Tired = v1.Tired
+        local Stage = a2.Stage
+        v2 = Tired[math.floor((if type(Stage) ~= "number" then nil else if Stage ~= Stage then nil else if Stage == (1 / 0) then nil else if Stage == (-1 / 0) then nil else Stage) or 1)]
+
+        if v2 and a1 % v2.Every == v2.At then
+            v4 = "Stretch"
+        end
+    end
+
+    return v4, v5
+end
+
+local function ringIndex(a1, a2) -- Line: 148; types: a2: string
+    for i, j in a1.Ring do
+        if j == a2 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+local function point(a1, a2) -- Line: 157; types: a2: string
+    local v1 = a1.Spots[a2]
+    return {v1[1], v1[2]}
+end
+
+local function outward(a1, a2) -- Line: 165; types: a2: table
+    local TableHalf = a1.TableHalf
+    local v1 = a1.WalkOut or 0
+    local v2 = a2[1]
+    local v3 = a2[2]
+
+    if TableHalf and not (v1 <= 0) then
+        local v4 = math.abs(v2)
+
+        if TableHalf[1] < v4 then
+            v2 = v2 + (if not (v2 > 0) then -v1 else v1)
+        end
+
+        v4 = math.abs(v3)
+
+        if TableHalf[2] < v4 then
+            v3 = v3 + (if not (v3 > 0) then -v1 else v1)
+        end
+
+        return {v2, v3}
+    end
+
+    return {v2, v3}
+end
+
+local function push(a1, a2) -- Line: 180; types: a1: table, a2: table
+    local v1 = a1[#a1]
+
+    if not v1
+        or 1e-09 < (math.abs(v1[1] - a2[1]))
+        or 1e-09 < (math.abs(v1[2] - a2[2])) then
+        table.insert(a1, a2)
+    end
+end
+
+local function lengthOf(a1) -- Line: 187; types: a1: table
+    local v1 = 0
+    local v2 = #a1 - 1
+
+    for i = 1, v2 do
+        v1 = v1
+            + math.sqrt((a1[i + 1][1] - a1[i][1]) ^ 2 + (a1[i + 1][2] - a1[i][2]) ^ 2)
+    end
+
+    return v1
+end
+
+function u10.Route(a1, a2, a3)
+    -- Line: 197
+    -- upvalues: ArchitectLook (val), outward (val), lengthOf (val)
+    -- types: a1: string, a2: string
+    local u19, u35, u58, v1, v2, v3, v4, walk
+    local u7 = if type(a3) ~= "table" then ArchitectLook else a3
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u7.Ring, v5, v6 do
+        if j == a1 then
+            u19 = i
+            v5 = nil
+            v6 = nil
+
+            for k, n in u7.Ring, v5, v6 do
+                if n == a2 then
+                    u35 = k
+
+                    if u19 and u35 then
+                        if u19 == u35 then
+                            v3 = {}
+                            v6 = u7.Spots[a1]
+                            v3[1] = {v6[1], v6[2]}
+
+                            return v3, 0
+                        end
+
+                        u58 = #u7.Ring
+
+                        function walk(a1_2)
+                            -- Line: 208
+                            -- upvalues: u7 (val), a1 (val), outward (upval), u19 (val), u35 (val), u58 (val), a2 (val)
+                            -- upvalues: lengthOf (upval)
+                            -- types: a1_2: number
+                            local v1
+                            local v2 = {}
+                            local v3 = u7.Spots[a1]
+                            v2[1] = {v3[1], v3[2]}
+                            local v4 = outward
+                            local v5 = u7.Spots[a1]
+                            local v6 = {v5[1], v5[2]}
+                            v4 = v4(u7, v6)
+                            local v7 = v2[#v2]
+
+                            if not v7
+                                or 1e-09 < (math.abs(v7[1] - v4[1]))
+                                or 1e-09 < (math.abs(v7[2] - v4[2])) then
+                                table.insert(v2, v4)
+                            end
+
+                            v4 = u19
+
+                            while v4 ~= u35 do
+                                v4 = (v4 - 1 + a1_2) % u58 + 1
+                                v7 = outward
+                                v1 = u7.Spots[u7.Ring[v4]]
+                                v7 = v7(
+                                    u7,
+                                    {v1[1], v1[2]}
+                                )
+                                v6 = v2[#v2]
+
+                                if not v6
+                                    or 1e-09 < (math.abs(v6[1] - v7[1]))
+                                    or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                                    table.insert(v2, v7)
+                                end
+                            end
+
+                            v4 = u7.Spots[a2]
+                            v7 = {v4[1], v4[2]}
+                            v6 = v2[#v2]
+
+                            if not v6
+                                or 1e-09 < (math.abs(v6[1] - v7[1]))
+                                or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                                table.insert(v2, v7)
+                            end
+
+                            return v2, (lengthOf(v2))
+                        end
+
+                        v6, v4 = walk(1)
+                        v1, v2 = walk(-1)
+
+                        if v2 < v4 - 1e-09 then
+                            return v1, v2
+                        end
+
+                        return v6, v4
+                    end
+
+                    if not u7.Spots[a2] then
+                        v3 = {0, 0}
+                    else
+                        v5 = u7.Spots[a2]
+                        v3 = {v5[1], v5[2]}
+                    end
+
+                    return {v3}, 0
+                end
+            end
+
+            u35 = nil
+
+            if u19 and u35 then
+                if u19 == u35 then
+                    v3 = {}
+                    v6 = u7.Spots[a1]
+                    v3[1] = {v6[1], v6[2]}
+
+                    return v3, 0
+                end
+
+                u58 = #u7.Ring
+
+                function walk(a1_2)
+                    -- Line: 208
+                    -- upvalues: u7 (val), a1 (val), outward (upval), u19 (val), u35 (val), u58 (val), a2 (val)
+                    -- upvalues: lengthOf (upval)
+                    -- types: a1_2: number
+                    local v1
+                    local v2 = {}
+                    local v3 = u7.Spots[a1]
+                    v2[1] = {v3[1], v3[2]}
+                    local v4 = outward
+                    local v5 = u7.Spots[a1]
+                    local v6 = {v5[1], v5[2]}
+                    v4 = v4(u7, v6)
+                    local v7 = v2[#v2]
+
+                    if not v7
+                        or 1e-09 < (math.abs(v7[1] - v4[1]))
+                        or 1e-09 < (math.abs(v7[2] - v4[2])) then
+                        table.insert(v2, v4)
+                    end
+
+                    v4 = u19
+
+                    while v4 ~= u35 do
+                        v4 = (v4 - 1 + a1_2) % u58 + 1
+                        v7 = outward
+                        v1 = u7.Spots[u7.Ring[v4]]
+                        v7 = v7(
+                            u7,
+                            {v1[1], v1[2]}
+                        )
+                        v6 = v2[#v2]
+
+                        if not v6
+                            or 1e-09 < (math.abs(v6[1] - v7[1]))
+                            or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                            table.insert(v2, v7)
+                        end
+                    end
+
+                    v4 = u7.Spots[a2]
+                    v7 = {v4[1], v4[2]}
+                    v6 = v2[#v2]
+
+                    if not v6
+                        or 1e-09 < (math.abs(v6[1] - v7[1]))
+                        or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                        table.insert(v2, v7)
+                    end
+
+                    return v2, (lengthOf(v2))
+                end
+
+                v6, v4 = walk(1)
+                v1, v2 = walk(-1)
+
+                if v2 < v4 - 1e-09 then
+                    return v1, v2
+                end
+
+                return v6, v4
+            end
+
+            if not u7.Spots[a2] then
+                v3 = {0, 0}
+            else
+                v5 = u7.Spots[a2]
+                v3 = {v5[1], v5[2]}
+            end
+
+            return {v3}, 0
+        end
+    end
+
+    u19 = nil
+    v5 = nil
+    v6 = nil
+
+    for m, i5 in u7.Ring, v5, v6 do
+        if i5 == a2 then
+            u35 = m
+
+            if u19 and u35 then
+                if u19 == u35 then
+                    v3 = {}
+                    v6 = u7.Spots[a1]
+                    v3[1] = {v6[1], v6[2]}
+
+                    return v3, 0
+                end
+
+                u58 = #u7.Ring
+
+                function walk(a1_2)
+                    -- Line: 208
+                    -- upvalues: u7 (val), a1 (val), outward (upval), u19 (val), u35 (val), u58 (val), a2 (val)
+                    -- upvalues: lengthOf (upval)
+                    -- types: a1_2: number
+                    local v1
+                    local v2 = {}
+                    local v3 = u7.Spots[a1]
+                    v2[1] = {v3[1], v3[2]}
+                    local v4 = outward
+                    local v5 = u7.Spots[a1]
+                    local v6 = {v5[1], v5[2]}
+                    v4 = v4(u7, v6)
+                    local v7 = v2[#v2]
+
+                    if not v7
+                        or 1e-09 < (math.abs(v7[1] - v4[1]))
+                        or 1e-09 < (math.abs(v7[2] - v4[2])) then
+                        table.insert(v2, v4)
+                    end
+
+                    v4 = u19
+
+                    while v4 ~= u35 do
+                        v4 = (v4 - 1 + a1_2) % u58 + 1
+                        v7 = outward
+                        v1 = u7.Spots[u7.Ring[v4]]
+                        v7 = v7(
+                            u7,
+                            {v1[1], v1[2]}
+                        )
+                        v6 = v2[#v2]
+
+                        if not v6
+                            or 1e-09 < (math.abs(v6[1] - v7[1]))
+                            or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                            table.insert(v2, v7)
+                        end
+                    end
+
+                    v4 = u7.Spots[a2]
+                    v7 = {v4[1], v4[2]}
+                    v6 = v2[#v2]
+
+                    if not v6
+                        or 1e-09 < (math.abs(v6[1] - v7[1]))
+                        or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                        table.insert(v2, v7)
+                    end
+
+                    return v2, (lengthOf(v2))
+                end
+
+                v6, v4 = walk(1)
+                v1, v2 = walk(-1)
+
+                if v2 < v4 - 1e-09 then
+                    return v1, v2
+                end
+
+                return v6, v4
+            end
+
+            if not u7.Spots[a2] then
+                v3 = {0, 0}
+            else
+                v5 = u7.Spots[a2]
+                v3 = {v5[1], v5[2]}
+            end
+
+            return {v3}, 0
+        end
+    end
+
+    u35 = nil
+
+    if u19 and u35 then
+        if u19 == u35 then
+            v3 = {}
+            v6 = u7.Spots[a1]
+            v3[1] = {v6[1], v6[2]}
+
+            return v3, 0
+        end
+
+        u58 = #u7.Ring
+
+        function walk(a1_2)
+            -- Line: 208
+            -- upvalues: u7 (val), a1 (val), outward (upval), u19 (val), u35 (val), u58 (val), a2 (val)
+            -- upvalues: lengthOf (upval)
+            -- types: a1_2: number
+            local v1
+            local v2 = {}
+            local v3 = u7.Spots[a1]
+            v2[1] = {v3[1], v3[2]}
+            local v4 = outward
+            local v5 = u7.Spots[a1]
+            local v6 = {v5[1], v5[2]}
+            v4 = v4(u7, v6)
+            local v7 = v2[#v2]
+
+            if not v7
+                or 1e-09 < (math.abs(v7[1] - v4[1]))
+                or 1e-09 < (math.abs(v7[2] - v4[2])) then
+                table.insert(v2, v4)
+            end
+
+            v4 = u19
+
+            while v4 ~= u35 do
+                v4 = (v4 - 1 + a1_2) % u58 + 1
+                v7 = outward
+                v1 = u7.Spots[u7.Ring[v4]]
+                v7 = v7(
+                    u7,
+                    {v1[1], v1[2]}
+                )
+                v6 = v2[#v2]
+
+                if not v6
+                    or 1e-09 < (math.abs(v6[1] - v7[1]))
+                    or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                    table.insert(v2, v7)
+                end
+            end
+
+            v4 = u7.Spots[a2]
+            v7 = {v4[1], v4[2]}
+            v6 = v2[#v2]
+
+            if not v6
+                or 1e-09 < (math.abs(v6[1] - v7[1]))
+                or 1e-09 < (math.abs(v6[2] - v7[2])) then
+                table.insert(v2, v7)
+            end
+
+            return v2, (lengthOf(v2))
+        end
+
+        v6, v4 = walk(1)
+        v1, v2 = walk(-1)
+
+        if v2 < v4 - 1e-09 then
+            return v1, v2
+        end
+
+        return v6, v4
+    end
+
+    if not u7.Spots[a2] then
+        v3 = {0, 0}
+    else
+        v5 = u7.Spots[a2]
+        v3 = {v5[1], v5[2]}
+    end
+
+    return {v3}, 0
+end
+
+function u10.At(a1, a2, a3) -- Line: 229; upvalues: ArchitectLook (val), u10 (val); types: a1: number
+    local v1, v2
+    local Seconds = (if type(a3) ~= "table" then ArchitectLook else a3).WalkIn.Seconds
+    local v3 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if a1 == (1 / 0) then nil else if a1 == (-1 / 0) then nil else a1)
+        or 0
+
+    if v3 < 0 then
+        return {Arrive = true, Share = math.clamp((v3 + Seconds) / Seconds, 0, 1)}
+    end
+
+    local v4 = math.floor(v3 / v2.Slot)
+    local v5 = v3 - v4 * v2.Slot
+    local v6, v7 = u10.Plan(v4, a2, v2)
+    v3 = 1
+
+    if v4 > 0 then
+        _, v1 = u10.Plan(v4 - 1, a2, v2)
+        v3 = v1
+    end
+
+    local v8 = u10.CoffeeOn(v4, a2, v2)
+    v1 = "Spot" .. v7
+    local v9 = "Spot" .. v3
+    local v10, v11 = u10.Route(v9, v1, v2)
+    local Coffee = if not v8 then v2.WalkSpeed.Plain else v2.WalkSpeed.Coffee
+    v3 = v11 / Coffee
+    local v12 = v2.Slot * v2.WalkMax
+
+    if v12 < v3 then
+        Coffee = v11 / v12
+        v3 = v12
+    end
+
+    local v13 = {
+        Slot = v4,
+        Into = v5,
+        Beat = v6,
+        Spot = v1,
+        From = v9,
+        Route = v10,
+        Length = v11,
+        Walk = v3,
+        Speed = Coffee,
+        Coffee = v8,
+        PoseInto = v5 - v3,
+    }
+    local Coffee_2 = if not v8 then v2.SlotEnd.Plain else v2.SlotEnd.Coffee
+    v13.End = Coffee_2
+
+    return v13
+end
+
+function u10.Pose(a1, a2, a3) -- Line: 272; upvalues: ArchitectLook (val); types: a1: string, a2: number
+    local v1 = (if type(a3) ~= "table" then ArchitectLook else a3).Beats[a1]
+
+    if not v1 then
+        return "Idle", nil
+    end
+
+    for i, j in v1.Timeline or {} do
+        if a2 < j.Upto then
+            return j.Pose, j
+        end
+    end
+
+    return v1.Pose, nil
+end
+
+function u10.Noun(a1, a2, a3, a4) -- Line: 288; upvalues: ArchitectLook (val)
+    local Mode
+    local v1 = if type(a4) ~= "table" then ArchitectLook else a4
+
+    if (if type(a1) ~= "table" then nil else a1.Mode) == "Office" then
+        return v1.Office.Noun
+    end
+
+    if Mode == "Decide" then
+        local Noun = a1.Noun
+
+        if type(Noun) == "string" and Noun ~= "" then
+            return Noun
+        end
+
+        return v1.Decide.Noun
+    end
+
+    if Mode ~= "Build" and Mode ~= "Ready" and Mode ~= "Paused" then
+        return v1.Nouns[a2] or v1.Nouns.Final
+    end
+
+    if type(a3) == "string" then
+        return "the " .. string.lower(a3)
+    end
+
+    return v1.Nouns[a2] or v1.Nouns.Final
+end
+
+function u10.Words(a1, a2, a3, a4) -- Line: 304; upvalues: ArchitectLook (val); types: a1: string, a2: string
+    local Mode
+    local v1 = if type(a4) ~= "table" then ArchitectLook else a4
+
+    if (if type(a3) ~= "table" then nil else a3.Mode) == "Office" and v1.Office.Words[a1] then
+        return v1.Office.Words[a1]
+    end
+
+    local v2 = v1.Beats[a1]
+
+    if not v2 then
+        return ""
+    end
+
+    local Words = v2.Words
+
+    if a1 == "Sketch"
+        and type(a3) == "table"
+        and a3.Stage == #v1.StageIds
+        and Mode == "Stage" then
+        Words = v2.Final or Words
+    end
+
+    if string.find(Words, "%%s") then
+        return (string.gsub(Words, "%%s", (string.gsub(a2, "%%", "%%%%"))))
+    end
+
+    return Words
+end
+
+local function waiting(a1) -- Line: 326
+    local v1 = false
+
+    if type(a1.Decision) == "string" then
+        v1 = a1.Decision ~= ""
+    end
+
+    return v1
+end
+
+function u10.ModeOf(a1) -- Line: 330
+    if type(a1) == "table" and a1.Fee and a1.Hired then
+        if a1.AtHall then
+            return "Office"
+        end
+
+        if a1.Open then
+            return nil
+        end
+
+        if not a1.Done then
+            local v1 = false
+
+            if type(a1.Decision) == "string" then
+                v1 = a1.Decision ~= ""
+            end
+
+            if v1 then
+                return "Decide"
+            end
+
+            return "Stage"
+        end
+
+        if a1.Paused then
+            return "Paused"
+        end
+
+        if a1.Running then
+            return "Build"
+        end
+
+        local Phase = a1.Phase
+
+        if ((if type(Phase) ~= "number" then
+            nil
+        else
+            if Phase ~= Phase then
+                nil
+            else
+                if Phase == (1 / 0) then nil else if Phase == (-1 / 0) then nil else Phase)
+            or 0)
+            <= 0 then
+            return "Done"
+        end
+
+        return "Ready"
+    end
+
+    return nil
+end
+
+function u10.State(a1) -- Line: 355
+    if type(a1) == "table" and a1.Fee then
+        if a1.AtHall then
+            return 10
+        end
+
+        if a1.Open then
+            return 9
+        end
+
+        if not a1.Hired then
+            return 1
+        end
+
+        if not a1.Done then
+            local v1 = false
+
+            if type(a1.Decision) == "string" then
+                v1 = a1.Decision ~= ""
+            end
+
+            if v1 then
+                return 11
+            end
+        end
+
+        if not a1.Done then
+            if a1.Arriving then
+                return 2
+            end
+
+            if a1.CoffeeOn then
+                return 4
+            end
+
+            return 3
+        end
+
+        if a1.Paused then
+            return 8
+        end
+
+        if a1.Running then
+            return 7
+        end
+
+        local Phase = a1.Phase
+
+        if ((if type(Phase) ~= "number" then
+            nil
+        else
+            if Phase ~= Phase then
+                nil
+            else
+                if Phase == (1 / 0) then nil else if Phase == (-1 / 0) then nil else Phase)
+            or 0)
+            <= 0 then
+            return 5
+        end
+
+        return 6
+    end
+
+    return 0
+end
+
+function u10.StageShare(a1, a2, a3) -- Line: 390
+    local v1 = math.clamp((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if a1 == (1 / 0) then nil else if a1 == (-1 / 0) then nil else a1) or 0, 0, 1)
+    local v2 = math.floor((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if a2 == (1 / 0) then nil else if a2 == (-1 / 0) then nil else a2) or 1)
+
+    if type(a3) == "table" and a3[v2] then
+        local Upto = if not (v2 > 1) then
+            0
+        else
+            if not a3[v2 - 1] then 0 else a3[v2 - 1].Upto
+        local Upto_2 = a3[v2].Upto
+
+        if Upto_2 - Upto <= 1e-09 then
+            return 1
+        end
+
+        return (math.clamp((v1 - Upto) / (Upto_2 - Upto), 0, 1))
+    end
+
+    return 0
+end
+
+return u10

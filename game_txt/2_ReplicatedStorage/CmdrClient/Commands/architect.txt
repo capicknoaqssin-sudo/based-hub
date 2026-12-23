@@ -1,0 +1,25 @@
+return {
+    Name = "architect",
+    Description = "The architect: hire | coffee | finish | away <seconds> | decide <key> <option> | reset | info <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "hire | coffee | finish | away | decide | reset | info",
+        },
+        {Type = "player", Name = "target", Description = "The player who owns the land"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "away: seconds; decide: the key (Exterior, Lobby, Lights, Sign)",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "option",
+            Description = "decide: the option id (Sand, Stone, Amber, Classic ...)",
+            Optional = true,
+        },
+    },
+}

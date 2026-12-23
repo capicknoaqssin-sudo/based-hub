@@ -1,0 +1,45 @@
+local build
+
+function build(a1) -- Line: 21; upvalues: build (val)
+    local u1 = {}
+
+    for i, j in if type(a1.Parts) ~= "table" then {} else a1.Parts do
+        if type(j) == "table" and type(j.Id) == "string" then
+            u1[j.Id] = j
+        end
+    end
+
+    return {
+        NoSell = function(a1) -- Line: 31; upvalues: u1 (val)
+            local v1 = if type(a1) ~= "string" then nil else u1[a1]
+            local v2 = false
+
+            if v1 ~= nil then
+                v2 = v1.NoSell == true
+            end
+
+            return v2
+        end,
+        BinRolls = function(a1_2) -- Line: 36; upvalues: u1 (val), a1 (val)
+            local v1 = if type(a1_2) ~= "string" then nil else u1[a1_2]
+
+            if v1 and v1.BinRolls == true then
+                local v2 = not (type(a1.Mass) ~= "table") and a1.Mass[v1.Mass] or nil
+                local v3 = false
+
+                if type(v2) == "table" then
+                    v3 = v2.Rolls == true
+                end
+
+                return v3
+            end
+
+            return false
+        end,
+        With = function(a1) -- Line: 45; upvalues: build (upval)
+            return build(a1)
+        end,
+    }
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Hardware))))

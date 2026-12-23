@@ -1,0 +1,1032 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Machine = require(ReplicatedStorage.Shared.Core.Machine)
+local u13 = table.freeze({})
+
+local function isNumber(a1) -- Line: 124
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 > (-1 / 0) then
+                v1 = a1 < (1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function commas(a1) -- Line: 129; types: a1: number
+    local v1, v2
+    local v3 = string.format("%d", a1)
+
+    repeat
+        v1, v2 = string.gsub(v3, "^(%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+    until v2 == 0
+
+    return v3
+end
+
+local function amount(a1) -- Line: 139; upvalues: commas (val)
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 > (-1 / 0) then
+                v1 = a1 < (1 / 0)
+            end
+        end
+    end
+
+    if v1 and not (a1 <= 0) then
+        v1 = math.floor(a1 * 10 + 0.5)
+
+        if v1 % 10 ~= 0 and not (v1 >= 10000) then
+            return (commas(v1 // 10)) .. "." .. tostring(v1 % 10)
+        end
+
+        return (commas((math.floor(v1 / 10 + 0.5))))
+    end
+
+    return "0"
+end
+
+local function lowerFirst(a1) -- Line: 152; types: a1: string
+    if string.match(a1, "^%u%l") then
+        return (string.lower((string.sub(a1, 1, 1)))) .. string.sub(a1, 2)
+    end
+
+    return a1
+end
+
+local function fill(a1, ...) -- Line: 159
+    if type(a1) ~= "string" then
+        return ""
+    end
+
+    local success, err = pcall(string.format, a1, ...)
+
+    if success then
+        return err
+    end
+
+    return a1
+end
+
+function build(a1) -- Line: 167; upvalues: u13 (val), fill (val), amount (val), commas (val), build (val)
+    local v1 = {}
+    local u2 = {}
+
+    for i, j in a1.Machines.BootNeeds do
+        u2[j.Id] = j
+    end
+
+    local function gpus(a1_2) -- Line: 176; upvalues: a1 (val)
+        local Id, v1, v2, v3
+        local v4 = {}
+        local v5 = {}
+
+        for i, j in a1.Find(a1_2, "Gpu") do
+            Id = j.Part.Id
+            v3 = v4[Id]
+
+            if not v3 then
+                v1 = a1.Part(Id)
+                v2 = {Count = 0, Id = Id}
+                v2.Name = v1 and v1.Name or Id
+                v2.Compute = v1 and v1.Compute or 0
+                v3 = v2
+                v4[Id] = v3
+
+                table.insert(v5, v3)
+            end
+
+            v3.Count = v3.Count + 1
+        end
+
+        table.sort(
+            v5,
+            function(a1, a2) -- Line: 195
+                if a1.Compute ~= a2.Compute then
+                    return a2.Compute < a1.Compute
+                end
+
+                return a1.Name < a2.Name
+            end
+        )
+
+        return v5
+    end
+
+    local function oneSupply(a1_2) -- Line: 206; upvalues: a1 (val)
+        local v1 = a1.Part(a1_2.Case.Id)
+
+        if v1 and v1.Redundant == true then
+            local success, err = pcall(a1.Summary, a1_2)
+            local v2 = success
+
+            if v2 then
+                v2 = false
+
+                if type(err) == "table" then
+                    v2 = false
+
+                    if type(err.Free) == "table" then
+                        v2 = 0 < (err.Free.Psu or 0)
+                    end
+                end
+            end
+
+            return v2
+        end
+
+        return false
+    end
+
+    function v1.Read(a1_2) -- Line: 215; upvalues: u13 (upval), a1 (val), gpus (val), oneSupply (val), u2 (val)
+        local Tree = a1_2.Tree
+        local Uid = a1_2.Uid
+        local v1 = {
+            Running = false,
+            Compute = 0,
+            Full = 0,
+            Speed = 1,
+            Watts = 0,
+            Rated = 0,
+            Status = "Unknown",
+            Uid = Uid,
+        }
+        v1.Order = tonumber((string.match(tostring(Uid), "%d+$"))) or 0
+        v1.CaseId = if type(Tree) ~= "table" then
+            nil
+        else
+            if type(Tree.Case) ~= "table" then nil else Tree.Case.Id
+        v1.Causes = u13
+        v1.Gpus = u13
+        local Circuit = a1_2.Circuit
+        local v2 = false
+
+        if type(Circuit) == "number" then
+            v2 = false
+
+            if Circuit == Circuit then
+                v2 = false
+
+                if Circuit > (-1 / 0) then
+                    v2 = Circuit < (1 / 0)
+                end
+            end
+        end
+
+        v1.Circuit = if not v2 then nil else a1_2.Circuit
+        v1.RackBay = if type(a1_2.RackBay) ~= "string" then
+            nil
+        else
+            if a1_2.RackBay == "" then nil else a1_2.RackBay
+        local Rail = a1_2.Rail
+        v2 = false
+
+        if type(Rail) == "number" then
+            v2 = false
+
+            if Rail == Rail then
+                v2 = false
+
+                if Rail > (-1 / 0) then
+                    v2 = Rail < (1 / 0)
+                end
+            end
+        end
+
+        v1.Rail = if not v2 then nil else a1_2.Rail
+
+        if v1.CaseId ~= nil and a1.Part(v1.CaseId) then
+            local Throttle = a1_2.Throttle
+            local v3 = false
+
+            if type(Throttle) == "number" then
+                v3 = false
+
+                if Throttle == Throttle then
+                    v3 = false
+
+                    if Throttle > (-1 / 0) then
+                        v3 = Throttle < (1 / 0)
+                    end
+                end
+            end
+
+            v3, v2 = a1.Compute(Tree, if not v3 then 1 else math.clamp(a1_2.Throttle, 0, 1))
+            v1.Rated = a1.Draw(Tree)
+            v1.Full = v2.Base
+            v1.Gpus = gpus(Tree)
+
+            if a1_2.Running ~= true then
+                local Need_2
+                v3 = u2[if type(a1_2.Need) ~= "string" then "" else a1_2.Need]
+
+                if v3 and v3.Check ~= "Context" then
+                    v1.Status = "WontStart"
+                    v1.Reason = v3.Reason or Need_2
+
+                    return v1
+                end
+
+                if a1_2.Heat == "Shutdown" then
+                    v1.Status = "TooHot"
+                    return v1
+                end
+
+                if v3 and v3.Key == "Power" then
+                    v1.Status = "NoPower"
+                    v1.Why = if a1_2.Power == "Out" then
+                        a1_2.Power
+                    else
+                        if a1_2.Power ~= "Breaker" then nil else a1_2.Power
+
+                    if v1.Why == "Out" and v1.RackBay then
+                        v1.Why = "Patch"
+                        return v1
+                    end
+
+                    return v1
+                end
+
+                if v3 and v3.Key == "Network" then
+                    v1.Status = "NoNetwork"
+                    v1.Why = if a1_2.Net ~= "Out" then
+                        nil
+                    else
+                        if not v1.RackBay then "Out" else "Patch"
+
+                    if a1_2.Fiber ~= true then
+                        return v1
+                    end
+
+                    v1.Why = if a1_2.Net ~= "Out" then "Fiber" else "FiberOut"
+
+                    return v1
+                end
+
+                if v3 and v3.Key == "Coolant" then
+                    v1.Status = "NoCoolant"
+                    v1.Reason = v3.Reason or Need_2
+                    v1.Why = if v1.RackBay then
+                        if a1_2.Coolant == "Out" then
+                            a1_2.Coolant
+                        else
+                            if a1_2.Coolant ~= "Loop" then nil else a1_2.Coolant
+                    else
+                        "Rack"
+
+                    return v1
+                end
+
+                if Need_2 ~= "" then
+                    v1.Status = "WontStart"
+                    v1.Reason = v3 and v3.Reason or Need_2
+
+                    return v1
+                end
+
+                v1.Status = "Off"
+
+                return v1
+            end
+
+            v1.Running = true
+            v1.Watts = v1.Rated
+            local ComputeTF = a1_2.ComputeTF
+            local v4 = false
+
+            if type(ComputeTF) == "number" then
+                v4 = false
+
+                if ComputeTF == ComputeTF then
+                    v4 = false
+
+                    if ComputeTF > (-1 / 0) then
+                        v4 = ComputeTF < (1 / 0)
+                    end
+                end
+            end
+
+            v1.Compute = if not v4 then v3 else math.max(a1_2.ComputeTF, 0)
+            v1.Speed = if not (0 < v1.Full) then
+                1
+            else
+                math.clamp(v1.Compute / v1.Full, 0, 1)
+            local v5 = {}
+
+            for i, j in {
+                {Id = "Hot", Factor = v2.Throttle},
+                {Id = "LowRam", Factor = v2.RamFactor},
+                {Id = "LowAir", Factor = v2.AirflowFactor},
+            } do
+                if j.Factor < 1 then
+                    table.insert(v5, j)
+                end
+            end
+
+            for k, n in v5 do
+                n.Index = k
+            end
+
+            table.sort(
+                v5,
+                function(a1, a2) -- Line: 269
+                    if a1.Factor ~= a2.Factor then
+                        return a1.Factor < a2.Factor
+                    end
+
+                    return a1.Index < a2.Index
+                end
+            )
+
+            if not (#v5 > 0) then
+                if oneSupply(Tree) then
+                    v1.Status = "OneSupply"
+                    return v1
+                end
+
+                v1.Status = "Running"
+
+                return v1
+            end
+
+            local v6 = {}
+
+            for m, i5 in v5 do
+                table.insert(v6, i5.Id)
+            end
+
+            v1.Causes = v6
+            v1.Status = "Slow"
+
+            return v1
+        end
+
+        return v1
+    end
+
+    function v1.Site(a1_2, a2) -- Line: 328; upvalues: a1 (val); types: a1_2: table
+        local Capacity, CaseId, Circuit, Circuit_2, Circuit_3, RackBay, Watts, v1, v2, v3, v4, v5, v6
+        local v7 = {Running = 0, Compute = 0, Watts = 0, Machines = #a1_2}
+        v7.Rows = {}
+        v7.Groups = {}
+        v7.Blocks = {}
+        local v8 = {}
+        local v9 = nil
+        local v10 = nil
+        local v11, v12 = a1_2, a2
+
+        for i, j in a1_2, v9, v10 do
+            v6 = j.CaseId or ""
+            v1 = v8[v6] or {}
+            v8[v6] = v1
+
+            table.insert(v8[v6], j)
+        end
+
+        v9 = nil
+        v10 = nil
+
+        for k, n in v8, v9, v10 do
+            table.sort(
+                n,
+                function(a1, a2) -- Line: 347
+                    if a1.Order ~= a2.Order then
+                        return a1.Order < a2.Order
+                    end
+
+                    return (tostring(a1.Uid)) < tostring(a2.Uid)
+                end
+            )
+
+            v6 = a1.Part(k)
+            v2 = nil
+            v3 = nil
+
+            for m, i5 in n, v2, v3 do
+                i5.CaseName = v6 and v6.Name or k
+                i5.Number = m
+            end
+        end
+
+        v9 = nil
+        v10 = nil
+
+        for i6, i7 in v11, v9, v10 do
+            if i7.Running then
+                v7.Running = v7.Running + 1
+            end
+
+            v7.Compute = v7.Compute + i7.Compute
+            v7.Watts = v7.Watts + i7.Watts
+
+            table.insert(v7.Rows, i7)
+        end
+
+        table.sort(
+            v7.Rows,
+            function(a1, a2) -- Line: 368
+                if a1.Compute ~= a2.Compute then
+                    return a2.Compute < a1.Compute
+                end
+
+                if a1.Full ~= a2.Full then
+                    return a2.Full < a1.Full
+                end
+
+                if a1.CaseName ~= a2.CaseName then
+                    return a1.CaseName < a2.CaseName
+                end
+
+                return a1.Number < a2.Number
+            end
+        )
+
+        local Compute = v7.Compute
+        local v13 = 0
+        v9 = {}
+        local v14 = nil
+        local v15 = nil
+
+        for i8, i9 in v7.Rows, v14, v15 do
+            v2 = if not (Compute > 0) then 0 else i9.Compute / Compute
+            i9.Share = v2
+            v2 = i9.Share * 100
+            v4 = v2 + 1e-09
+            i9.Percent = math.floor(v4)
+            v13 = v13 + i9.Percent
+
+            if 0 < i9.Compute then
+                table.insert(
+                    v9,
+                    {Rig = i9, Left = v2 - i9.Percent, Index = i8}
+                )
+            end
+        end
+
+        if Compute > 0 then
+            local Rig
+            table.sort(
+                v9,
+                function(a1, a2) -- Line: 395
+                    if a1.Left ~= a2.Left then
+                        return a2.Left < a1.Left
+                    end
+
+                    return a1.Index < a2.Index
+                end
+            )
+
+            v10 = 0
+
+            while v13 < 100 do
+                if not (#v9 > 0) then
+                    break
+                end
+
+                v10 = v10 % #v9 + 1
+                Rig = v9[v10].Rig
+                Rig.Percent = Rig.Percent + 1
+                v13 = v13 + 1
+            end
+        end
+
+        v9 = {}
+        v14 = nil
+        v15 = nil
+
+        for i10, i11 in v7.Rows, v14, v15 do
+            RackBay = i11.RackBay
+
+            if RackBay then
+                v8 = v9[RackBay]
+
+                if not v8 then
+                    v8 = {
+                        Nodes = 0,
+                        Running = 0,
+                        Compute = 0,
+                        Watts = 0,
+                        Percent = 0,
+                        Bay = RackBay,
+                        Rows = {},
+                    }
+                    v9[RackBay] = v8
+
+                    table.insert(v7.Groups, v8)
+                end
+
+                table.insert(v8.Rows, i11)
+
+                v8.Nodes = v8.Nodes + 1
+                v8.Compute = v8.Compute + i11.Compute
+                v8.Watts = v8.Watts + i11.Watts
+                v8.Percent = v8.Percent + i11.Percent
+
+                if i11.Running then
+                    v8.Running = v8.Running + 1
+                end
+            end
+        end
+
+        v9 = {}
+        v14 = nil
+        v15 = nil
+
+        for i12, i13 in v7.Groups, v14, v15 do
+            v2 = if type(v12) ~= "table" then nil else v12[i13.Bay]
+
+            if type(v2) == "table" then
+                Circuit_3 = v2.Circuit
+                v3 = false
+
+                if type(Circuit_3) == "number" then
+                    v3 = false
+
+                    if Circuit_3 == Circuit_3 then
+                        v3 = false
+
+                        if Circuit_3 > (-1 / 0) then
+                            v3 = Circuit_3 < (1 / 0)
+                        end
+                    end
+                end
+
+                if v3 then
+                    v9[v2.Circuit] = (v9[v2.Circuit] or 0) + 1
+                end
+            end
+        end
+
+        v14 = nil
+        v15 = nil
+
+        for i14, i15 in v7.Groups, v14, v15 do
+            i15.NodeWatts = i15.Watts
+            v2 = if type(v12) ~= "table" then nil else v12[i15.Bay]
+
+            if type(v2) == "table" then
+                v3 = false
+
+                if v2.Rail ~= true then
+                    Circuit = v2.Circuit
+                    v4 = false
+
+                    if type(Circuit) == "number" then
+                        v4 = false
+
+                        if Circuit == Circuit then
+                            v4 = false
+
+                            if Circuit > (-1 / 0) then
+                                v4 = Circuit < (1 / 0)
+                            end
+                        end
+                    end
+
+                    if v4 then
+                        v4 = 1 < (v9[v2.Circuit] or 0)
+                    end
+
+                    v3 = not v4
+                end
+
+                if v3 then
+                    Capacity = v2.Capacity
+                    v4 = false
+
+                    if type(Capacity) == "number" then
+                        v4 = false
+
+                        if Capacity == Capacity then
+                            v4 = false
+
+                            if Capacity > (-1 / 0) then
+                                v4 = Capacity < (1 / 0)
+                            end
+                        end
+                    end
+
+                    if v4 and 0 < v2.Capacity then
+                        i15.Capacity = v2.Capacity
+                    end
+                end
+
+                if v3 then
+                    Watts = v2.Watts
+                    v4 = false
+
+                    if type(Watts) == "number" then
+                        v4 = false
+
+                        if Watts == Watts then
+                            v4 = false
+
+                            if Watts > (-1 / 0) then
+                                v4 = Watts < (1 / 0)
+                            end
+                        end
+                    end
+
+                    if v4 and 0 <= v2.Watts then
+                        i15.Watts = v2.Watts
+                    end
+                end
+
+                Circuit_2 = v2.Circuit
+                v4 = false
+
+                if type(Circuit_2) == "number" then
+                    v4 = false
+
+                    if Circuit_2 == Circuit_2 then
+                        v4 = false
+
+                        if Circuit_2 > (-1 / 0) then
+                            v4 = Circuit_2 < (1 / 0)
+                        end
+                    end
+                end
+
+                if v4 then
+                    i15.Circuit = v2.Circuit
+                end
+
+                if v2.Liquid == true then
+                    i15.Liquid = true
+                end
+            end
+
+            if not i15.Liquid then
+                v4 = nil
+                v5 = nil
+
+                for i16, i17 in i15.Rows, v4, v5 do
+                    CaseId = i17.CaseId and a1.Part(i17.CaseId)
+
+                    if CaseId and CaseId.Liquid == true then
+                        i15.Liquid = true
+                        break
+                    end
+                end
+            end
+
+            table.sort(
+                i15.Rows,
+                function(a1, a2) -- Line: 466
+                    local v1 = a1.Rail or (1 / 0)
+                    local v2 = a2.Rail or (1 / 0)
+
+                    if v1 ~= v2 then
+                        return v1 < v2
+                    end
+
+                    return a1.Number < a2.Number
+                end
+            )
+        end
+
+        table.sort(
+            v7.Groups,
+            function(a1, a2) -- Line: 474
+                return a1.Bay < a2.Bay
+            end
+        )
+
+        v9 = {}
+
+        for i18, i19 in v7.Rows do
+            if not i19.RackBay then
+                table.insert(
+                    v9,
+                    {Kind = "Rig", Rig = i19, Compute = i19.Compute, Index = i18}
+                )
+            end
+        end
+
+        for i20, i21 in v7.Groups do
+            table.insert(
+                v9,
+                {Kind = "Rack", Rack = i21, Compute = i21.Compute, Index = i20}
+            )
+        end
+
+        table.sort(
+            v9,
+            function(a1, a2) -- Line: 488
+                if a1.Compute ~= a2.Compute then
+                    return a2.Compute < a1.Compute
+                end
+
+                if a1.Kind ~= a2.Kind then
+                    return a1.Kind == "Rack"
+                end
+
+                return a1.Index < a2.Index
+            end
+        )
+
+        v7.Blocks = v9
+
+        return v7
+    end
+
+    function v1.RackWords(a1, a2) -- Line: 503; upvalues: fill (upval), amount (upval)
+        local v1 = if a1.Nodes ~= 1 then
+            fill(a2.Nodes, a1.Nodes)
+        else
+            fill(a2.OneNode)
+        local v2 = amount((a1.Watts or 0) / 1000)
+        local v3 = false
+
+        if a1.Liquid == true then
+            v3 = type(a2.RackLiquid) == "string"
+        end
+
+        if a1.Capacity then
+            return fill(if not v3 then a2.Rack else a2.RackLiquid, a1.Bay, v1, amount(a1.Compute), v2, (amount(a1.Capacity / 1000)))
+        end
+
+        return fill(if not v3 then a2.RackNoCap else a2.RackLiquidNoCap or a2.RackLiquid, a1.Bay, v1, amount(a1.Compute), v2)
+    end
+
+    function v1.Spare(a1, a2) -- Line: 526
+        local v1 = false
+
+        if type(a1) == "number" then
+            v1 = false
+
+            if a1 == a1 then
+                v1 = false
+
+                if a1 > (-1 / 0) then
+                    v1 = a1 < (1 / 0)
+                end
+            end
+        end
+
+        if v1 then
+            v1 = false
+
+            if type(a2) == "number" then
+                v1 = false
+
+                if a2 == a2 then
+                    v1 = false
+
+                    if a2 > (-1 / 0) then
+                        v1 = a2 < (1 / 0)
+                    end
+                end
+            end
+
+            if v1 then
+                v1 = a1 - a2
+
+                if v1 >= 0.1 then
+                    return v1
+                end
+
+                return 0
+            end
+        end
+
+        return 0
+    end
+
+    v1.Amount = amount
+
+    function v1.Words(a1, a2, a3, a4)
+        -- Line: 536
+        -- upvalues: fill (upval), amount (upval), commas (upval)
+        -- types: a4: string?
+        local v1 = {
+            Gpus = "",
+            Compute = "",
+            Power = "",
+            Circuit = "",
+            Chip = "",
+            Detail = "",
+            Tone = "Quiet",
+        }
+        local v2 = if not a1.RackBay or type(a3.Node) ~= "string" then
+            fill(a3.Name, a1.CaseName or "", a1.Number or 1)
+        else
+            fill(a3.Node, a1.Rail or a1.Number or 1)
+        v1.Name = v2
+        local PercentSmall_2 = if (a1.Percent or 0) ~= 0 or not (0 < a1.Compute) then
+            fill(a3.Percent, a1.Percent or 0)
+        else
+            if type(a3.PercentSmall) ~= "string" then
+                fill(a3.Percent, a1.Percent or 0)
+            else
+                a3.PercentSmall
+        v1.Percent = PercentSmall_2
+        v2 = {}
+        local v3 = nil
+
+        for i, j in a1.Gpus, nil, v3 do
+            table.insert(v2, (fill(a3.Gpu, j.Count, j.Name)))
+        end
+
+        local NoGpu = if not (#v2 > 0) then
+            a3.NoGpu
+        else
+            table.concat(v2, a3.GpuJoin or ", ")
+        v1.Gpus = NoGpu
+        local ComputeNone = if not (0 < a2.Compute) then
+            a3.ComputeNone
+        else
+            fill(a3.Compute, amount(a1.Compute), (amount(a2.Compute)))
+        v1.Compute = ComputeNone
+        local PowerNone = if a1.Running then
+            fill(a3.Power, (commas((math.floor(a1.Watts + 0.5)))))
+        else
+            if not (0 < a1.Rated) then
+                a3.PowerNone
+            else
+                fill(a3.PowerOff, (commas((math.floor(a1.Rated + 0.5)))))
+        v1.Power = PowerNone
+
+        if a1.Circuit ~= nil then
+            v2 = if type(a4) ~= "string" then
+                fill(a3.CircuitNumber, a1.Circuit)
+            else
+                if a4 == "" then fill(a3.CircuitNumber, a1.Circuit) else a4
+            v1.Circuit = fill(a3.Circuit, v2)
+        end
+
+        local Status = a1.Status
+        local v4 = a3.Chips[Status] or tostring(Status)
+        v1.Chip = v4
+        local Details = a3.Details
+
+        if Status == "Running" then
+            v1.Tone = "Good"
+            v1.Detail = Details.Running
+        elseif Status == "Slow" then
+            local v5
+            v1.Tone = "Warn"
+            v3 = {}
+            local Causes = a1.Causes
+            local v6 = nil
+            local v7 = nil
+            local v8, v9 = a3, a1
+
+            for k, n in Causes, v6, v7 do
+                v5 = v8.Causes[n] or n
+                table.insert(v3, if k == 1 or not string.match(v5, "^%u%l") then v5 else (string.lower((string.sub(v5, 1, 1)))) .. string.sub(v5, 2))
+            end
+
+            v1.Detail = fill(v8.Slow, table.concat(v3, v8.CauseJoin or ", "), (math.floor(v9.Speed * 100 + 0.5)))
+        elseif Status == "OneSupply" then
+            v1.Tone = "Warn"
+            v1.Detail = Details.OneSupply
+        elseif Status == "TooHot" then
+            v1.Tone = "Bad"
+            v1.Detail = Details.TooHot
+        elseif Status == "NoPower" then
+            v1.Tone = "Bad"
+            local NoPowerOut = if a1.Why ~= "Out" then
+                if a1.Why ~= "Patch" then
+                    if a1.Why ~= "Breaker" then Details.NoPower else Details.NoPowerBreaker
+                else
+                    Details.NoPatch or Details.NoPowerOut
+            else
+                Details.NoPowerOut
+            v1.Detail = NoPowerOut
+        elseif Status == "NoNetwork" then
+            v1.Tone = "Bad"
+            local NoNetworkOut = if a1.Why ~= "Out" then
+                if a1.Why ~= "Patch" then
+                    if a1.Why ~= "FiberOut" then
+                        not (a1.Why ~= "Fiber") and Details.NoFiber or Details.NoNetwork
+                    else
+                        Details.NoFiberOut or Details.NoNetworkOut
+                else
+                    Details.NoPatch or Details.NoNetworkOut
+            else
+                Details.NoNetworkOut
+            v1.Detail = NoNetworkOut
+        else
+            local NoCoolantLoop
+
+            if Status ~= "NoCoolant" then
+                if Status == "NoCoolant" then
+                    v1.Tone = "Bad"
+                    NoCoolantLoop = if a1.Why ~= "Loop" then
+                        not (a1.Why ~= "Rack") and Details.NoCoolantRack or Details.NoCoolant
+                    else
+                        Details.NoCoolantLoop or Details.NoCoolant
+                    v1.Detail = NoCoolantLoop
+                elseif Status == "WontStart" then
+                    v1.Tone = "Bad"
+                    v1.Detail = fill(a3.WontStart, (tostring(a1.Reason or "")))
+                elseif Status ~= "Off" then
+                    v1.Detail = Details.Unknown
+                else
+                    v1.Detail = Details.Off
+                end
+            elseif a3.Chips.NoCoolant == nil then
+                local WontStart = a3.Chips.WontStart or v1.Chip
+                v1.Chip = WontStart
+                v1.Tone = "Bad"
+                v1.Detail = fill(a3.WontStart, (tostring(a1.Reason or "")))
+            elseif Status == "NoCoolant" then
+                v1.Tone = "Bad"
+                NoCoolantLoop = if a1.Why ~= "Loop" then
+                    not (a1.Why ~= "Rack") and Details.NoCoolantRack or Details.NoCoolant
+                else
+                    Details.NoCoolantLoop or Details.NoCoolant
+                v1.Detail = NoCoolantLoop
+            elseif Status == "WontStart" then
+                v1.Tone = "Bad"
+                v1.Detail = fill(a3.WontStart, (tostring(a1.Reason or "")))
+            elseif Status ~= "Off" then
+                v1.Detail = Details.Unknown
+            else
+                v1.Detail = Details.Off
+            end
+        end
+
+        v1.Detail = v1.Detail or ""
+
+        return v1
+    end
+
+    function v1.Canned(a1_2, a2) -- Line: 637; upvalues: a1 (val), u13 (upval); types: a2: number
+        local v1, v2
+        local v3 = a1.Built(a1_2.Class)
+
+        for i, j in a1_2.Remove or u13 do
+            v3 = a1.Remove(v3, j) or v3
+        end
+
+        local Swap = a1_2.Swap or u13
+        local v4 = nil
+        local v5 = nil
+        local v6 = a1_2
+
+        for k, n in Swap, v4, v5 do
+            v2 = a1.Remove(v3, n[1])
+            v3 = v2 and a1.Seat(v2, n[1], n[2]) or v3
+        end
+
+        v1, v4 = a1.BootCheck(
+            v3,
+            {
+                Power = v6.Power == nil,
+                Network = v6.Net == nil,
+                Coolant = v6.Coolant == nil,
+            },
+            v6.WasOn == true
+        )
+        v5 = v1
+
+        if v5 then
+            v5 = false
+
+            if v6.Off ~= true then
+                v5 = v6.Heat ~= "Shutdown"
+            end
+        end
+
+        return {
+            Uid = "d" .. tostring(v7),
+            Tree = v3,
+            Running = v5,
+            Need = if not v1 then v4.Id else "",
+            Heat = v6.Heat or "Ok",
+            Throttle = v6.Throttle,
+            ComputeTF = v6.ComputeTF,
+            Power = v6.Power,
+            Net = v6.Net,
+            Coolant = v6.Coolant,
+            Circuit = v6.Circuit,
+            RackBay = v6.RackBay,
+            Rail = v6.Rail,
+        }
+    end
+
+    function v1.With(a1) -- Line: 671; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return v1
+end
+
+return (build(Machine))

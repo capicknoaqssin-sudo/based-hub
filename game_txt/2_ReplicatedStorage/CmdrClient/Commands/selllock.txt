@@ -1,0 +1,9 @@
+return {
+    Name = "selllock",
+    Description = "Sell locks: list | lockall | unlockall.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "list | lockall | unlockall"},
+        {Type = "player", Name = "target", Description = "The player whose things they are"},
+    },
+}

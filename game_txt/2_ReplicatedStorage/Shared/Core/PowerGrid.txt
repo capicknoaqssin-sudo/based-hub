@@ -1,0 +1,505 @@
+local build, v1
+
+function build(a1) -- Line: 90; upvalues: build (val)
+    local u1 = {Power = a1}
+    local Breaker = a1.Breaker
+
+    local function capacity(a1_2) -- Line: 97; upvalues: a1 (val); types: a1_2: string
+        local v1 = a1.Circuits[a1_2]
+        assert(v1, "PowerGrid: no circuit type " .. (tostring(a1_2)))
+
+        return v1.Watts
+    end
+
+    local function rate(a1, a2) -- Line: 104; upvalues: Breaker (val); types: a1: number, a2: number
+        local v1 = a1 / a2
+
+        if Breaker.OverFraction < v1 then
+            return 1 / Breaker.OverTripSeconds
+        end
+
+        if not (Breaker.WarnFraction < v1) then
+            return -1 / Breaker.CoolSeconds
+        end
+
+        local v2 = 1 / Breaker.WarnTripSeconds
+        local v3 = 1 / Breaker.FullTripSeconds
+        local v4 = (v1 - Breaker.WarnFraction) / (Breaker.OverFraction - Breaker.WarnFraction)
+
+        return v2 + (v3 - v2) * v4
+    end
+
+    local function sortedIds(a1) -- Line: 117; types: a1: table
+        local v1 = {}
+
+        for i in a1 do
+            table.insert(v1, i)
+        end
+
+        table.sort(
+            v1,
+            function(a1, a2) -- Line: 122
+                if (type(a1)) == type(a2) then
+                    return a1 < a2
+                end
+
+                return type(a1) == "number"
+            end
+        )
+
+        return v1
+    end
+
+    local function feedOf(a1, a2) -- Line: 132; types: a1: table, a2: table
+        local Feed = a2.Feed
+
+        if Feed ~= nil then
+            return a1[Feed]
+        end
+
+        return nil
+    end
+
+    local function branchesOf(a1, a2) -- Line: 139; types: a1: table, a2: table
+        local Feed, v1, v2
+        local v3 = {}
+        local v4 = nil
+        local v5 = nil
+        local v6 = a1
+
+        for i, j in a2, v4, v5 do
+            v1 = v6[j]
+            Feed = v1.Feed
+            v2 = if Feed == nil then nil else v6[Feed]
+
+            if v2 then
+                v2 = v3[v1.Feed]
+
+                if not v2 then
+                    v3[v1.Feed] = {}
+                end
+
+                table.insert(v2, j)
+            end
+        end
+
+        return v3
+    end
+
+    local function record(a1, a2, a3, a4, a5)
+        -- Line: 155
+        -- types: a1: table, a2: boolean, a3: number, a4: boolean, a5: number
+        return {
+            Type = a1.Type,
+            On = a2,
+            Level = a3,
+            Warn = a4,
+            Watts = a5,
+            Feed = a1.Feed,
+        }
+    end
+
+    function u1.Circuit(a1_2) -- Line: 159; upvalues: a1 (val); types: a1_2: string
+        return a1.Circuits[a1_2]
+    end
+
+    function u1.Capacity(a1_2) -- Line: 163; upvalues: a1 (val); types: a1_2: string
+        local v1 = a1.Circuits[a1_2]
+        assert(v1, "PowerGrid: no circuit type " .. (tostring(a1_2)))
+
+        return v1.Watts
+    end
+
+    function u1.SafeLoad(a1_2) -- Line: 167; upvalues: a1 (val), Breaker (val); types: a1_2: string
+        local v1 = a1.Circuits[a1_2]
+        assert(v1, "PowerGrid: no circuit type " .. (tostring(a1_2)))
+
+        return v1.Watts * Breaker.WarnFraction
+    end
+
+    function u1.New(a1_2, a2) -- Line: 171; upvalues: a1 (val); types: a1_2: table, a2: table?
+        local Watts, v1, v2
+        local v3 = {}
+
+        for i, j in a1_2 do
+            v1 = a1.Circuits[j]
+            assert(v1, "PowerGrid: no circuit type " .. (tostring(j)))
+
+            Watts = v1.Watts
+            v3[i] = {
+                On = true,
+                Level = 0,
+                Warn = false,
+                Watts = 0,
+                Type = j,
+            }
+        end
+
+        local v4 = nil
+        local v5 = nil
+
+        for k, n in a2 or {}, v4, v5 do
+            assert(v3[k], "PowerGrid: a feed for no circuit " .. (tostring(k)))
+
+            v2 = false
+
+            if n ~= k then
+                v2 = v3[n]
+            end
+
+            assert(v2, "PowerGrid: circuit " .. (tostring(k)) .. " has no feed " .. (tostring(n)))
+            assert(v6[n] == nil, "PowerGrid: feed " .. (tostring(n)) .. " has a feed of its own (depth one)")
+
+            v3[k].Feed = n
+        end
+
+        return v3
+    end
+
+    function u1.SumLoads(a1) -- Line: 193; types: a1: table
+        local v1 = {}
+
+        for i, j in a1 do
+            if j.Circuit ~= nil then
+                v1[j.Circuit] = (v1[j.Circuit] or 0) + math.max(j.Watts or 0, 0)
+            end
+        end
+
+        return v1
+    end
+
+    local function stepOne(a1_2, a2, a3, a4)
+        -- Line: 204
+        -- upvalues: a1 (val), Breaker (val)
+        -- types: a2: table, a3: number, a4: number
+        local v1
+        local Type = a2.Type
+        local v2 = a1.Circuits[Type]
+
+        assert(v2, "PowerGrid: no circuit type " .. (tostring(Type)))
+
+        local Watts = v2.Watts
+        local Level = a2.Level
+        local v3 = a3 / Watts
+
+        if Breaker.OverFraction < v3 then
+            v1 = 1 / Breaker.OverTripSeconds
+        elseif not (Breaker.WarnFraction < v3) then
+            v1 = -1 / Breaker.CoolSeconds
+        else
+            local v4 = 1 / Breaker.WarnTripSeconds
+            local v5 = 1 / Breaker.FullTripSeconds
+            local v6 = (v3 - Breaker.WarnFraction)
+                / (Breaker.OverFraction - Breaker.WarnFraction)
+            v1 = v4 + (v5 - v4) * v6
+        end
+
+        local v7 = math.clamp(Level + v1 * a4, 0, 1)
+        local On = a2.On and Breaker.WarnFraction < a3 / Watts
+        local On_2 = a2.On
+        local v8 = nil
+
+        if not On then
+            if not On then
+                if a2.Warn and not On then
+                    v8 = {Event = "WarningCleared", Circuit = a1_2, Watts = a3, Capacity = Watts}
+                end
+            elseif not a2.Warn then
+                v8 = {Event = "WarningStarted", Circuit = a1_2, Watts = a3, Capacity = Watts}
+            elseif a2.Warn and not On then
+                v8 = {Event = "WarningCleared", Circuit = a1_2, Watts = a3, Capacity = Watts}
+            end
+        elseif v7 >= 0.999999999 then
+            On_2 = false
+            v7 = 1
+            v8 = {Event = "Tripped", Circuit = a1_2, Watts = a3, Capacity = Watts}
+        elseif not On then
+            if a2.Warn and not On then
+                v8 = {Event = "WarningCleared", Circuit = a1_2, Watts = a3, Capacity = Watts}
+            end
+        elseif not a2.Warn then
+            v8 = {Event = "WarningStarted", Circuit = a1_2, Watts = a3, Capacity = Watts}
+        elseif a2.Warn and not On then
+            v8 = {Event = "WarningCleared", Circuit = a1_2, Watts = a3, Capacity = Watts}
+        end
+
+        return {
+            Type = a2.Type,
+            On = On_2,
+            Level = v7,
+            Warn = On_2 and On,
+            Watts = if not On_2 then 0 else a3,
+            Feed = a2.Feed,
+        }, v8
+    end
+
+    local function darken(a1_2, a2, a3) -- Line: 224; upvalues: a1 (val); types: a1_2: table, a2: table, a3: table
+        local Type, v1, v2, v3, v4
+        local v5 = nil
+        local v6 = nil
+        local v7, v8 = a1_2, a3
+
+        for i, j in a2, v5, v6 do
+            v3 = v7[j]
+
+            if v3.Warn then
+                v1 = {Event = "WarningCleared", Watts = 0, Circuit = j}
+                Type = v3.Type
+                v2 = a1.Circuits[Type]
+
+                assert(v2, "PowerGrid: no circuit type " .. (tostring(Type)))
+
+                v1.Capacity = v2.Watts
+                table.insert(v8, v1)
+            end
+
+            v4 = {
+                Warn = false,
+                Watts = 0,
+                Type = v3.Type,
+                On = v3.On,
+                Level = v3.Level,
+                Feed = v3.Feed,
+            }
+            v7[j] = v4
+        end
+    end
+
+    function u1.Step(a1, a2, a3)
+        -- Line: 244
+        -- upvalues: sortedIds (val), branchesOf (val), stepOne (val), darken (val)
+        -- types: a1: table, a2: table, a3: number
+        local Feed, On, v1, v2, v3, v4, v5
+        local v6 = {}
+        local v7 = {}
+        local v8 = math.max(a3, 0)
+        local v9 = sortedIds(a1)
+        local v10 = branchesOf(a1, v9)
+        local v11 = nil
+        local v12 = nil
+        local v13, v14 = a1, a2
+
+        for i, j in v9, v11, v12 do
+            if not v10[j] then
+                v1 = v13[j]
+                Feed = v1.Feed
+                v2 = if Feed == nil then nil else v13[Feed]
+                On = v1.On
+
+                if On then
+                    On = true
+
+                    if v2 ~= nil then
+                        On = v2.On
+                    end
+                end
+
+                v2 = if not On then 0 else math.max(v14[j] or 0, 0)
+                v4, v5 = stepOne(j, v1, v2, v8)
+                v6[j] = v4
+
+                if v5 then
+                    table.insert(v7, v5)
+                end
+            end
+        end
+
+        v11 = nil
+        v12 = nil
+
+        for k, n in v9, v11, v12 do
+            v1 = v10[n]
+
+            if v1 then
+                v2 = v13[n]
+                v3 = 0
+
+                if v2.On then
+                    v3 = math.max(v14[n] or 0, 0)
+
+                    for m, i5 in v1 do
+                        v3 = v3 + v6[i5].Watts
+                    end
+                end
+
+                v4, v5 = stepOne(n, v2, v3, v8)
+                v6[n] = v4
+
+                if v5 and v5.Event == "Tripped" then
+                    darken(v6, v1, v7)
+
+                    v5.Branches = table.clone(v1)
+                end
+
+                if v5 then
+                    table.insert(v7, v5)
+                end
+            end
+        end
+
+        return v6, v7
+    end
+
+    function u1.Reset(a1, a2) -- Line: 290; upvalues: Breaker (val); types: a1: table, a2: string
+        local v1 = a1[a2]
+
+        if v1 and not v1.On then
+            local v2 = table.clone(a1)
+            v2[a2] = {
+                On = true,
+                Warn = false,
+                Watts = 0,
+                Type = v1.Type,
+                Level = math.min(v1.Level, Breaker.ResetLevel),
+                Feed = v1.Feed,
+            }
+
+            return v2, true
+        end
+
+        return a1, false
+    end
+
+    function u1.Trip(a1_2, a2)
+        -- Line: 300
+        -- upvalues: a1 (val), u1 (val), darken (val)
+        -- types: a1_2: table, a2: string
+        local v1 = a1_2[a2]
+
+        if v1 and v1.On then
+            local v2 = table.clone(a1_2)
+            v2[a2] = {
+                On = false,
+                Warn = false,
+                Watts = 0,
+                Type = v1.Type,
+                Level = v1.Level,
+                Feed = v1.Feed,
+            }
+            local v3 = {}
+            local v4 = {Event = "Tripped", Forced = true, Circuit = a2, Watts = v1.Watts}
+            local Type = v1.Type
+            local v5 = a1.Circuits[Type]
+
+            assert(v5, "PowerGrid: no circuit type " .. (tostring(Type)))
+
+            v4.Capacity = v5.Watts
+            v1 = u1.Branches(a1_2, a2)
+
+            if #v1 > 0 then
+                darken(v2, v1, v3)
+
+                v4.Branches = v1
+            end
+
+            table.insert(v3, v4)
+
+            return v2, v3
+        end
+
+        return a1_2, {}
+    end
+
+    function u1.Branches(a1, a2) -- Line: 324; upvalues: sortedIds (val); types: a1: table
+        local Feed, v1
+        local v2 = {}
+        local v3, v4 = a1, a2
+
+        for i, j in sortedIds(a1) do
+            v1 = v3[j]
+
+            if v1.Feed == v4 then
+                Feed = v1.Feed
+
+                if if Feed == nil then nil else v3[Feed] then
+                    table.insert(v2, j)
+                end
+            end
+        end
+
+        return v2
+    end
+
+    function u1.Live(a1, a2) -- Line: 335; types: a1: table
+        local v1 = a1[a2]
+
+        if v1 and v1.On then
+            local Feed = v1.Feed
+            local v2 = if Feed == nil then nil else a1[Feed]
+            local On = true
+
+            if v2 ~= nil then
+                On = v2.On
+            end
+
+            return On
+        end
+
+        return false
+    end
+
+    function u1.Draw(a1) -- Line: 344; types: a1: table
+        local Feed
+        local v1 = 0
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a1, v2, v3 do
+            Feed = j.Feed
+
+            if (if Feed == nil then nil else a1[Feed]) == nil then
+                v1 = v1 + j.Watts
+            end
+        end
+
+        return v1
+    end
+
+    function u1.SecondsToTrip(a1_2, a2)
+        -- Line: 355
+        -- upvalues: a1 (val), Breaker (val)
+        -- types: a1_2: table, a2: number
+        local v1
+
+        if not a1_2.On then
+            return nil
+        end
+
+        local Type = a1_2.Type
+        local v2 = a1.Circuits[Type]
+
+        assert(v2, "PowerGrid: no circuit type " .. (tostring(Type)))
+
+        local v3 = a2 / v2.Watts
+
+        if Breaker.OverFraction < v3 then
+            v1 = 1 / Breaker.OverTripSeconds
+        elseif not (Breaker.WarnFraction < v3) then
+            v1 = -1 / Breaker.CoolSeconds
+        else
+            v2 = 1 / Breaker.WarnTripSeconds
+            local v4 = 1 / Breaker.FullTripSeconds
+            local v5 = (v3 - Breaker.WarnFraction)
+                / (Breaker.OverFraction - Breaker.WarnFraction)
+            v1 = v2 + (v4 - v2) * v5
+        end
+
+        if v1 <= 0 then
+            return nil
+        end
+
+        return math.max(1 - a1_2.Level, 0) / v1
+    end
+
+    function u1.Cost(a1_2, a2) -- Line: 366; upvalues: a1 (val); types: a1_2: number, a2: number
+        return a1_2 * a2 / 3600 * a1.Bill.PricePerWattHour
+    end
+
+    function u1.With(a1) -- Line: 370; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u1
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Power))))

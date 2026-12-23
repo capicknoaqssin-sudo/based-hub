@@ -1,0 +1,445 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Chatter = require(ReplicatedStorage.Balancing.Core.Chatter)
+local BreakRoom = require(ReplicatedStorage.Shared.Core.BreakRoom)
+local u15 = {}
+
+local function rulesOf(a1) -- Line: 42; upvalues: Chatter (val)
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return Chatter
+end
+
+local function finite(a1) -- Line: 46
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+function u15.First(a1) -- Line: 53
+    if type(a1) ~= "string" then
+        return ""
+    end
+
+    return string.match(a1, "^%s*(%S+)") or ""
+end
+
+function u15.Holds(a1, a2) -- Line: 60
+    if type(a1) ~= "table" then
+        return true
+    end
+
+    local v1 = if type(a2) ~= "table" then {} else a2
+
+    for i, j in a1 do
+        if not v1[j] then
+            return false
+        end
+    end
+
+    return true
+end
+
+local function values(a1, a2, a3) -- Line: 74; types: a2: string?, a3: string?
+    local v1 = if type(a1) ~= "table" then {} else a1
+
+    local function text(a1) -- Line: 76
+        if type(a1) == "string" and a1 ~= "" then
+            return a1
+        end
+
+        return nil
+    end
+
+    local Temp = v1.Temp
+    local v2 = if type(Temp) ~= "number" then
+        nil
+    else
+        if Temp ~= Temp then
+            nil
+        else
+            if not (Temp > (-1 / 0)) then nil else if not (Temp < (1 / 0)) then nil else Temp
+    local v3 = {NAME = if type(a2) ~= "string" then nil else if a2 == "" then nil else a2}
+    v3.OTHER = if type(a3) ~= "string" then nil else if a3 == "" then nil else a3
+    local Boss = v1.Boss
+    v3.BOSS = if type(Boss) ~= "string" then nil else if Boss == "" then nil else Boss
+    local Model = v1.Model
+    v3.MODEL = if type(Model) ~= "string" then nil else if Model == "" then nil else Model
+    local Next = v1.Next
+    v3.NEXT = if type(Next) ~= "string" then nil else if Next == "" then nil else Next
+    local Site = v1.Site
+    v3.SITE = if type(Site) ~= "string" then nil else if Site == "" then nil else Site
+    v3.TEMP = if not v2 then nil else tostring((math.floor(v2 + 0.5)))
+
+    return v3
+end
+
+function u15.Fill(a1, a2, a3, a4) -- Line: 94; upvalues: values (val); types: a3: string?, a4: string?
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local u12 = values(a2, a3, a4)
+    local u13 = false
+    local v1 = string.gsub(
+        a1,
+        "{(%u+)}",
+        function(a1) -- Line: 100; upvalues: u12 (val), u13 (ref); types: a1: string
+            local v1 = u12[a1]
+
+            if v1 ~= nil then
+                return v1
+            end
+
+            u13 = true
+
+            return ""
+        end
+    )
+
+    if u13 then
+        return nil
+    end
+
+    return v1
+end
+
+function u15.Seconds(a1, a2) -- Line: 114; upvalues: Chatter (val)
+    local Line = (if type(a2) ~= "table" then Chatter else a2).Line or {}
+    local Base = Line.Base
+    local v1 = (if type(Base) ~= "number" then
+        nil
+    else
+        if Base ~= Base then
+            nil
+        else
+            if not (Base > (-1 / 0)) then nil else if not (Base < (1 / 0)) then nil else Base)
+        or 2
+    local v2 = if type(a1) ~= "string" then 0 else utf8.len(a1) or #a1
+    local PerChar = Line.PerChar
+    local v3 = v1
+        + ((if type(PerChar) ~= "number" then
+            nil
+        else
+            if PerChar ~= PerChar then
+                nil
+            else
+                if not (PerChar > (-1 / 0)) then nil else if not (PerChar < (1 / 0)) then nil else PerChar)
+            or 0)
+            * v2
+    local Max = Line.Max
+
+    return (math.clamp(v3, v1, (math.max((if type(Max) ~= "number" then nil else if Max ~= Max then nil else if not (Max > (-1 / 0)) then nil else if not (Max < (1 / 0)) then nil else Max) or v1, v1))))
+end
+
+function u15.Present(a1, a2, a3) -- Line: 121; upvalues: Chatter (val), BreakRoom (val); types: a1: number
+    local Since, v1
+    local Settle = (if type(a3) ~= "table" then Chatter else a3).Settle
+    local v2 = (if type(Settle) ~= "number" then
+        nil
+    else
+        if Settle ~= Settle then
+            nil
+        else
+            if not (Settle > (-1 / 0)) then nil else if not (Settle < (1 / 0)) then nil else Settle)
+        or 0
+    local v3 = {}
+    local v4 = {}
+    local v5 = if type(a2) ~= "table" then {} else a2
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in v5, v6, v7 do
+        v1 = false
+
+        if type(j) == "table" then
+            Since = j.Since
+            v1 = if type(Since) ~= "number" then
+                nil
+            else
+                if Since ~= Since then
+                    nil
+                else
+                    if not (Since > (-1 / 0)) then nil else if not (Since < (1 / 0)) then nil else Since
+        end
+
+        if v1 and j.Id ~= nil and not v4[j.Id] and v1 + v2 <= a1 then
+            v4[j.Id] = true
+            table.insert(v3, j)
+        end
+    end
+
+    local Slots = BreakRoom.Slots
+    v5 = {}
+
+    for k, n in v3 do
+        table.insert(v5, n.Id)
+    end
+
+    local u55 = Slots(v5)
+    table.sort(
+        v3,
+        function(a1, a2) -- Line: 140; upvalues: u55 (val)
+            return u55[a1.Id] < u55[a2.Id]
+        end
+    )
+
+    return v3
+end
+
+local function playable(a1, a2, a3) -- Line: 148; upvalues: u15 (val); types: a2: number
+    if type(a1) == "table" and type(a1.Lines) == "table" and #a1.Lines ~= 0 then
+        local v1
+
+        if not u15.Holds(a1.Needs, a3) then
+            return false
+        end
+
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a1.Lines, v2, v3 do
+            v1 = j[1]
+
+            if v1 == "C" and a2 < 3 then
+                return false
+            end
+
+            if v1 ~= "A" and v1 ~= "B" and v1 ~= "C" then
+                return false
+            end
+
+            if u15.Fill(j[2], v4, "x", "y") == nil then
+                return false
+            end
+        end
+
+        return true
+    end
+
+    return false
+end
+
+function u15.Scene(a1, a2, a3, a4)
+    -- Line: 171
+    -- upvalues: Chatter (val), u15 (val), BreakRoom (val), playable (val)
+    -- types: a1: number
+    local B, Fill_2, First, v1, v2, v3, v4, v5, v6, v7, v8
+
+    if (if type(a4) ~= "table" then Chatter else a4).Enabled == false then
+        return nil
+    end
+
+    local Slot = v8.Slot
+    local v9 = a1
+        * math.max((if type(Slot) ~= "number" then nil else if Slot ~= Slot then nil else if not (Slot > (-1 / 0)) then nil else if not (Slot < (1 / 0)) then nil else Slot) or 60, 1)
+    local v10 = u15.Present(v9, a2, v8)
+
+    if #v10 == 0 then
+        return nil
+    end
+
+    local v11 = {}
+
+    for i, j in v10 do
+        table.insert(v11, j.Id)
+    end
+
+    local v12 = BreakRoom.Random(BreakRoom.Hash((("talk:%*:%*"):format(a1, (BreakRoom.Key(v11))))))
+    local Quiet = v8.Quiet or {0, 0}
+    local v13 = Quiet[1]
+    local v14 = (if type(v13) ~= "number" then
+        nil
+    else
+        if v13 ~= v13 then
+            nil
+        else
+            if not (v13 > (-1 / 0)) then nil else if not (v13 < (1 / 0)) then nil else v13)
+        or 0
+    local v15 = Quiet[2]
+    local v16 = math.max((if type(v15) ~= "number" then nil else if v15 ~= v15 then nil else if not (v15 > (-1 / 0)) then nil else if not (v15 < (1 / 0)) then nil else v15) or v14, v14)
+    local v17 = v9 + v14 + v12() * (v16 - v14)
+    local Line = v8.Line or {}
+    local Gap = Line.Gap
+    v16 = (if type(Gap) ~= "number" then
+        nil
+    else
+        if Gap ~= Gap then
+            nil
+        else
+            if not (Gap > (-1 / 0)) then nil else if not (Gap < (1 / 0)) then nil else Gap)
+        or 0.5
+    v14 = {Slot = a1, Start = v9}
+    v14.Lines = {}
+    v14.Ids = v11
+
+    if #v10 == 1 then
+        v13 = v12()
+        local Alone = v8.Alone
+
+        if ((if type(Alone) ~= "number" then
+            nil
+        else
+            if Alone ~= Alone then
+                nil
+            else
+                if not (Alone > (-1 / 0)) then nil else if not (Alone < (1 / 0)) then nil else Alone)
+            or 0)
+            <= v13 then
+            return nil
+        end
+
+        v11 = {}
+
+        for i7, i8 in v8.Solo or {} do
+            if type(i8) == "table"
+                and u15.Holds(i8.Needs, a3)
+                and u15.Fill(i8.Text, a3, "x", "y") ~= nil then
+                table.insert(v11, i8)
+            end
+        end
+
+        if #v11 == 0 then
+            return nil
+        end
+
+        v9 = v11[math.floor((v12()) * #v11) + 1]
+        v11 = v10[1]
+        v13 = u15.Fill(v9.Text, a3, u15.First(v11.Name), nil) or ""
+
+        table.insert(
+            v14.Lines,
+            {
+                Index = 1,
+                Speaker = v11.Id,
+                Text = v13,
+                Start = v17,
+                Finish = v17 + (u15.Seconds(v13, v8)),
+            }
+        )
+
+        return v14
+    end
+
+    v13 = v12()
+    local Silent = v8.Silent
+
+    if v13
+        < ((if type(Silent) ~= "number" then
+            nil
+        else
+            if Silent ~= Silent then
+                nil
+            else
+                if not (Silent > (-1 / 0)) then nil else if not (Silent < (1 / 0)) then nil else Silent)
+            or 0) then
+        return nil
+    end
+
+    v13 = {}
+
+    for k, n in v8.Exchanges or {} do
+        if playable(n, #v10, a3) then
+            table.insert(v13, n)
+        end
+    end
+
+    if #v13 == 0 then
+        return nil
+    end
+
+    local v18 = v13[math.floor((v12()) * #v13) + 1]
+    v13 = table.clone(v10)
+
+    for m = #v13, 2, -1 do
+        v10 = math.floor((v12()) * m) + 1
+        v1 = v13[v10]
+        v2 = v13[m]
+        v13[m] = v1
+        v13[v10] = v2
+    end
+
+    v12 = {A = v13[1], B = v13[2], C = v13[3]}
+    v13 = nil
+    local v19 = nil
+    local v20 = nil
+
+    for i5, i6 in v18.Lines, v19, v20 do
+        v3 = v12[i6[1]]
+        B = if not v13 then
+            if v3 ~= v12.A then v12.A else v12.B
+        else
+            if v13 == v3 then if v3 ~= v12.A then v12.A else v12.B else v13
+        Fill_2 = u15.Fill
+        v6 = i6[2]
+        v7 = u15.First(v3.Name)
+        First = u15.First
+        v4 = Fill_2(v6, a3, v7, First(B and B.Name)) or ""
+        v5 = u15.Seconds(v4, v8)
+
+        table.insert(
+            v14.Lines,
+            {
+                Speaker = v3.Id,
+                Listener = B and B.Id,
+                Text = v4,
+                Start = v17,
+                Finish = v17 + v5,
+                Index = i5,
+            }
+        )
+
+        v17 = v17 + (v5 + v16)
+        v13 = v3
+    end
+
+    return v14
+end
+
+function u15.Now(a1, a2, a3, a4) -- Line: 271; upvalues: Chatter (val), u15 (val)
+    local v1
+    local v2 = if type(a4) ~= "table" then Chatter else a4
+
+    if not (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) then
+        return nil, nil
+    end
+
+    local Slot = v2.Slot
+    local v3 = u15.Scene(math.floor(v1 / (math.max((if type(Slot) ~= "number" then nil else if Slot ~= Slot then nil else if not (Slot > (-1 / 0)) then nil else if not (Slot < (1 / 0)) then nil else Slot) or 60, 1))), a2, a3, v2)
+
+    if not v3 then
+        return nil, nil
+    end
+
+    local v4 = {}
+
+    for i, j in if type(a2) ~= "table" then {} else a2 do
+        if type(j) == "table" then
+            v4[j.Id] = true
+        end
+    end
+
+    for k, n in v3.Lines do
+        if n.Start <= v1 and v1 < n.Finish then
+            if not v4[n.Speaker] then
+                return nil, v3
+            end
+
+            if n.Listener ~= nil and not v4[n.Listener] then
+                return nil, v3
+            end
+
+            return n, v3
+        end
+    end
+
+    return nil, v3
+end
+
+return u15

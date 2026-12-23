@@ -1,0 +1,144 @@
+local v1 = {}
+
+local function good(a1) -- Line: 23
+    local v1
+
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    for i, j in {"X0", "Y0", "X1", "Y1"} do
+        v1 = a1[j]
+
+        if type(v1) == "number" and v1 == v1 and v1 ~= (1 / 0) and v1 ~= (-1 / 0) then
+            continue
+        end
+
+        return false
+    end
+
+    local v2 = false
+
+    if a1.X0 < a1.X1 then
+        v2 = a1.Y0 < a1.Y1
+    end
+
+    return v2
+end
+
+local function overlaps(a1, a2) -- Line: 36; types: a1: table, a2: table
+    local v1 = false
+
+    if a1.X0 < a2.X1 then
+        v1 = false
+
+        if a2.X0 < a1.X1 then
+            v1 = false
+
+            if a1.Y0 < a2.Y1 then
+                v1 = a2.Y0 < a1.Y1
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.Vertical(a1, a2, a3, a4) -- Line: 40; upvalues: good (val); types: a4: number?
+    if good(a1) and type(a2) == "table" then
+        local v1, v2, v3, v4
+        local v5 = if type(a4) ~= "number" then
+            0
+        else
+            if a4 ~= a4 then 0 else if not (a4 >= 0) then 0 else a4
+        local u16 = {}
+
+        for i, j in a2 do
+            if good(j) and j.X0 < a1.X1 and a1.X0 < j.X1 then
+                table.insert(u16, j)
+            end
+        end
+
+        local v6 = if not good(a3) then nil else a3
+
+        local function clearAt(a1_2) -- Line: 52; upvalues: a1 (val), u16 (val); types: a1_2: number
+            local X1, Y1, v1
+            local v2 = {
+                X0 = a1.X0,
+                Y0 = a1.Y0 + a1_2,
+                X1 = a1.X1,
+                Y1 = a1.Y1 + a1_2,
+            }
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in u16, v3, v4 do
+                v1 = false
+
+                if v2.X0 < j.X1 then
+                    v1 = false
+                    X1 = v2.X1
+
+                    if j.X0 < X1 then
+                        v1 = false
+
+                        if v2.Y0 < j.Y1 then
+                            Y1 = v2.Y1
+                            v1 = j.Y0 < Y1
+                        end
+                    end
+                end
+
+                if v1 then
+                    return false
+                end
+            end
+
+            return true
+        end
+
+        if clearAt(0) then
+            return 0
+        end
+
+        local v7 = nil
+        local v8 = (1 / 0)
+        local v9 = nil
+        local v10 = nil
+
+        for k, n in u16, v9, v10 do
+            v8 = math.min(v8, n.Y0)
+            v1 = {n.Y0 - v5 - a1.Y1, n.Y1 + v5 - a1.Y0}
+            v2 = nil
+            v3 = nil
+
+            for m, i5 in v1, v2, v3 do
+                v4 = true
+
+                if v6 ~= nil then
+                    v4 = false
+
+                    if v6.Y0 <= a1.Y0 + i5 then
+                        v4 = a1.Y1 + i5 <= v6.Y1
+                    end
+                end
+
+                if v4 and clearAt(i5) then
+                    if v7 == nil or (math.abs(i5)) < math.abs(v7) then
+                        v7 = i5
+                    end
+                end
+            end
+        end
+
+        if v7 ~= nil then
+            return v7
+        end
+
+        return v8 - v5 - a1.Y1
+    end
+
+    return 0
+end
+
+return v1

@@ -1,0 +1,398 @@
+local u0 = {}
+
+function u0.Holds(a1, a2, a3, a4) -- Line: 70; types: a1: table, a2: table, a3: number, a4: number
+    local v1
+    local v2 = a2[a4]
+
+    if v2.Through then
+        return true
+    end
+
+    local v3 = a1.YieldRatio or 0
+    local v4, v5 = a2, a4
+
+    for i = 1, a3 do
+        v1 = v4[i]
+
+        if i ~= v5 and v1.Through and v1.Volume <= v2.Volume * v3 then
+            return false
+        end
+    end
+
+    return true
+end
+
+function u0.Rank(a1, a2, a3) -- Line: 85; upvalues: u0 (val); types: a1: table, a2: table, a3: number
+    local Inside, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+    local v12 = a1.InnerMargin or 0
+    local v13 = (a1.CountHolders or 0) ~= 0
+    local v14, v15, v16 = a2, a3, a1
+
+    for i = 1, a3 do
+        v10 = v14[i]
+        Inside = v10.Inside
+        v1 = 0
+        v2 = 0
+
+        for j = 1, v15 do
+            v6 = v14[j]
+
+            if j ~= i and v6.Through and v10.Volume < v6.Volume then
+                if not Inside then
+                    if not v13 or not v10.Holders then
+                        if v10.Through and v10.Dist + v12 < v6.Dist then
+                            v2 = v2 + 1
+                        end
+                    elseif v10.Holders[j] then
+                        v1 = v1 + 1
+                    elseif v10.Through and v10.Dist + v12 < v6.Dist then
+                        v2 = v2 + 1
+                    end
+                elseif Inside[j] then
+                    v1 = v1 + 1
+                elseif not v13 or not v10.Holders then
+                    if v10.Through and v10.Dist + v12 < v6.Dist then
+                        v2 = v2 + 1
+                    end
+                elseif v10.Holders[j] then
+                    v1 = v1 + 1
+                elseif v10.Through and v10.Dist + v12 < v6.Dist then
+                    v2 = v2 + 1
+                end
+            end
+        end
+
+        v10.Inner = v1
+        v10.Front = v2
+        v11 = math.max(0, v10.Angle - v16.Pad)
+        v3 = math.clamp(1 - v11 / v16.InnerFade, 0, 1)
+        v4 = false
+
+        if v10.Current == true then
+            v4 = u0.Holds(v16, v14, v15, i)
+        end
+
+        v5 = 0
+
+        if v11 == 0 then
+            if not v10.Through then
+                if v10.Through and v10.Plug == "Loose" then
+                    v5 = v5 + (v16.LooseBias or 0)
+                end
+            elseif v10.Glitch then
+                v5 = v5 + (v16.GlitchBias or 0)
+            elseif v10.Through and v10.Plug == "Loose" then
+                v5 = v5 + (v16.LooseBias or 0)
+            end
+
+            if v10.Plug == "Plugged" and not v10.Through then
+                v5 = v5 - (v16.PluggedPenalty or 0)
+            end
+        end
+
+        v9 = v11 + v16.DistanceWeight * v10.Dist - v16.InnerBias * v1 * v3
+            - v16.SmallBias * math.clamp(1 - v10.Extent / v16.SmallExtent, 0, 1)
+        v8 = v9 - (if not v4 then 0 else v16.StickyBias)
+        v7 = v8 - (if not v10.Extra then 0 else v16.ExtraBias)
+            - (v16.FrontBias or 0) * v2
+        v10.Score = v7 - (v10.Through and v16.ThroughBias or 0) - v5
+    end
+
+    u0.Holders(v16, v14, v15)
+end
+
+local function beside(a1, a2, a3, a4) -- Line: 137; types: a3: number, a4: number
+    local Holders = a1.Holders
+    local Holders_2 = a2.Holders
+
+    if Holders and Holders_2 and not Holders[a4] and not Holders_2[a3] then
+        for i in Holders do
+            if Holders_2[i] then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function u0.Holders(a1, a2, a3) -- Line: 157; types: a1: table, a2: table, a3: number
+    local Holders, Holders_2, Holders_3, Inside, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local dispatch = 0
+
+    while true do
+        if dispatch < 4 then
+            if dispatch < 2 then
+                v7 = a1.HolderPenalty or 0
+                v8 = a3
+                local dispatchExit = nil
+
+                for i6 = 1, v8 do
+                    a2[i6].Under = false
+                end
+
+                dispatch = 2
+            else
+                if not (dispatch < 3) then
+                    return
+                end
+
+                dispatch = if not (v7 <= 0) then 4 else 3
+            end
+        elseif dispatch < 19 then
+            v8 = a3
+            local dispatchExit2 = nil
+
+            for i7 = 1, v8 do
+                local dispatch2 = 5
+
+                while true do
+                    if dispatch2 < 6 then
+                        v10 = a2[i7]
+
+                        if not v10.Through then
+                            break
+                        else
+                            dispatch2 = 6
+                        end
+                    else
+                        if not (dispatch2 < 7) then
+                            Holders_2 = v10.Holders
+                            v12 = nil
+                            v1 = nil
+                            local dispatchExit3 = nil
+
+                            for i8 in Holders_2, v12, v1 do
+                                local dispatch3 = 8
+
+                                while true do
+                                    if dispatch3 < 12 then
+                                        if dispatch3 < 10 then
+                                            if dispatch3 < 9 then
+                                                v2 = a2[i8]
+                                                dispatch3 = if not v2 then 13 else 9
+                                            else
+                                                dispatch3 = if not (i8 <= a3) then 13 else 10
+                                            end
+                                        elseif dispatch3 < 11 then
+                                            dispatch3 = if not v2.Extra then 13 else 11
+                                        elseif v10.Under then
+                                            break
+                                        else
+                                            dispatch3 = 12
+                                        end
+                                    elseif dispatch3 < 14 then
+                                        if dispatch3 < 13 then
+                                            v10.Under = true
+                                            v10.Score = v10.Score + v7
+                                            break
+                                        elseif not v2 then
+                                            break
+                                        else
+                                            dispatch3 = 14
+                                        end
+                                    elseif not (dispatch3 < 15) then
+                                        if not (dispatch3 < 16) then
+                                            v2.Under = true
+                                            v2.Score = v2.Score + v7
+                                            break
+                                        end
+
+                                        if v2.Under then
+                                            break
+                                        else
+                                            dispatch3 = 16
+                                        end
+                                    elseif not (i8 <= a3) then
+                                        break
+                                    else
+                                        dispatch3 = 15
+                                    end
+                                end
+
+                                if dispatchExit3 then
+                                    break
+                                end
+                            end
+
+                            if not dispatchExit3 then end
+
+                            break
+                        end
+
+                        if not v10.Holders then
+                            break
+                        else
+                            dispatch2 = 7
+                        end
+                    end
+                end
+
+                if dispatchExit2 then
+                    break
+                end
+            end
+
+            if not dispatchExit2 then end
+
+            dispatch = 19
+        else
+            if not (dispatch < 43) then
+                return
+            end
+
+            v8 = a1.InnerMargin or 0
+            v9 = a3
+            local dispatchExit4 = nil
+
+            for i9 = 1, v9 do
+                local dispatch4 = 20
+
+                while true do
+                    if dispatch4 < 21 then
+                        v11 = a2[i9]
+
+                        if not v11.Holders then
+                            break
+                        else
+                            dispatch4 = 21
+                        end
+                    else
+                        if not (dispatch4 < 22) then
+                            Inside = v11.Inside
+                            v1 = a3
+                            local dispatchExit5 = nil
+
+                            for i10 = 1, v1 do
+                                local dispatch5 = 23
+
+                                while true do
+                                    if dispatch5 < 30 then
+                                        if dispatch5 < 26 then
+                                            if dispatch5 < 24 then
+                                                v2 = a2[i10]
+
+                                                if i10 == i9 then
+                                                    break
+                                                else
+                                                    dispatch5 = 24
+                                                end
+                                            elseif not (dispatch5 < 25) then
+                                                dispatch5 = if v11.Through then 28 else 26
+                                            elseif not v2.Through then
+                                                break
+                                            else
+                                                dispatch5 = 25
+                                            end
+                                        elseif dispatch5 < 28 then
+                                            if dispatch5 < 27 then
+                                                if not Inside then
+                                                    break
+                                                else
+                                                    dispatch5 = 27
+                                                end
+                                            elseif not Inside[i10] then
+                                                break
+                                            else
+                                                dispatch5 = 28
+                                            end
+                                        elseif not (dispatch5 < 29) then
+                                            Holders_3 = v11.Holders
+                                            Holders = v2.Holders
+                                            dispatch5 = if not Holders_3 then 33 else 30
+                                        elseif not (v2.Dist + v8 < v11.Dist) then
+                                            break
+                                        else
+                                            dispatch5 = 29
+                                        end
+                                    elseif dispatch5 < 34 then
+                                        if dispatch5 < 32 then
+                                            dispatch5 = if dispatch5 < 31 then
+                                                if not Holders then 33 else 31
+                                            else
+                                                if Holders_3[i10] then 33 else 32
+                                        elseif dispatch5 < 33 then
+                                            dispatch5 = if not Holders[i9] then 34 else 33
+                                        else
+                                            v3 = false
+                                            dispatch5 = 39
+                                        end
+                                    elseif not (dispatch5 < 39) then
+                                        if not (dispatch5 < 40) then
+                                            v11.Under = true
+                                            v11.Score = v11.Score + v7
+                                            dispatchExit5 = 42
+                                            break
+                                        end
+
+                                        if not v3 then
+                                            break
+                                        else
+                                            dispatch5 = 40
+                                        end
+                                    elseif dispatch5 < 38 then
+                                        v4 = Holders_3
+                                        v5 = nil
+                                        v6 = nil
+                                        local dispatchExit6 = nil
+
+                                        for i11 in v4, v5, v6 do
+                                            local dispatch6 = 35
+
+                                            while true do
+                                                if not (dispatch6 < 36) then
+                                                    v3 = true
+                                                    dispatchExit6 = 39
+                                                    break
+                                                end
+
+                                                if not Holders[i11] then
+                                                    break
+                                                else
+                                                    dispatch6 = 36
+                                                end
+                                            end
+
+                                            if dispatchExit6 then
+                                                break
+                                            end
+                                        end
+
+                                        dispatch5 = if dispatchExit6 == 39 then 39 else 38
+                                    else
+                                        v3 = false
+                                        dispatch5 = 39
+                                    end
+                                end
+
+                                if dispatchExit5 then
+                                    break
+                                end
+                            end
+
+                            if not dispatchExit5 then end
+
+                            break
+                        end
+
+                        if v11.Under then
+                            break
+                        else
+                            dispatch4 = 22
+                        end
+                    end
+                end
+
+                if dispatchExit4 then
+                    break
+                end
+            end
+
+            dispatch = 43
+        end
+    end
+end
+
+return u0

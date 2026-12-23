@@ -1,0 +1,15 @@
+return {
+    Name = "rescue",
+    Description = "Rescue kit: status <player> | force <player> | owed <player> <dollars>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "status | force | owed"},
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "number",
+            Name = "dollars",
+            Description = "owed: what they owe on the kit",
+            Optional = true,
+        },
+    },
+}

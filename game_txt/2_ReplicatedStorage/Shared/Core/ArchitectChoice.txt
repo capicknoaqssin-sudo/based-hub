@@ -1,0 +1,1252 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ArchitectChoices = require(ReplicatedStorage.Balancing.Core.ArchitectChoices)
+local u10 = {Data = ArchitectChoices}
+local u11 = {
+    Part = {Color = "colour", Material = "material"},
+    Light = {Color = "colour"},
+    Glow = {Color = "colour"},
+    Text = {Color = "colour", Font = "font", Weight = "weight", Upper = "boolean"},
+    Gui = {Brightness = "number"},
+}
+local u17 = {}
+
+for i, j in {
+    "Plastic",
+    "SmoothPlastic",
+    "Neon",
+    "Wood",
+    "WoodPlanks",
+    "Marble",
+    "Basalt",
+    "Slate",
+    "CrackedLava",
+    "Concrete",
+    "Limestone",
+    "Granite",
+    "Pavement",
+    "Brick",
+    "Pebble",
+    "Cobblestone",
+    "Rock",
+    "Sandstone",
+    "CorrodedMetal",
+    "DiamondPlate",
+    "Foil",
+    "Metal",
+    "Grass",
+    "LeafyGrass",
+    "Sand",
+    "Fabric",
+    "Snow",
+    "Mud",
+    "Ground",
+    "Asphalt",
+    "Salt",
+    "Ice",
+    "Glacier",
+    "Glass",
+    "ForceField",
+    "Cardboard",
+    "Carpet",
+    "CeramicTiles",
+    "ClayRoofTiles",
+    "RoofShingles",
+    "Leather",
+    "Plaster",
+    "Rubber",
+} do
+    u17[j] = true
+end
+
+local u71 = {}
+
+for k, n in {
+    "Legacy",
+    "Arial",
+    "ArialBold",
+    "SourceSans",
+    "SourceSansBold",
+    "SourceSansSemibold",
+    "SourceSansLight",
+    "SourceSansItalic",
+    "Bodoni",
+    "Garamond",
+    "Cartoon",
+    "Code",
+    "Highway",
+    "SciFi",
+    "Arcade",
+    "Fantasy",
+    "Antique",
+    "Gotham",
+    "GothamMedium",
+    "GothamBold",
+    "GothamBlack",
+    "AmaticSC",
+    "Bangers",
+    "Creepster",
+    "DenkOne",
+    "Fondamento",
+    "FredokaOne",
+    "GrenzeGotisch",
+    "IndieFlower",
+    "JosefinSans",
+    "Jura",
+    "Kalam",
+    "LuckiestGuy",
+    "Merriweather",
+    "Michroma",
+    "Nunito",
+    "Oswald",
+    "PatrickHand",
+    "PermanentMarker",
+    "Roboto",
+    "RobotoCondensed",
+    "RobotoMono",
+    "Sarpanch",
+    "SpecialElite",
+    "TitilliumWeb",
+    "Ubuntu",
+    "BuilderSans",
+    "BuilderSansMedium",
+    "BuilderSansBold",
+    "BuilderSansExtraBold",
+    "Arimo",
+    "ArimoBold",
+} do
+    u71[n] = true
+end
+
+local u134 = {}
+
+for m, i5 in {"Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Heavy"} do
+    u134[i5] = true
+end
+
+u10.Known = {Materials = u17, Fonts = u71, Weights = u134}
+local u159 = {
+    Exterior = {Walls = "colour", Base = "colour", Trim = "colour", Louvres = "colour"},
+    Lobby = {Colour = "colour", Material = "material"},
+    Lights = {Colour = "colour"},
+    Sign = {
+        Ink = "colour",
+        Face = "colour",
+        Edge = "colour",
+        Font = "font",
+        Weight = "weight",
+        Upper = "boolean",
+        Glow = "colour?",
+    },
+}
+local u164 = {["@Accent"] = true, ["@AccentSoft"] = true}
+
+local function copyRgb(a1) -- Line: 200; types: a1: table
+    return {a1[1], a1[2], a1[3]}
+end
+
+function u10.Decision(a1) -- Line: 206; upvalues: ArchitectChoices (val); types: a1: string
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    return ArchitectChoices.Decisions[a1]
+end
+
+function u10.Index(a1) -- Line: 213; upvalues: ArchitectChoices (val); types: a1: string
+    for i, j in ArchitectChoices.Order do
+        if j == a1 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u10.Option(a1, a2) -- Line: 222; upvalues: u10 (val); types: a1: string, a2: string
+    local v1 = u10.Decision(a1)
+
+    if v1 and type(a2) == "string" then
+        for i, j in v1.Options do
+            if j.Id == a2 then
+                return j
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.Valid(a1, a2) -- Line: 235; upvalues: u10 (val); types: a1: string, a2: string
+    return u10.Option(a1, a2) ~= nil
+end
+
+function u10.Arlo(a1) -- Line: 239; upvalues: u10 (val); types: a1: string
+    local v1 = u10.Decision(a1)
+    return v1 and v1.Arlo or nil
+end
+
+function u10.Chosen(a1, a2) -- Line: 244; upvalues: u10 (val); types: a1: string, a2: table?
+    local v1 = if type(a2) ~= "table" then nil else a2[a1]
+    return (if type(v1) ~= "string" then nil else u10.Option(a1, v1))
+        or u10.Option(a1, (u10.Arlo(a1)))
+end
+
+function u10.Picks() -- Line: 250; upvalues: ArchitectChoices (val), u10 (val)
+    local v1 = {}
+
+    for i, j in ArchitectChoices.Order do
+        v1[j] = (u10.Arlo(j))
+    end
+
+    return v1
+end
+
+local function soft(a1) -- Line: 260; upvalues: ArchitectChoices (val); types: a1: table
+    local v1 = ArchitectChoices.SoftMix or 0
+    return {
+        math.floor(a1[1] + (255 - a1[1]) * v1 + 0.5),
+        math.floor(a1[2] + (255 - a1[2]) * v1 + 0.5),
+        (math.floor(a1[3] + (255 - a1[3]) * v1 + 0.5)),
+    }
+end
+
+function u10.Accent(a1) -- Line: 270; upvalues: u10 (val), ArchitectChoices (val); types: a1: table?
+    local v1 = u10.Chosen("Lights", a1)
+    local Look = v1 and v1.Look and v1.Look.Accent
+    local Color = Look and Look.Color
+
+    if type(Color) == "table" then
+        return {Color[1], Color[2], Color[3]}
+    end
+
+    local BaseAccent = ArchitectChoices.BaseAccent
+
+    return {BaseAccent[1], BaseAccent[2], BaseAccent[3]}
+end
+
+local function seenAccent(a1) -- Line: 281; upvalues: u10 (val), ArchitectChoices (val); types: a1: table?
+    local v1 = u10.Chosen("Lights", a1)
+    local Sample = v1 and v1.Sample and v1.Sample.Colour
+
+    if type(Sample) == "table" then
+        return {Sample[1], Sample[2], Sample[3]}
+    end
+
+    local BaseAccent = ArchitectChoices.BaseAccent
+
+    return {BaseAccent[1], BaseAccent[2], BaseAccent[3]}
+end
+
+function u10.Resolve(a1, a2, a3)
+    -- Line: 290
+    -- upvalues: u10 (val), ArchitectChoices (val), soft (val)
+    -- types: a2: table?, a3: boolean?
+    local v1
+
+    if type(a1) == "table" then
+        return {a1[1], a1[2], a1[3]}
+    end
+
+    if a1 ~= "@Accent" and a1 ~= "@AccentSoft" then
+        return nil
+    end
+
+    if not a3 then
+        v1 = u10.Accent(a2)
+    else
+        local v2 = u10.Chosen("Lights", a2)
+        local Sample = v2 and v2.Sample and v2.Sample.Colour
+
+        if type(Sample) ~= "table" then
+            local BaseAccent = ArchitectChoices.BaseAccent
+            v1 = {BaseAccent[1], BaseAccent[2], BaseAccent[3]}
+        else
+            v1 = {Sample[1], Sample[2], Sample[3]}
+        end
+    end
+
+    if a1 == "@AccentSoft" then
+        return (soft(v1))
+    end
+
+    return v1
+end
+
+function u10.Dark(a1) -- Line: 301; upvalues: u10 (val); types: a1: table?
+    local v1 = u10.Chosen("Exterior", a1)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1.Dark == true
+    end
+
+    return v2
+end
+
+function u10.Fields(a1, a2) -- Line: 306; upvalues: ArchitectChoices (val), u10 (val); types: a1: string, a2: table?
+    local v1, v2
+    local v3 = ArchitectChoices.Slots[a1]
+
+    if not v3 then
+        return nil
+    end
+
+    local v4 = u10.Chosen(v3.Decision, a2)
+    local Look = v4 and v4.Look and v4.Look[a1]
+    local OnDark = v4 and v4.OnDark and u10.Dark(a2) and v4.OnDark[a1]
+
+    if type(Look) ~= "table" and type(OnDark) ~= "table" then
+        return nil
+    end
+
+    v4 = {}
+
+    for i = 1, 2 do
+        v2 = if i ~= 1 then OnDark else Look
+
+        if type(v2) == "table" then
+            for j, k in v2 do
+                if j ~= "Color" then
+                    v4[j] = k
+                else
+                    v4.Color = u10.Resolve(k, v1, false)
+                end
+            end
+        end
+    end
+
+    return v4
+end
+
+function u10.Swatch(a1, a2, a3) -- Line: 334; upvalues: u10 (val); types: a1: string, a2: string, a3: table?
+    local v1
+    local v2 = u10.Option(a1, a2) or u10.Chosen(a1, nil)
+    local v3 = {}
+
+    for i = 1, 3 do
+        v1 = u10.Resolve(v2 and v2.Swatch and v2.Swatch[i], v4, true)
+            or {128, 128, 128}
+        v3[i] = v1
+    end
+
+    return v3
+end
+
+function u10.Sample(a1, a2, a3)
+    -- Line: 344
+    -- upvalues: u10 (val), u159 (val)
+    -- types: a1: string, a2: string, a3: table?
+    local v1 = u10.Option(a1, a2) or u10.Chosen(a1, nil)
+
+    if v1 and v1.Sample then
+        local v2
+        local v3 = {}
+        local v4 = nil
+        local v5 = nil
+        local v6 = a1
+
+        for i, j in v1.Sample, v4, v5 do
+            v2 = u159[v6] and u159[v6][i]
+
+            if v2 == "colour" then
+                v3[i] = (u10.Resolve(j, v7, true))
+            elseif v2 ~= "colour?" then
+                v3[i] = j
+            else
+                v3[i] = (u10.Resolve(j, v7, true))
+            end
+        end
+
+        return v3
+    end
+
+    return nil
+end
+
+function u10.Key(a1) -- Line: 361; upvalues: ArchitectChoices (val); types: a1: table?
+    local v1, v2
+    local v3 = {}
+    local v4 = nil
+    local v5 = nil
+    local v6 = a1
+
+    for i, j in ArchitectChoices.Order, v4, v5 do
+        v2 = if type(v6) ~= "table" then nil else v6[j]
+        v1 = if type(v2) ~= "string" then "" else v2
+
+        table.insert(v3, (("%*=%*"):format(j, v1)))
+    end
+
+    return table.concat(v3, ";")
+end
+
+local function isRgb(a1) -- Line: 372
+    if type(a1) == "table" and #a1 == 3 then
+        local v1
+
+        for i = 1, 3 do
+            v1 = a1[i]
+
+            if type(v1) == "number" and v1 == v1 and not (v1 < 0) and not (v1 > 255) then
+                continue
+            end
+
+            return false
+        end
+
+        return true
+    end
+
+    return false
+end
+
+local function isColour(a1) -- Line: 385; upvalues: isRgb (val), u164 (val)
+    local v1 = isRgb(a1)
+
+    if not v1 then
+        v1 = false
+
+        if type(a1) == "string" then
+            v1 = u164[a1] == true
+        end
+    end
+
+    return v1
+end
+
+local function checkValue(a1, a2)
+    -- Line: 389
+    -- upvalues: isRgb (val), u164 (val), u17 (val), u71 (val), u134 (val)
+    -- types: a1: string
+    local v1
+
+    if a1 ~= "colour" and a1 ~= "colour?" then
+        if a1 == "material" then
+            v1 = false
+
+            if type(a2) == "string" then
+                v1 = u17[a2] == true
+            end
+
+            return v1
+        end
+
+        if a1 == "font" then
+            v1 = false
+
+            if type(a2) == "string" then
+                v1 = u71[a2] == true
+            end
+
+            return v1
+        end
+
+        if a1 == "weight" then
+            v1 = false
+
+            if type(a2) == "string" then
+                v1 = u134[a2] == true
+            end
+
+            return v1
+        end
+
+        if a1 == "boolean" then
+            return type(a2) == "boolean"
+        end
+
+        if a1 ~= "number" then
+            return false
+        end
+
+        v1 = false
+
+        if type(a2) == "number" then
+            v1 = false
+
+            if a2 == a2 then
+                v1 = false
+
+                if a2 >= 0 then
+                    v1 = a2 <= 10
+                end
+            end
+        end
+
+        return v1
+    end
+
+    v1 = isRgb(a2)
+
+    if not v1 then
+        v1 = false
+
+        if type(a2) == "string" then
+            v1 = u164[a2] == true
+        end
+    end
+
+    return v1
+end
+
+local u188 = {"Title", "Noun", "Short", "Ask", "AskPhone", "ArloLine", "View"}
+local u196 = {"Name", "Line", "LinePhone"}
+
+function u10.Validate(a1, a2)
+    -- Line: 410
+    -- upvalues: ArchitectChoices (val), isRgb (val), u11 (val), u188 (val), u196 (val), u164 (val), u159 (val)
+    -- upvalues: checkValue (val)
+    -- types: a2: table?
+    local Decisions_2, Kind, Options, Order_2, Order_4, Sample_2, Slots_2, Swatch_2, bad, u1073, v1, v2, v3, v4, v5,
+        v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28,
+        v29, v30, v31, words
+    local dispatch = 0
+
+    while true do
+        if dispatch < 10 then
+            if dispatch < 5 then
+                if dispatch < 2 then
+                    if dispatch < 1 then
+                        v10 = a1
+                        dispatch = if v10 then 2 else 1
+                    else
+                        v10 = ArchitectChoices
+                        dispatch = 2
+                    end
+                elseif dispatch < 3 then
+                    u1073 = {}
+
+                    function bad(a1) -- Line: 413; upvalues: u1073 (val); types: a1: string
+                        table.insert(u1073, a1)
+                    end
+
+                    function words(a1, a2, a3) -- Line: 416; upvalues: u1073 (val); types: a1: string, a3: boolean
+                        if a2 == nil then
+                            if a3 then
+                                table.insert(u1073, (("%*: missing"):format(a1)))
+                            end
+
+                            return
+                        end
+
+                        if type(a2) == "string" and a2 ~= "" then
+                            if string.find(a2, "·", 1, true) then
+                                table.insert(u1073, (("%*: uses \"·\""):format(a1)))
+                            end
+
+                            return
+                        end
+
+                        table.insert(u1073, (("%*: not a word"):format(a1)))
+                    end
+
+                    dispatch = if type(v10.Order) ~= "table" then 5 else 3
+                else
+                    dispatch = if dispatch < 4 then
+                        if type(v10.Decisions) ~= "table" then 5 else 4
+                    else
+                        if type(v10.Slots) == "table" then 6 else 5
+                end
+            elseif dispatch < 7 then
+                if dispatch < 6 then
+                    table.insert(u1073, "Order, Decisions or Slots missing")
+                    return u1073
+                else
+                    dispatch = if isRgb(v10.BaseAccent) then 8 else 7
+                end
+            elseif dispatch < 8 then
+                table.insert(u1073, "BaseAccent: not a colour")
+
+                dispatch = 8
+            else
+                dispatch = if dispatch < 9 then
+                    if type(v10.SoftMix) ~= "number" then 11 else 9
+                else
+                    if v10.SoftMix < 0 then 11 else 10
+            end
+        elseif dispatch < 29 then
+            if dispatch < 12 then
+                if dispatch < 11 then
+                    dispatch = if not (1 < v10.SoftMix) then 12 else 11
+                else
+                    table.insert(u1073, "SoftMix: not 0..1")
+
+                    dispatch = 12
+                end
+            elseif dispatch < 19 then
+                Slots_2 = v10.Slots
+                v29 = nil
+                v30 = nil
+                local dispatchExit = nil
+                v1 = a2
+
+                for i47, i48 in Slots_2, v29, v30 do
+                    local dispatch2 = 13
+
+                    while true do
+                        if dispatch2 < 15 then
+                            dispatch2 = if dispatch2 < 14 then
+                                if type(i48) ~= "table" then 15 else 14
+                            else
+                                if u11[i48.Kind] ~= nil then 16 else 15
+                        elseif dispatch2 < 16 then
+                            table.insert(u1073, (("Slots.%*: no such Kind"):format(i47)))
+                            break
+                        else
+                            if not (dispatch2 < 17) then
+                                v4 = tostring(i48.Decision)
+                                table.insert(u1073, (("Slots.%*: no decision %*"):format(i47, v4)))
+                                break
+                            end
+
+                            if v10.Decisions[i48.Decision] ~= nil then
+                                break
+                            else
+                                dispatch2 = 17
+                            end
+                        end
+                    end
+
+                    if dispatchExit then
+                        break
+                    end
+                end
+
+                dispatch = 19
+            elseif dispatch < 25 then
+                v28 = {}
+                Order_2 = v10.Order
+                v30 = nil
+                v31 = nil
+                local dispatchExit2 = nil
+
+                for i49, i50 in Order_2, v30, v31 do
+                    local dispatch3 = 20
+
+                    while true do
+                        if not (dispatch3 < 22) then
+                            if not (dispatch3 < 23) then
+                                table.insert(u1073, (("Order: %* has no decision"):format(i50)))
+                                break
+                            end
+
+                            v28[i50] = i49
+
+                            if v10.Decisions[i50] ~= nil then
+                                break
+                            else
+                                dispatch3 = 23
+                            end
+                        elseif dispatch3 < 21 then
+                            dispatch3 = if not v28[i50] then 22 else 21
+                        else
+                            table.insert(u1073, (("Order: %* twice"):format(i50)))
+
+                            dispatch3 = 22
+                        end
+                    end
+
+                    if dispatchExit2 then
+                        break
+                    end
+                end
+
+                dispatch = 25
+            else
+                Decisions_2 = v10.Decisions
+                v30 = nil
+                v31 = nil
+                local dispatchExit3 = nil
+
+                for i51 in Decisions_2, v30, v31 do
+                    local dispatch4 = 26
+
+                    while true do
+                        if not (dispatch4 < 27) then
+                            table.insert(u1073, (("Decisions.%*: not in Order"):format(i51)))
+                            break
+                        end
+
+                        if v28[i51] then
+                            break
+                        else
+                            dispatch4 = 27
+                        end
+                    end
+
+                    if dispatchExit3 then
+                        break
+                    end
+                end
+
+                dispatch = 29
+            end
+        elseif dispatch < 32 then
+            if dispatch < 30 then
+                dispatch = if not v1 then 36 else 30
+            elseif dispatch < 31 then
+                dispatch = if #v1 == #v10.Order then 32 else 31
+            else
+                table.insert(u1073, (("Order: %* keys, Architect.Gates has %*"):format(#v10.Order, #v1)))
+
+                dispatch = 32
+            end
+        elseif dispatch < 36 then
+            v29 = v1
+            v30 = nil
+            v31 = nil
+            local dispatchExit4 = nil
+
+            for i52, i53 in v29, v30, v31 do
+                local dispatch5 = 33
+
+                while true do
+                    if not (dispatch5 < 34) then
+                        v5 = tostring(v10.Order[i52])
+                        v7 = tostring(i53.Key)
+
+                        table.insert(u1073, (("Order[%*] = %*, Architect.Gates[%*].Key = %*"):format(i52, v5, i52, v7)))
+                        break
+                    end
+
+                    if v10.Order[i52] == i53.Key then
+                        break
+                    else
+                        dispatch5 = 34
+                    end
+                end
+
+                if dispatchExit4 then
+                    break
+                end
+            end
+
+            if not dispatchExit4 then end
+
+            dispatch = 36
+        else
+            if not (dispatch < 128) then
+                return u1073
+            end
+
+            Order_4 = v10.Order
+            v30 = nil
+            v31 = nil
+            local dispatchExit5 = nil
+
+            for i54, i55 in Order_4, v30, v31 do
+                local dispatch6 = 37
+
+                while true do
+                    if dispatch6 < 48 then
+                        if dispatch6 < 45 then
+                            if dispatch6 < 38 then
+                                v28 = v10.Decisions[i55]
+
+                                if type(v28) ~= "table" then
+                                    break
+                                else
+                                    dispatch6 = 38
+                                end
+                            elseif dispatch6 < 44 then
+                                v2 = u188
+                                v3 = nil
+                                v4 = nil
+                                local dispatchExit6 = nil
+
+                                for i56, i57 in v2, v3, v4 do
+                                    local dispatch7 = 39
+
+                                    while true do
+                                        if not (dispatch7 < 41) then
+                                            if not (dispatch7 < 42) then
+                                                words(v8, v9, v11)
+                                                break
+                                            end
+
+                                            v11 = true
+                                            dispatch7 = 42
+                                        elseif dispatch7 < 40 then
+                                            v8 = ("%*.%*"):format(i55, i57)
+                                            v9 = v28[i57]
+                                            dispatch7 = if i57 ~= "AskPhone" then 41 else 40
+                                        else
+                                            v11 = false
+                                            dispatch7 = 42
+                                        end
+                                    end
+
+                                    if dispatchExit6 then
+                                        break
+                                    end
+                                end
+
+                                dispatch6 = 44
+                            else
+                                Options = v28.Options
+                                dispatch6 = if type(Options) ~= "table" then 46 else 45
+                            end
+                        elseif dispatch6 < 46 then
+                            dispatch6 = if #Options == 4 then 50 else 46
+                        elseif dispatch6 < 47 then
+                            dispatch6 = if type(Options) ~= "table" then 48 else 47
+                        else
+                            v6 = #Options
+                            dispatch6 = 49
+                        end
+                    elseif dispatch6 < 51 then
+                        if dispatch6 < 49 then
+                            v6 = 0
+                            dispatch6 = 49
+                        elseif dispatch6 < 50 then
+                            table.insert(u1073, (("%*: %* options, want 4"):format(i55, v6)))
+
+                            if type(Options) ~= "table" then
+                                break
+                            else
+                                dispatch6 = 50
+                            end
+                        else
+                            dispatch6 = if type(v28.Arlo) ~= "string" then 53 else 51
+                        end
+                    elseif dispatch6 < 53 then
+                        dispatch6 = if dispatch6 < 52 then
+                            if not Options[1] then 53 else 52
+                        else
+                            if Options[1].Id == v28.Arlo then 54 else 53
+                    else
+                        if not (dispatch6 < 54) then
+                            v28 = {}
+                            v3 = Options
+                            v4 = nil
+                            v5 = nil
+                            local dispatchExit7 = nil
+
+                            for i58, i59 in v3, v4, v5 do
+                                local dispatch8 = 55
+
+                                while true do
+                                    if dispatch8 < 92 then
+                                        if dispatch8 < 68 then
+                                            if dispatch8 < 59 then
+                                                if dispatch8 < 57 then
+                                                    if dispatch8 < 56 then
+                                                        v12 = tostring(i59.Id)
+                                                        v8 = ("%*.%*"):format(i55, v12)
+                                                        dispatch8 = if type(i59.Id) ~= "string" then
+                                                            58
+                                                        else
+                                                            56
+                                                    else
+                                                        dispatch8 = if i59.Id == "" then 58 else 57
+                                                    end
+                                                elseif dispatch8 < 58 then
+                                                    dispatch8 = if not (#i59.Id > 32) then 59 else 58
+                                                else
+                                                    table.insert(u1073, (("%*[%*]: bad Id"):format(i55, i58)))
+
+                                                    dispatch8 = 61
+                                                end
+                                            elseif dispatch8 < 61 then
+                                                if dispatch8 < 60 then
+                                                    dispatch8 = if not v28[i59.Id] then 61 else 60
+                                                else
+                                                    table.insert(u1073, (("%*: id twice"):format(v8)))
+
+                                                    dispatch8 = 61
+                                                end
+                                            elseif dispatch8 < 67 then
+                                                v28[i59.Id or ""] = true
+                                                v9 = u196
+                                                v11 = nil
+                                                v12 = nil
+                                                local dispatchExit8 = nil
+
+                                                for i60, i61 in v9, v11, v12 do
+                                                    local dispatch9 = 62
+
+                                                    while true do
+                                                        if not (dispatch9 < 64) then
+                                                            if not (dispatch9 < 65) then
+                                                                words(v15, v16, v17)
+                                                                break
+                                                            end
+
+                                                            v17 = true
+                                                            dispatch9 = 65
+                                                        elseif dispatch9 < 63 then
+                                                            v15 = ("%*.%*"):format(v8, i61)
+                                                            v16 = i59[i61]
+                                                            dispatch9 = if i61 ~= "LinePhone" then 64 else 63
+                                                        else
+                                                            v17 = false
+                                                            dispatch9 = 65
+                                                        end
+                                                    end
+
+                                                    if dispatchExit8 then
+                                                        break
+                                                    end
+                                                end
+
+                                                dispatch8 = 67
+                                            else
+                                                dispatch8 = if type(i59.Swatch) ~= "table" then 69 else 68
+                                            end
+                                        elseif dispatch8 < 80 then
+                                            if dispatch8 < 70 then
+                                                if dispatch8 < 69 then
+                                                    dispatch8 = if #i59.Swatch == 3 then 70 else 69
+                                                else
+                                                    table.insert(u1073, (("%*: Swatch needs 3 colours"):format(v8)))
+
+                                                    dispatch8 = 79
+                                                end
+                                            elseif dispatch8 < 79 then
+                                                Swatch_2 = i59.Swatch
+                                                v11 = nil
+                                                v12 = nil
+                                                local dispatchExit9 = nil
+
+                                                for i62, i63 in Swatch_2, v11, v12 do
+                                                    local dispatch10 = 71
+
+                                                    while true do
+                                                        if dispatch10 < 74 then
+                                                            if dispatch10 < 72 then
+                                                                v14 = isRgb(i63)
+                                                                dispatch10 = if v14 then 76 else 72
+                                                            elseif dispatch10 < 73 then
+                                                                v14 = false
+                                                                dispatch10 = if type(i63) ~= "string" then
+                                                                    76
+                                                                else
+                                                                    73
+                                                            else
+                                                                dispatch10 = if u164[i63] == true then
+                                                                    75
+                                                                else
+                                                                    74
+                                                            end
+                                                        elseif not (dispatch10 < 76) then
+                                                            if not (dispatch10 < 77) then
+                                                                table.insert(u1073, (("%*: Swatch[%*] not a colour"):format(v8, i62)))
+                                                                break
+                                                            end
+
+                                                            if v14 then
+                                                                break
+                                                            else
+                                                                dispatch10 = 77
+                                                            end
+                                                        else
+                                                            v14 = not (dispatch10 < 75)
+                                                            dispatch10 = 76
+                                                        end
+                                                    end
+
+                                                    if dispatchExit9 then
+                                                        break
+                                                    end
+                                                end
+
+                                                if not dispatchExit9 then end
+
+                                                dispatch8 = 79
+                                            else
+                                                v9 = u159[i55]
+                                                dispatch8 = if not v9 then 92 else 80
+                                            end
+                                        elseif dispatch8 < 82 then
+                                            if dispatch8 < 81 then
+                                                dispatch8 = if type(i59.Sample) == "table" then 82 else 81
+                                            else
+                                                table.insert(u1073, (("%*: Sample missing"):format(v8)))
+
+                                                dispatch8 = 92
+                                            end
+                                        elseif dispatch8 < 88 then
+                                            v11 = v9
+                                            v12 = nil
+                                            v13 = nil
+                                            local dispatchExit10 = nil
+
+                                            for i64, i65 in v11, v12, v13 do
+                                                local dispatch11 = 83
+
+                                                while true do
+                                                    if not (dispatch11 < 85) then
+                                                        if not (dispatch11 < 86) then
+                                                            table.insert(u1073, (("%*: Sample.%* bad"):format(v8, i64)))
+                                                            break
+                                                        end
+
+                                                        if checkValue(i65, v15) then
+                                                            break
+                                                        else
+                                                            dispatch11 = 86
+                                                        end
+                                                    elseif dispatch11 < 84 then
+                                                        v15 = i59.Sample[i64]
+                                                        dispatch11 = if v15 ~= nil then 85 else 84
+                                                    elseif i65 == "colour?" then
+                                                        break
+                                                    else
+                                                        dispatch11 = 85
+                                                    end
+                                                end
+
+                                                if dispatchExit10 then
+                                                    break
+                                                end
+                                            end
+
+                                            dispatch8 = 88
+                                        else
+                                            Sample_2 = i59.Sample
+                                            v12 = nil
+                                            v13 = nil
+                                            local dispatchExit11 = nil
+
+                                            for i66 in Sample_2, v12, v13 do
+                                                local dispatch12 = 89
+
+                                                while true do
+                                                    if not (dispatch12 < 90) then
+                                                        table.insert(u1073, (("%*: Sample.%* unknown"):format(v8, i66)))
+                                                        break
+                                                    end
+
+                                                    if v9[i66] ~= nil then
+                                                        break
+                                                    else
+                                                        dispatch12 = 90
+                                                    end
+                                                end
+
+                                                if dispatchExit11 then
+                                                    break
+                                                end
+                                            end
+
+                                            if not dispatchExit11 then end
+
+                                            dispatch8 = 92
+                                        end
+                                    elseif dispatch8 < 100 then
+                                        if dispatch8 < 96 then
+                                            if dispatch8 < 94 then
+                                                if not (dispatch8 < 93) then
+                                                    table.insert(u1073, (("%*: Look missing"):format(v8)))
+                                                    break
+                                                end
+
+                                                dispatch8 = if type(i59.Look) == "table" then 94 else 93
+                                            else
+                                                dispatch8 = if dispatch8 < 95 then
+                                                    if i58 ~= 1 then 97 else 95
+                                                else
+                                                    if next(i59.Look) == nil then 97 else 96
+                                            end
+                                        elseif dispatch8 < 98 then
+                                            if dispatch8 < 97 then
+                                                table.insert(u1073, (("%*: Arlo's pick must have an empty Look (today's look)"):format(v8)))
+
+                                                dispatch8 = 97
+                                            else
+                                                dispatch8 = if i59.Dark == nil then 101 else 98
+                                            end
+                                        else
+                                            dispatch8 = if dispatch8 < 99 then
+                                                if i55 ~= "Exterior" then 100 else 99
+                                            else
+                                                if type(i59.Dark) == "boolean" then 101 else 100
+                                        end
+                                    elseif dispatch8 < 104 then
+                                        if dispatch8 < 102 then
+                                            if dispatch8 < 101 then
+                                                table.insert(u1073, (("%*: Dark is for an Exterior option (true or nil)"):format(v8)))
+
+                                                dispatch8 = 101
+                                            else
+                                                dispatch8 = if i59.OnDark == nil then 105 else 102
+                                            end
+                                        else
+                                            dispatch8 = if dispatch8 < 103 then
+                                                if i55 == "Exterior" then 104 else 103
+                                            else
+                                                if type(i59.OnDark) == "table" then 105 else 104
+                                        end
+                                    elseif not (dispatch8 < 106) then
+                                        if not (dispatch8 < 107) then
+                                            v11 = v9
+                                            v12 = nil
+                                            v13 = nil
+                                            local dispatchExit12 = nil
+
+                                            for i67, i68 in v11, v12, v13 do
+                                                local dispatch13 = 108
+
+                                                while true do
+                                                    v15 = i68[1]
+                                                    v17 = i68[2]
+                                                    v18 = nil
+                                                    v19 = nil
+                                                    local dispatchExit13 = nil
+
+                                                    for i69, i70 in v17, v18, v19 do
+                                                        local dispatch14 = 109
+
+                                                        while true do
+                                                            if dispatch14 < 114 then
+                                                                if dispatch14 < 111 then
+                                                                    if not (dispatch14 < 110) then
+                                                                        table.insert(u1073, (("%*: %*.%* is not a slot"):format(v8, v15, i69)))
+                                                                        break
+                                                                    end
+
+                                                                    v20 = v10.Slots[i69]
+                                                                    dispatch14 = if v20 then 111 else 110
+                                                                elseif dispatch14 < 112 then
+                                                                    dispatch14 = if v20.Decision == i55 then
+                                                                        113
+                                                                    else
+                                                                        112
+                                                                elseif dispatch14 < 113 then
+                                                                    v25 = tostring(v20.Decision)
+                                                                    table.insert(u1073, (("%*: %*.%* belongs to %*"):format(v8, v15, i69, v25)))
+                                                                    break
+                                                                else
+                                                                    v21 = u11[v20.Kind]
+                                                                    dispatch14 = if v21 then 115 else 114
+                                                                end
+                                                            elseif not (dispatch14 < 116) then
+                                                                if not (dispatch14 < 117) then
+                                                                    if dispatch14 < 118 then
+                                                                        table.insert(u1073, (("%*: %*.%* empty"):format(v8, v15, i69)))
+                                                                        break
+                                                                    end
+
+                                                                    v22 = i70
+                                                                    v23 = nil
+                                                                    v24 = nil
+                                                                    local dispatchExit14 = nil
+
+                                                                    for i71, i72 in v22, v23, v24 do
+                                                                        local dispatch15 = 119
+
+                                                                        while true do
+                                                                            if dispatch15 < 121 then
+                                                                                if not (dispatch15 < 120) then
+                                                                                    Kind = v20.Kind
+                                                                                    table.insert(u1073, (("%*: %*.%*.%* not a field of a %*"):format(v8, v15, i69, i71, Kind)))
+                                                                                    break
+                                                                                end
+
+                                                                                v26 = v21[i71]
+                                                                                dispatch15 = if v26 then 121 else 120
+                                                                            else
+                                                                                if not (dispatch15 < 122) then
+                                                                                    v27 = tostring(i72)
+                                                                                    table.insert(u1073, (("%*: %*.%*.%* bad (%*)"):format(v8, v15, i69, i71, v27)))
+                                                                                    break
+                                                                                end
+
+                                                                                if checkValue(v26, i72) then
+                                                                                    break
+                                                                                else
+                                                                                    dispatch15 = 122
+                                                                                end
+                                                                            end
+                                                                        end
+
+                                                                        if dispatchExit14 then
+                                                                            break
+                                                                        end
+                                                                    end
+
+                                                                    if not dispatchExit14 then end
+
+                                                                    break
+                                                                end
+
+                                                                dispatch14 = if next(i70) ~= nil then
+                                                                    118
+                                                                else
+                                                                    117
+                                                            elseif dispatch14 < 115 then
+                                                                v21 = {}
+                                                                dispatch14 = 115
+                                                            else
+                                                                dispatch14 = if type(i70) ~= "table" then
+                                                                    117
+                                                                else
+                                                                    116
+                                                            end
+                                                        end
+
+                                                        if dispatchExit13 then
+                                                            break
+                                                        end
+                                                    end
+
+                                                    if not dispatchExit13 then end
+
+                                                    break
+                                                end
+
+                                                if dispatchExit12 then
+                                                    break
+                                                end
+                                            end
+
+                                            if not dispatchExit12 then end
+
+                                            break
+                                        end
+
+                                        table.insert(
+                                            v9,
+                                            {"OnDark", i59.OnDark}
+                                        )
+
+                                        dispatch8 = 107
+                                    elseif dispatch8 < 105 then
+                                        table.insert(u1073, (("%*: OnDark must be a table, never on an Exterior option"):format(v8)))
+
+                                        dispatch8 = 105
+                                    else
+                                        v9 = {{"Look", i59.Look}}
+                                        dispatch8 = if type(i59.OnDark) ~= "table" then 107 else 106
+                                    end
+                                end
+
+                                if dispatchExit7 then
+                                    break
+                                end
+                            end
+
+                            if not dispatchExit7 then end
+
+                            break
+                        end
+
+                        table.insert(u1073, (("%*: Arlo is not the first option"):format(i55)))
+
+                        dispatch6 = 54
+                    end
+                end
+
+                if dispatchExit5 then
+                    break
+                end
+            end
+
+            dispatch = 128
+        end
+    end
+end
+
+return u10

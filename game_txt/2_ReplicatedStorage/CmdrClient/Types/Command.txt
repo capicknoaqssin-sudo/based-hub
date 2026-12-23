@@ -1,0 +1,19 @@
+local Util = require(script.Parent.Parent.Shared.Util)
+return function(a1) -- Line: 3; upvalues: Util (val)
+    local v1 = {
+        Transform = function(a1_2) -- Line: 5; upvalues: Util (upval), a1 (val)
+            return Util.MakeFuzzyFinder(a1:GetCommandNames())(a1_2)
+        end,
+        Validate = function(a1) -- Line: 11
+            return #a1 > 0, "No command with that name could be found."
+        end,
+        Autocomplete = function(a1) -- Line: 15
+            return a1
+        end,
+        Parse = function(a1) -- Line: 19
+            return a1[1]
+        end,
+    }
+    a1:RegisterType("command", v1)
+    a1:RegisterType("commands", (Util.MakeListableType(v1)))
+end

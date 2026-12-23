@@ -1,0 +1,138 @@
+local u0 = {}
+u0.__index = u0
+
+function u0.new(a1, a2, a3, a4, a5)
+    -- Line: 54
+    -- upvalues: u0 (val)
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = setmetatable(
+        {},
+        u0
+    )
+    v1._min = a1
+    v1._max = a2
+    v1._kp = a3
+    v1._ki = a4
+    v1._kd = a5
+    v1._lastInput = 0
+    v1._outputSum = 0
+    v1.POnE = true
+
+    return v1
+end
+
+function u0:Reset() -- Line: 70
+    self._lastInput = 0
+    self._outputSum = 0
+end
+
+function u0.Calculate(a1, a2, a3) -- Line: 94; types: a1: table, a2: number, a3: number
+    local v1 = a2 - a3
+    local v2 = a3 - a1._lastInput
+    a1._outputSum = a1._outputSum + a1._ki * v1
+
+    if not a1.POnE then
+        a1._outputSum = a1._outputSum - a1._kp * v2
+    end
+
+    a1._outputSum = math.clamp(a1._outputSum, a1._min, a1._max)
+    local v3 = 0
+
+    if a1.POnE then
+        v3 = a1._kp * v1
+    end
+
+    v3 = v3 + (a1._outputSum - a1._kd * v2)
+    local v4 = math.clamp(v3, a1._min, a1._max)
+    a1._lastInput = a3
+
+    return v4
+end
+
+function u0.Debug(a1, a2, a3) -- Line: 129; types: a1: table, a2: string, a3: userdata?
+    if a1._debug or not game:GetService("RunService"):IsStudio() then
+        return
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = a2
+
+    local function Bind(a1_2, a2) -- Line: 138; upvalues: Folder (val), a1 (val)
+        Folder:SetAttribute(a1_2, a1[a2])
+
+        ;(Folder:GetAttributeChangedSignal(a1_2)):Connect(function()
+            -- Line: 140
+            -- upvalues: a1 (upval), a2 (val), Folder (upval), a1_2 (val)
+            a1[a2] = (Folder:GetAttribute(a1_2))
+            a1:Reset()
+        end)
+    end
+
+    Folder:SetAttribute("Min", a1._min)
+
+    local AttributeChangedSignal = Folder:GetAttributeChangedSignal("Min")
+    local u25 = "_min"
+    local u26 = "Min"
+
+    AttributeChangedSignal:Connect(function() -- Line: 140; upvalues: a1 (val), u25 (val), Folder (val), u26 (val)
+        a1[u25] = (Folder:GetAttribute(u26))
+        a1:Reset()
+    end)
+
+    Folder:SetAttribute("Max", a1._max)
+
+    local AttributeChangedSignal_2 = Folder:GetAttributeChangedSignal("Max")
+    local u40 = "_max"
+    local u41 = "Max"
+
+    AttributeChangedSignal_2:Connect(function() -- Line: 140; upvalues: a1 (val), u40 (val), Folder (val), u41 (val)
+        a1[u40] = (Folder:GetAttribute(u41))
+        a1:Reset()
+    end)
+
+    Folder:SetAttribute("KP", a1._kp)
+
+    local AttributeChangedSignal_3 = Folder:GetAttributeChangedSignal("KP")
+    local u55 = "_kp"
+    local u56 = "KP"
+
+    AttributeChangedSignal_3:Connect(function() -- Line: 140; upvalues: a1 (val), u55 (val), Folder (val), u56 (val)
+        a1[u55] = (Folder:GetAttribute(u56))
+        a1:Reset()
+    end)
+
+    Folder:SetAttribute("KI", a1._ki)
+
+    local AttributeChangedSignal_4 = Folder:GetAttributeChangedSignal("KI")
+    local u70 = "_ki"
+    local u71 = "KI"
+
+    AttributeChangedSignal_4:Connect(function() -- Line: 140; upvalues: a1 (val), u70 (val), Folder (val), u71 (val)
+        a1[u70] = (Folder:GetAttribute(u71))
+        a1:Reset()
+    end)
+
+    Folder:SetAttribute("KD", a1._kd)
+
+    local AttributeChangedSignal_5 = Folder:GetAttributeChangedSignal("KD")
+    local u85 = "_kd"
+    local u86 = "KD"
+
+    AttributeChangedSignal_5:Connect(function() -- Line: 140; upvalues: a1 (val), u85 (val), Folder (val), u86 (val)
+        a1[u85] = (Folder:GetAttribute(u86))
+        a1:Reset()
+    end)
+
+    Folder.Parent = a3 or workspace
+    a1._debug = Folder
+end
+
+function u0:Destroy() -- Line: 157
+    if self._debug then
+        self._debug:Destroy()
+
+        self._debug = nil
+    end
+end
+
+return u0

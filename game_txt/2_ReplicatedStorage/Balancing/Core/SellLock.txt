@@ -1,0 +1,23 @@
+return {
+    CrateSources = {
+        Robux = true,
+        Gift = true,
+        Test = true,
+        Admin = true,
+        Season = true,
+    },
+    RobuxIds = {},
+    MaxPerCall = 400,
+    Attributes = {Locked = "Locked", LockedIn = "LockedIn"},
+    Text = {
+        Hover = "%s (Locked)",
+        Row = "Locked: tap the padlock to unlock it",
+        Some = "%d locked",
+        In = "Locked: the %s in it",
+        Locked = "Locked",
+        Unlocked = "Unlocked",
+        LockedMany = "Locked %d",
+        UnlockedMany = "Unlocked %d",
+        Bin = "Locked: unlock it on the Sell page to sell it",
+    },
+}

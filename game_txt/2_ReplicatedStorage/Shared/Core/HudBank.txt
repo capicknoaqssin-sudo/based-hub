@@ -1,0 +1,127 @@
+return {
+    Slots = function(a1, a2) -- Line: 37
+        local v1 = {}
+
+        if type(a1) == "table" and type(a2) == "table" then
+            local v2
+            local Types_2 = if type(a2.Types) ~= "table" then {} else a2.Types
+            local Letter_2 = if type(a2.Letter) ~= "string" then "^Row (%u)$" else a2.Letter
+            local v3 = {}
+            local v4 = {a1.Circuits, a1.UpgradeCircuits}
+            local v5 = nil
+            local v6 = nil
+            local v7 = a2
+
+            for i, j in v4, v5, v6 do
+                for k, n in if type(j) ~= "table" then {} else j do
+                    if type(n) == "table"
+                        and type(n.Id) == "number"
+                        and type(n.Label) == "string"
+                        and not v3[n.Id]
+                        and Types_2[n.Type] == true then
+                        v2 = string.match(n.Label, Letter_2)
+
+                        if v2 then
+                            v3[n.Id] = true
+                            table.insert(
+                                v1,
+                                {Id = n.Id, Letter = v2, Label = n.Label}
+                            )
+                        end
+                    end
+                end
+            end
+
+            v4 = #v1
+
+            if v4 < (if type(v7.From) ~= "number" then 1 else v7.From) then
+                return {}
+            end
+
+            table.sort(
+                v1,
+                function(a1, a2) -- Line: 63; types: a1: table, a2: table
+                    if a1.Letter ~= a2.Letter then
+                        return a1.Letter < a2.Letter
+                    end
+
+                    return a1.Id < a2.Id
+                end
+            )
+
+            return v1
+        end
+
+        return v1
+    end,
+    Split = function(a1, a2) -- Line: 72; types: a2: table
+        local v1 = {}
+        local v2 = {}
+
+        for i, j in a2 do
+            v2[j.Id] = true
+        end
+
+        local v3 = {Rows = {}, Groups = {}, Minor = {}}
+        local v4 = if type(a1) ~= "table" then {} else a1
+        local v5 = nil
+        local v6 = nil
+
+        for k, n in v4, v5, v6 do
+            if type(n) == "table" and not n.Main then
+                if n.Group ~= nil then
+                    table.insert(v3.Groups, n)
+                elseif type(n.Id) ~= "number" or not v2[n.Id] then
+                    table.insert(v3.Minor, n)
+                else
+                    v1[n.Id] = n
+                end
+            end
+        end
+
+        for m, i5 in a2 do
+            table.insert(
+                v3.Rows,
+                {
+                    Id = i5.Id,
+                    Letter = i5.Letter,
+                    Label = i5.Label,
+                    Circuit = v1[i5.Id],
+                }
+            )
+        end
+
+        return v3
+    end,
+    Columns = function(a1, a2, a3) -- Line: 97; types: a1: number, a2: number
+        local v1 = math.max(math.floor(a1), 0)
+        local v2 = {Bar = 0, Width = 0, X = {}}
+
+        if v1 == 0 then
+            return v2
+        end
+
+        local v3 = math.max(math.floor(a3.Pod or 2), 1)
+        local v4 = a3.Gap or 4
+        local v5 = a3.PodGap or 8
+        local v6 = math.ceil(v1 / v3)
+        v6 = math.floor((a2 - (v4 * (v1 - v6) + v5 * (v6 - 1))) / v1)
+        v6 = math.max(math.min(v6, a3.MaxBar or v6), a3.MinBar or 1)
+        local v7 = 0
+
+        for i = 1, v1 do
+            table.insert(v2.X, v7)
+
+            v7 = v7 + v6
+
+            if i < v1 then
+                v7 = v7 + (if i % v3 ~= 0 then v4 else v5)
+            end
+        end
+
+        v2.Bar = v6
+        v2.Width = v7
+
+        return v2
+    end,
+}

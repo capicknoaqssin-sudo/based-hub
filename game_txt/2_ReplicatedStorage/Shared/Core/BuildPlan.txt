@@ -1,0 +1,6075 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local BuildLook = require(ReplicatedStorage.Balancing.Core.BuildLook)
+local Build = require(ReplicatedStorage.Balancing.Core.Build)
+local Build_2 = require(ReplicatedStorage.Shared.Core.Build)
+local u20 = {Look = BuildLook}
+local Plan = BuildLook.Plan
+local Floor = Plan.Floor
+
+local function clamp01(a1) -- Line: 100; types: a1: number
+    if a1 < 0 then
+        return 0
+    end
+
+    if a1 > 1 then
+        return 1
+    end
+
+    return a1
+end
+
+local function lerp(a1, a2, a3) -- Line: 104; types: a1: number, a2: number, a3: number
+    return a1 + (a2 - a1) * a3
+end
+
+local function smooth(a1) -- Line: 108; types: a1: number
+    local v1 = a1
+    local v2 = if not (v1 < 0) then if not (v1 > 1) then v1 else 1 else 0
+
+    return v2 * v2 * (3 - v2 * 2)
+end
+
+function u20.Wrap(a1) -- Line: 118; types: a1: number
+    local v1 = a1 % 6.283185307179586
+
+    if v1 > 3.141592653589793 then
+        v1 = v1 - 6.283185307179586
+    end
+
+    return v1
+end
+
+function u20.YawOf(a1, a2) -- Line: 114; types: a1: number, a2: number
+    return (math.atan2(-a2, a1))
+end
+
+local function box(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 133
+    -- types: a1: table, a2: string, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number?
+    -- types: a9: number?
+    local v1 = {
+        Rx = 0,
+        Kind = a2,
+        X = a3,
+        Y = (a8 or 0) + a6 / 2,
+        Z = a4,
+        Sx = a5,
+        Sy = a6,
+        Sz = a7,
+        Ry = a9 or 0,
+    }
+
+    if a10 then
+        for i, j in a10 do
+            v1[i] = j
+        end
+    end
+
+    table.insert(a1, v1)
+
+    return v1
+end
+
+local function run(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11)
+    -- Line: 167
+    -- upvalues: box (val)
+    -- types: a1: table, a2: string, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: number
+    -- types: a10: number?
+    local v1
+    local v2 = a5 - a3
+    local v3 = a6 - a4
+    local v4 = math.sqrt(v2 * v2 + v3 * v3)
+    local v5 = math.atan2(-v3, v2)
+
+    for i = 1, a7 do
+        v1 = (i - 0.5) / a7
+        box(a1, a2, a3 + v2 * v1, a4 + v3 * v1, v4 / a7, a8, a9, a10, v5, a11)
+    end
+end
+
+local u30 = {}
+
+function u30.Office() -- Line: 191
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "Trailer",
+            X = -48,
+            Y = 4.5,
+            Z = 41,
+            Sx = 24,
+            Sy = 9,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Trailer",
+            X = -48,
+            Y = 4.5,
+            Z = 47,
+            Sx = 24,
+            Sy = 9,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Toilet",
+            X = -33,
+            Y = 3.5,
+            Z = 47,
+            Sx = 3,
+            Sy = 7,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "LightTower",
+            X = -30,
+            Y = 9,
+            Z = 40,
+            Sx = 1.2,
+            Sy = 18,
+            Sz = 1.2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "SiteBoard",
+            X = -34,
+            Y = 4.5,
+            Z = 36,
+            Sx = 8,
+            Sy = 5,
+            Sz = 0.4,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Flag",
+            X = -62,
+            Y = 6,
+            Z = 36,
+            Sx = 0.4,
+            Sy = 12,
+            Sz = 0.4,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.Survey() -- Line: 202; upvalues: Plan (val)
+    local v1
+    local u118 = {}
+    local Hall = Plan.Hall
+
+    local function stake(a1, a2) -- Line: 205; upvalues: u118 (val); types: a1: number, a2: number
+        table.insert(
+            u118,
+            {
+                Kind = "Stake",
+                Y = 1.5,
+                Sx = 0.3,
+                Sy = 3,
+                Sz = 0.3,
+                Ry = 0,
+                Rx = 0,
+                X = a1,
+                Z = a2,
+            }
+        )
+    end
+
+    table.insert(
+        u118,
+        {
+            Kind = "Stake",
+            Y = 1.5,
+            Sx = 0.3,
+            Sy = 3,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X0,
+            Z = Hall.Z0,
+        }
+    )
+
+    table.insert(
+        u118,
+        {
+            Kind = "Stake",
+            Y = 1.5,
+            Sx = 0.3,
+            Sy = 3,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X1,
+            Z = Hall.Z0,
+        }
+    )
+
+    table.insert(
+        u118,
+        {
+            Kind = "Stake",
+            Y = 1.5,
+            Sx = 0.3,
+            Sy = 3,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X1,
+            Z = Hall.Z1,
+        }
+    )
+
+    table.insert(
+        u118,
+        {
+            Kind = "Stake",
+            Y = 1.5,
+            Sx = 0.3,
+            Sy = 3,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X0,
+            Z = Hall.Z1,
+        }
+    )
+
+    local v2 = {Hall.Z0, Hall.Z1}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        for k = 1, 6 do
+            table.insert(
+                u118,
+                {
+                    Kind = "Stake",
+                    Y = 1.5,
+                    Sx = 0.3,
+                    Sy = 3,
+                    Sz = 0.3,
+                    Ry = 0,
+                    Rx = 0,
+                    X = Hall.X0 + (Hall.X1 - Hall.X0) * k / 7,
+                    Z = j,
+                }
+            )
+        end
+    end
+
+    v2 = {Hall.X0, Hall.X1}
+    v3 = nil
+    v4 = nil
+
+    for n, m in v2, v3, v4 do
+        for i5 = 1, 3 do
+            v1 = Hall.Z0 + (Hall.Z1 - Hall.Z0) * i5 / 4
+            table.insert(
+                u118,
+                {
+                    Kind = "Stake",
+                    Y = 1.5,
+                    Sx = 0.3,
+                    Sy = 3,
+                    Sz = 0.3,
+                    Ry = 0,
+                    Rx = 0,
+                    X = m,
+                    Z = v1,
+                }
+            )
+        end
+    end
+
+    table.insert(
+        u118,
+        {
+            Kind = "Stake",
+            X = 0,
+            Y = 1.5,
+            Sx = 0.3,
+            Sy = 3,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Z = Hall.Z0 - 4,
+        }
+    )
+
+    table.insert(
+        u118,
+        {
+            Kind = "Stake",
+            X = 0,
+            Y = 1.5,
+            Sx = 0.3,
+            Sy = 3,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Z = Hall.Z1 + 4,
+        }
+    )
+
+    return u118
+end
+
+function u30.Fence() -- Line: 227; upvalues: Plan (val), run (val)
+    local Picket_3, Picket_4
+    local v1 = {}
+    local Fence = Plan.Fence
+    local X = Fence.X
+    local Z0 = Fence.Z0
+    local Z1 = Fence.Z1
+    local v2 = -X
+    local v3 = Fence.GateIn[1]
+    local Picket = Fence.Picket
+    local v4 = v3 - v2
+    local v5 = Z0 - Z0
+    local v6 = math.sqrt(v4 * v4 + v5 * v5)
+    local v7 = math.atan2(-v5, v4)
+    local v8 = v2 + v4 * 0.5
+    local v9 = Z0 + v5 * 0.5
+    local v10 = v6 / 1
+
+    table.insert(
+        v1,
+        {
+            Kind = "PicketEnd",
+            Sz = 0.3,
+            Rx = 0,
+            X = v8,
+            Y = 0 + Picket / 2,
+            Z = v9,
+            Sx = v10,
+            Sy = Picket,
+            Ry = v7 or 0,
+        }
+    )
+
+    run(v1, "FencePanel", -X, Z0, -X, Z1, 12, Fence.H, 0.3)
+    run(v1, "FencePanel", -X, Z1, X, Z1, 14, Fence.H, 0.3)
+    run(v1, "FencePanel", X, Z1, X, Z0, 12, Fence.H, 0.3)
+
+    v2 = Fence.GateOut[2]
+    local Picket_2 = Fence.Picket
+    local v11 = X - v2
+    v4 = Z0 - Z0
+    local v12 = math.sqrt(v11 * v11 + v4 * v4)
+    v5 = math.atan2(-v4, v11)
+    v6 = v2 + v11 * 0.5
+    v7 = Z0 + v4 * 0.5
+    v8 = v12 / 1
+
+    table.insert(
+        v1,
+        {
+            Kind = "PicketEnd",
+            Sz = 0.3,
+            Rx = 0,
+            X = v6,
+            Y = 0 + Picket_2 / 2,
+            Z = v7,
+            Sx = v8,
+            Sy = Picket_2,
+            Ry = v5 or 0,
+        }
+    )
+
+    run(v1, "PicketPanel", Fence.GateIn[2], Z0, Fence.GateOut[1], Z0, 10, Fence.Picket, 0.3)
+
+    local v13 = (Fence.GateIn[2] - Fence.GateIn[1]) / 2
+
+    for i, j in {
+        Fence.GateIn[2] + v13 / 2 + 0.5,
+        Fence.GateIn[2] + v13 * 1.5 + 0.5,
+    } do
+        v6 = Z0 + 0.6
+        Picket_4 = Fence.Picket
+
+        table.insert(
+            v1,
+            {
+                Kind = "PicketLeaf",
+                Sz = 0.3,
+                Ry = 0,
+                Rx = 0,
+                X = j,
+                Y = 0 + Picket_4 / 2,
+                Z = v6,
+                Sx = v13,
+                Sy = Picket_4,
+            }
+        )
+    end
+
+    for k, n in {
+        Fence.GateOut[1] - v13 / 2 - 0.5,
+        Fence.GateOut[1] - v13 * 1.5 - 0.5,
+    } do
+        v6 = Z0 + 0.6
+        Picket_3 = Fence.Picket
+
+        table.insert(
+            v1,
+            {
+                Kind = "PicketLeaf",
+                Sz = 0.3,
+                Ry = 0,
+                Rx = 0,
+                X = n,
+                Y = 0 + Picket_3 / 2,
+                Z = v6,
+                Sx = v13,
+                Sy = Picket_3,
+            }
+        )
+    end
+
+    return v1
+end
+
+function u30.Grade() -- Line: 251; upvalues: Plan (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+    local Fence = Plan.Fence
+    local GradeDepth = Plan.GradeDepth
+
+    for i = 1, (math.floor((Fence.Z1 - Fence.Z0) / GradeDepth + 0.5)) do
+        v2 = Fence.Z0 + GradeDepth * (i - 0.5)
+        v3 = Fence.X * 2
+        v4 = {Dir = if i % 2 ~= 1 then -1 else 1}
+        v1 = {
+            Kind = "GradeStrip",
+            X = 0,
+            Y = 0.025,
+            Sy = 0.05,
+            Ry = 0,
+            Rx = 0,
+            Z = v2,
+            Sx = v3,
+            Sz = GradeDepth,
+        }
+
+        if v4 then
+            for j, k in v4 do
+                v1[j] = k
+            end
+        end
+
+        table.insert(v5, v1)
+    end
+
+    return v5
+end
+
+function u30.Base() -- Line: 262; upvalues: Plan (val), box (val)
+    local v1 = {}
+    local PadBase = Plan.PadBase
+    local v2 = (PadBase.Z1 - PadBase.Z0) / 6
+
+    for i = 1, 6 do
+        box(
+            v1,
+            "BaseStrip",
+            (PadBase.X0 + PadBase.X1) / 2,
+            PadBase.Z0 + v2 * (i - 0.5),
+            PadBase.X1 - PadBase.X0,
+            PadBase.Top,
+            v2,
+            0,
+            0,
+            {Dir = if i % 2 ~= 1 then -1 else 1}
+        )
+    end
+
+    return v1
+end
+
+local function ringLengths() -- Line: 284; upvalues: BuildLook (val), Plan (val)
+    local RingX = BuildLook.Roads.RingX
+    local BackZ = BuildLook.Roads.BackZ
+    local FrontZ = BuildLook.Roads.FrontZ
+    local Fence = Plan.Fence
+
+    return {
+        {Fence.GateIn[1], Fence.GateIn[2], 0, FrontZ - 8},
+        {-RingX - 8, -RingX + 8, FrontZ - 8, BackZ + 8},
+        {-RingX - 8, RingX + 8, BackZ - 8, BackZ + 8},
+        {RingX - 8, RingX + 8, FrontZ - 8, BackZ + 8},
+        {-RingX + 8, RingX - 8, FrontZ - 8, FrontZ + 8},
+        {Fence.GateOut[1], Fence.GateOut[2], 0, FrontZ - 8},
+    }
+end
+
+function u30.HaulRoad() -- Line: 299; upvalues: ringLengths (val)
+    local v1 = {}
+
+    for i, j in ringLengths() do
+        table.insert(
+            v1,
+            {
+                Kind = "HaulRoad",
+                Y = 0.060000000000000005,
+                Sy = 0.1,
+                Ry = 0,
+                Rx = 0,
+                X = (j[1] + j[2]) / 2,
+                Z = (j[3] + j[4]) / 2,
+                Sx = j[2] - j[1],
+                Sz = j[4] - j[3],
+            }
+        )
+    end
+
+    return v1
+end
+
+local function footings() -- Line: 308; upvalues: Plan (val)
+    local v1, v2
+    local Hall = Plan.Hall
+    local v3 = {}
+    local v4 = Plan.Frames[1]
+    local v5 = Plan.Frames[#Plan.Frames]
+
+    for i = 1, 10 do
+        table.insert(
+            v3,
+            {Hall.X0 + (i - 0.5) * 12.4, v4, 12.4, true}
+        )
+    end
+
+    for j = 1, 7 do
+        table.insert(
+            v3,
+            {Plan.WallX, Hall.Z0 + (j - 0.5) * 12, 12, false}
+        )
+    end
+
+    for k = 1, 10 do
+        table.insert(
+            v3,
+            {Hall.X1 - (k - 0.5) * 12.4, v5, 12.4, true}
+        )
+    end
+
+    for n = 1, 7 do
+        table.insert(
+            v3,
+            {-Plan.WallX, Hall.Z1 - (n - 0.5) * 12, 12, false}
+        )
+    end
+
+    local v6 = #Plan.Frames - 1
+
+    for m = 2, v6 do
+        for i5, i6 in {-Plan.SpineX, Plan.SpineX} do
+            v1 = {}
+            v2 = Plan.Frames[m]
+            v1[1] = i6
+            v1[2] = v2
+            v1[3] = 0
+            v1[4] = true
+
+            table.insert(v3, v1)
+        end
+    end
+
+    return v3
+end
+
+function u30.Forms() -- Line: 332; upvalues: footings (val), Plan (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+
+    for i, j in footings() do
+        if not (0 < j[3]) then
+            v1 = j[1]
+            v2 = j[2]
+
+            table.insert(
+                v5,
+                {
+                    Kind = "Form",
+                    Sx = 3,
+                    Sy = 0.3,
+                    Sz = 3,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v1,
+                    Y = (Plan.PadBase.Top or 0) + 0.15,
+                    Z = v2,
+                }
+            )
+        else
+            v1 = j[1]
+            v2 = j[2]
+            v3 = if not j[4] then 3 else j[3]
+            v4 = if not j[4] then j[3] else 3
+
+            table.insert(
+                v5,
+                {
+                    Kind = "Form",
+                    Sy = 0.3,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v1,
+                    Y = (Plan.PadBase.Top or 0) + 0.15,
+                    Z = v2,
+                    Sx = v3,
+                    Sz = v4,
+                }
+            )
+        end
+    end
+
+    return v5
+end
+
+function u30.Cages() -- Line: 344; upvalues: footings (val), Plan (val)
+    local v1, v2, v3, v4, v5
+    local v6 = {}
+
+    for i, j in footings() do
+        if not (0 < j[3]) then
+            v2 = j[1]
+            v3 = j[2]
+
+            table.insert(
+                v6,
+                {
+                    Kind = "Cage",
+                    Sx = 2.2,
+                    Sy = 0.8,
+                    Sz = 2.2,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v2,
+                    Y = (Plan.PadBase.Top or 0) + 0.4,
+                    Z = v3,
+                }
+            )
+        else
+            v2 = j[3] - 0.8
+            v3 = j[1]
+            v4 = j[2]
+            v5 = if not j[4] then 1.6 else v2
+            v1 = if not j[4] then v2 else 1.6
+
+            table.insert(
+                v6,
+                {
+                    Kind = "Cage",
+                    Sy = 0.8,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v3,
+                    Y = (Plan.PadBase.Top or 0) + 0.4,
+                    Z = v4,
+                    Sx = v5,
+                    Sz = v1,
+                }
+            )
+        end
+    end
+
+    return v6
+end
+
+function u30.FootFill() -- Line: 357; upvalues: Plan (val)
+    local v1 = {}
+    local Hall = Plan.Hall
+    local v2 = Plan.Frames[1]
+    local v3 = Plan.Frames[#Plan.Frames]
+
+    table.insert(
+        v1,
+        {
+            Kind = "Footing",
+            X = 0,
+            Y = 0.2,
+            Sy = 0.4,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+            Z = v2,
+            Sx = Hall.X1 - Hall.X0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Footing",
+            Y = 0.2,
+            Sx = 3,
+            Sy = 0.4,
+            Ry = 0,
+            Rx = 0,
+            X = Plan.WallX,
+            Z = (Hall.Z0 + Hall.Z1) / 2,
+            Sz = Hall.Z1 - Hall.Z0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Footing",
+            X = 0,
+            Y = 0.2,
+            Sy = 0.4,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+            Z = v3,
+            Sx = Hall.X1 - Hall.X0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Footing",
+            Y = 0.2,
+            Sx = 3,
+            Sy = 0.4,
+            Ry = 0,
+            Rx = 0,
+            X = -Plan.WallX,
+            Z = (Hall.Z0 + Hall.Z1) / 2,
+            Sz = Hall.Z1 - Hall.Z0,
+        }
+    )
+
+    local v4 = Plan.Frames[2] - 1.5
+    local v5 = Plan.Frames[#Plan.Frames - 1] + 1.5
+
+    table.insert(
+        v1,
+        {
+            Kind = "Footing",
+            Y = 0.2,
+            Sx = 3,
+            Sy = 0.4,
+            Ry = 0,
+            Rx = 0,
+            X = -Plan.SpineX,
+            Z = (v4 + v5) / 2,
+            Sz = v5 - v4,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Footing",
+            Y = 0.2,
+            Sx = 3,
+            Sy = 0.4,
+            Ry = 0,
+            Rx = 0,
+            X = Plan.SpineX,
+            Z = (v4 + v5) / 2,
+            Sz = v5 - v4,
+        }
+    )
+
+    return v1
+end
+
+local function pours() -- Line: 374; upvalues: Plan (val)
+    local Hall = Plan.Hall
+    local v1 = (Hall.X1 - Hall.X0) / 4
+    local v2 = (Hall.Z1 - Hall.Z0) / 3
+    local v3 = {}
+    local v4 = {2, 1, 3, 4}
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v4, v5, v6 do
+        for k = 3, 1, -1 do
+            table.insert(
+                v3,
+                {
+                    Hall.X0 + v1 * (j - 0.5),
+                    Hall.Z0 + v2 * (k - 0.5),
+                    v1,
+                    v2,
+                }
+            )
+        end
+    end
+
+    return v3
+end
+
+function u30.Membrane() -- Line: 387; upvalues: pours (val), Plan (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+
+    for i, j in pours() do
+        v1 = j[1]
+        v2 = j[2]
+        v3 = j[3]
+        v4 = j[4]
+
+        table.insert(
+            v5,
+            {
+                Kind = "Membrane",
+                Sy = 0.04,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = (Plan.PadBase.Top or 0) + 0.02,
+                Z = v2,
+                Sx = v3,
+                Sz = v4,
+            }
+        )
+    end
+
+    return v5
+end
+
+function u30.Stubs() -- Line: 395
+    local v1 = {}
+
+    for i, j in {{-57, 66}, {-54, 66}, {-51, 66}, {-57, 70}, {-24, 66}, {-18, 66}, {0, 110}, {0, 126}} do
+        table.insert(
+            v1,
+            {
+                Kind = "Stub",
+                Y = 1,
+                Sx = 0.5,
+                Sy = 2,
+                Sz = 0.5,
+                Ry = 0,
+                Rx = 0,
+                X = j[1],
+                Z = j[2],
+            }
+        )
+    end
+
+    return v1
+end
+
+function u30.Mats() -- Line: 405; upvalues: pours (val), Plan (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+
+    for i, j in pours() do
+        v1 = j[1]
+        v2 = j[2]
+        v3 = j[3] - 1
+        v4 = j[4] - 1
+
+        table.insert(
+            v5,
+            {
+                Kind = "Mat",
+                Sy = 0.3,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = (Plan.PadBase.Top + 0.04 or 0) + 0.15,
+                Z = v2,
+                Sx = v3,
+                Sz = v4,
+            }
+        )
+    end
+
+    return v5
+end
+
+function u30.Slab() -- Line: 413; upvalues: pours (val), Floor (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+
+    for i, j in pours() do
+        v2 = j[1]
+        v3 = j[2]
+        v4 = j[3]
+        v1 = j[4]
+
+        table.insert(
+            v5,
+            {
+                Kind = "Slab",
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = 0 + Floor / 2,
+                Z = v3,
+                Sx = v4,
+                Sy = Floor,
+                Sz = v1,
+            }
+        )
+    end
+
+    return v5
+end
+
+function u30.Yard() -- Line: 421; upvalues: BuildLook (val)
+    local v1 = {}
+    local Pads = BuildLook.Pads
+
+    table.insert(
+        v1,
+        {
+            Kind = "Slab",
+            Y = 0.125,
+            Sx = 12,
+            Sy = 0.25,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            X = Pads.TowerBase.At[1],
+            Z = Pads.TowerBase.At[2],
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Slab",
+            Y = 0.125,
+            Sx = 24,
+            Sy = 0.25,
+            Sz = 24,
+            Ry = 0,
+            Rx = 0,
+            X = Pads.PadC.At[1],
+            Z = Pads.PadC.At[2],
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Slab",
+            Y = 0.125,
+            Sx = 24,
+            Sy = 0.25,
+            Sz = 24,
+            Ry = 0,
+            Rx = 0,
+            X = Pads.PadA.At[1],
+            Z = Pads.PadA.At[2],
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Slab",
+            Y = 0.125,
+            Sx = 24,
+            Sy = 0.25,
+            Sz = 24,
+            Ry = 0,
+            Rx = 0,
+            X = Pads.PadB.At[1],
+            Z = Pads.PadB.At[2],
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Slab",
+            X = 54,
+            Y = 0.125,
+            Z = 47,
+            Sx = 80,
+            Sy = 0.25,
+            Sz = 26,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Slab",
+            X = 0,
+            Y = 0.125,
+            Z = 47,
+            Sx = 28,
+            Sy = 0.25,
+            Sz = 26,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+local function steel(a1) -- Line: 436; upvalues: Plan (val), Floor (val); types: a1: number
+    local SpineH, WallH_12, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local u332 = {}
+    local Frames = Plan.Frames
+    local v10 = Plan.WallX * a1
+    local u337 = Plan.SpineX * a1
+    local u339 = Plan.WallX - Plan.SpineX
+    local u341 = (Plan.WallX + Plan.SpineX) / 2 * a1
+    local u343 = Floor + (Plan.TrussH[1] + Plan.TrussH[2]) / 2
+    local u41 = Floor + (Plan.BeamH[1] + Plan.BeamH[2]) / 2
+
+    local function col(a1, a2)
+        -- Line: 444
+        -- upvalues: u332 (val), Plan (upval), Floor (upval)
+        -- types: a1: number, a2: number
+        local WallH = Plan.WallH
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = a1,
+                Y = (Floor or 0) + WallH / 2,
+                Z = a2,
+                Sy = WallH,
+            }
+        )
+    end
+
+    local function rafter(a1, a2, a3)
+        -- Line: 447
+        -- upvalues: u332 (val), u343 (val)
+        -- types: a1: number, a2: number, a3: number
+        local v1 = {
+            Kind = "Rafter",
+            Y = 1,
+            Sy = 2,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = (a2 + a3) / 2,
+            Z = a1,
+            Sx = math.abs(a3 - a2),
+        }
+        table.insert(u332, v1)
+
+        v1.Y = u343
+    end
+
+    local function bay(a1)
+        -- Line: 451
+        -- upvalues: Frames (val), u332 (val), u337 (val), u41 (val), u341 (val), u339 (val)
+        -- types: a1: number
+        local v1 = Frames[a1 - 1]
+        local v2 = Frames[a1]
+        local v3 = {
+            Kind = "SpineBeam",
+            Y = 0.5,
+            Sx = 1,
+            Sy = 1,
+            Ry = 0,
+            Rx = 0,
+            X = u337,
+            Z = (v1 + v2) / 2,
+            Sz = v2 - v1,
+        }
+
+        table.insert(u332, v3)
+
+        v3.Y = u41
+        v3 = {
+            Kind = "PurlinSet",
+            Y = 0.25,
+            Sy = 0.5,
+            Ry = 0,
+            Rx = 0,
+            X = u341,
+            Z = (v1 + v2) / 2,
+            Sx = u339,
+            Sz = v2 - v1,
+        }
+
+        table.insert(u332, v3)
+
+        v3.Y = u41 + 0.2
+    end
+
+    if not (a1 < 0) then
+        v2 = Plan.Bay * 0
+        v3 = Frames[1]
+        local WallH_6 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_6 / 2,
+                Z = v3,
+                Sy = WallH_6,
+            }
+        )
+
+        v2 = Plan.Bay * 1
+        v3 = Frames[1]
+        local WallH_7 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_7 / 2,
+                Z = v3,
+                Sy = WallH_7,
+            }
+        )
+
+        v2 = Plan.Bay * 2
+        v3 = Frames[1]
+        local WallH_8 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_8 / 2,
+                Z = v3,
+                Sy = WallH_8,
+            }
+        )
+
+        local X = Plan.Recess.X
+        v3 = Frames[1]
+        local WallH_9 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = X,
+                Y = (Floor or 0) + WallH_9 / 2,
+                Z = v3,
+                Sy = WallH_9,
+            }
+        )
+
+        v2 = Plan.Bay * 4
+        local Z = Plan.Recess.Z
+        local WallH_10 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_10 / 2,
+                Z = Z,
+                Sy = WallH_10,
+            }
+        )
+
+        local Z_2 = Plan.Recess.Z
+        local WallH_11 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v10,
+                Y = (Floor or 0) + WallH_11 / 2,
+                Z = Z_2,
+                Sy = WallH_11,
+            }
+        )
+
+        v2 = Frames[1]
+        local X_2 = Plan.Recess.X
+        local v11 = {
+            Kind = "Rafter",
+            Y = 1,
+            Sy = 2,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = (u337 + X_2) / 2,
+            Z = v2,
+            Sx = math.abs(X_2 - u337),
+        }
+
+        table.insert(u332, v11)
+
+        v11.Y = u343
+    else
+        v2 = -Plan.Bay * 1
+        v3 = Frames[1]
+        local WallH = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH / 2,
+                Z = v3,
+                Sy = WallH,
+            }
+        )
+
+        v2 = -Plan.Bay * 2
+        v3 = Frames[1]
+        local WallH_2 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_2 / 2,
+                Z = v3,
+                Sy = WallH_2,
+            }
+        )
+
+        v2 = -Plan.Bay * 3
+        v3 = Frames[1]
+        local WallH_3 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_3 / 2,
+                Z = v3,
+                Sy = WallH_3,
+            }
+        )
+
+        v2 = -Plan.Bay * 4
+        v3 = Frames[1]
+        local WallH_4 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (Floor or 0) + WallH_4 / 2,
+                Z = v3,
+                Sy = WallH_4,
+            }
+        )
+
+        v2 = Frames[1]
+        local WallH_5 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v10,
+                Y = (Floor or 0) + WallH_5 / 2,
+                Z = v2,
+                Sy = WallH_5,
+            }
+        )
+
+        v2 = Frames[1]
+        v3 = {
+            Kind = "Rafter",
+            Y = 1,
+            Sy = 2,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = (u337 + v10) / 2,
+            Z = v2,
+            Sx = math.abs(v10 - u337),
+        }
+
+        table.insert(u332, v3)
+
+        v3.Y = u343
+    end
+
+    v2 = #Frames - 1
+
+    for i = 2, v2 do
+        v4 = Frames[i]
+        WallH_12 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v10,
+                Y = (Floor or 0) + WallH_12 / 2,
+                Z = v4,
+                Sy = WallH_12,
+            }
+        )
+
+        v4 = Frames[i]
+        SpineH = Plan.SpineH
+        v7 = {
+            Kind = "SpineColumn",
+            Sx = 1.2,
+            Sz = 1.2,
+            Ry = 0,
+            Rx = 0,
+            X = u337,
+            Y = (Floor or 0) + SpineH / 2,
+            Z = v4,
+            Sy = SpineH,
+        }
+
+        table.insert(u332, v7)
+
+        v4 = {
+            Kind = "Truss",
+            Y = 1,
+            Sy = 2,
+            Sz = 1.2,
+            Ry = 0,
+            Rx = 0,
+            X = u341,
+            Z = Frames[i],
+            Sx = u339,
+        }
+        table.insert(u332, v4)
+
+        v4.Y = u343
+        bay(i)
+
+        if (i - 1) % 2 == 1 then
+            v5 = Frames[i - 1]
+            v6 = Frames[i]
+            v7 = Plan.WallH - 3
+            v8 = v6 - v5
+            v4 = {
+                Kind = "Brace",
+                Y = 0.3,
+                Sx = 0.6,
+                Sy = 0.6,
+                Ry = 0,
+                Rx = 0,
+                X = v10,
+                Z = (v5 + v6) / 2,
+                Sz = math.sqrt(v7 * v7 + v8 * v8),
+            }
+
+            table.insert(u332, v4)
+
+            v4.Y = Floor + 1.5 + v7 / 2
+            v4.Ry = 0
+            v4.Rx = -math.atan2(v7, v8)
+            v9 = math.sqrt(v7 * v7 + v8 * v8)
+            v4.Sx = 0.6
+            v4.Sz = v9
+        end
+    end
+
+    v2 = Frames[#Frames]
+
+    if not (v1 < 0) then
+        v3 = Plan.Bay * 1
+        local WallH_15 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v3,
+                Y = (Floor or 0) + WallH_15 / 2,
+                Z = v2,
+                Sy = WallH_15,
+            }
+        )
+
+        v3 = Plan.Bay * 2
+        local WallH_16 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v3,
+                Y = (Floor or 0) + WallH_16 / 2,
+                Z = v2,
+                Sy = WallH_16,
+            }
+        )
+
+        v3 = Plan.Bay * 3
+        local WallH_17 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v3,
+                Y = (Floor or 0) + WallH_17 / 2,
+                Z = v2,
+                Sy = WallH_17,
+            }
+        )
+
+        v3 = Plan.Bay * 4
+        local WallH_18 = Plan.WallH
+
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v3,
+                Y = (Floor or 0) + WallH_18 / 2,
+                Z = v2,
+                Sy = WallH_18,
+            }
+        )
+
+        local WallH_19 = Plan.WallH
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v10,
+                Y = (Floor or 0) + WallH_19 / 2,
+                Z = v2,
+                Sy = WallH_19,
+            }
+        )
+    else
+        local WallH_13
+
+        for j = 0, 4 do
+            v5 = -Plan.Bay * j
+            WallH_13 = Plan.WallH
+
+            table.insert(
+                u332,
+                {
+                    Kind = "WallColumn",
+                    Sx = 1.2,
+                    Sz = 1.2,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v5,
+                    Y = (Floor or 0) + WallH_13 / 2,
+                    Z = v2,
+                    Sy = WallH_13,
+                }
+            )
+        end
+
+        local WallH_14 = Plan.WallH
+        table.insert(
+            u332,
+            {
+                Kind = "WallColumn",
+                Sx = 1.2,
+                Sz = 1.2,
+                Ry = 0,
+                Rx = 0,
+                X = v10,
+                Y = (Floor or 0) + WallH_14 / 2,
+                Z = v2,
+                Sy = WallH_14,
+            }
+        )
+    end
+
+    local v12 = {
+        Kind = "Rafter",
+        Y = 1,
+        Sy = 2,
+        Sz = 1,
+        Ry = 0,
+        Rx = 0,
+        X = (u337 + v10) / 2,
+        Z = v2,
+        Sx = math.abs(v10 - u337),
+    }
+    table.insert(u332, v12)
+
+    v12.Y = u343
+    bay(#Frames)
+
+    if v1 > 0 then
+        local Lantern = Plan.Lantern
+        v3 = #Frames - 1
+
+        for k = 2, v3 do
+            v5 = Frames[k]
+            v6 = Lantern.X * 2
+            v7 = Lantern.H1 - Lantern.H0
+
+            table.insert(
+                u332,
+                {
+                    Kind = "LanternFrame",
+                    X = 0,
+                    Sz = 0.8,
+                    Ry = 0,
+                    Rx = 0,
+                    Y = (Floor + Lantern.H0 or 0) + v7 / 2,
+                    Z = v5,
+                    Sx = v6,
+                    Sy = v7,
+                }
+            )
+        end
+
+        local v13 = (Lantern.Z1 - Lantern.Z0) / 8
+
+        for n = 1, 8 do
+            v5 = Lantern.Z0 + v13 * (n - 0.5)
+            v6 = Lantern.X * 2
+
+            table.insert(
+                u332,
+                {
+                    Kind = "PurlinSet",
+                    X = 0,
+                    Sy = 0.4,
+                    Ry = 0,
+                    Rx = 0,
+                    Y = (Floor + Lantern.H1 - 0.6 or 0) + 0.2,
+                    Z = v5,
+                    Sx = v6,
+                    Sz = v13,
+                }
+            )
+        end
+    end
+
+    return u332
+end
+
+function u30.SteelA() -- Line: 524; upvalues: steel (val)
+    return (steel(-1))
+end
+
+function u30.SteelB() -- Line: 528; upvalues: steel (val)
+    return (steel(1))
+end
+
+local u51 = {
+    "Base",
+    "Mast1",
+    "Mast2",
+    "Mast3",
+    "Mast4",
+    "Mast5",
+    "Slew",
+    "Top",
+    "CounterJib",
+    "Jib",
+    "Counterweight",
+}
+u20.TowerParts = u51
+
+function u30.Tower() -- Line: 538; upvalues: BuildLook (val), Floor (val), u51 (val)
+    local v1
+    local v2 = {}
+    local At = BuildLook.Pads.TowerBase.At
+    local v3 = At[1]
+    local v4 = At[2]
+    local Tower = BuildLook.Cranes.Tower
+    local v5 = Floor + Tower.Pivot + 1
+    local v6 = Tower.Park * 0.017453292519943295
+    local v7 = math.cos(v6)
+    local v8 = math.sin(v6)
+    v6 = math.atan2(-v8, v7)
+
+    table.insert(
+        v2,
+        {
+            Kind = "TowerPart",
+            Sx = 6,
+            Sy = 12,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+            X = v3,
+            Y = (Floor or 0) + 6,
+            Z = v4,
+        }
+    )
+
+    for i = 1, 5 do
+        table.insert(
+            v2,
+            {
+                Kind = "TowerPart",
+                Sx = 4,
+                Sy = 12,
+                Sz = 4,
+                Ry = 0,
+                Rx = 0,
+                X = v3,
+                Y = (Floor + i * 12 or 0) + 6,
+                Z = v4,
+            }
+        )
+    end
+
+    table.insert(
+        v2,
+        {
+            Kind = "TowerDark",
+            Sx = 6,
+            Sy = 4,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+            X = v3,
+            Y = (Floor + Tower.Pivot or 0) + 2,
+            Z = v4,
+        }
+    )
+
+    local v9 = Tower.Apex - Tower.Pivot - 4
+    table.insert(
+        v2,
+        {
+            Kind = "TowerPart",
+            Sx = 2,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            X = v3,
+            Y = (Floor + Tower.Pivot + 4 or 0) + v9 / 2,
+            Z = v4,
+            Sy = v9,
+        }
+    )
+
+    v9 = {
+        Kind = "TowerPart",
+        Y = 1,
+        Sy = 2,
+        Sz = 3,
+        Rx = 0,
+        X = v3 - v7 * Tower.CounterJib / 2,
+        Z = v4 - v8 * Tower.CounterJib / 2,
+        Sx = Tower.CounterJib,
+        Ry = v6 or 0,
+    }
+    table.insert(v2, v9)
+
+    v9.Y = v5
+    v9 = {
+        Kind = "TowerPart",
+        Y = 1,
+        Sy = 2,
+        Sz = 2.4,
+        Rx = 0,
+        X = v3 + v7 * Tower.Reach[2] / 2,
+        Z = v4 + v8 * Tower.Reach[2] / 2,
+        Sx = Tower.Reach[2],
+        Ry = v6 or 0,
+    }
+
+    table.insert(v2, v9)
+
+    v9.Y = v5
+    v9 = {
+        Kind = "TowerDark",
+        Y = 2.5,
+        Sx = 6,
+        Sy = 5,
+        Sz = 4,
+        Rx = 0,
+        X = v3 - v7 * (Tower.CounterJib - 4),
+        Z = v4 - v8 * (Tower.CounterJib - 4),
+        Ry = v6 or 0,
+    }
+
+    table.insert(v2, v9)
+
+    v9.Y = v5 - 3.5
+    local v10 = nil
+    local v11 = nil
+
+    for j, k in v2, v10, v11 do
+        k.Tower = u51[j]
+        v1 = j >= 7
+        k.Slews = v1
+    end
+
+    return v2
+end
+
+function u30.TowerDown() -- Line: 567; upvalues: u30 (val)
+    local v1
+    local v2 = u30.Tower()
+    local v3 = {}
+
+    for i = #v2, 1, -1 do
+        v1 = v2[i]
+        v1.Strike = true
+
+        table.insert(v3, v1)
+    end
+
+    return v3
+end
+
+function u30.Shell() -- Line: 582; upvalues: Plan (val), Floor (val)
+    local Bay, T, WallX, X_2, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local u0 = {}
+    local Hall = Plan.Hall
+    local Frames = Plan.Frames
+    local Parapet = Plan.Parapet
+    local v13 = Frames[1]
+    local v14 = Frames[#Frames]
+
+    local function wall(a1, a2, a3, a4, a5)
+        -- Line: 588
+        -- upvalues: u0 (val), Parapet (val)
+        -- types: a1: number, a2: number, a3: number, a4: number, a5: string?
+        table.insert(
+            u0,
+            {
+                Ry = 0,
+                Rx = 0,
+                Kind = a5 or "WallPanel",
+                X = a1,
+                Y = 0 + Parapet / 2,
+                Z = a2,
+                Sx = a3,
+                Sy = Parapet,
+                Sz = a4,
+            }
+        )
+    end
+
+    for i = 1, 7 do
+        v1 = -Plan.WallX
+        v2 = Hall.Z0 + (i - 0.5) * 12
+
+        table.insert(
+            u0,
+            {
+                Kind = "WallPanel",
+                Sx = 2,
+                Sz = 12,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = 0 + Parapet / 2,
+                Z = v2,
+                Sy = Parapet,
+            }
+        )
+    end
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            Sx = 12,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X0 + 6,
+            Y = 0 + Parapet / 2,
+            Z = v13,
+            Sy = Parapet,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            Sx = 12,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X0 + 18,
+            Y = 0 + Parapet / 2,
+            Z = v13,
+            Sy = Parapet,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            Sx = 12,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X0 + 30,
+            Y = 0 + Parapet / 2,
+            Z = v13,
+            Sy = Parapet,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            Sx = 12,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            X = Hall.X0 + 42,
+            Y = 0 + Parapet / 2,
+            Z = v13,
+            Sy = Parapet,
+        }
+    )
+
+    for j = 1, 4 do
+        table.insert(
+            u0,
+            {
+                Kind = "GlassUnit",
+                Sx = 7,
+                Sy = 24,
+                Sz = 0.6,
+                Ry = 0,
+                Rx = 0,
+                X = (j - 0.5) * 7 + -14,
+                Y = (Floor or 0) + 12,
+                Z = v13,
+            }
+        )
+    end
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = 0,
+            Sx = 28,
+            Sy = 4,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 24 or 0) + 2,
+            Z = v13,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = 19.5,
+            Sx = 11,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = 0 + Parapet / 2,
+            Z = v13,
+            Sy = Parapet,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = 30.5,
+            Sx = 11,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = 0 + Parapet / 2,
+            Z = v13,
+            Sy = Parapet,
+        }
+    )
+
+    local v15 = Plan.Recess.X + 1
+    local v16 = (Hall.Z0 + Plan.Recess.Z - 1) / 2
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            Sx = 2,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+            X = v15,
+            Y = 0 + Parapet / 2,
+            Z = v16,
+            Sy = Parapet,
+        }
+    )
+
+    v15 = (Plan.Recess.X + 60) / 2
+    local Z = Plan.Recess.Z
+    local v17 = 60 - Plan.Recess.X
+    v1 = {
+        Kind = "WallPanel",
+        Sz = 2,
+        Ry = 0,
+        Rx = 0,
+        X = v15,
+        Y = 0 + Parapet / 2,
+        Z = Z,
+        Sx = v17,
+        Sy = Parapet,
+    }
+
+    table.insert(u0, v1)
+
+    v15 = Plan.Recess.Z - 1
+    v16 = (Hall.Z1 - v15) / 7
+
+    for k = 1, 7 do
+        WallX = Plan.WallX
+        v3 = v15 + v16 * (k - 0.5)
+
+        table.insert(
+            u0,
+            {
+                Kind = "WallPanel",
+                Sx = 2,
+                Ry = 0,
+                Rx = 0,
+                X = WallX,
+                Y = 0 + Parapet / 2,
+                Z = v3,
+                Sy = Parapet,
+                Sz = v16,
+            }
+        )
+    end
+
+    local X = Plan.Lantern.X
+    v16 = (Hall.X1 - 2 - X) / 2
+    v2 = #Frames
+
+    for n = 2, v2 do
+        v4 = Frames[n - 1]
+        v5 = Frames[n]
+        v6 = {-1, 1}
+        v7 = nil
+        v8 = nil
+
+        for m, i5 in v6, v7, v8 do
+            for i6 = 1, 2 do
+                v9 = i5 * (X + v16 * (i6 - 0.5))
+                v10 = (v4 + v5) / 2
+                v11 = v16 + 0.3
+                T = Plan.Deck.T
+                v12 = v5 - v4
+                v1 = {
+                    Kind = "DeckPanel",
+                    Ry = 0,
+                    Rx = 0,
+                    X = v9,
+                    Y = 0 + T / 2,
+                    Z = v10,
+                    Sx = v11,
+                    Sy = T,
+                    Sz = v12,
+                }
+
+                table.insert(u0, v1)
+
+                v1.Y = Floor + Plan.Deck.H
+            end
+        end
+    end
+
+    local Lantern = Plan.Lantern
+    v16 = (Lantern.Z1 - Lantern.Z0) / 7
+
+    for i7 = 1, 7 do
+        v15 = Lantern.Z0 + v16 * (i7 - 0.5)
+        v4 = -Lantern.X
+        v5 = Lantern.H1 - Lantern.H0 - 1
+
+        table.insert(
+            u0,
+            {
+                Kind = "LanternGlass",
+                Sx = 0.4,
+                Ry = 0,
+                Rx = 0,
+                X = v4,
+                Y = (Floor + Lantern.H0 or 0) + v5 / 2,
+                Z = v15,
+                Sy = v5,
+                Sz = v16,
+            }
+        )
+
+        X_2 = Lantern.X
+        v5 = Lantern.H1 - Lantern.H0 - 1
+
+        table.insert(
+            u0,
+            {
+                Kind = "LanternGlass",
+                Sx = 0.4,
+                Ry = 0,
+                Rx = 0,
+                X = X_2,
+                Y = (Floor + Lantern.H0 or 0) + v5 / 2,
+                Z = v15,
+                Sy = v5,
+                Sz = v16,
+            }
+        )
+
+        v4 = Lantern.X * 2 + 0.6
+        table.insert(
+            u0,
+            {
+                Kind = "DeckPanel",
+                X = 0,
+                Sy = 1,
+                Ry = 0,
+                Rx = 0,
+                Y = (Floor + Lantern.H1 - 1 or 0) + 0.5,
+                Z = v15,
+                Sx = v4,
+                Sz = v16,
+            }
+        )
+    end
+
+    local Z0 = Lantern.Z0
+    local v18 = Lantern.X * 2
+    v3 = Lantern.H1 - Lantern.H0 - 1
+
+    table.insert(
+        u0,
+        {
+            Kind = "LanternGlass",
+            X = 0,
+            Sz = 0.4,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + Lantern.H0 or 0) + v3 / 2,
+            Z = Z0,
+            Sx = v18,
+            Sy = v3,
+        }
+    )
+
+    local Z1 = Lantern.Z1
+    v18 = Lantern.X * 2
+    v3 = Lantern.H1 - Lantern.H0 - 1
+
+    table.insert(
+        u0,
+        {
+            Kind = "LanternGlass",
+            X = 0,
+            Sz = 0.4,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + Lantern.H0 or 0) + v3 / 2,
+            Z = Z1,
+            Sx = v18,
+            Sy = v3,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = 18,
+            Z = 68,
+            Sx = 8,
+            Sy = 8,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 4,
+        }
+    )
+
+    for i8 = 1, 10 do
+        v4 = Hall.X1 - Plan.Bay * (i8 - 0.5)
+        Bay = Plan.Bay
+
+        table.insert(
+            u0,
+            {
+                Kind = "WallPanel",
+                Sz = 2,
+                Ry = 0,
+                Rx = 0,
+                X = v4,
+                Y = 0 + Parapet / 2,
+                Z = v14,
+                Sx = Bay,
+                Sy = Parapet,
+            }
+        )
+    end
+
+    local Screens = Plan.Screens
+    v14 = Screens.X * 2 / 6
+    local v19 = Screens.H1 - Screens.H0
+    v2 = {Screens.Z0, Screens.Z1}
+    v18 = nil
+    v3 = nil
+
+    for i9, i10 in v2, v18, v3 do
+        for i11 = 1, 6 do
+            table.insert(
+                u0,
+                {
+                    Kind = "Screen",
+                    Sz = 0.5,
+                    Ry = 0,
+                    Rx = 0,
+                    X = -Screens.X + v14 * (i11 - 0.5),
+                    Y = (Floor + Screens.H0 or 0) + v19 / 2,
+                    Z = i10,
+                    Sx = v14,
+                    Sy = v19,
+                }
+            )
+        end
+    end
+
+    v14 = (Screens.Z1 - Screens.Z0) / 2
+
+    for i12, i13 in {-Screens.X, Screens.X} do
+        v6 = Screens.Z0 + v14 * 0.5
+        v7 = Floor + Screens.H0
+
+        table.insert(
+            u0,
+            {
+                Kind = "Screen",
+                Sx = 0.5,
+                Ry = 0,
+                Rx = 0,
+                X = i13,
+                Y = (v7 or 0) + v19 / 2,
+                Z = v6,
+                Sy = v19,
+                Sz = v14,
+            }
+        )
+
+        v6 = Screens.Z0 + v14 * 1.5
+        v7 = Floor + Screens.H0
+
+        table.insert(
+            u0,
+            {
+                Kind = "Screen",
+                Sx = 0.5,
+                Ry = 0,
+                Rx = 0,
+                X = i13,
+                Y = (v7 or 0) + v19 / 2,
+                Z = v6,
+                Sy = v19,
+                Sz = v14,
+            }
+        )
+    end
+
+    v2 = v13 - 2.6
+    table.insert(
+        u0,
+        {
+            Kind = "FloorBlade",
+            X = -22,
+            Sx = 32,
+            Sy = 1.4,
+            Sz = 5.2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 9.4 or 0) + 0.7,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 1.7
+    table.insert(
+        u0,
+        {
+            Kind = "FloorBlade",
+            X = 10,
+            Sx = 32,
+            Sy = 1.4,
+            Sz = 3.4,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 9.4 or 0) + 0.7,
+            Z = v2,
+        }
+    )
+
+    v2 = Plan.Recess.Z - 1.2
+    table.insert(
+        u0,
+        {
+            Kind = "Door",
+            X = 42.5,
+            Sx = 9,
+            Sy = 1.6,
+            Sz = 0.8,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 12 or 0) + 0.8,
+            Z = v2,
+        }
+    )
+
+    v2 = Plan.Recess.Z - 1.2
+    table.insert(
+        u0,
+        {
+            Kind = "Door",
+            X = 53.5,
+            Sx = 9,
+            Sy = 1.6,
+            Sz = 0.8,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 12 or 0) + 0.8,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 0.6
+    table.insert(
+        u0,
+        {
+            Kind = "Door",
+            X = 4,
+            Sx = 4,
+            Sy = 8,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 4,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 0.6
+    table.insert(
+        u0,
+        {
+            Kind = "Door",
+            X = -50,
+            Sx = 4,
+            Sy = 8,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 4,
+            Z = v2,
+        }
+    )
+
+    v2 = Plan.Recess.Z - 1.8
+    table.insert(
+        u0,
+        {
+            Kind = "Door",
+            X = 42.5,
+            Sx = 11,
+            Sy = 13,
+            Sz = 1.2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 6.5,
+            Z = v2,
+        }
+    )
+
+    v2 = Plan.Recess.Z - 1.8
+    table.insert(
+        u0,
+        {
+            Kind = "Door",
+            X = 53.5,
+            Sx = 11,
+            Sy = 13,
+            Sz = 1.2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 6.5,
+            Z = v2,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "Mast",
+            X = 18,
+            Z = 74.6,
+            Sx = 2,
+            Sy = 6,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 3,
+        }
+    )
+
+    v2 = v13 - 0.2
+    table.insert(
+        u0,
+        {
+            Kind = "Board",
+            X = -47,
+            Sx = 16,
+            Sy = 5,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 37 or 0) + 2.5,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 5.4
+    table.insert(
+        u0,
+        {
+            Kind = "RoofBlade",
+            X = -42,
+            Sx = 28,
+            Sy = 0.6,
+            Sz = 10.8,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 47.4 or 0) + 0.3,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 4.2
+    table.insert(
+        u0,
+        {
+            Kind = "RoofBlade",
+            X = -14,
+            Sx = 28,
+            Sy = 0.6,
+            Sz = 8.4,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 47.4 or 0) + 0.3,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 4.3
+    table.insert(
+        u0,
+        {
+            Kind = "RoofBlade",
+            X = 13,
+            Sx = 26,
+            Sy = 0.6,
+            Sz = 8.6,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 47.4 or 0) + 0.3,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 0.1
+    table.insert(
+        u0,
+        {
+            Kind = "GlassUnit",
+            X = -26,
+            Sx = 24,
+            Sy = 24,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 12,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 0.1
+    table.insert(
+        u0,
+        {
+            Kind = "GlassUnit",
+            X = 20,
+            Sx = 12,
+            Sy = 24,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 12,
+            Z = v2,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "LouvreTower",
+            X = -59.3,
+            Y = 13,
+            Sx = 6.6,
+            Sy = 26,
+            Sz = 3.5,
+            Ry = 0,
+            Rx = 0,
+            Z = v13 - 1.75,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "LouvreTower",
+            X = 31.3,
+            Y = 13,
+            Sx = 10.6,
+            Sy = 26,
+            Sz = 4,
+            Ry = 0,
+            Rx = 0,
+            Z = v13 - 2,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "LouvreTower",
+            X = 31.3,
+            Y = 39,
+            Sx = 10.6,
+            Sy = 26,
+            Sz = 4,
+            Ry = 0,
+            Rx = 0,
+            Z = v13 - 2,
+        }
+    )
+
+    v2 = v13 - 0.1
+    table.insert(
+        u0,
+        {
+            Kind = "GlassUnit",
+            X = -22,
+            Sx = 32,
+            Sy = 17.5,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26.5 or 0) + 8.75,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 0.1
+    table.insert(
+        u0,
+        {
+            Kind = "GlassUnit",
+            X = 10,
+            Sx = 32,
+            Sy = 17.5,
+            Sz = 0.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26.5 or 0) + 8.75,
+            Z = v2,
+        }
+    )
+
+    table.insert(
+        u0,
+        {
+            Kind = "LouvreTower",
+            X = -59.3,
+            Y = 39,
+            Sx = 6.6,
+            Sy = 26,
+            Sz = 3.5,
+            Ry = 0,
+            Rx = 0,
+            Z = v13 - 1.75,
+        }
+    )
+
+    v2 = v13 - 5.7
+    table.insert(
+        u0,
+        {
+            Kind = "RoofBlade",
+            X = -31,
+            Sx = 22,
+            Sy = 0.5,
+            Sz = 11.4,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 0.25,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 3.7
+    table.insert(
+        u0,
+        {
+            Kind = "RoofBlade",
+            X = -8.5,
+            Sx = 23,
+            Sy = 0.5,
+            Sz = 7.3,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 0.25,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 - 4
+    table.insert(
+        u0,
+        {
+            Kind = "RoofBlade",
+            X = 14.5,
+            Sx = 23,
+            Sy = 0.5,
+            Sz = 8,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 0.25,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 1
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = -50,
+            Sx = 24,
+            Sy = 22,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 11,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 6
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = -61,
+            Sx = 2,
+            Sy = 22,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 11,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 11
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = -43,
+            Sx = 38,
+            Sy = 22,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 11,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 11
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = -5,
+            Sx = 38,
+            Sy = 22,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 11,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 6
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = 29,
+            Sx = 14,
+            Sy = 22,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 26 or 0) + 11,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 6
+    table.insert(
+        u0,
+        {
+            Kind = "WallPanel",
+            X = 18,
+            Sx = 8,
+            Sy = 14,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 34 or 0) + 7,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 6
+    table.insert(
+        u0,
+        {
+            Kind = "DeckPanel",
+            X = -37.5,
+            Sx = 49,
+            Sy = 0.6,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 48 or 0) + 0.3,
+            Z = v2,
+        }
+    )
+
+    v2 = v13 + 6
+    table.insert(
+        u0,
+        {
+            Kind = "DeckPanel",
+            X = 11.5,
+            Sx = 49,
+            Sy = 0.6,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 48 or 0) + 0.3,
+            Z = v2,
+        }
+    )
+
+    return u0
+end
+
+function u30.Gatehouse() -- Line: 713
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "Gatehouse",
+            X = -87,
+            Y = 4.5,
+            Z = 14,
+            Sx = 8,
+            Sy = 9,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.Plinths() -- Line: 721
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = -79,
+            Y = 0.25,
+            Z = 130,
+            Sx = 14,
+            Sy = 0.5,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = -79,
+            Y = 0.25,
+            Z = 110,
+            Sx = 14,
+            Sy = 0.5,
+            Sz = 12,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = -79,
+            Y = 0.25,
+            Z = 69,
+            Sx = 26,
+            Sy = 0.5,
+            Sz = 16,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = -91,
+            Y = 0.25,
+            Z = 80,
+            Sx = 3,
+            Sy = 0.5,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = -67,
+            Y = 0.25,
+            Z = 80,
+            Sx = 3,
+            Sy = 0.5,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = -79,
+            Y = 0.25,
+            Z = 91,
+            Sx = 18,
+            Sy = 0.5,
+            Sz = 14,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = 78,
+            Y = 0.25,
+            Z = 72,
+            Sx = 28,
+            Sy = 0.5,
+            Sz = 22,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Plinth",
+            X = 78,
+            Y = 0.25,
+            Z = 128,
+            Sx = 28,
+            Sy = 0.5,
+            Sz = 22,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.HeavyA() -- Line: 735
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "Transformer",
+            X = -79,
+            Y = 6,
+            Z = 130,
+            Sx = 12,
+            Sy = 11,
+            Sz = 10,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Transformer",
+            X = -79,
+            Y = 6,
+            Z = 110,
+            Sx = 12,
+            Sy = 11,
+            Sz = 10,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "BlastWall",
+            X = -79,
+            Y = 6.5,
+            Z = 102,
+            Sx = 22,
+            Sy = 13,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "BlastWall",
+            X = -79,
+            Y = 6.5,
+            Z = 120,
+            Sx = 22,
+            Sy = 13,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    for i, j in {130, 110} do
+        table.insert(
+            v1,
+            {
+                Kind = "Equipment",
+                X = -86.5,
+                Y = 4.5,
+                Sx = 2,
+                Sy = 8,
+                Sz = 8,
+                Ry = 0,
+                Rx = 0,
+                Z = j,
+            }
+        )
+
+        table.insert(
+            v1,
+            {
+                Kind = "Equipment",
+                X = -71.5,
+                Y = 4.5,
+                Sx = 2,
+                Sy = 8,
+                Sz = 8,
+                Ry = 0,
+                Rx = 0,
+                Z = j,
+            }
+        )
+    end
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -79,
+            Y = 12.5,
+            Z = 127,
+            Sx = 6,
+            Sy = 2,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -79,
+            Y = 12.5,
+            Z = 107,
+            Sx = 6,
+            Sy = 2,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.HeavyB() -- Line: 751; upvalues: Plan (val)
+    local v1 = {}
+    local Gantry = Plan.Gantry
+    local v2 = Gantry[2]
+    local v3 = Gantry[3]
+
+    table.insert(
+        v1,
+        {
+            Kind = "Mast",
+            X = -91,
+            Sx = 1.5,
+            Sz = 1.5,
+            Ry = 0,
+            Rx = 0,
+            Y = 0.5 + v3 / 2,
+            Z = v2,
+            Sy = v3,
+        }
+    )
+
+    v2 = Gantry[2]
+    v3 = Gantry[3]
+
+    table.insert(
+        v1,
+        {
+            Kind = "Mast",
+            X = -67,
+            Sx = 1.5,
+            Sz = 1.5,
+            Ry = 0,
+            Rx = 0,
+            Y = 0.5 + v3 / 2,
+            Z = v2,
+            Sy = v3,
+        }
+    )
+
+    v2 = Gantry[1]
+    v3 = Gantry[2]
+
+    table.insert(
+        v1,
+        {
+            Kind = "Mast",
+            Sx = 25.5,
+            Sy = 1.5,
+            Sz = 1.5,
+            Ry = 0,
+            Rx = 0,
+            X = v2,
+            Y = (Gantry[3] - 1 or 0) + 0.75,
+            Z = v3,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -84,
+            Y = 4.5,
+            Z = 88,
+            Sx = 3,
+            Sy = 8,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -74,
+            Y = 4.5,
+            Z = 88,
+            Sx = 3,
+            Sy = 8,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -84,
+            Y = 5.5,
+            Z = 95,
+            Sx = 2,
+            Sy = 10,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -74,
+            Y = 5.5,
+            Z = 95,
+            Sx = 2,
+            Sy = 10,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -79,
+            Y = 3.5,
+            Z = 84,
+            Sx = 6,
+            Sy = 6,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -85,
+            Y = 5.5,
+            Z = 69,
+            Sx = 12,
+            Sy = 10,
+            Sz = 14,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = -73,
+            Y = 5.5,
+            Z = 69,
+            Sx = 12,
+            Sy = 10,
+            Sz = 14,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.Trench() -- Line: 767; upvalues: run (val)
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "Lid",
+            X = -64.5,
+            Y = 0.15,
+            Z = 70,
+            Sx = 5,
+            Sy = 0.3,
+            Sz = 2,
+            Rx = 0,
+            Ry = -0,
+        }
+    )
+
+    run(v1, "Lid", -66, 76, -66, 105, 6, 0.3, 2, 0)
+    run(v1, "Lid", -66, 115, -66, 125, 3, 0.3, 2, 0)
+
+    return v1
+end
+
+function u30.Gens() -- Line: 775
+    local v1 = {}
+
+    for i, j in {66, 78, 122, 134} do
+        table.insert(
+            v1,
+            {
+                Kind = "Generator",
+                X = 78,
+                Y = 5.5,
+                Sx = 24,
+                Sy = 10,
+                Sz = 8,
+                Ry = 0,
+                Rx = 0,
+                Z = j,
+            }
+        )
+    end
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = 68,
+            Y = 2.5,
+            Z = 86,
+            Sx = 6,
+            Sy = 5,
+            Sz = 4,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Equipment",
+            X = 68,
+            Y = 2.5,
+            Z = 116,
+            Sx = 6,
+            Sy = 5,
+            Sz = 4,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.Main() -- Line: 785; upvalues: Floor (val)
+    local v1
+    local v2 = {}
+
+    for i = 1, 4 do
+        v1 = i * 2 + 63.5
+        table.insert(
+            v2,
+            {
+                Kind = "Switchboard",
+                X = -59,
+                Sx = 1.5,
+                Sy = 7,
+                Sz = 2,
+                Ry = 0,
+                Rx = 0,
+                Y = (Floor or 0) + 3.5,
+                Z = v1,
+            }
+        )
+    end
+
+    return v2
+end
+
+function u30.YardFence() -- Line: 793; upvalues: run (val)
+    local v1 = {}
+    run(v1, "YardFence", -94, 60, -94, 143, 8, 8, 0.3)
+    run(v1, "YardFence", -64, 60, -64, 143, 8, 8, 0.3)
+
+    return v1
+end
+
+function u30.YardLights() -- Line: 800
+    local v1 = {}
+    local v2 = {-92, -66}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        for k, n in {66, 100, 136} do
+            table.insert(
+                v1,
+                {
+                    Kind = "LampPole",
+                    Y = 7,
+                    Sx = 0.6,
+                    Sy = 14,
+                    Sz = 0.6,
+                    Ry = 0,
+                    Rx = 0,
+                    X = j,
+                    Z = n,
+                }
+            )
+        end
+    end
+
+    table.insert(
+        v1,
+        {
+            Kind = "Mast",
+            X = -92,
+            Y = 12,
+            Z = 84,
+            Sx = 0.8,
+            Sy = 24,
+            Sz = 0.8,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Mast",
+            X = -66,
+            Y = 12,
+            Z = 120,
+            Sx = 0.8,
+            Sy = 24,
+            Sz = 0.8,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.YardGravel() -- Line: 812
+    local v1 = {}
+    local v2 = {Dir = 1}
+    local v3 = {
+        Kind = "YardGravel",
+        X = -79,
+        Y = 0.06,
+        Z = 80.5,
+        Sx = 30,
+        Sy = 0.12,
+        Sz = 41,
+        Ry = 0,
+        Rx = 0,
+    }
+
+    if v2 then
+        for i, j in v2 do
+            v3[i] = j
+        end
+    end
+
+    table.insert(v1, v3)
+
+    v2 = {Dir = -1}
+    v3 = {
+        Kind = "YardGravel",
+        X = -79,
+        Y = 0.06,
+        Z = 122,
+        Sx = 30,
+        Sy = 0.12,
+        Sz = 42,
+        Ry = 0,
+        Rx = 0,
+    }
+
+    if v2 then
+        for k, n in v2 do
+            v3[k] = n
+        end
+    end
+
+    table.insert(v1, v3)
+
+    return v1
+end
+
+function u30.Line() -- Line: 819; upvalues: Plan (val)
+    local v1, v2, v3, v4, v5, v6, v7
+    local v8 = {}
+    local Monopole = Plan.Monopole
+    local Gantry = Plan.Gantry
+
+    for i, j in {-2, 0, 2} do
+        v6 = Monopole[1] + j
+        v7 = Monopole[3]
+        v1 = Monopole[2]
+        v2 = Gantry[1] + j
+        v3 = Gantry[3]
+        v4 = Gantry[2]
+        v5 = {
+            Kind = "Conductor",
+            Y = 0.125,
+            Sx = 0.25,
+            Sy = 0.25,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = (v6 + v2) / 2,
+            Z = (v1 + v4) / 2,
+        }
+
+        table.insert(v8, v5)
+
+        v5.Y = (v7 + v3) / 2
+        v5.Line = {v6, v7, v1, v2, v3, v4}
+    end
+
+    return v8
+end
+
+local function fiberSegments() -- Line: 834; upvalues: Plan (val)
+    local v1, v2, v3, v4, v5, v6, v7
+    local v8 = {}
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in Plan.Fiber, v9, v10 do
+        v4 = j[1]
+        v5 = j[2]
+        v6 = j[3]
+        v7 = j[4]
+        v1 = j[5]
+
+        for k = 1, v1 do
+            v2 = (k - 1) / v1
+            v3 = k / v1
+
+            table.insert(
+                v8,
+                {
+                    v4 + (v6 - v4) * v2,
+                    v5 + (v7 - v5) * v2,
+                    v4 + (v6 - v4) * v3,
+                    v5 + (v7 - v5) * v3,
+                }
+            )
+        end
+    end
+
+    return v8
+end
+
+function u30.FiberDig() -- Line: 846; upvalues: fiberSegments (val)
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = {}
+
+    for i, j in fiberSegments() do
+        v5 = j[1]
+        v6 = j[2]
+        v7 = j[3]
+        v8 = j[4]
+        v1 = v7 - v5
+        v2 = v8 - v6
+        v3 = math.sqrt(v1 * v1 + v2 * v2)
+        v4 = math.atan2(-v2, v1)
+
+        table.insert(
+            v9,
+            {
+                Kind = "Trench",
+                Y = 0.05,
+                Sy = 0.06,
+                Sz = 2,
+                Rx = 0,
+                X = v5 + v1 * 0.5,
+                Z = v6 + v2 * 0.5,
+                Sx = v3 / 1,
+                Ry = v4 or 0,
+            }
+        )
+    end
+
+    return v9
+end
+
+function u30.FiberDuct() -- Line: 854; upvalues: fiberSegments (val)
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = {}
+
+    for i, j in fiberSegments() do
+        v5 = j[1]
+        v6 = j[2]
+        v7 = j[3]
+        v8 = j[4]
+        v1 = v7 - v5
+        v2 = v8 - v6
+        v3 = math.sqrt(v1 * v1 + v2 * v2)
+        v4 = math.atan2(-v2, v1)
+
+        table.insert(
+            v9,
+            {
+                Kind = "Duct",
+                Y = 0.28,
+                Sy = 0.4,
+                Sz = 0.4,
+                Rx = 0,
+                X = v5 + v1 * 0.5,
+                Z = v6 + v2 * 0.5,
+                Sx = v3 / 1,
+                Ry = v4 or 0,
+            }
+        )
+    end
+
+    return v9
+end
+
+function u30.Handholes() -- Line: 862; upvalues: Plan (val)
+    local v1 = {}
+
+    for i, j in Plan.Handholes do
+        table.insert(
+            v1,
+            {
+                Kind = "Handhole",
+                Y = 0.15,
+                Sx = 3,
+                Sy = 0.3,
+                Sz = 3,
+                Ry = 0,
+                Rx = 0,
+                X = j[1],
+                Z = j[2],
+            }
+        )
+    end
+
+    return v1
+end
+
+function u30.Backfill() -- Line: 870; upvalues: fiberSegments (val), BuildLook (val)
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = {}
+
+    for i, j in fiberSegments() do
+        v5 = j[1]
+        v6 = j[2]
+        v7 = j[3]
+        v8 = j[4]
+        v1 = v7 - v5
+        v2 = v8 - v6
+        v3 = math.sqrt(v1 * v1 + v2 * v2)
+        v4 = math.atan2(-v2, v1)
+
+        table.insert(
+            v9,
+            {
+                Kind = "Backfill",
+                Y = 0.09,
+                Sy = 0.1,
+                Sz = 2.4,
+                Rx = 0,
+                X = v5 + v1 * 0.5,
+                Z = v6 + v2 * 0.5,
+                Sx = v3 / 1,
+                Ry = v4 or 0,
+            }
+        )
+    end
+
+    local v10 = {Dir = 1}
+    local v11 = {
+        Kind = "Asphalt",
+        X = -21,
+        Y = 0.1,
+        Sx = 4,
+        Sy = 0.12,
+        Sz = 16,
+        Ry = 0,
+        Rx = 0,
+        Z = BuildLook.Roads.FrontZ,
+    }
+
+    if v10 then
+        for k, n in v10 do
+            v11[k] = n
+        end
+    end
+
+    table.insert(v9, v11)
+
+    local v12 = {Dir = 1}
+    v10 = {
+        Kind = "Asphalt",
+        X = 30,
+        Y = 0.1,
+        Z = 12,
+        Sx = 4,
+        Sy = 0.12,
+        Sz = 6,
+        Ry = 0,
+        Rx = 0,
+    }
+
+    if v12 then
+        for m, i5 in v12 do
+            v10[m] = i5
+        end
+    end
+
+    table.insert(v9, v10)
+
+    return v9
+end
+
+function u30.FiberPull() -- Line: 880; upvalues: Plan (val)
+    local v1, v2, v3
+    local v4 = {}
+    local FiberHut = Plan.FiberHut
+    local Handholes = Plan.Handholes
+    local v5 = {
+        {FiberHut[1], 1, FiberHut[2]},
+        {Handholes[1][1], 0.35, Handholes[1][2]},
+        {Handholes[2][1], 0.35, Handholes[2][2]},
+        {Handholes[3][1], 0.35, Plan.Hall.Z0},
+    }
+
+    for i = 1, 3 do
+        v2 = v5[i]
+        v3 = v5[i + 1]
+        v1 = {
+            Kind = "Fiber",
+            Y = 0.15,
+            Sx = 0.3,
+            Sy = 0.3,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = (v2[1] + v3[1]) / 2,
+            Z = (v2[3] + v3[3]) / 2,
+        }
+
+        table.insert(v4, v1)
+
+        v1.Y = (v2[2] + v3[2]) / 2
+        v1.Line = {v2[1], v2[2], v2[3], v3[1], v3[2], v3[3]}
+    end
+
+    return v4
+end
+
+function u30.Splice() -- Line: 898; upvalues: Plan (val)
+    local v1 = {}
+    local v2 = Plan.Handholes[3]
+
+    table.insert(
+        v1,
+        {
+            Kind = "Tent",
+            Y = 3.5,
+            Sx = 7,
+            Sy = 7,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+            X = v2[1],
+            Z = v2[2],
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "SpliceCase",
+            Y = 0.8,
+            Sx = 1.5,
+            Sy = 1,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = v2[1],
+            Z = v2[2],
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "SpliceCase",
+            Y = 0.7,
+            Sx = 1.2,
+            Sy = 0.8,
+            Sz = 0.8,
+            Ry = 0,
+            Rx = 0,
+            X = v2[1] + 2,
+            Z = v2[2] - 2,
+        }
+    )
+
+    return v1
+end
+
+function u30.FiberRack() -- Line: 907; upvalues: Floor (val)
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "FiberRack",
+            X = -21,
+            Z = 63.5,
+            Sx = 2,
+            Sy = 6,
+            Sz = 2,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor or 0) + 3,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "FiberRack",
+            X = -21,
+            Z = 66,
+            Sx = 1,
+            Sy = 0.3,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+            Y = (Floor + 9.3 or 0) + 0.15,
+        }
+    )
+
+    return v1
+end
+
+function u30.RoofUnits() -- Line: 916; upvalues: Floor (val), Plan (val)
+    local v1, v2, v3
+    local v4 = {}
+    local v5 = Floor + 26
+    local PodsPerWing = Plan.PodsPerWing
+
+    for i = 1, PodsPerWing do
+        v1 = Plan.PodZ[i] + Plan.PodDepth / 2
+
+        for j, k in {1, -1} do
+            table.insert(
+                v4,
+                {
+                    Kind = "PadFrame",
+                    Sx = 8,
+                    Sy = 1,
+                    Sz = 12,
+                    Ry = 0,
+                    Rx = 0,
+                    X = 30 * k,
+                    Y = (v5 or 0) + 0.5,
+                    Z = v1,
+                }
+            )
+        end
+    end
+
+    for n, m in {{16, 108}, {-16, 108}, {44, 108}, {-44, 108}} do
+        v2 = m[1]
+        v3 = m[2]
+
+        table.insert(
+            v4,
+            {
+                Kind = "RoofUnit",
+                Sx = 10,
+                Sy = 8,
+                Sz = 20,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (v5 or 0) + 4,
+                Z = v3,
+            }
+        )
+    end
+
+    for i5, i6 in {{22, 100}, {-22, 100}, {22, 122}, {-22, 122}} do
+        v2 = i6[1]
+        v3 = i6[2]
+
+        table.insert(
+            v4,
+            {
+                Kind = "PipeRack",
+                Sx = 2,
+                Sy = 3,
+                Sz = 16,
+                Ry = 0,
+                Rx = 0,
+                X = v2,
+                Y = (v5 or 0) + 1.5,
+                Z = v3,
+            }
+        )
+    end
+
+    return v4
+end
+
+function u30.Front() -- Line: 934; upvalues: Floor (val)
+    local v1, v2, v3, v4
+    local v5 = {}
+    local v6 = Floor
+
+    for i = 1, 7 do
+        table.insert(
+            v5,
+            {
+                Kind = "Fitout",
+                Z = 74,
+                Sx = 13.714285714285714,
+                Sy = 9.4,
+                Sz = 0.4,
+                Ry = 0,
+                Rx = 0,
+                X = (i - 0.5) * 13.714285714285714 + -60,
+                Y = (v6 or 0) + 4.7,
+            }
+        )
+    end
+
+    for j, k in {-46, -28, -14, 14, 22, 36} do
+        table.insert(
+            v5,
+            {
+                Kind = "Fitout",
+                Z = 68,
+                Sx = 0.4,
+                Sy = 9.4,
+                Sz = 12,
+                Ry = 0,
+                Rx = 0,
+                X = k,
+                Y = (v6 or 0) + 4.7,
+            }
+        )
+    end
+
+    table.insert(
+        v5,
+        {
+            Kind = "Fitout",
+            X = 36,
+            Z = 80,
+            Sx = 0.4,
+            Sy = 9.4,
+            Sz = 4,
+            Ry = 0,
+            Rx = 0,
+            Y = (v6 or 0) + 4.7,
+        }
+    )
+
+    for n = 1, 6 do
+        v3 = {
+            Kind = "Fitout",
+            Y = 0.4,
+            Z = 68,
+            Sx = 3.6,
+            Sy = 0.8,
+            Sz = 11,
+            Ry = 0,
+            Rx = 0,
+            X = if n % 2 ~= 1 then 20 else 16,
+        }
+        table.insert(v5, v3)
+
+        v3.Y = v6 + 2.8 + (n - 1) * 5.6
+        v3.Rx = -0.5104883219167757
+    end
+
+    local v7 = {
+        Kind = "Fitout",
+        X = 0,
+        Y = 0.4,
+        Z = 67.33333333333333,
+        Sx = 6,
+        Sy = 0.8,
+        Sz = 4.2,
+        Ry = 0,
+        Rx = 0,
+    }
+    table.insert(v5, v7)
+
+    v7.Y = v6 + 1.6666666666666667
+    v7.Rx = -0.8960553845713439
+    v7 = {
+        Kind = "Fitout",
+        X = 0,
+        Y = 0.4,
+        Z = 70,
+        Sx = 6,
+        Sy = 0.8,
+        Sz = 4.2,
+        Ry = 0,
+        Rx = 0,
+    }
+
+    table.insert(v5, v7)
+
+    v7.Y = v6 + 5
+    v7.Rx = -0.8960553845713439
+    v7 = {
+        Kind = "Fitout",
+        X = 0,
+        Y = 0.4,
+        Z = 72.66666666666667,
+        Sx = 6,
+        Sy = 0.8,
+        Sz = 4.2,
+        Ry = 0,
+        Rx = 0,
+    }
+
+    table.insert(v5, v7)
+
+    v7.Y = v6 + 8.333333333333334
+    v7.Rx = -0.8960553845713439
+
+    for m = 1, 8 do
+        table.insert(
+            v5,
+            {
+                Kind = "Fitout",
+                Z = 81,
+                Sx = 12,
+                Sy = 0.4,
+                Sz = 14,
+                Ry = 0,
+                Rx = 0,
+                X = (m - 1) * 12 + -54,
+                Y = (v6 + 9.6 or 0) + 0.2,
+            }
+        )
+    end
+
+    for i5 = 1, 8 do
+        table.insert(
+            v5,
+            {
+                Kind = "FitGlass",
+                Z = 88,
+                Sx = 12,
+                Sy = 7.7,
+                Sz = 0.3,
+                Ry = 0,
+                Rx = 0,
+                X = (i5 - 1) * 12 + -54,
+                Y = (v6 + 10.3 or 0) + 3.85,
+            }
+        )
+    end
+
+    table.insert(
+        v5,
+        {
+            Kind = "Fitout",
+            X = -12,
+            Z = 74.6,
+            Sx = 10,
+            Sy = 6,
+            Sz = 0.4,
+            Ry = 0,
+            Rx = 0,
+            Y = (v6 + 11 or 0) + 3,
+        }
+    )
+
+    table.insert(
+        v5,
+        {
+            Kind = "Fitout",
+            X = -12,
+            Z = 80,
+            Sx = 6,
+            Sy = 1,
+            Sz = 3,
+            Ry = 0,
+            Rx = 0,
+            Y = (v6 + 10 or 0) + 0.5,
+        }
+    )
+
+    for i6, i7 in {-50, -38, -26, 0, 12, 24} do
+        v4 = v6 + 10
+        table.insert(
+            v5,
+            {
+                Kind = "Fitout",
+                Z = 85,
+                Sx = 4,
+                Sy = 1.2,
+                Sz = 2,
+                Ry = 0,
+                Rx = 0,
+                X = i7,
+                Y = (v4 or 0) + 0.6,
+            }
+        )
+    end
+
+    v7 = {1, -1}
+    local v8 = nil
+    local v9 = nil
+
+    for i8, i9 in v7, v8, v9 do
+        for i10 = 1, 5 do
+            v1 = 59.7 * i9
+            v2 = (i10 - 0.5) * 10.8 + 88
+
+            table.insert(
+                v5,
+                {
+                    Kind = "Fitout",
+                    Sx = 0.6,
+                    Sy = 18,
+                    Sz = 10.8,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v1,
+                    Y = (v6 + 2 or 0) + 9,
+                    Z = v2,
+                }
+            )
+        end
+    end
+
+    v7 = {1, -1}
+    v8 = nil
+    v9 = nil
+
+    for i11, i12 in v7, v8, v9 do
+        for i13, i14 in {84, 94, 104, 114, 124, 134, 140} do
+            table.insert(
+                v5,
+                {
+                    Kind = "Fitout",
+                    Sx = 8,
+                    Sy = 0.5,
+                    Sz = 1.5,
+                    Ry = 0,
+                    Rx = 0,
+                    X = 30 * i12,
+                    Y = (v6 + 22 or 0) + 0.25,
+                    Z = i14,
+                }
+            )
+        end
+    end
+
+    for i15 = 1, 9 do
+        table.insert(
+            v5,
+            {
+                Kind = "Fitout",
+                Z = 78,
+                Sx = 3,
+                Sy = 3,
+                Sz = 3,
+                Ry = 0,
+                Rx = 0,
+                X = (i15 - 1) * 10 + -55,
+                Y = (v6 or 0) + 1.5,
+            }
+        )
+    end
+
+    return v5
+end
+
+local function wing(a1) -- Line: 986; upvalues: Floor (val), Plan (val); types: a1: number
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    local v11 = {}
+    local v12 = Floor
+    local v13 = Plan.WingX[1]
+    local v14 = Plan.WingX[2]
+    local v15 = v14 - v13
+    local v16 = a1
+
+    for i = 1, Plan.PodsPerWing do
+        v10 = Plan.PodZ[i]
+
+        for j = 1, 4 do
+            v4 = v16 * (v13 + v15 * (j - 0.5) / 4)
+            v5 = v10 + 6
+            v6 = v15 / 4
+
+            table.insert(
+                v11,
+                {
+                    Kind = "PodRoof",
+                    Sy = 0.3,
+                    Sz = 12,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v4,
+                    Y = (v12 + 9.5 or 0) + 0.15,
+                    Z = v5,
+                    Sx = v6,
+                }
+            )
+        end
+
+        for k = 1, 8 do
+            v4 = v16 * (v13 + v15 * (k - 0.5) / 8)
+            v5 = v10 + 6
+
+            table.insert(
+                v11,
+                {
+                    Kind = "Rail",
+                    Sx = 0.3,
+                    Sy = 0.3,
+                    Sz = 4,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v4,
+                    Y = (v12 + 9.4 or 0) + 0.15,
+                    Z = v5,
+                }
+            )
+        end
+
+        v1 = {v10 + 4, v10 + 8}
+        v2 = nil
+        v3 = nil
+
+        for n, m in v1, v2, v3 do
+            for i5 = 1, 4 do
+                v8 = v16 * (v13 + v15 * (i5 - 0.5) / 4)
+                v9 = v15 / 4
+
+                table.insert(
+                    v11,
+                    {
+                        Kind = "Rail",
+                        Sy = 0.6,
+                        Sz = 0.3,
+                        Ry = 0,
+                        Rx = 0,
+                        X = v8,
+                        Y = (v12 + 8.6 or 0) + 0.3,
+                        Z = m,
+                        Sx = v9,
+                    }
+                )
+            end
+        end
+
+        v1 = {v10 + 4.6, v10 + 7.4}
+        v2 = nil
+        v3 = nil
+
+        for i6, i7 in v1, v2, v3 do
+            for i8, i9 in {18.5, 41.5} do
+                table.insert(
+                    v11,
+                    {
+                        Kind = "Rail",
+                        Sx = 20,
+                        Sy = 0.9,
+                        Sz = 0.4,
+                        Ry = 0,
+                        Rx = 0,
+                        X = v16 * i9,
+                        Y = (v12 + 7.4 or 0) + 0.45,
+                        Z = i7,
+                    }
+                )
+            end
+        end
+
+        v1 = {v10 + 5.2, v10 + 6.8}
+        v2 = nil
+        v3 = nil
+
+        for i10, i11 in v1, v2, v3 do
+            for i12, i13 in {18.5, 41.5} do
+                table.insert(
+                    v11,
+                    {
+                        Kind = "Duct",
+                        Sx = 23,
+                        Sy = 0.4,
+                        Sz = 0.4,
+                        Ry = 0,
+                        Rx = 0,
+                        X = v16 * i13,
+                        Y = (v12 + 8.2 or 0) + 0.2,
+                        Z = i11,
+                    }
+                )
+            end
+        end
+
+        for i14, i15 in {18.5, 41.5} do
+            v6 = v16 * i15
+            v7 = v10 + 6
+
+            table.insert(
+                v11,
+                {
+                    Kind = "Rail",
+                    Sx = 1.6,
+                    Sy = 1.2,
+                    Sz = 1,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v6,
+                    Y = (v12 + 7.3 or 0) + 0.6,
+                    Z = v7,
+                }
+            )
+        end
+
+        for i16, i17 in {v13, v14} do
+            v6 = v16 * i17
+            v7 = v10 + 6
+
+            table.insert(
+                v11,
+                {
+                    Kind = "Fitout",
+                    Sx = 0.3,
+                    Sy = 9.5,
+                    Sz = 4,
+                    Ry = 0,
+                    Rx = 0,
+                    X = v6,
+                    Y = (v12 or 0) + 4.75,
+                    Z = v7,
+                }
+            )
+        end
+
+        v1 = v16 * (v13 + v15 / 2)
+        v2 = v10 + 2
+
+        table.insert(
+            v11,
+            {
+                Kind = "Paint",
+                Sy = 0.02,
+                Sz = 4,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = (v12 or 0) + 0.01,
+                Z = v2,
+                Sx = v15,
+            }
+        )
+
+        v1 = v16 * (v13 + v15 / 2)
+        v2 = v10 + 10
+
+        table.insert(
+            v11,
+            {
+                Kind = "Paint",
+                Sy = 0.02,
+                Sz = 4,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = (v12 or 0) + 0.01,
+                Z = v2,
+                Sx = v15,
+            }
+        )
+
+        v1 = v16 * (v14 + 0.6)
+        v2 = v10 + 6
+
+        table.insert(
+            v11,
+            {
+                Kind = "Board",
+                Sx = 0.2,
+                Sy = 1.2,
+                Sz = 3,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = (v12 + 10 or 0) + 0.6,
+                Z = v2,
+            }
+        )
+
+        v1 = v16 * (v13 - 0.6)
+        v2 = v10 + 6
+
+        table.insert(
+            v11,
+            {
+                Kind = "Board",
+                Sx = 0.2,
+                Sy = 1.2,
+                Sz = 3,
+                Ry = 0,
+                Rx = 0,
+                X = v1,
+                Y = (v12 + 10 or 0) + 0.6,
+                Z = v2,
+            }
+        )
+    end
+
+    return v11
+end
+
+function u30.WingP() -- Line: 1028; upvalues: wing (val)
+    return (wing(1))
+end
+
+function u30.WingN() -- Line: 1032; upvalues: wing (val)
+    return (wing(-1))
+end
+
+function u30.Paving() -- Line: 1036; upvalues: ringLengths (val)
+    local v1
+    local v2 = {}
+
+    for i, j in ringLengths() do
+        v1 = {
+            Kind = "Asphalt",
+            Y = 0.16999999999999998,
+            Sy = 0.1,
+            Ry = 0,
+            Rx = 0,
+            X = (j[1] + j[2]) / 2,
+            Z = (j[3] + j[4]) / 2,
+            Sx = j[2] - j[1],
+            Sz = j[4] - j[3],
+        }
+        table.insert(v2, v1)
+
+        v1.Dir = 1
+    end
+
+    table.insert(
+        v2,
+        {
+            Kind = "Paint",
+            X = 54,
+            Y = 0.255,
+            Z = 47,
+            Sx = 76,
+            Sy = 0.03,
+            Sz = 0.5,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v2,
+        {
+            Kind = "Monument",
+            X = 0,
+            Y = 0.27,
+            Z = 47,
+            Sx = 28,
+            Sy = 0.06,
+            Sz = 26,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v2
+end
+
+function u30.Planting() -- Line: 1047
+    local v1 = {}
+    table.insert(
+        v1,
+        {
+            Kind = "Planting",
+            X = -50,
+            Y = 0.15,
+            Z = 14,
+            Sx = 30,
+            Sy = 0.3,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Planting",
+            X = 60,
+            Y = 0.15,
+            Z = 14,
+            Sx = 30,
+            Sy = 0.3,
+            Sz = 6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Boulder",
+            X = -40,
+            Y = 1.2,
+            Z = 14,
+            Sx = 3,
+            Sy = 2.4,
+            Sz = 2.5,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Boulder",
+            X = -58,
+            Y = 1,
+            Z = 15,
+            Sx = 2.6,
+            Sy = 2,
+            Sz = 2.2,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Boulder",
+            X = 66,
+            Y = 1.1,
+            Z = 13,
+            Sx = 3,
+            Sy = 2.2,
+            Sz = 2.6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Planting",
+            X = -46,
+            Y = 1,
+            Z = 15,
+            Sx = 1.6,
+            Sy = 2,
+            Sz = 1.6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Planting",
+            X = 54,
+            Y = 1,
+            Z = 15,
+            Sx = 1.6,
+            Sy = 2,
+            Sz = 1.6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    table.insert(
+        v1,
+        {
+            Kind = "Planting",
+            X = 70,
+            Y = 1,
+            Z = 15,
+            Sx = 1.6,
+            Sy = 2,
+            Sz = 1.6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    for i, j in {-32, -28, -24} do
+        table.insert(
+            v1,
+            {
+                Kind = "Pole",
+                Y = 10,
+                Z = 40,
+                Sx = 0.4,
+                Sy = 20,
+                Sz = 0.4,
+                Ry = 0,
+                Rx = 0,
+                X = j,
+            }
+        )
+    end
+
+    table.insert(
+        v1,
+        {
+            Kind = "Monument",
+            X = 0,
+            Y = 2.5,
+            Z = 5,
+            Sx = 16,
+            Sy = 5,
+            Sz = 1.6,
+            Ry = 0,
+            Rx = 0,
+        }
+    )
+
+    return v1
+end
+
+function u30.Demob() -- Line: 1068; upvalues: u30 (val)
+    local X, Z, v1, v2, v3
+    local v4 = {}
+    local v5 = u30.Office()
+    local v6 = {4, 3, 5, 6, 0, 1, 2, 0}
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in v6, v7, v8 do
+        v3 = v5[j] or v5[1]
+        X = v3.X
+        Z = v3.Z
+        v1 = {Take = if not (j > 0) then nil else ("1.Office.%*"):format(j)}
+        v2 = {
+            Kind = "Demob",
+            Y = 0.5,
+            Sx = 1,
+            Sy = 1,
+            Sz = 1,
+            Ry = 0,
+            Rx = 0,
+            X = X,
+            Z = Z,
+        }
+
+        if v1 then
+            for k, n in v1 do
+                v2[k] = n
+            end
+        end
+
+        table.insert(v4, v2)
+    end
+
+    return v4
+end
+
+u20.Generators = u30
+local u93 = {}
+local u94 = {}
+local u95 = {}
+local u96 = {}
+local u97 = {}
+
+function u20.Window(a1, a2, a3, a4) -- Line: 1088; types: a1: number, a2: number, a3: number, a4: number
+    local v1 = (a2 - a1) / a3
+    local v2 = a1 + (a4 - 1) * v1
+
+    return v2, v2 + v1
+end
+
+function u20.Track(a1, a2) -- Line: 1094; upvalues: u97 (val), BuildLook (val); types: a1: number, a2: string
+    local v1 = u97[a1]
+
+    if not v1 then
+        v1 = {}
+        local v2 = BuildLook.Phases[a1]
+
+        if v2 then
+            for i, j in v2.Tracks do
+                v1[j.Id] = j
+            end
+        end
+
+        u97[a1] = v1
+    end
+
+    return v1[a2]
+end
+
+local u100 = {Crane = true, Pour = true, Grade = true}
+
+local function generate(a1)
+    -- Line: 1111
+    -- upvalues: BuildLook (val), u30 (val), u20 (val), u100 (val)
+    -- types: a1: number
+    local Default, Keep, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = {}
+    local v10 = BuildLook.Phases[a1]
+
+    if not v10 then
+        return v9
+    end
+
+    local v11 = nil
+    local v12 = nil
+
+    for i, j in v10.Tracks, v11, v12 do
+        v8 = u30[j.Gen]
+        v2 = if not v8 then {} else v8()
+        v3 = nil
+        v4 = nil
+
+        for k, n in v2, v3, v4 do
+            if j.Count < k then
+                break
+            end
+
+            v5, v6 = u20.Window(j.From, j.To, j.Count, k)
+            n.Id = ("%*.%*.%*"):format(v1, j.Id, k)
+            n.Phase = v1
+            n.Track = j.Id
+            n.Order = k
+            n.Place = j.Place
+            n.Lay = j.Lay
+            n.Crane = j.Crane
+            n.A = v5
+            n.B = v6
+            n.Dir = n.Dir or 1
+            v7 = j.Far == true
+            n.Far = v7
+            v7 = j.Unroll == true
+            n.Unroll = v7
+            Keep = j.Keep or BuildLook.KeepKinds[n.Kind]
+            n.Keep = Keep
+            v7 = false
+
+            if u100[j.Place] == true then
+                v7 = not BuildLook.NoCollide[n.Kind]
+            end
+
+            n.Collide = v7
+            Default = BuildLook.Kinds[n.Kind] or BuildLook.Kinds.Default
+            v7 = Default.Lamp == true
+            n.Lamp = v7
+
+            table.insert(v9, n)
+        end
+    end
+
+    return v9
+end
+
+local function generateAll() -- Line: 1148; upvalues: u93 (val), BuildLook (val), generate (val)
+    local v1
+
+    if u93[1] then
+        return
+    end
+
+    local v2 = #BuildLook.Phases
+
+    for i = 1, v2 do
+        u93[i] = (generate(i))
+    end
+
+    v2 = {}
+    local v3 = #BuildLook.Phases
+
+    for j = 1, v3 do
+        for k, n in u93[j] do
+            if n.Take then
+                v2[n.Take] = {j, n.B}
+            end
+        end
+    end
+
+    v3 = #BuildLook.Phases
+
+    for m = 1, v3 do
+        for i5, i6 in u93[m] do
+            v1 = v2[i6.Id]
+
+            if v1 and i6.Keep then
+                i6.Keep = v1
+            end
+        end
+    end
+end
+
+function u20.Pieces(a1) -- Line: 1173; upvalues: generateAll (val), u93 (val); types: a1: number
+    generateAll()
+    return u93[a1] or {}
+end
+
+function u20.Before(a1, a2, a3) -- Line: 1178; types: a1: number, a2: number, a3: table
+    local v1 = true
+
+    if not (a1 < a3[1]) then
+        v1 = false
+
+        if a1 == a3[1] then
+            v1 = a2 < a3[2]
+        end
+    end
+
+    return v1
+end
+
+function u20.State(a1, a2, a3) -- Line: 1182; upvalues: u20 (val); types: a2: number, a3: number
+    if a1.Phase == a2 and a3 < 1 then
+        if a1.Place == "Drive" and a1.Take then
+            return 0, 0
+        end
+
+        if a3 < a1.A then
+            return 0, 0
+        end
+
+        if a3 < a1.B then
+            return 1, (a3 - a1.A) / (a1.B - a1.A)
+        end
+
+        if a1.Keep and not u20.Before(a2, a3, a1.Keep) then
+            return 0, 1
+        end
+
+        return 2, 1
+    end
+
+    if a1.Phase <= a2 and a1.Keep and u20.Before(a2, a3, a1.Keep) then
+        return 2, 1
+    end
+
+    return 0, 0
+end
+
+function u20.Candidates(a1) -- Line: 1203; upvalues: u96 (val), generateAll (val), u20 (val); types: a1: number
+    local v1 = u96[a1]
+
+    if v1 then
+        return v1
+    end
+
+    generateAll()
+
+    v1 = {}
+
+    for i = 1, a1 do
+        for j, k in u20.Pieces(i) do
+            if i == a1 or k.Keep and a1 <= k.Keep[1] then
+                if k.Place ~= "Drive" or not k.Take then
+                    table.insert(v1, k)
+                end
+            end
+        end
+    end
+
+    u96[a1] = v1
+
+    return v1
+end
+
+function u20.Rate(a1, a2, a3) -- Line: 1225; upvalues: Build (val), Build_2 (val); types: a1: number, a2: number
+    local v1 = a3 or Build
+    local v2 = v1.Phases[a1]
+
+    if v2 and not ((v2.CrewMinutes or 0) <= 0) then
+        return (Build_2.Speed(a2, v1)) / (v2.CrewMinutes * 60)
+    end
+
+    return 0
+end
+
+function u20.VisitU(a1, a2, a3, a4) -- Line: 1234; types: a1: number, a2: number, a3: number, a4: number
+    if not (a4 <= 0) and not (a2 <= 0) then
+        return (a3 - a1) / (a4 * a2)
+    end
+
+    if a1 <= a3 then
+        return 1
+    end
+
+    return 0
+end
+
+function u20.Thin(a1, a2, a3) -- Line: 1241; types: a1: number, a2: number, a3: number
+    if not (a3 <= 0) and not (a2 <= 0) then
+        return (math.max(1, (math.ceil(a1 * a2 / a3 - 1e-09))))
+    end
+
+    return 1
+end
+
+function u20.Drawn(a1, a2) -- Line: 1248; upvalues: BuildLook (val); types: a1: number, a2: number
+    local Base = BuildLook.Crew.Base
+    return (math.clamp(Base + (math.floor((a1 - Base) * (a2 - Base) / BuildLook.Crew.Span + 0.5)), math.min(Base, a2), a2))
+end
+
+function u20.Pick(a1) -- Line: 1256; upvalues: BuildLook (val)
+    if a1.Place == "Crane" then
+        return a1.A + BuildLook.CraneMotion.Down * (a1.B - a1.A)
+    end
+
+    return a1.A
+end
+
+function u20.Bundles(a1) -- Line: 1263; upvalues: u94 (val), u20 (val), BuildLook (val); types: a1: number
+    local Lay, X, v1, v2, v3, v4, v5, v6, v7
+    local v8 = u94[a1]
+
+    if v8 then
+        return v8
+    end
+
+    v8 = {}
+    local v9 = u20.Pieces(a1)
+    local v10 = BuildLook.Phases[a1]
+    local v11 = {}
+    local Bundle = BuildLook.Bundle
+    local Tracks = v10 and v10.Tracks or {}
+    local v12 = nil
+    local v13 = nil
+
+    for i, j in Tracks, v12, v13 do
+        Lay = j.Lay and BuildLook.Lay[j.Lay]
+
+        if Lay and j.Bundle and 0 < j.Bundle then
+            v1 = v11[j.Lay]
+                or {Row = 0, X = Lay[1] + Bundle.Gap, Z = Lay[3] + Bundle.Gap}
+            v11[j.Lay] = v1
+
+            for k = 1, (math.ceil(j.Count / j.Bundle)) do
+                v2 = (k - 1) * j.Bundle + 1
+                v3 = math.min(k * j.Bundle, j.Count)
+                v4 = nil
+
+                for n, m in v9 do
+                    if m.Track == j.Id and m.Order == v2 then
+                        v4 = m
+                        break
+                    end
+                end
+
+                v5 = {
+                    v4 and v4.Sx or 2,
+                    v4 and v4.Sy or 2,
+                    v4 and v4.Sz or 2,
+                }
+                table.sort(
+                    v5,
+                    function(a1, a2) -- Line: 1290
+                        return a2 < a1
+                    end
+                )
+
+                v4 = math.clamp(v5[1], Bundle.MinFoot[1], Bundle.MaxFoot[1])
+                v6 = math.clamp(v5[2], Bundle.MinFoot[2], Bundle.MaxFoot[2])
+                v7 = v1.X + v4
+
+                if Lay[2] < v7 then
+                    X = v1.X
+
+                    if Lay[1] + Bundle.Gap < X then
+                        v1.X = Lay[1] + Bundle.Gap
+                        v1.Z = v1.Z + (v1.Row + Bundle.Gap)
+                        v1.Row = 0
+                    end
+                end
+
+                v7 = v1.Z + v6
+
+                if Lay[4] < v7 then
+                    v1.Z = Lay[3] + Bundle.Gap
+                end
+
+                v5 = {
+                    Ry = 0,
+                    Track = j.Id,
+                    Index = #v8 + 1,
+                    First = v2,
+                    Last = v3,
+                    Lay = j.Lay,
+                    X = v1.X + v4 / 2,
+                    Z = v1.Z + v6 / 2,
+                    Fx = v4,
+                    Fz = v6,
+                    Rows = {},
+                }
+
+                for i5, i6 in v9 do
+                    if i6.Track == j.Id and v2 <= i6.Order and i6.Order <= v3 then
+                        i6.Bundle = v5.Index
+                        table.insert(v5.Rows, i6)
+                    end
+                end
+
+                table.insert(v8, v5)
+
+                v1.X = v1.X + (v4 + Bundle.Gap)
+                v1.Row = math.max(v1.Row, v6)
+            end
+        end
+    end
+
+    u94[a1] = v8
+    u20.Visits(a1)
+
+    return v8
+end
+
+function u20.BundleLeft(a1, a2) -- Line: 1335; upvalues: u20 (val); types: a2: number
+    local v1 = 0
+
+    for i, j in a1.Rows do
+        if a2 < u20.Pick(j) then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+function u20.Visits(a1) -- Line: 1345; upvalues: u95 (val), BuildLook (val), u20 (val); types: a1: number
+    local Cargo, Stop, Stop_2, Stops, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = u95[a1]
+
+    if v10 then
+        return v10
+    end
+
+    v10 = {}
+    local v11 = BuildLook.Phases[a1]
+    local v12 = u20.Pieces(a1)
+    local Trucks = v11 and v11.Trucks or {}
+    local v13 = nil
+    local v14 = nil
+
+    for i, j in Trucks, v13, v14 do
+        if j.Series then
+            v9 = 0
+            v2 = nil
+            v3 = nil
+
+            for n, m in v12, v2, v3 do
+                if m.Track == j.Series then
+                    v9 = v9 + 1
+                    Stop_2 = j.Stops and j.Stops[v9] or j.Stop
+
+                    table.insert(
+                        v10,
+                        {
+                            At = math.max(m.A - (j.Lead or 0), 0),
+                            Stop = Stop_2,
+                            Body = j.Body,
+                        }
+                    )
+                end
+            end
+        elseif not j.Every then
+            table.insert(
+                v10,
+                {
+                    At = j.At,
+                    Stop = j.Stop,
+                    Body = j.Body,
+                    Cargo = j.Cargo,
+                    Away = j.Away,
+                    Until = j.Until,
+                }
+            )
+        else
+            v9 = j.Every[1]
+            v1 = j.Every[2]
+            v3 = j.Every[3]
+
+            for k = 1, v3 do
+                Stops = j.Stops or {j.Stop}
+                table.insert(
+                    v10,
+                    {
+                        At = v9 + v1 * (k - 1),
+                        Stop = Stops[(k - 1) % #Stops + 1],
+                        Body = j.Body,
+                    }
+                )
+            end
+        end
+    end
+
+    table.sort(
+        v10,
+        function(a1, a2) -- Line: 1383
+            if a1.At ~= a2.At then
+                return a1.At < a2.At
+            end
+
+            return a1.Stop < a2.Stop
+        end
+    )
+
+    v12 = {}
+    v13 = nil
+    v14 = nil
+
+    for i5, i6 in v10, v13, v14 do
+        i6.Number = i5
+        Stop = i6.Stop
+        v9 = v12[Stop]
+
+        if not v9 then
+            v12[Stop] = {Count = 0, Gap = (1 / 0)}
+        end
+
+        v9.Count = v9.Count + 1
+        i6.Group = Stop
+        i6.Index = v9.Count - 1
+
+        if v9.Last then
+            v9.Gap = math.min(v9.Gap, i6.At - v9.Last)
+        end
+
+        v9.Last = i6.At
+    end
+
+    for i7, i8 in v10 do
+        i8.Gap = v12[i8.Group].Gap
+    end
+
+    v12 = u20.Bundles(a1)
+    local v15 = {}
+    v14 = nil
+    local v16 = nil
+
+    for i9, i10 in v10, v14, v16 do
+        if i10.Cargo then
+            Cargo = i10.Cargo
+            v2 = v15[i10.Cargo] or {}
+            v15[Cargo] = v2
+
+            table.insert(v15[i10.Cargo], i10)
+        end
+    end
+
+    v14 = nil
+    v16 = nil
+
+    for i11, i12 in v15, v14, v16 do
+        v1 = {}
+
+        for i13, i14 in v12 do
+            if i14.Track == i11 then
+                table.insert(v1, i14)
+            end
+        end
+
+        v2 = #i12
+        v4 = nil
+        v5 = nil
+
+        for i15, i16 in i12, v4, v5 do
+            v6 = math.floor((i15 - 1) * #v1 / v2) + 1
+            v8 = #v1
+            v7 = math.floor(i15 * v8 / v2)
+            i16.First = v6
+            i16.Last = v7
+
+            for i17 = v6, v7 do
+                if v1[i17] then
+                    v1[i17].Visit = i16.Number
+                end
+            end
+        end
+    end
+
+    u95[a1] = v10
+
+    return v10
+end
+
+function u20.CraneMove(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 1447
+    -- upvalues: BuildLook (val)
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: number
+    -- types: a10: number
+    local v1, v2, v3, v4, v5, v6
+    local CraneMotion = BuildLook.CraneMotion
+    local v7 = math.max(a10, a4 + 2, a7 + 2)
+
+    if a1 < CraneMotion.Down then
+        v3 = a1 / CraneMotion.Down
+        v2 = if not (v3 < 0) then if not (v3 > 1) then v3 else 1 else 0
+        v1 = v2 * v2 * (3 - v2 * 2)
+        v4 = (a2 - a8) % 6.283185307179586
+
+        if v4 > 3.141592653589793 then
+            v4 = v4 - 6.283185307179586
+        end
+
+        return a8 + v4 * v1, a9 + (a3 - a9) * v1, v7 + (a4 - v7) * v1, 1
+    end
+
+    if a1 < CraneMotion.Hooked then
+        return a2, a3, a4, 2
+    end
+
+    if a1 < CraneMotion.Hoist then
+        v6 = (a1 - CraneMotion.Hooked) / (CraneMotion.Hoist - CraneMotion.Hooked)
+        v5 = if not (v6 < 0) then if not (v6 > 1) then v6 else 1 else 0
+        v4 = v5 * v5 * (3 - v5 * 2)
+
+        return a2, a3, a4 + (v7 - a4) * v4, 3
+    end
+
+    if a1 < CraneMotion.Slew then
+        v3 = (a1 - CraneMotion.Hoist) / (CraneMotion.Slew - CraneMotion.Hoist)
+        v2 = if not (v3 < 0) then if not (v3 > 1) then v3 else 1 else 0
+        v1 = v2 * v2 * (3 - v2 * 2)
+        v4 = (a5 - a2) % 6.283185307179586
+
+        if v4 > 3.141592653589793 then
+            v4 = v4 - 6.283185307179586
+        end
+
+        return a2 + v4 * v1, a3 + (a6 - a3) * v1, v7, 4
+    end
+
+    if a1 < CraneMotion.Lower then
+        v6 = (a1 - CraneMotion.Slew) / (CraneMotion.Lower - CraneMotion.Slew)
+        v5 = if not (v6 < 0) then if not (v6 > 1) then v6 else 1 else 0
+        v4 = v5 * v5 * (3 - v5 * 2)
+
+        return a5, a6, v7 + (a7 - v7) * v4, 5
+    end
+
+    if a1 < CraneMotion.Set then
+        return a5, a6, a7, 6
+    end
+
+    v6 = (a1 - CraneMotion.Set) / (1 - CraneMotion.Set)
+    v5 = if not (v6 < 0) then if not (v6 > 1) then v6 else 1 else 0
+    v4 = v5 * v5 * (3 - v5 * 2)
+
+    return a5, a6, a7 + (v7 - a7) * v4, 7
+end
+
+function u20.Boom(a1, a2) -- Line: 1479; types: a2: number
+    local v1 = a1.Reach[1]
+    local v2 = a1.Reach[2]
+    local v3 = (a2 - v1) / math.max(v2 - v1, 1e-06)
+    local v4 = if not (v3 < 0) then if not (v3 > 1) then v3 else 1 else 0
+    local v5 = a1.Luff[1]
+    v2 = (v5 + (a1.Luff[2] - v5) * v4) * 0.017453292519943295
+    v4 = math.max(a2 / math.cos(v2), a1.MinBoom or 0)
+    local MaxBoom = a1.MaxBoom
+
+    if MaxBoom and MaxBoom < v4 then
+        v4 = MaxBoom
+        v2 = math.acos((math.min(a2 / MaxBoom, 1)))
+    end
+
+    return v2, v4, v4 * math.cos(v2), a1.Pivot + v4 * math.sin(v2)
+end
+
+function u20.BoomFit(a1, a2, a3, a4) -- Line: 1498; upvalues: u20 (val); types: a2: number, a3: number, a4: number
+    local v1
+    _, v1 = u20.Boom(a1, (math.max(a2, 0)))
+    v1 = math.clamp(v1, a3, (math.max(a4, a3)))
+
+    return math.acos((math.clamp(a2 / v1, 0, 1))), v1
+end
+
+function u20.Fit(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 1513
+    -- types: a1: string, a2: number, a3: number, a4: number, a5: number, a6: number, a7: number
+    if not (a2 <= 0) and not (a3 <= 0) and not (a4 <= 0) then
+        local v1 = false
+
+        if 1e-06 < (math.abs(a5 - a7)) then
+            v1 = false
+
+            if 1e-06 < (math.abs(a2 - a4)) then
+                v1 = a7 < a5 ~= (a4 < a2)
+            end
+        end
+
+        if v1 then
+            local v2 = a4
+            a4 = a2
+            a2 = v2
+        end
+
+        if a1 == "Stretch" then
+            return v1, a5 / a2, a6 / a3, a7 / a4
+        end
+
+        if a1 ~= "Length" then
+            return nil, 1, 1, 1
+        end
+
+        if math.max(a2, a4) < a3 then
+            if math.max(a5, a7) < a6 then
+                return v1, 1, a6 / a3, 1
+            end
+
+            return nil, 1, 1, 1
+        end
+
+        if a7 <= a5 then
+            return v1, a5 / a2, 1, 1
+        end
+
+        return v1, 1, 1, a7 / a4
+    end
+
+    return nil, 1, 1, 1
+end
+
+function u20.HandAt(a1, a2, a3, a4)
+    -- Line: 1547
+    -- upvalues: BuildLook (val)
+    -- types: a2: number, a3: number?, a4: number?
+    local v1, v2
+    local Hand = BuildLook.Hand
+
+    if not a3 or not a4 then
+        v1 = 0
+        v2 = -1
+    else
+        v1 = a3 - a1.X
+        v2 = a4 - a1.Z
+    end
+
+    local v3 = math.sqrt(v1 * v1 + v2 * v2)
+
+    if v3 < 1e-06 then
+        v1 = 0
+        v2 = -1
+        v3 = 1
+    end
+
+    local v4 = math.min(Hand.Line, v3)
+    local v5 = a1.X + v1 / v3 * v4
+    local v6 = a1.Z + v2 / v3 * v4
+    v4 = math.max(a1.Y, Hand.Height) + 0.3
+
+    if a2 < Hand.Carry then
+        v3 = a2 / Hand.Carry
+        return v5 + (a1.X - v5) * v3, v4, v6 + (a1.Z - v6) * v3, true
+    end
+
+    local v7 = (a2 - Hand.Carry) / (1 - Hand.Carry)
+    local v8 = if not (v7 < 0) then if not (v7 > 1) then v7 else 1 else 0
+    v6 = v8 * v8 * (3 - v8 * 2)
+
+    return a1.X, v4 + (a1.Y - v4) * v6, a1.Z, false
+end
+
+function u20.Fill(a1, a2) -- Line: 1570; types: a2: number
+    if a2 < 0 then
+        return 0
+    end
+
+    if a2 > 1 then
+        return 1
+    end
+
+    return a2
+end
+
+function u20.CraneStep(a1, a2) -- Line: 1574; types: a2: number
+    local Plan = a1.Plan
+
+    if Plan and #Plan ~= 0 then
+        if a2 < Plan[1][2] then
+            return nil, nil, 0
+        end
+
+        local v1 = nil
+
+        for i, j in Plan do
+            if j[2] <= a2 then
+                v1 = i
+            end
+        end
+
+        local v2 = Plan[v1]
+        local v3 = (a2 - v2[2]) / math.max(v2[3] - v2[2], 1e-09)
+        local v4 = if not (v3 < 0) then if not (v3 > 1) then v3 else 1 else 0
+
+        if v2[1] == "Leave" and v2[3] <= a2 then
+            return nil, nil, 1
+        end
+
+        return v1, v2, v4
+    end
+
+    return nil, nil, 0
+end
+
+local Roads = BuildLook.Roads
+local u123 = {}
+
+function u20.Variant(a1) -- Line: 1601; types: a1: number
+    if a1 > 0 then
+        return "B"
+    end
+
+    return "A"
+end
+
+function u20.GroundY(a1) -- Line: 1605; upvalues: Roads (val); types: a1: number
+    if Roads.RampTo <= a1 then
+        return 0
+    end
+
+    if a1 <= Roads.RampFrom then
+        return Roads.HighwayY
+    end
+
+    local HighwayY = Roads.HighwayY
+    local v1 = (a1 - Roads.RampFrom) / (Roads.RampTo - Roads.RampFrom)
+
+    return HighwayY + (0 - HighwayY) * v1
+end
+
+local u126 = {}
+u126.__index = u126
+
+local function newPath(a1, a2, a3) -- Line: 1617; upvalues: u126 (val); types: a1: number, a2: number, a3: boolean
+    return (setmetatable(
+        {X = {a1}, Z = {a2}, Rev = {}, Hw = {}},
+        u126
+    ))
+end
+
+function u126:to(a2, a3, a4, a5) -- Line: 1621; types: self: table, a2: number, a3: number, a4: boolean?, a5: boolean?
+    local v1 = #self.X
+
+    if (math.abs(self.X[v1] - a2)) < 1e-06
+        and (math.abs(self.Z[v1] - a3)) < 1e-06 then
+        return self
+    end
+
+    self.Rev[v1] = a4 == true
+    self.Hw[v1] = a5 == true
+
+    table.insert(self.X, a2)
+    table.insert(self.Z, a3)
+
+    return self
+end
+
+function u126:arc(a2, a3, a4, a5, a6, a7)
+    -- Line: 1634
+    -- upvalues: BuildLook (val)
+    -- types: self: table, a2: number, a3: number, a4: number, a5: number, a6: number, a7: boolean?
+    local v1
+    local v2 = math.max(2, (math.ceil(math.abs(a6 - a5) * 0.017453292519943295 * a4 / BuildLook.Truck.ArcStep)))
+
+    for i = 1, v2 do
+        v1 = (a5 + (a6 - a5) * i / v2) * 0.017453292519943295
+        self:to(a2 + a4 * math.cos(v1), a3 + a4 * math.sin(v1), a7)
+    end
+
+    return self
+end
+
+function u126:mark() -- Line: 1643
+    self.StopIndex = #self.X
+    return self
+end
+
+function u126:finish() -- Line: 1648; upvalues: BuildLook (val)
+    local v1, v2, v3, v4, v5
+    local v6 = #self.X
+    local v7 = {0}
+    local v8 = {0}
+
+    for i = 2, v6 do
+        v5 = self.X[i] - self.X[i - 1]
+        v1 = self.Z[i] - self.Z[i - 1]
+        v2 = math.sqrt(v5 * v5 + v1 * v1)
+        v7[i] = v7[i - 1] + v2
+        v3 = v8[i - 1]
+        v4 = if not self.Hw[i - 1] then
+            BuildLook.Speed.Site
+        else
+            BuildLook.Speed.Highway
+        v8[i] = v3 + v2 / v4
+    end
+
+    self.Rev[v6] = self.Rev[v6 - 1] or false
+    self.D = v7
+    self.T = v8
+    local v9 = v7[v6]
+    local v10 = v8[v6]
+    self.Length = v9
+    self.Time = v10
+    local v11 = self.StopIndex or v6
+    v9 = v7[v11]
+    v10 = v8[v11]
+    self.Stop = v9
+    self.StopT = v10
+
+    return self
+end
+
+local function enter(a1, a2, a3) -- Line: 1668; upvalues: Roads (val), newPath (val); types: a1: string, a2: number
+    local v1
+    local RingX = Roads.RingX
+
+    if a1 ~= "B" then
+        local InA = Roads.InA
+        v1 = newPath(a2, Roads.NearLane, true)
+
+        v1:to(InA[1], Roads.NearLane, false, true)
+        v1:arc(InA[1], InA[2], Roads.TurnRadius, -90, 0)
+
+        return v1, -RingX, InA[2]
+    end
+
+    local InB = Roads.InB
+    v1 = newPath(a2, Roads.FarLane, true)
+
+    if not a3 then
+        v1:to(InB[1], Roads.FarLane, false, true)
+    else
+        local v2 = a3[1]
+        local v3 = a3[2]
+        local ShoulderSwing = Roads.ShoulderSwing
+
+        ;(((v1:to(v2 + ShoulderSwing, Roads.FarLane, false, true)):to(v2 + 6, v3)):to(v2, v3):mark()):to(v2 - 6, v3)
+
+        local v4 = v2 - ShoulderSwing
+
+        if InB[1] + 4 < v4 then
+            v1:to(v2 - ShoulderSwing, Roads.FarLane)
+        end
+
+        v1:to(InB[1], Roads.FarLane)
+    end
+
+    v1:arc(InB[1], InB[2], Roads.TurnRadius, -90, -180)
+
+    return v1, -RingX, InB[2]
+end
+
+local function leave(a1, a2, a3, a4) -- Line: 1695; upvalues: Roads (val); types: a2: string, a3: number
+    local RingX = Roads.RingX
+
+    if a2 ~= "A" then
+        local OutB = Roads.OutB
+        a1:to(RingX, OutB[2])
+        a1:arc(OutB[1], OutB[2], Roads.TurnRadius, 180, 270)
+        a1:to(a3, Roads.NearLane, false, true)
+
+        return a1
+    end
+
+    local OutA = Roads.OutA
+    a1:to(RingX, OutA[2])
+    a1:arc(OutA[1], OutA[2], Roads.TurnRadius, 0, -90)
+
+    if a4 then
+        local v1 = a4[1]
+        local v2 = a4[2]
+        local ShoulderSwing = Roads.ShoulderSwing
+
+        if v1 + ShoulderSwing < OutA[1] - 4 then
+            a1:to(v1 + ShoulderSwing, Roads.FarLane)
+        end
+
+        ;(((a1:to(v1 + 6, v2)):to(v1, v2):mark()):to(v1 - 6, v2)):to(v1 - ShoulderSwing, Roads.FarLane)
+    end
+
+    a1:to(a3, Roads.FarLane, false, true)
+
+    return a1
+end
+
+local u134 = {In = 1, Back = 2, Out = 3}
+
+local function ring(a1, a2, a3, a4) -- Line: 1722; upvalues: Roads (val); types: a2: number, a3: number, a4: number
+    local RingX = Roads.RingX
+    local BackZ = Roads.BackZ
+    local Corner = Roads.Corner
+    local v1 = a2
+    local v2, v3, v4 = a3, a1, a4
+
+    while v1 < v2 do
+        if v1 ~= 1 then
+            v3:to(RingX - Corner, BackZ)
+            v3:arc(RingX - Corner, BackZ - Corner, Corner, 90, 0)
+        else
+            v3:to(-RingX, BackZ - Corner)
+            v3:arc(-RingX + Corner, BackZ - Corner, Corner, 180, 90)
+        end
+
+        v1 = v1 + 1
+    end
+
+    if v2 == 1 then
+        v3:to(-RingX, v4)
+        return
+    end
+
+    if v2 == 2 then
+        v3:to(v4, BackZ)
+        return
+    end
+
+    v3:to(RingX, v4)
+end
+
+local function front(a1, a2, a3)
+    -- Line: 1746
+    -- upvalues: Roads (val), BuildLook (val)
+    -- types: a2: number?, a3: number?
+    local RingX = Roads.RingX
+    local FrontJoin = Roads.FrontJoin
+    local TurnRadius = Roads.TurnRadius
+    local FrontZ = Roads.FrontZ
+
+    a1:to(-RingX, FrontJoin)
+    a1:arc(-RingX + TurnRadius, FrontJoin, TurnRadius, 180, 90)
+
+    if a2 then
+        a1:to(a2, FrontZ):mark()
+    end
+
+    if a3 then
+        local DockRadius = Roads.DockRadius
+        local DockTurnZ = Roads.DockTurnZ
+
+        a1:to(a3 + DockRadius, FrontZ)
+        a1:arc(a3 + DockRadius, DockTurnZ, DockRadius, 270, 180, true)
+
+        local Stops = BuildLook.Stops
+        local v1 = DockTurnZ + 6
+
+        for i, j in Stops do
+            if j[4] == "Dock" and (math.abs(j[1] - a3)) < 0.01 then
+                v1 = j[2]
+            end
+        end
+
+        a1:to(a3, v1, true):mark()
+        a1:to(a3, DockTurnZ)
+        a1:arc(a3 + DockRadius, DockTurnZ, DockRadius, 180, 270)
+    end
+
+    a1:to(RingX - TurnRadius, FrontZ)
+    a1:arc(RingX - TurnRadius, FrontJoin, TurnRadius, 90, 0)
+end
+
+local function onPad(a1, a2) -- Line: 1774
+    local Turn = a2.Turn
+    local R = a2.R
+
+    if a2.Road == "In" then
+        a1:to(Turn[1] - R, Turn[2])
+        a1:arc(Turn[1], Turn[2], R, 180, 90)
+    elseif a2.Road ~= "Out" then
+        a1:to(Turn[1], Turn[2] + R)
+        a1:arc(Turn[1], Turn[2], R, 90, 0)
+    else
+        a1:to(Turn[1] + R, Turn[2])
+        a1:arc(Turn[1], Turn[2], R, 0, -90)
+    end
+
+    if a2.Forward then
+        local v1 = 1
+
+        if a2.Face == "-X" then
+            v1 = -1
+        end
+
+        a1:to(a1.X[#a1.X] + v1 * a2.Forward, a1.Z[#a1.Z] + 0 * a2.Forward)
+    end
+
+    a1:mark()
+end
+
+local function offPad(a1, a2) -- Line: 1796
+    local Turn = a2.Turn
+    local R = a2.R
+
+    if a2.Forward then
+        local v1 = #a1.X
+        local v2 = if a2.Face ~= "-X" then 1 else -1
+
+        a1:to(a1.X[v1] - v2 * a2.Forward, a1.Z[v1], true)
+    end
+
+    if a2.Road == "In" then
+        a1:arc(Turn[1], Turn[2], R, 90, 180, true)
+        return
+    end
+
+    if a2.Road == "Out" then
+        a1:arc(Turn[1], Turn[2], R, -90, 0, true)
+        return
+    end
+
+    a1:arc(Turn[1], Turn[2], R, 0, 90, true)
+end
+
+local function junction(a1) -- Line: 1813
+    local Turn = a1.Turn
+    local R = a1.R
+
+    if a1.Road == "In" then
+        return 1, Turn[2]
+    end
+
+    if a1.Road == "Out" then
+        return 3, Turn[2]
+    end
+
+    return 2, Turn[1]
+end
+
+local function ringOrder(a1, a2) -- Line: 1824; types: a1: number, a2: number
+    if a1 == 1 then
+        return a2
+    end
+
+    if a1 == 2 then
+        return a2 + 1000
+    end
+
+    return 3000 - a2
+end
+
+local function build(a1, a2, a3, a4)
+    -- Line: 1833
+    -- upvalues: BuildLook (val), enter (val), Roads (val), leave (val), front (val), u134 (val), ring (val)
+    -- upvalues: onPad (val), newPath (val), offPad (val)
+    -- types: a1: string, a2: string, a3: number, a4: number
+    local v1, v2, v3, v4, v5, v6
+    local v7, v8, v9 = string.match(a1, "^(%a+):([%w]+):?([%w]*)$")
+    local Pads = BuildLook.Pads
+    local Stops = BuildLook.Stops
+
+    if v7 == "Stop" then
+        v6 = Stops[v8]
+        v1 = if not v6 then nil else if v6[4] ~= "Shoulder" then nil else v6
+        v2, v3, v4 = enter(a2, a3, if a2 ~= "B" then nil else v1)
+
+        if not v6 then
+            v2:to(v3, v4)
+
+            local RingX = Roads.RingX
+            local FrontJoin = Roads.FrontJoin
+            local TurnRadius = Roads.TurnRadius
+            local FrontZ = Roads.FrontZ
+
+            v2:to(-RingX, FrontJoin)
+            v2:arc(-RingX + TurnRadius, FrontJoin, TurnRadius, 180, 90)
+            v2:to(RingX - TurnRadius, FrontZ)
+            v2:arc(RingX - TurnRadius, FrontJoin, TurnRadius, 90, 0)
+
+            return leave(v2, a2, a4, nil):finish()
+        end
+
+        if v6[4] == "Front" then
+            v5 = v6[1]
+            local RingX_2 = Roads.RingX
+            local FrontJoin_2 = Roads.FrontJoin
+            local TurnRadius_2 = Roads.TurnRadius
+            local FrontZ_2 = Roads.FrontZ
+
+            v2:to(-RingX_2, FrontJoin_2)
+            v2:arc(-RingX_2 + TurnRadius_2, FrontJoin_2, TurnRadius_2, 180, 90)
+
+            if v5 then
+                v2:to(v5, FrontZ_2):mark()
+            end
+
+            v2:to(RingX_2 - TurnRadius_2, FrontZ_2)
+            v2:arc(RingX_2 - TurnRadius_2, FrontJoin_2, TurnRadius_2, 90, 0)
+        elseif v6[4] == "Dock" then
+            front(v2, nil, v6[1])
+        elseif v6[4] ~= "Shoulder" then
+            v4 = u134[v6[4]]
+            ring(v2, 1, v4, if v4 ~= 2 then v6[2] else v6[1])
+            v2:mark()
+            ring(v2, v4, 3, Roads.FrontJoin)
+        else
+            local RingX_3 = Roads.RingX
+            local FrontJoin_3 = Roads.FrontJoin
+            local TurnRadius_3 = Roads.TurnRadius
+            local FrontZ_3 = Roads.FrontZ
+
+            v2:to(-RingX_3, FrontJoin_3)
+            v2:arc(-RingX_3 + TurnRadius_3, FrontJoin_3, TurnRadius_3, 180, 90)
+            v2:to(RingX_3 - TurnRadius_3, FrontZ_3)
+            v2:arc(RingX_3 - TurnRadius_3, FrontJoin_3, TurnRadius_3, 90, 0)
+        end
+
+        return leave(v2, a2, a4, if a2 ~= "A" then nil else v1):finish()
+    end
+
+    if v7 == "Enter" then
+        v6 = Pads[v8]
+        v1 = enter(a2, a3, nil)
+        v2 = u134[v6.Road]
+        local Turn = v6.Turn
+        local R = v6.R
+        v4 = if v6.Road ~= "In" then
+            if v6.Road ~= "Out" then Turn[1] else Turn[2]
+        else
+            Turn[2]
+
+        if v2 == 2 then
+            ring(v1, 1, 2, v4)
+        elseif v2 == 3 then
+            ring(v1, 1, 3, v4)
+        end
+
+        onPad(v1, v6)
+
+        return v1:finish()
+    end
+
+    if v7 == "Leave" then
+        v6 = Pads[v8]
+        local Turn_2 = v6.Turn
+        local R_2 = v6.R
+
+        if v6.Road == "In" then
+            v1 = 1
+            v4 = Turn_2[2]
+        elseif v6.Road ~= "Out" then
+            v1 = 2
+            v4 = Turn_2[1]
+        else
+            v1 = 3
+            v4 = Turn_2[2]
+        end
+
+        v4 = newPath(v6.At[1], v6.At[2], false)
+        offPad(v4, v6)
+        ring(v4, v1, 3, Roads.FrontJoin)
+
+        return leave(v4, a2, a4, nil):finish()
+    end
+
+    if v7 ~= "Move" then
+        error((("BuildPlan: unknown route %*"):format(a1)))
+        return
+    end
+
+    v6 = Pads[v8]
+    v1 = Pads[v9]
+    local Turn_3 = v6.Turn
+    local R_3 = v6.R
+
+    if v6.Road == "In" then
+        v2 = 1
+        v3 = Turn_3[2]
+    elseif v6.Road ~= "Out" then
+        v2 = 2
+        v3 = Turn_3[1]
+    else
+        v2 = 3
+        v3 = Turn_3[2]
+    end
+
+    local Turn_4 = v1.Turn
+    local R_4 = v1.R
+
+    if v1.Road == "In" then
+        v4 = 1
+        v5 = Turn_4[2]
+    elseif v1.Road ~= "Out" then
+        v4 = 2
+        v5 = Turn_4[1]
+    else
+        v4 = 3
+        v5 = Turn_4[2]
+    end
+
+    local v10 = newPath(v6.At[1], v6.At[2], false)
+    offPad(v10, v6)
+
+    if v2 ~= v4
+        or v2 ~= 1
+        or not ((if v4 ~= 1 then if v4 ~= 2 then 3000 - v5 else v5 + 1000 else v5)
+            < (if v2 ~= 1 then if v2 ~= 2 then 3000 - v3 else v3 + 1000 else v3)) then
+        ring(v10, v2, v4, v5)
+    else
+        v10:to(-Roads.RingX, v5, true)
+    end
+
+    onPad(v10, v1)
+
+    return v10:finish()
+end
+
+function u20.Route(a1, a2, a3, a4)
+    -- Line: 1897
+    -- upvalues: u123 (val), build (val)
+    -- types: a1: string, a2: string, a3: number, a4: number
+    local v1 = ("%*|%*|%*|%*"):format(a1, a2, math.floor(a3 + 0.5), (math.floor(a4 + 0.5)))
+    local v2 = u123[v1]
+
+    if not v2 then
+        u123[v1] = (build(a1, a2, a3, a4))
+    end
+
+    return v2
+end
+
+local function seek(a1, a2) -- Line: 1908; types: a1: table, a2: number
+    local v1
+    local v2 = 1
+    local v3 = #a1 - 1
+
+    if a2 <= 0 then
+        return 1
+    end
+
+    if a1[#a1] <= a2 then
+        return #a1 - 1
+    end
+
+    local v4, v5 = a1, a2
+
+    while v2 < v3 do
+        v1 = (v2 + v3 + 1) // 2
+
+        if not (v4[v1] <= v5) then
+            v3 = v1 - 1
+        else
+            v2 = v1
+        end
+    end
+
+    return v2
+end
+
+local function pointAt(a1, a2) -- Line: 1927; upvalues: seek (val); types: a2: number
+    local v1, v2
+    local D = a1.D
+    local v3 = seek(D, a2)
+    local v4 = D[v3 + 1] - D[v3]
+
+    if not (v4 > 0) then
+        v1 = 0
+    else
+        v2 = (a2 - D[v3]) / v4
+        v1 = if not (v2 < 0) then if not (v2 > 1) then v2 else 1 else 0
+    end
+
+    local v5 = a1.X[v3]
+    v2 = v5 + (a1.X[v3 + 1] - v5) * v1
+    local v6 = a1.Z[v3]
+
+    return v2, v6 + (a1.Z[v3 + 1] - v6) * v1, v3
+end
+
+function u20.PathAt(a1, a2, a3)
+    -- Line: 1935
+    -- upvalues: pointAt (val), BuildLook (val)
+    -- types: a2: number, a3: number?
+    local v1 = math.clamp(a2, 0, a1.Length)
+    local v2, v3, v4 = pointAt(a1, v1)
+    local v5 = (a3 or BuildLook.Truck.Wheelbase) / 2
+    local v6 = a1.Rev[v4]
+    local v7 = math.max(v1 - v5, 0)
+    local v8 = math.min(v1 + v5, a1.Length)
+    v5 = v4
+
+    while v5 > 1 do
+        if a1.Rev[v5 - 1] ~= v6 or not (v7 < a1.D[v5]) then
+            break
+        end
+
+        v5 = v5 - 1
+    end
+
+    local v9 = v4
+
+    while v9 < #a1.D - 1 do
+        if a1.Rev[v9 + 1] ~= v6 or not (a1.D[v9 + 1] < v8) then
+            break
+        end
+
+        v9 = v9 + 1
+    end
+
+    v7 = math.max(v7, a1.D[v5])
+    v8 = math.min(v8, a1.D[v9 + 1])
+    local v10, v11 = pointAt(a1, v7)
+    local v12, v13 = pointAt(a1, v8)
+    local v14 = v12 - v10
+    local v15 = v13 - v11
+    v13 = math.sqrt(v14 * v14 + v15 * v15)
+
+    if v13 < 1e-06 then
+        v14 = a1.X[v4 + 1] - a1.X[v4]
+        v15 = a1.Z[v4 + 1] - a1.Z[v4]
+        v13 = math.max(math.sqrt(v14 * v14 + v15 * v15), 1e-06)
+    end
+
+    v14 = v14 / v13
+    v15 = v15 / v13
+
+    if v6 then
+        v14 = -v14
+        v15 = -v15
+    end
+
+    return v2, v3, v14, v15
+end
+
+function u20.TimeToD(a1, a2) -- Line: 1969; upvalues: seek (val); types: a2: number
+    if a2 <= 0 then
+        return 0
+    end
+
+    if a1.Time <= a2 then
+        return a1.Length
+    end
+
+    local v1 = seek(a1.T, a2)
+    local v2 = a1.T[v1 + 1] - a1.T[v1]
+    local v3 = if not (v2 > 0) then 0 else (a2 - a1.T[v1]) / v2
+    local v4 = a1.D[v1]
+
+    return v4 + (a1.D[v1 + 1] - v4) * v3
+end
+
+local u147 = {}
+
+function u20.RoverAt(a1, a2) -- Line: 1985; upvalues: u147 (val), seek (val); types: a1: table, a2: number
+    local v1, v2, v3, v4, v5, v6, v7
+    local v8 = u147[a1]
+
+    if not v8 then
+        v4 = {0}
+        v5 = #a1
+
+        for i = 1, v5 do
+            v6 = a1[i]
+            v7 = a1[i % v5 + 1]
+            v1 = v7[1] - v6[1]
+            v2 = v7[2] - v6[2]
+            v3 = i + 1
+            v4[v3] = v4[i] + math.sqrt(v1 * v1 + v2 * v2)
+        end
+
+        u147[a1] = {D = v4, Length = v4[v5 + 1]}
+    end
+
+    v4 = #a1
+
+    if v8.Length <= 0 then
+        return a1[1][1], a1[1][2], a1[1][3] or 0, 1, 0
+    end
+
+    local v9 = a2 % v8.Length
+    v5 = seek(v8.D, v9)
+    local v10 = a1[v5]
+    local v11 = a1[v5 % v4 + 1]
+    v4 = v8.D[v5 + 1] - v8.D[v5]
+    local v12 = if not (v4 > 0) then 0 else (v9 - v8.D[v5]) / v4
+    v6 = v11[1] - v10[1]
+    v7 = v11[2] - v10[2]
+    v5 = math.max(math.sqrt(v6 * v6 + v7 * v7), 1e-06)
+    v2 = v10[1]
+    v1 = v2 + (v11[1] - v2) * v12
+    v3 = v10[2]
+    v2 = v3 + (v11[2] - v3) * v12
+    local v13 = v10[3] or 0
+
+    return v1, v2, v13 + ((v11[3] or 0) - v13) * v12, v6 / v5, v7 / v5
+end
+
+function u20.RouteLength(a1) -- Line: 2012; upvalues: u20 (val), u147 (val); types: a1: table
+    u20.RoverAt(a1, 0)
+    return u147[a1].Length
+end
+
+u20.HALF_PI = 1.5707963267948966
+
+return u20

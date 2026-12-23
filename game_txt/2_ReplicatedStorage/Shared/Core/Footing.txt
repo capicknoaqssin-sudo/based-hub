@@ -1,0 +1,489 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Breaks = require(ReplicatedStorage.Balancing.Core.Breaks)
+local v1 = {}
+local u11 = {
+    Up = 2.5,
+    Down = 6,
+    Every = 0.5,
+    Rise = 0.3,
+    Rate = 10,
+    Snap = 3,
+    Step = 1.2,
+    Climb = 3,
+    Stale = 2,
+}
+local u12 = {Timeout = 8, Retry = 20, Late = 3, Rebuild = 3}
+
+local function finite(a1) -- Line: 65
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function row(a1, a2, a3) -- Line: 72; upvalues: Breaks (val); types: a2: string
+    local v1 = if type(a1) ~= "table" then Breaks else a1
+    local v2 = false
+
+    if type(v1) == "table" then
+        v2 = v1[a2]
+    end
+
+    if type(v2) == "table" then
+        return v2
+    end
+
+    return a3
+end
+
+local function number(a1, a2, a3) -- Line: 78; types: a2: string
+    local v1 = a1[a2]
+    return (if type(v1) ~= "number" then
+        nil
+    else
+        if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1)
+        or a3[a2]
+end
+
+function v1.Due(a1, a2, a3, a4, a5) -- Line: 84; upvalues: u11 (val), Breaks (val)
+    if type(a1) ~= "table" then
+        return true
+    end
+
+    local X = a1.X
+    local v1 = if type(X) ~= "number" then
+        nil
+    else
+        if X ~= X then nil else if not (X > (-1 / 0)) then nil else if not (X < (1 / 0)) then nil else X
+    local Y = a1.Y
+    local v2 = if type(Y) ~= "number" then
+        nil
+    else
+        if Y ~= Y then nil else if not (Y > (-1 / 0)) then nil else if not (Y < (1 / 0)) then nil else Y
+    local Z = a1.Z
+    local v3 = if type(Z) ~= "number" then
+        nil
+    else
+        if Z ~= Z then nil else if not (Z > (-1 / 0)) then nil else if not (Z < (1 / 0)) then nil else Z
+    local v4 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+    local v5 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+    local v6 = if type(a4) ~= "number" then
+        nil
+    else
+        if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4
+
+    if v1 and v2 and v3 and v4 and v5 and v6 then
+        local v7
+        local v8 = if type(a5) ~= "table" then Breaks else a5
+        local Ground = false
+
+        if type(v8) == "table" then
+            Ground = v8.Ground
+        end
+
+        local Every = (if type(Ground) ~= "table" then u11 else Ground).Every
+        local v9 = math.max((if type(Every) ~= "number" then nil else if Every ~= Every then nil else if not (Every > (-1 / 0)) then nil else if not (Every < (1 / 0)) then nil else Every) or u11.Every, 0)
+        local Rise = v7.Rise
+        v8 = math.max((if type(Rise) ~= "number" then nil else if Rise ~= Rise then nil else if not (Rise > (-1 / 0)) then nil else if not (Rise < (1 / 0)) then nil else Rise) or u11.Rise, 0)
+        local v10 = v4 - v1
+        local v11 = v6 - v3
+        local v12 = true
+        local v13 = v10 * v10 + v11 * v11
+
+        if not (v9 * v9 <= v13) then
+            v12 = v8 <= math.abs(v5 - v2)
+        end
+
+        return v12
+    end
+
+    return true
+end
+
+function v1.Floor(a1, a2, a3, a4) -- Line: 100; upvalues: u11 (val), Breaks (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if v1 and v2 then
+        local v3
+        local v4 = if type(a4) ~= "table" then Breaks else a4
+        local Ground = false
+
+        if type(v4) == "table" then
+            Ground = v4.Ground
+        end
+
+        local Step = (if type(Ground) ~= "table" then u11 else Ground).Step
+        local Step_2 = (if type(Step) ~= "number" then
+            nil
+        else
+            if Step ~= Step then
+                nil
+            else
+                if not (Step > (-1 / 0)) then nil else if not (Step < (1 / 0)) then nil else Step)
+            or u11.Step
+        local Every = v3.Every
+        v4 = math.max((if type(Every) ~= "number" then nil else if Every ~= Every then nil else if not (Every > (-1 / 0)) then nil else if not (Every < (1 / 0)) then nil else Every) or u11.Every, 0)
+            * 2
+        v3 = if type(a3) ~= "number" then
+            nil
+        else
+            if a3 ~= a3 then
+                nil
+            else
+                if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+        if v3 and v3 <= v4 and Step_2 < v2 - v1 then
+            return v1
+        end
+
+        return v2
+    end
+
+    return v2
+end
+
+function v1.Follow(a1, a2, a3, a4) -- Line: 115; upvalues: u11 (val), Breaks (val)
+    local v1
+    local v2 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+
+    if not (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) then
+        return v2
+    end
+
+    local v3 = if type(a4) ~= "table" then Breaks else a4
+    local Ground = false
+
+    if type(v3) == "table" then
+        Ground = v3.Ground
+    end
+
+    local v4 = if type(Ground) ~= "table" then u11 else Ground
+    local v5 = v2 - v1
+    v3 = math.abs(v5)
+    local Snap = v4.Snap
+
+    if ((if type(Snap) ~= "number" then
+        nil
+    else
+        if Snap ~= Snap then
+            nil
+        else
+            if not (Snap > (-1 / 0)) then nil else if not (Snap < (1 / 0)) then nil else Snap)
+        or u11.Snap)
+        <= v3 then
+        return v2
+    end
+
+    local Rate = v4.Rate
+    local v6 = math.max((if type(Rate) ~= "number" then nil else if Rate ~= Rate then nil else if not (Rate > (-1 / 0)) then nil else if not (Rate < (1 / 0)) then nil else Rate) or u11.Rate, 0)
+    v3 = v6
+        * math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+
+    if math.abs(v5) <= v3 then
+        return v2
+    end
+
+    return v1 + (if not (v5 > 0) then -v3 else v3)
+end
+
+function v1.Aside(a1, a2, a3) -- Line: 133; upvalues: u11 (val), Breaks (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if v1 and v2 then
+        local v3 = math.abs(v2 - v1)
+        local v4 = if type(a3) ~= "table" then Breaks else a3
+        local Ground = false
+
+        if type(v4) == "table" then
+            Ground = v4.Ground
+        end
+
+        local Step = (if type(Ground) ~= "table" then u11 else Ground).Step
+
+        return v3
+            <= ((if type(Step) ~= "number" then
+                nil
+            else
+                if Step ~= Step then
+                    nil
+                else
+                    if not (Step > (-1 / 0)) then nil else if not (Step < (1 / 0)) then nil else Step)
+                or u11.Step)
+    end
+
+    return false
+end
+
+function v1.Fades(a1, a2, a3, a4) -- Line: 141; upvalues: u11 (val), Breaks (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if a3 == true and v1 and v2 then
+        local v3 = math.abs(v2 - v1)
+        local v4 = if type(a4) ~= "table" then Breaks else a4
+        local Ground = false
+
+        if type(v4) == "table" then
+            Ground = v4.Ground
+        end
+
+        local Climb = (if type(Ground) ~= "table" then u11 else Ground).Climb
+
+        return ((if type(Climb) ~= "number" then
+            nil
+        else
+            if Climb ~= Climb then
+                nil
+            else
+                if not (Climb > (-1 / 0)) then nil else if not (Climb < (1 / 0)) then nil else Climb)
+            or u11.Climb)
+            < v3
+    end
+
+    return false
+end
+
+function v1.Fade(a1, a2, a3, a4) -- Line: 149
+    local v1, v2
+    local v3 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    local v4 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+    local v5 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+
+    if type(a4) ~= "table" then
+        v1 = 0
+    else
+        local Out = a4.Out
+        v1 = (if type(Out) ~= "number" then
+            nil
+        else
+            if Out ~= Out then
+                nil
+            else
+                if not (Out > (-1 / 0)) then nil else if not (Out < (1 / 0)) then nil else Out)
+            or 0
+    end
+
+    local v6 = math.max(v1, 0.001)
+
+    if type(a4) ~= "table" then
+        v2 = 0
+    else
+        local In = a4.In
+        v2 = (if type(In) ~= "number" then
+            nil
+        else
+            if In ~= In then
+                nil
+            else
+                if not (In > (-1 / 0)) then nil else if not (In < (1 / 0)) then nil else In)
+            or 0
+    end
+
+    v1 = math.max(v2, 0.001)
+    v2 = math.max(v4 - v3, 0)
+    local v7 = if not (v2 < v6 + v1) then v4 - v1 else v3 + v2 / 2
+
+    if v5 < v7 then
+        return (math.clamp(1 - (v7 - v5) / v6, 0, 1)), false
+    end
+
+    return (math.clamp(1 - (v5 - v7) / v1, 0, 1)), true
+end
+
+function v1.PathDue(a1, a2, a3) -- Line: 163; upvalues: u12 (val), Breaks (val)
+    if type(a1) ~= "table" then
+        return true
+    end
+
+    local Asked = a1.Asked
+    local v1 = if type(Asked) ~= "number" then
+        nil
+    else
+        if Asked ~= Asked then
+            nil
+        else
+            if not (Asked > (-1 / 0)) then nil else if not (Asked < (1 / 0)) then nil else Asked
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if v1 and v2 then
+        local v3 = if type(a3) ~= "table" then Breaks else a3
+        local Stall = false
+
+        if type(v3) == "table" then
+            Stall = v3.Stall
+        end
+
+        local v4 = if type(Stall) ~= "table" then u12 else Stall
+        local v5 = u12
+        local Retry = v4.Retry
+        local v6 = math.max((if type(Retry) ~= "number" then nil else if Retry ~= Retry then nil else if not (Retry > (-1 / 0)) then nil else if not (Retry < (1 / 0)) then nil else Retry) or v5.Retry, 0)
+
+        if a1.Pending then
+            v5 = v2 - v1
+            local Timeout = v4.Timeout
+
+            return math.max((if type(Timeout) ~= "number" then nil else if Timeout ~= Timeout then nil else if not (Timeout > (-1 / 0)) then nil else if not (Timeout < (1 / 0)) then nil else Timeout) or u12.Timeout, 0)
+                + v6
+                <= v5
+        end
+
+        v3 = false
+
+        if a1.Failed == true then
+            v3 = v6 <= v2 - v1
+        end
+
+        return v3
+    end
+
+    return true
+end
+
+function v1.PathWaits(a1, a2, a3) -- Line: 179; upvalues: u12 (val), Breaks (val)
+    if type(a1) == "table" and a1.Pending then
+        local Asked = a1.Asked
+        local v1 = if type(Asked) ~= "number" then
+            nil
+        else
+            if Asked ~= Asked then
+                nil
+            else
+                if not (Asked > (-1 / 0)) then nil else if not (Asked < (1 / 0)) then nil else Asked
+        local v2 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+        if v1 and v2 then
+            local v3 = v2 - v1
+            local v4 = if type(a3) ~= "table" then Breaks else a3
+            local Stall = false
+
+            if type(v4) == "table" then
+                Stall = v4.Stall
+            end
+
+            local Timeout = (if type(Stall) ~= "table" then u12 else Stall).Timeout
+
+            return v3
+                < ((if type(Timeout) ~= "number" then
+                    nil
+                else
+                    if Timeout ~= Timeout then
+                        nil
+                    else
+                        if not (Timeout > (-1 / 0)) then nil else if not (Timeout < (1 / 0)) then nil else Timeout)
+                    or u12.Timeout)
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function v1.Late(a1, a2, a3, a4) -- Line: 190; upvalues: u12 (val), Breaks (val)
+    if a1 ~= "Working" then
+        return 0
+    end
+
+    local v1 = if type(a4) ~= "table" then Breaks else a4
+    local Stall = false
+
+    if type(v1) == "table" then
+        Stall = v1.Stall
+    end
+
+    local Late = (if type(Stall) ~= "table" then u12 else Stall).Late
+
+    return (math.max(((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0) - math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0) - (math.max((if type(Late) ~= "number" then nil else if Late ~= Late then nil else if not (Late > (-1 / 0)) then nil else if not (Late < (1 / 0)) then nil else Late) or u12.Late, 0)), 0))
+end
+
+function v1.Rebuild(a1, a2, a3) -- Line: 198; upvalues: u12 (val), Breaks (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if v1 and v2 then
+        local v3 = v2 - v1
+        local v4 = if type(a3) ~= "table" then Breaks else a3
+        local Stall = false
+
+        if type(v4) == "table" then
+            Stall = v4.Stall
+        end
+
+        local Rebuild = (if type(Stall) ~= "table" then u12 else Stall).Rebuild
+
+        return ((if type(Rebuild) ~= "number" then
+            nil
+        else
+            if Rebuild ~= Rebuild then
+                nil
+            else
+                if not (Rebuild > (-1 / 0)) then nil else if not (Rebuild < (1 / 0)) then nil else Rebuild)
+            or u12.Rebuild)
+            <= v3
+    end
+
+    return false
+end
+
+return v1

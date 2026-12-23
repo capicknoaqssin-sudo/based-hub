@@ -1,0 +1,57 @@
+local u0 = {}
+
+function u0.Done(a1, a2) -- Line: 38; types: a1: number, a2: number
+    if type(a1) == "number" and not (a1 < 1) then
+        local v1 = math.floor(a1)
+
+        if type(a2) == "number" and a2 >= 1 then
+            return v1
+        end
+
+        return v1 - 1
+    end
+
+    return 0
+end
+
+function u0.Shown(a1, a2, a3) -- Line: 49; types: a3: number
+    if type(a1) == "number" and not (a3 < a1) then
+        local v1 = true
+
+        if type(a2) == "number" then
+            v1 = a3 < a2
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function u0.View(a1, a2) -- Line: 56; upvalues: u0 (val)
+    local Phase = a1.Phase
+
+    if type(Phase) == "number" and not (Phase < 1) then
+        local v1 = if type(a1.W) ~= "number" then 0 else math.clamp(a1.W, 0, 1)
+
+        if a1.Open == true
+            and (a1.Standing == true
+                or a2.OpenWait < (if type(a1.OpenFor) ~= "number" then 0 else a1.OpenFor)) then
+            return false, v1, 0
+        end
+
+        if a1.Open == true then
+            if a1.Standing ~= true then
+                v1 = math.min(v1, a2.Hold)
+            end
+        elseif type(a1.Last) == "number" and a1.Last <= Phase and a1.Standing ~= true then
+            v1 = math.min(v1, a2.Hold)
+        end
+
+        return true, v1, u0.Done(Phase, v1)
+    end
+
+    return false, 0, 0
+end
+
+return u0

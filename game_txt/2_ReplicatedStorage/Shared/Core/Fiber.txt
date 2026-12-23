@@ -1,0 +1,65 @@
+local v1 = {}
+local u1 = {Phase = "BuildPhase", Work = "BuildWork", Open = "BuildOpen"}
+
+function v1.Gate(a1) -- Line: 24; upvalues: u1 (val)
+    local Fiber = if type(a1) ~= "table" then nil else a1.Fiber
+
+    if type(Fiber) == "number" then
+        return {Phase = Fiber, Attributes = u1}
+    end
+
+    if type(Fiber) == "table" and type(Fiber.Phase) == "number" then
+        local Attributes_2 = if type(Fiber.Attributes) ~= "table" then {} else Fiber.Attributes
+        local v1 = {Phase = Fiber.Phase}
+        local v2 = {}
+        local Phase_2 = Attributes_2.Phase or u1.Phase
+        v2.Phase = Phase_2
+        local Work = Attributes_2.Work or u1.Work
+        v2.Work = Work
+        local Open = Attributes_2.Open or u1.Open
+        v2.Open = Open
+        v1.Attributes = v2
+
+        return v1
+    end
+
+    return nil
+end
+
+local function Number(a1) -- Line: 43
+    if type(a1) == "number" and a1 == a1 then
+        return a1
+    end
+
+    return 0
+end
+
+function v1.Lit(a1, a2) -- Line: 47; upvalues: u1 (val); types: a2: function
+    if type(a1) == "table" and type(a1.Phase) == "number" then
+        local v1
+        local Attributes = a1.Attributes or u1
+
+        if a2(Attributes.Open) == true then
+            return true
+        end
+
+        local v2 = a2(Attributes.Phase)
+
+        if a1.Phase < (if type(v2) ~= "number" then 0 else if v2 ~= v2 then 0 else v2) then
+            return true
+        end
+
+        v2 = false
+
+        if v1 == a1.Phase then
+            local v3 = a2(Attributes.Work)
+            v2 = 1 <= (if type(v3) ~= "number" then 0 else if v3 ~= v3 then 0 else v3)
+        end
+
+        return v2
+    end
+
+    return true
+end
+
+return v1

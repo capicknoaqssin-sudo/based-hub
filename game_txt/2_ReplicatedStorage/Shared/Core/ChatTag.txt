@@ -1,0 +1,67 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ChatTags = require(ReplicatedStorage.Balancing.Core.ChatTags)
+local v1 = {}
+
+local function escape(a1) -- Line: 23; types: a1: string
+    return (((((a1:gsub("&", "&amp;")):gsub("<", "&lt;")):gsub(">", "&gt;")):gsub("\"", "&quot;")):gsub("'", "&apos;"))
+end
+
+local function tag(a1, a2) -- Line: 27; upvalues: escape (val); types: a1: string, a2: string
+    return (("<font color=\"%*\"><b>[%*]</b></font> "):format(a2, (escape(a1))))
+end
+
+function v1.RoleOf(a1, a2, a3) -- Line: 31; upvalues: ChatTags (val); types: a1: number
+    local v1 = a3 or ChatTags
+
+    if v1.Owner
+        and type(v1.Owner.UserIds) == "table"
+        and table.find(v1.Owner.UserIds, a1) then
+        return v1.Owner.Label
+    end
+
+    if type(a2) == "table" and a2.IsMember == true and type(a2.Roles) == "table" then
+        local Name_2 = nil
+        local Rank_3 = (-1 / 0)
+
+        for i, j in a2.Roles do
+            if type(j) == "table"
+                and type(j.Rank) == "number"
+                and type(j.Name) == "string"
+                and j.Name ~= ""
+                and v1.MinRank <= j.Rank
+                and Rank_3 < j.Rank then
+                Name_2 = j.Name
+                Rank_3 = j.Rank
+            end
+        end
+
+        return Name_2
+    end
+
+    return nil
+end
+
+function v1.Prefix(a1, a2, a3) -- Line: 55; upvalues: ChatTags (val), escape (val)
+    local v1 = a3 or ChatTags
+    local v2 = ""
+
+    if type(a1) == "string" and a1 ~= "" then
+        local Color = if not v1.Owner then
+            v1.Colors and v1.Colors[a1] or v1.Default
+        else
+            if a1 ~= v1.Owner.Label then
+                v1.Colors and v1.Colors[a1] or v1.Default
+            else
+                v1.Owner.Color
+        v2 = v2 .. ("<font color=\"%*\"><b>[%*]</b></font> "):format(Color, (escape(a1)))
+    end
+
+    if a2 == true then
+        v2 = v2
+            .. ("<font color=\"%*\"><b>[%*]</b></font> "):format(v1.Vip.Color, (escape(v1.Vip.Label)))
+    end
+
+    return v2
+end
+
+return v1

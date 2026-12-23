@@ -1,0 +1,10 @@
+return {
+    Name = "guide",
+    Description = "The guide: show | hide | look <A|B|C> | reset | skip [player].",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "show | hide | look | reset | skip"},
+        {Type = "string", Name = "look", Description = "look only: A | B | C", Optional = true},
+        {Type = "player", Name = "target", Description = "The player (default: you)", Optional = true},
+    },
+}

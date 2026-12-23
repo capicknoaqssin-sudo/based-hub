@@ -1,0 +1,26 @@
+return {
+    Name = "gift",
+    Description = "Gifting: send <from> <to> <product> | status <player> | credit <player> <product> <n>.",
+    Group = "DefaultAdmin",
+    Aliases = {"gifts"},
+    Args = {
+        {Type = "string", Name = "action", Description = "send | status | credit"},
+        {
+            Type = "string",
+            Name = "player",
+            Description = "send: the giver; status, credit: the player (a name or me)",
+        },
+        {
+            Type = "string",
+            Name = "a",
+            Description = "send: the recipient; credit: the product",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "b",
+            Description = "send: the product; credit: how many",
+            Optional = true,
+        },
+    },
+}

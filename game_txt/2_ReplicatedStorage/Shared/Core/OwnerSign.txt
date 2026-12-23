@@ -1,0 +1,94 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {}
+local u10 = Color3.fromRGB(20, 23, 32)
+
+local function GetTemplate(a1) -- Line: 56; upvalues: ReplicatedStorage (val); types: a1: table?
+    if not a1 then
+        return nil
+    end
+
+    local Assets = ReplicatedStorage:FindFirstChild("Assets")
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in a1, v1, v2 do
+        Assets = Assets and Assets:FindFirstChild(j)
+    end
+
+    if Assets and Assets:IsA("BillboardGui") then
+        return Assets
+    end
+
+    return nil
+end
+
+local function Labels(a1) -- Line: 68; types: a1: userdata
+    local v1 = {}
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("TextLabel") then
+            table.insert(v1, j)
+        end
+    end
+
+    table.sort(
+        v1,
+        function(a1, a2) -- Line: 75
+            return a2.Size.Y.Scale < a1.Size.Y.Scale
+        end
+    )
+
+    return v1
+end
+
+local function CodeBuild() -- Line: 81; upvalues: u10 (val)
+    local BillboardGui = Instance.new("BillboardGui")
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = "Label"
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = UDim2.fromScale(1, 1)
+    TextLabel.TextScaled = true
+    TextLabel.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.ExtraBold)
+    TextLabel.Parent = BillboardGui
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u10
+    UIStroke.Thickness = 2
+    UIStroke.Parent = TextLabel
+
+    return BillboardGui
+end
+
+function u5.SetText(a1, a2, a3) -- Line: 99; upvalues: Labels (val); types: a1: userdata, a2: string?, a3: UDim2?
+    local v1 = a3
+
+    for i, j in Labels(a1) do
+        if v1 and j.TextColor3 ~= v1 then
+            j.TextColor3 = v1
+        end
+
+        if v2 and i == 1 and j.Text ~= v2 then
+            j.Text = v2
+        end
+    end
+end
+
+function u5.Build(a1) -- Line: 110; upvalues: GetTemplate (val), CodeBuild (val), u5 (val); types: a1: table
+    local v1
+    local v2 = GetTemplate(a1.Asset)
+
+    u5.SetText(if not v2 then CodeBuild() else v2:Clone(), a1.Text, a1.Color)
+
+    v1.Name = a1.Name or "OwnerSign"
+    v1.Size = a1.Size
+    v1.StudsOffset = Vector3.new(0, 0, 0)
+    v1.StudsOffsetWorldSpace = Vector3.new(0, a1.Height, 0)
+    v1.AlwaysOnTop = a1.AlwaysOnTop == true
+    v1.LightInfluence = 0
+    v1.MaxDistance = a1.MaxDistance
+    v1.ResetOnSpawn = false
+
+    return v1
+end
+
+return u5

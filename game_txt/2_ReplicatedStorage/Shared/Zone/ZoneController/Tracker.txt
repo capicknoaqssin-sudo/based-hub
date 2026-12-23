@@ -1,0 +1,267 @@
+local Players = game:GetService("Players")
+local Heartbeat = game:GetService("RunService").Heartbeat
+local Signal = require(script.Parent.Parent.Signal)
+local u23 = require(script.Parent.Parent.Janitor)
+local u24 = {}
+u24.__index = u24
+local u25 = {}
+u24.trackers = u25
+u24.itemAdded = Signal.new()
+u24.itemRemoved = Signal.new()
+u24.bodyPartsToIgnore = {
+    UpperTorso = true,
+    LowerTorso = true,
+    Torso = true,
+    LeftHand = true,
+    RightHand = true,
+    LeftFoot = true,
+    RightFoot = true,
+}
+
+function u24.getCombinedTotalVolumes() -- Line: 35; upvalues: u25 (val)
+    local v1 = 0
+
+    for k, v in pairs(u25) do
+        v1 = v1 + k.totalVolume
+    end
+
+    return v1
+end
+
+function u24.getCharacterSize(a1) -- Line: 43
+    local Head = a1 and a1:FindFirstChild("Head")
+    local HumanoidRootPart = a1 and a1:FindFirstChild("HumanoidRootPart")
+
+    if HumanoidRootPart and Head then
+        if not Head:IsA("BasePart") then
+            Head = HumanoidRootPart
+        end
+
+        local Y = Head.Size.Y
+        local Size = HumanoidRootPart.Size
+
+        return Size * Vector3.new(2, 2, 1) + Vector3.new(0, Y, 0),
+            HumanoidRootPart.CFrame * CFrame.new(0, Y / 2 - Size.Y / 2, 0)
+    end
+
+    return nil
+end
+
+function u24.new(a1) -- Line: 60; upvalues: u24 (val), u23 (val), Players (val), u25 (val)
+    local u1 = {}
+    setmetatable(u1, u24)
+
+    u1.name = a1
+    u1.totalVolume = 0
+    u1.parts = {}
+    u1.partToItem = {}
+    u1.items = {}
+    u1.whitelistParams = nil
+    u1.characters = {}
+    u1.baseParts = {}
+    u1.exitDetections = {}
+    u1.janitor = u23.new()
+
+    if a1 == "player" then
+        local function updatePlayerCharacters() -- Line: 76; upvalues: Players (upval), u1 (val)
+            local Character
+            local v1 = {}
+
+            for k, v in pairs(Players:GetPlayers()) do
+                Character = v.Character
+
+                if Character then
+                    v1[Character] = true
+                end
+            end
+
+            u1.characters = v1
+        end
+
+        local function playerAdded(a1) -- Line: 87; upvalues: updatePlayerCharacters (val), u1 (val)
+            local function charAdded(a1) -- Line: 88; upvalues: updatePlayerCharacters (upval), u1 (upval)
+                local Humanoid = a1:WaitForChild("Humanoid", 3)
+
+                if Humanoid then
+                    updatePlayerCharacters()
+                    u1:update()
+
+                    for k, v in pairs(Humanoid:GetChildren()) do
+                        if v:IsA("NumberValue") then
+                            v.Changed:Connect(function() -- Line: 95; upvalues: u1 (upval)
+                                u1:update()
+                            end)
+                        end
+                    end
+                end
+            end
+
+            if a1.Character then
+                charAdded(a1.Character)
+            end
+
+            a1.CharacterAdded:Connect(charAdded)
+
+            a1.CharacterRemoving:Connect(function(a1) -- Line: 106; upvalues: u1 (upval)
+                u1.exitDetections[a1] = nil
+            end)
+        end
+
+        Players.PlayerAdded:Connect(playerAdded)
+
+        for k, v in pairs(Players:GetPlayers()) do
+            playerAdded(v)
+        end
+
+        Players.PlayerRemoving:Connect(function(a1) -- Line: 116; upvalues: updatePlayerCharacters (val), u1 (val)
+            updatePlayerCharacters()
+            u1:update()
+        end)
+    elseif a1 == "item" then
+        local function updateItem(a1, a2) -- Line: 123; upvalues: u1 (val)
+            if a1.isCharacter then
+                u1.characters[a1.item] = a2
+            elseif a1.isBasePart then
+                u1.baseParts[a1.item] = a2
+            end
+
+            u1:update()
+        end
+
+        u24.itemAdded:Connect(function(a1) -- Line: 131; upvalues: u1 (val)
+            if a1.isCharacter then
+                u1.characters[a1.item] = true
+            elseif a1.isBasePart then
+                u1.baseParts[a1.item] = true
+            end
+
+            u1:update()
+        end)
+
+        u24.itemRemoved:Connect(function(a1) -- Line: 134; upvalues: u1 (val)
+            u1.exitDetections[a1.item] = nil
+
+            if a1.isCharacter then
+                u1.characters[a1.item] = nil
+            elseif a1.isBasePart then
+                u1.baseParts[a1.item] = nil
+            end
+
+            u1:update()
+        end)
+    end
+
+    u25[u1] = true
+    task.defer(u1.update, u1)
+
+    return u1
+end
+
+function u24:_preventMultiFrameUpdates(a2, ...) -- Line: 148
+    local _preventMultiDetails = self._preventMultiDetails or {}
+    self._preventMultiDetails = _preventMultiDetails
+    local u10 = self._preventMultiDetails[a2]
+
+    if not u10 then
+        u10 = {calling = false, callsThisFrame = 0, updatedThisFrame = false}
+        self._preventMultiDetails[a2] = u10
+    end
+
+    u10.callsThisFrame = u10.callsThisFrame + 1
+
+    if u10.callsThisFrame ~= 1 then
+        return true
+    end
+
+    local u18 = table.pack(...)
+    task.defer(function() -- Line: 165; upvalues: u10 (ref), self (val), a2 (val), u18 (val)
+        local callsThisFrame = u10.callsThisFrame
+        u10.callsThisFrame = 0
+
+        if callsThisFrame > 1 then
+            self[a2](self, unpack(u18))
+        end
+    end)
+
+    return false
+end
+
+function u24:update() -- Line: 177; upvalues: u24 (val), u23 (val)
+    local Size, updateTrackerOnParentChanged, v1, v2, v3
+
+    if self:_preventMultiFrameUpdates("update") then
+        return
+    end
+
+    self.totalVolume = 0
+    self.parts = {}
+    self.partToItem = {}
+    self.items = {}
+
+    for k, v in pairs(self.characters) do
+        v3 = u24.getCharacterSize(k)
+
+        if v3 then
+            self.totalVolume = self.totalVolume + v3.X * v3.Y * v3.Z
+            local u82 = self.janitor:add(u23.new(), "destroy", "trackCharacterParts-" .. self.name)
+
+            function updateTrackerOnParentChanged(a1) -- Line: 198; upvalues: u82 (ref), self (val)
+                u82:add(
+                    a1.AncestryChanged:Connect(function() -- Line: 199; upvalues: a1 (val), u82 (upval), self (upval)
+                        if not a1:IsDescendantOf(game) and a1.Parent == nil and u82 ~= nil then
+                            u82:destroy()
+
+                            u82 = nil
+                            self:update()
+                        end
+                    end),
+                    "Disconnect"
+                )
+            end
+
+            for k2, i in pairs(k:GetChildren()) do
+                if i:IsA("BasePart") and not u24.bodyPartsToIgnore[i.Name] then
+                    self.partToItem[i] = k
+                    table.insert(self.parts, i)
+
+                    v2 = i.AncestryChanged:Connect(function() -- Line: 199; upvalues: i (val), u82 (ref), self (val)
+                        if not i:IsDescendantOf(game) and i.Parent == nil and u82 ~= nil then
+                            u82:destroy()
+
+                            u82 = nil
+                            self:update()
+                        end
+                    end)
+                    u82:add(v2, "Disconnect")
+                end
+            end
+
+            v1 = k.AncestryChanged:Connect(function() -- Line: 199; upvalues: k (val), u82 (ref), self (val)
+                if not k:IsDescendantOf(game) and k.Parent == nil and u82 ~= nil then
+                    u82:destroy()
+
+                    u82 = nil
+                    self:update()
+                end
+            end)
+            u82:add(v1, "Disconnect")
+            table.insert(self.items, k)
+        end
+    end
+
+    for k3, j in pairs(self.baseParts) do
+        Size = k3.Size
+        self.totalVolume = self.totalVolume + Size.X * Size.Y * Size.Z
+        self.partToItem[k3] = k3
+
+        table.insert(self.parts, k3)
+        table.insert(self.items, k3)
+    end
+
+    self.whitelistParams = OverlapParams.new()
+    self.whitelistParams.FilterType = Enum.RaycastFilterType.Whitelist
+    self.whitelistParams.MaxParts = #self.parts
+    self.whitelistParams.FilterDescendantsInstances = self.parts
+end
+
+return u24

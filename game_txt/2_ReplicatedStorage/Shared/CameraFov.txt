@@ -1,0 +1,28 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Signal = require(ReplicatedStorage.Shared.RBXUtil.Signal)
+local Fov = require(ReplicatedStorage.Shared.Core.Fov)
+local SettingsMenu = require(ReplicatedStorage.Balancing.Core.SettingsMenu)
+local u20 = {}
+u20.Changed = Signal.new()
+local u26 = Fov.Degrees(nil, SettingsMenu.Fov)
+
+function u20.Get() -- Line: 29; upvalues: u26 (ref)
+    return u26
+end
+
+function u20.Set(a1) -- Line: 33; upvalues: Fov (val), SettingsMenu (val), u26 (ref), u20 (val); types: a1: number
+    local v1 = Fov.Degrees(Fov.Share(a1, SettingsMenu.Fov), SettingsMenu.Fov)
+
+    if v1 == u26 then
+        return
+    end
+
+    u26 = v1
+    u20.Changed:Fire(v1)
+end
+
+function u20.Frame() -- Line: 42; upvalues: Fov (val), u26 (ref), SettingsMenu (val)
+    return Fov.Frame(u26, SettingsMenu.Fov)
+end
+
+return u20

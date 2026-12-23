@@ -1,0 +1,15 @@
+return {
+    Name = "fiber",
+    Description = "Fiber rows: give <player> [count] | lay <player> <row|all> | clear <player> | status <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give | lay | clear | status"},
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "arg",
+            Description = "give: how many drums; lay: a row (A to L) or all",
+            Optional = true,
+        },
+    },
+}

@@ -1,0 +1,551 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Carts = require(ReplicatedStorage.Balancing.Core.Carts)
+local Bulk = require(ReplicatedStorage.Balancing.Core.Bulk)
+local Hardware = require(ReplicatedStorage.Balancing.Core.Hardware)
+local Handling = require(ReplicatedStorage.Shared.Core.Handling)
+local u25 = {Data = Carts}
+local u26 = nil
+
+local function hardwareRow(a1) -- Line: 85; upvalues: u26 (ref), Hardware (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    if not u26 then
+        local v1 = {}
+
+        for i, j in Hardware.Parts or {} do
+            if type(j) == "table" and type(j.Id) == "string" then
+                v1[j.Id] = j
+            end
+        end
+
+        u26 = v1
+    end
+
+    return u26[a1]
+end
+
+function u25.Row(a1) -- Line: 101; upvalues: Carts (val)
+    local v1 = not (type(a1) ~= "string") and Carts.Rows[a1] or nil
+    return v1 and Carts[v1] or nil
+end
+
+function u25.IsJack(a1) -- Line: 106
+    return a1 == "PalletJack"
+end
+
+function u25.Card(a1, a2, a3) -- Line: 114; upvalues: Carts (val), hardwareRow (val); types: a2: number, a3: number
+    local Text = Carts.Text
+    local v1 = if type(a1) ~= "string" then
+        nil
+    else
+        if Carts.Rows[a1] == a1 then nil else hardwareRow(a1)
+    local Name = v1 and v1.Name
+
+    if type(Name) == "string" and Name ~= "" and type(Text.CardOf) == "string" then
+        return string.format(Text.CardOf, Name, a2, a3)
+    end
+
+    return string.format(Text.Card, a2, a3)
+end
+
+function u25.Footprint(a1, a2) -- Line: 124; upvalues: Handling (val); types: a1: table, a2: number
+    return Handling.Extent(a1[1], a1[3], a2)
+end
+
+function u25.What(a1) -- Line: 130; upvalues: hardwareRow (val), Carts (val), Handling (val)
+    if type(a1) ~= "table" then
+        return "CartTooBig"
+    end
+
+    local PartId = a1.PartId
+    local v1 = hardwareRow(PartId)
+    local Kind = a1.Kind or v1 and v1.Kind
+
+    if Kind == "Case" then
+        return "CartCase"
+    end
+
+    if Kind ~= "Cart"
+        and Carts.Rows[PartId] == nil
+        and not Handling.NeverBinned(PartId, Kind)
+        and not Handling.NoCarry(PartId)
+        and not Handling.FloorOnly(PartId) then
+        if a1.Intent ~= nil then
+            return "CartLead"
+        end
+
+        return "Load"
+    end
+
+    return "CartTooBig"
+end
+
+local function isFlat(a1) -- Line: 157
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = a1.Flat == true
+    end
+
+    return v1
+end
+
+function u25.Count(a1) -- Line: 161; types: a1: table
+    local On, v1
+    local v2 = 0
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in a1, v3, v4 do
+        On = j.On and a1[j.On]
+        v1 = false
+
+        if type(j) == "table" then
+            v1 = j.Flat == true
+        end
+
+        if not v1 then
+            v2 = v2 + 1
+        else
+            v1 = false
+
+            if type(On) == "table" then
+                v1 = On.Flat == true
+            end
+
+            if not v1 then
+                v2 = v2 + 1
+            end
+        end
+    end
+
+    return v2
+end
+
+local function tops(a1) -- Line: 175; types: a1: table
+    local pile, v1, v2, v3
+    local v4 = {}
+
+    for i, j in a1 do
+        if j.On then
+            v4[j.On] = true
+        end
+    end
+
+    local u57 = {}
+
+    function pile(a1_2) -- Line: 183; upvalues: u57 (val), a1 (val), pile (val); types: a1_2: number
+        if u57[a1_2] then
+            return u57[a1_2]
+        end
+
+        local v1 = a1[a1_2]
+        u57[a1_2] = (if not v1.On then
+            0
+        else
+            if not a1[v1.On] then 0 else pile(v1.On))
+            + 1
+
+        return u57[a1_2]
+    end
+
+    local v5 = {}
+    local v6 = nil
+    local v7 = nil
+
+    for k in a1, v6, v7 do
+        if not v4[k] then
+            table.insert(v5, k)
+        end
+
+        if not u57[k] then
+            v1 = a1[k]
+            v2 = if not v1.On then 0 else if not a1[v1.On] then 0 else pile(v1.On)
+            u57[k] = v2 + 1
+            v3 = u57[k]
+        else
+            v1 = u57[k]
+        end
+    end
+
+    table.sort(
+        v5,
+        function(a1_2, a2) -- Line: 200; upvalues: a1 (val)
+            local v1 = a1[a1_2]
+            local v2 = a1[a2]
+
+            if 1e-06 < (math.abs(v1.Base - v2.Base)) then
+                return v1.Base < v2.Base
+            end
+
+            if 1e-06 < (math.abs(v1.Z - v2.Z)) then
+                return v2.Z < v1.Z
+            end
+
+            return a1_2 < a2
+        end
+    )
+
+    return v5, u57
+end
+
+local function fitsOver(a1, a2) -- Line: 215; upvalues: u25 (val); types: a2: table
+    local v1, v2, v3
+    local v4, v5 = u25.Footprint(a1.Size, a1.Yaw)
+
+    for i, j in {0, 1.5707963267948966} do
+        v3 = a1.Yaw + j
+        v1, v2 = u25.Footprint(a2, v3)
+
+        if v1 <= v4 + 1e-06 and v2 <= v5 + 1e-06 then
+            return v3
+        end
+    end
+
+    return nil
+end
+
+local function slotOn(a1, a2, a3, a4, a5) -- Line: 227; types: a2: table, a3: number, a4: table, a5: number
+    local v1 = a2[a3]
+    local v2 = v1.Base + v1.Size[2]
+
+    return {
+        X = v1.X,
+        Z = v1.Z,
+        Yaw = a5,
+        Base = v2,
+        Y = v2 + a4[2] / 2,
+        On = a3,
+    }
+end
+
+function u25.Slot(a1, a2, a3, a4)
+    -- Line: 233
+    -- upvalues: tops (val), fitsOver (val), u25 (val), Handling (val)
+    -- types: a2: table, a3: table, a4: boolean?
+    if type(a1) == "table" and type(a1.Deck) == "table" and type(a3) == "table" then
+        local v1, v2, v3, v4, v5, v6, v7
+        local v8 = a1.Deck[1]
+        local v9 = a1.Deck[2]
+        local v10, v11 = tops(a2)
+
+        if a4 then
+            v7 = nil
+            v1 = nil
+
+            for i, j in v10, v7, v1 do
+                v2 = a2[j]
+                v3 = false
+
+                if type(v2) == "table" then
+                    v3 = v2.Flat == true
+                end
+
+                if v3 then
+                    v3 = v2.Base + v2.Size[2] + a3[2]
+
+                    if v3 <= a1.MaxHeight + 1e-06 then
+                        v3 = fitsOver(v2, a3)
+
+                        if v3 then
+                            v5 = a2[j]
+                            v6 = v5.Base + v5.Size[2]
+
+                            return {
+                                X = v5.X,
+                                Z = v5.Z,
+                                Yaw = v3,
+                                Base = v6,
+                                Y = v6 + a3[2] / 2,
+                                On = j,
+                            }, nil
+                        end
+                    end
+                end
+            end
+        end
+
+        if a3[2] <= a1.MaxHeight + 1e-06 then
+            local v12 = {}
+
+            for k, n in a2 do
+                if n.Base <= 0.25 then
+                    v3, v4 = u25.Footprint(n.Size, n.Yaw)
+                    table.insert(
+                        v12,
+                        {X = n.X, Z = n.Z, W = v3, D = v4}
+                    )
+                end
+            end
+
+            for m, i5 in {0, 1.5707963267948966} do
+                v3, v4 = u25.Footprint(a3, i5)
+
+                if v3 <= v8 + 1e-06 and v4 <= v9 + 1e-06 then
+                    v5, v6 = Handling.Slot(v8, v9, v12, v3, v4, a1.Gap or 0, 0)
+
+                    if v5 and v6 then
+                        return {
+                            Base = 0,
+                            X = v5,
+                            Z = v6,
+                            Yaw = i5,
+                            Y = a3[2] / 2,
+                        }, nil
+                    end
+                end
+            end
+
+            if #v12 == 0 then
+                for i6, i7 in {0, 1.5707963267948966} do
+                    v3, v4 = u25.Footprint(a3, i7)
+
+                    if v3 <= 2 * v8 + 1e-06 and v4 <= 2 * v9 + 1e-06 then
+                        return {
+                            X = 0,
+                            Z = 0,
+                            Base = 0,
+                            Yaw = i7,
+                            Y = a3[2] / 2,
+                        }, nil
+                    end
+                end
+            end
+        end
+
+        v7 = nil
+        v1 = nil
+
+        for i8, i9 in v10, v7, v1 do
+            v9 = a2[i9]
+
+            if not a4 then
+                v2 = false
+
+                if type(v9) == "table" then
+                    v2 = v9.Flat == true
+                end
+
+                if v2 then
+                    continue
+                end
+            end
+
+            if v11[i9] < (a1.PileMax or 1)
+                and v9.Base + v9.Size[2] + a3[2] <= a1.MaxHeight + 1e-06 then
+                v8 = fitsOver(v9, a3)
+
+                if v8 then
+                    v3 = a2[i9]
+                    v4 = v3.Base + v3.Size[2]
+
+                    return {
+                        X = v3.X,
+                        Z = v3.Z,
+                        Yaw = v8,
+                        Base = v4,
+                        Y = v4 + a3[2] / 2,
+                        On = i9,
+                    }, nil
+                end
+            end
+        end
+
+        return nil, "CartNoRoom"
+    end
+
+    return nil, "BadRequest"
+end
+
+function u25.CanLoad(a1, a2, a3, a4) -- Line: 300; upvalues: u25 (val); types: a2: table, a4: table
+    local v1, v2
+    local v3 = u25.What(a3)
+
+    if v3 ~= "Load" then
+        return false, v3, nil
+    end
+
+    v3 = u25.Count(a2)
+    local v4 = false
+
+    if type(a3) == "table" then
+        v4 = a3.Flat == true
+    end
+
+    local v5, v6 = u25.Slot(a1, a2, a4, v4)
+
+    if not v5 or not v4 or not v5.On then
+        v1 = 1
+    else
+        local v7 = a2[v5.On]
+        v2 = false
+
+        if type(v7) == "table" then
+            v2 = v7.Flat == true
+        end
+
+        v1 = if not v2 then 1 else 0
+    end
+
+    v2 = v3 + v1
+
+    if (a1.MaxLoads or 0) < v2 then
+        return false, "CartFull", nil
+    end
+
+    if not v5 then
+        return false, v6 or "CartNoRoom", nil
+    end
+
+    return true, nil, v5
+end
+
+local function turnBetween(a1, a2) -- Line: 321; types: a1: number, a2: number
+    local v1 = (a1 - a2) % 6.283185307179586
+
+    if v1 > 3.141592653589793 then
+        v1 = 6.283185307179586 - v1
+    end
+
+    return (math.abs(v1))
+end
+
+local function forkMiddle(a1, a2) -- Line: 329
+    local v1 = a1.ForkAt or 0
+    return a2.X + math.sin(a2.Yaw) * v1, a2.Z + math.cos(a2.Yaw) * v1
+end
+
+function u25.CanLift(a1, a2, a3, a4, a5) -- Line: 334; types: a5: boolean?
+    if type(a1) == "table" and type(a2) == "table" and type(a3) == "table" then
+        if a5 then
+            return false, "OnePallet"
+        end
+
+        local Snap = a1.Snap or {}
+        local v1 = a1.ForkAt or 0
+        local v2 = a2.X + math.sin(a2.Yaw) * v1
+        local v3 = a2.Z + math.cos(a2.Yaw) * v1
+        v1 = math.sqrt((v2 - a3.X) ^ 2 + (v3 - a3.Z) ^ 2)
+
+        if (Snap.Distance or 0) + 1e-06 < v1 then
+            return false, "LineUp"
+        end
+
+        v1 = nil
+        local v4 = (1 / 0)
+        local v5, v6 = a2, a3
+
+        for i = 0, 3 do
+            v2 = (v5.Yaw - (v6.Yaw + i * 1.5707963267948966)) % 6.283185307179586
+
+            if v2 > 3.141592653589793 then
+                v2 = 6.283185307179586 - v2
+            end
+
+            v3 = math.abs(v2)
+
+            if v3 < v4 then
+                v1 = i
+                v4 = v3
+            end
+        end
+
+        if math.rad(Snap.Degrees or 0) + 1e-06 < v4 then
+            return false, "LineUp"
+        end
+
+        return true, v1
+    end
+
+    return false, "BadRequest"
+end
+
+function u25.ForkFrame(a1, a2, a3, a4) -- Line: 359; types: a3: number, a4: boolean?
+    local v1 = a1.ForkAt or 0
+    local v2 = a2.X + math.sin(a2.Yaw) * v1
+    local v3 = a2.Z + math.cos(a2.Yaw) * v1
+
+    return {
+        X = v2,
+        Y = a4 and a1.Lift or 0,
+        Z = v3,
+        Yaw = a2.Yaw - (a3 or 0) * 1.5707963267948966,
+    }
+end
+
+function u25.JackOn(a1, a2, a3) -- Line: 371; types: a1: number, a2: number, a3: number
+    return a1 - a2 / 2 + a3 / 2
+end
+
+function u25.PalletDown(a1, a2, a3) -- Line: 375; types: a1: number, a2: number, a3: number
+    return a1 - a2 / 2 + a3 / 2
+end
+
+function u25.MaxNodes() -- Line: 381; upvalues: Bulk (val)
+    local Pallet = Bulk.Pallet and Bulk.Pallet.Built
+
+    if Pallet and type(Pallet.Max) == "number" then
+        return Pallet.Max
+    end
+
+    return 8
+end
+
+function u25.PalletTakes(a1, a2) -- Line: 386; upvalues: u25 (val)
+    local v1 = if type(a1) ~= "number" then 0 else math.max(a1, 0)
+    local v2 = if type(a2) ~= "number" then 0 else math.max(a2, 0)
+
+    if v2 > 0 then
+        local v3 = v1 + v2
+
+        if u25.MaxNodes() < v3 then
+            return false, "PalletFull"
+        end
+    end
+
+    return true, nil
+end
+
+function u25.JackWalk(a1, a2, a3) -- Line: 395; upvalues: u25 (val); types: a2: boolean?
+    local v1
+    local Walk = not (type(a1) ~= "table") and a1.Walk or nil
+
+    if type(Walk) ~= "table" then
+        return 1
+    end
+
+    local v2 = Walk.Empty or 1
+
+    if not a2 then
+        return v2
+    end
+
+    if (if type(a3) ~= "number" then 0 else if a3 ~= a3 then 0 else math.max(a3, 0)) <= 0 then
+        return Walk.Loaded or v2
+    end
+
+    local Full = Walk.Full or Walk.Loaded or v2
+
+    return v2 + (Full - v2) * math.clamp(v1 / u25.MaxNodes(), 0, 1)
+end
+
+function u25.Stair(a1, a2) -- Line: 414; upvalues: Carts (val); types: a1: number, a2: number
+    if type(a1) == "number" and type(a2) == "number" then
+        local v1 = math.abs(a2 - a1)
+        return (Carts.StairDrop or (1 / 0)) < v1
+    end
+
+    return false
+end
+
+function u25.FitsDoor(a1, a2) -- Line: 421; upvalues: Carts (val); types: a2: number
+    if type(a1) == "table" and type(a2) == "number" then
+        return (a1.Width or 0) + 2 * (Carts.DoorSpare or 0) <= a2 + 1e-06
+    end
+
+    return false
+end
+
+return u25

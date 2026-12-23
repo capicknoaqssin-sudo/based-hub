@@ -1,0 +1,15 @@
+return {
+    Name = "premises",
+    Description = "Premises and the move: set <player> <tier> | buy | show <player> | mark <player> <tier>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "set | buy | show | mark"},
+        {Type = "player", Name = "target", Description = "The player who moves"},
+        {
+            Type = "string",
+            Name = "tier",
+            Description = "set and mark: Garage or Apartment",
+            Optional = true,
+        },
+    },
+}

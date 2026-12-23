@@ -1,0 +1,13 @@
+return {
+    Name = "save",
+    Description = "Save data: show | lot | write | load | roundtrip | close [player].",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "show | lot | write | load | roundtrip | close",
+        },
+        {Type = "player", Name = "target", Description = "The player (default: you)", Optional = true},
+    },
+}

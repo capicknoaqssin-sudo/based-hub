@@ -1,0 +1,36 @@
+return {
+    Kinds = {
+        Income = {
+            Hook = "Income",
+            Factor = 2,
+            Title = "2X CASH",
+            Line = "Earning double",
+            Art = "Pass/Cash2x",
+            Color = {255, 210, 63},
+        },
+        Train = {
+            Hook = "Train",
+            Factor = 2,
+            Title = "2X TRAINING",
+            Line = "Training faster",
+            Art = "Pass/Compute2x",
+            Color = {76, 154, 255},
+        },
+    },
+    Order = {"Income", "Train"},
+    MaxSeconds = 10800,
+    Attributes = {Until = "Boost%sUntil", Length = "Boost%sLength"},
+    CapToast = 60,
+    Text = {
+        Capped = "%s holds %s at most, so %s of it did not fit",
+        CappedAll = "%s is already full: a boost holds %s at most",
+        FullLine = "Full: %s at most",
+    },
+    Preset = "Warning",
+    RewardText = "%s for %d min",
+    RewardName = {Income = "2x Cash", Train = "2x Training"},
+    Products = {
+        {Product = "2x Cash Boost", Kind = "Income", Seconds = 3600, Robux = 49},
+        {Product = "2x Training Boost", Kind = "Train", Seconds = 3600, Robux = 49},
+    },
+}

@@ -1,0 +1,12 @@
+return {
+    Screen = 1400,
+    BandGap = 8,
+    BandMost = 0.25,
+    Over = {
+        Featured = {Alone = true},
+        Passes = {Columns = 3},
+        CashCards = {Columns = 3},
+        Packs = {Art = 240, Height = 270},
+        Skins = {Columns = 3},
+    },
+}

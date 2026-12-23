@@ -1,0 +1,369 @@
+local u0 = {}
+
+function u0.Save(a1) -- Line: 53
+    local v1 = {}
+    local Active_2 = ""
+
+    if type(a1) == "table" then
+        if type(a1.Owned) == "table" then
+            for i, j in a1.Owned do
+                if type(i) == "string" and j == true then
+                    v1[i] = true
+                end
+            end
+        end
+
+        if type(a1.Active) == "string" then
+            Active_2 = a1.Active
+        end
+    end
+
+    return {Owned = v1, Active = Active_2}
+end
+
+function u0.Owns(a1, a2) -- Line: 71; types: a1: table
+    local v1 = false
+
+    if type(a2) == "string" then
+        v1 = a1.Owned[a2] == true
+    end
+
+    return v1
+end
+
+function u0.OwnedList(a1, a2) -- Line: 75; types: a1: table
+    local v1 = {}
+
+    for i, j in a2.Catalog do
+        if a1.Owned[j.Id] then
+            table.insert(v1, j.Id)
+        end
+    end
+
+    return v1
+end
+
+function u0.Road(a1) -- Line: 85
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = true
+
+        if a1.Kind ~= nil then
+            v1 = a1.Kind == "Truck"
+        end
+    end
+
+    return v1
+end
+
+function u0.Active(a1, a2) -- Line: 89; upvalues: u0 (val); types: a1: table
+    local Active = a1.Active
+
+    if Active ~= "" and a1.Owned[Active] and u0.Road(a2.ById[Active]) then
+        return Active
+    end
+
+    for i, j in u0.OwnedList(a1, a2) do
+        if u0.Road(a2.ById[j]) then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function finite(a1) -- Line: 102
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = math.abs(a1) ~= (1 / 0)
+        end
+    end
+
+    return v1
+end
+
+function u0.Price(a1, a2) -- Line: 106
+    if type(a1) ~= "table" then
+        return (1 / 0)
+    end
+
+    local VehiclePrices = not (type(a2) ~= "table") and a2.VehiclePrices or nil
+    local v1 = not (type(VehiclePrices) ~= "table") and VehiclePrices[a1.Id] or nil
+    local v2 = false
+
+    if type(v1) == "number" then
+        v2 = false
+
+        if v1 == v1 then
+            v2 = math.abs(v1) ~= (1 / 0)
+        end
+    end
+
+    if v2 and v1 >= 0 then
+        return v1
+    end
+
+    local Price = a1.Price
+    local v3 = false
+
+    if type(Price) == "number" then
+        v3 = false
+
+        if Price == Price then
+            v3 = math.abs(Price) ~= (1 / 0)
+        end
+    end
+
+    if v3 and 0 <= a1.Price then
+        return a1.Price
+    end
+
+    return (1 / 0)
+end
+
+function u0.Robux(a1) -- Line: 118
+    local Robux = not (type(a1) ~= "table") and a1.Robux or nil
+
+    if type(Robux) == "string" and Robux ~= "" then
+        return Robux
+    end
+
+    return nil
+end
+
+function u0.Pack(a1) -- Line: 123
+    local Pack = not (type(a1) ~= "table") and a1.Pack or nil
+
+    if type(Pack) == "string" and Pack ~= "" then
+        return Pack
+    end
+
+    return nil
+end
+
+function u0.Unlocked(a1, a2) -- Line: 128
+    local Unlock = not (type(a1) ~= "table") and a1.Unlock or nil
+    local Premises = not (type(Unlock) ~= "table") and Unlock.Premises or nil
+
+    if type(Premises) ~= "string" then
+        return true
+    end
+
+    if type(a2) == "table"
+        and type(a2.Order) == "table"
+        and type(a2.Premises) == "string" then
+        local v1 = table.find(a2.Order, a2.Premises)
+        local v2 = table.find(a2.Order, Premises)
+        local v3 = false
+
+        if v1 ~= nil then
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = v2 <= v1
+            end
+        end
+
+        return v3
+    end
+
+    return false
+end
+
+function u0.Highest(a1, a2) -- Line: 142
+    if type(a1) == "table" and type(a2) == "table" then
+        local v1
+        local v2 = nil
+        local v3 = 0
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in a1, v4, v5 do
+            v1 = if type(j) ~= "string" then nil else table.find(a2, j)
+
+            if v1 and v3 < v1 then
+                v2 = j
+                v3 = v1
+            end
+        end
+
+        return v2
+    end
+
+    return nil
+end
+
+function u0.CanBuy(a1, a2, a3, a4, a5, a6) -- Line: 156; upvalues: u0 (val); types: a1: table
+    local v1 = not (type(a2) ~= "string") and a5.ById[a2] or nil
+
+    if not v1 then
+        return false, "Unknown", nil
+    end
+
+    if a1.Owned[a2] then
+        return false, "Owned", nil
+    end
+
+    if u0.Robux(v1) then
+        return false, "Robux", nil
+    end
+
+    if u0.Pack(v1) then
+        return false, "Pack", nil
+    end
+
+    if not u0.Unlocked(v1, a6) then
+        return false, "Locked", nil
+    end
+
+    local v2 = false
+
+    if type(a3) == "number" then
+        v2 = false
+
+        if a3 == a3 then
+            v2 = math.abs(a3) ~= (1 / 0)
+        end
+    end
+
+    v1 = if not v2 then 0 else a3
+    local v3 = false
+
+    if type(a4) == "number" then
+        v3 = false
+
+        if a4 == a4 then
+            v3 = math.abs(a4) ~= (1 / 0)
+        end
+    end
+
+    if not (v1 < (if not v3 then (1 / 0) else if not (a4 >= 0) then (1 / 0) else a4)) then
+        return true, nil, nil
+    end
+
+    v3 = false
+    local v4 = "Short"
+
+    if v2 == (1 / 0) then
+        return v3, v4, nil
+    end
+
+    return v3, v4, (math.ceil(v2 - v1))
+end
+
+local function untilOf(a1) -- Line: 188
+    local Limited = not (type(a1) ~= "table") and a1.Limited or nil
+    local Until = not (type(Limited) ~= "table") and Limited.Until or nil
+    local v1 = false
+
+    if type(Until) == "number" then
+        v1 = false
+
+        if Until == Until then
+            v1 = math.abs(Until) ~= (1 / 0)
+        end
+    end
+
+    if v1 then
+        return Until
+    end
+
+    return nil
+end
+
+function u0.OnSale(a1, a2, a3) -- Line: 194; upvalues: u0 (val)
+    local Limited = not (type(a1) ~= "table") and a1.Limited or nil
+    local Until = not (type(Limited) ~= "table") and Limited.Until or nil
+    local v1 = false
+
+    if type(Until) == "number" then
+        v1 = false
+
+        if Until == Until then
+            v1 = math.abs(Until) ~= (1 / 0)
+        end
+    end
+
+    local v2 = if not v1 then nil else Until
+    local v3 = u0.Pack(a1)
+
+    if v3 and type(a3) == "table" then
+        local Limited_2, Until_2, v4, v5
+
+        for i, j in a3 do
+            if type(j) == "table" and j.Id == v3 then
+                Limited_2 = not (type(j) ~= "table") and j.Limited or nil
+                Until_2 = not (type(Limited_2) ~= "table") and Limited_2.Until or nil
+                v5 = false
+
+                if type(Until_2) == "number" then
+                    v5 = false
+
+                    if Until_2 == Until_2 then
+                        v5 = math.abs(Until_2) ~= (1 / 0)
+                    end
+                end
+
+                if not (if not v5 then nil else Until_2) then
+                    break
+                end
+
+                if v2 ~= nil and not (v4 < v2) then
+                    break
+                end
+
+                v2 = v4
+                break
+            end
+        end
+    end
+
+    if v2 == nil then
+        return true
+    end
+
+    local v6 = false
+
+    if type(a2) == "number" then
+        v6 = false
+
+        if a2 == a2 then
+            v6 = math.abs(a2) ~= (1 / 0)
+        end
+    end
+
+    if v6 then
+        v6 = a2 < v2
+    end
+
+    return v6
+end
+
+function u0.Listed(a1, a2, a3, a4) -- Line: 214; upvalues: u0 (val)
+    local v1 = true
+
+    if a2 ~= true then
+        v1 = u0.OnSale(a1, a3, a4)
+    end
+
+    return v1
+end
+
+function u0.CanUse(a1, a2, a3) -- Line: 218; types: a1: table
+    if type(a2) == "string" and a3.ById[a2] then
+        if not a1.Owned[a2] then
+            return false, "NotOwned"
+        end
+
+        return true, nil
+    end
+
+    return false, "Unknown"
+end
+
+return u0

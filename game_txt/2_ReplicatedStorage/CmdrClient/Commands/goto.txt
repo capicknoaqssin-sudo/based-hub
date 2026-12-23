@@ -1,0 +1,19 @@
+return {
+    Name = "goto",
+    Description = "Teleport to a named node under workspace.Teleports.",
+    Group = "DefaultDebug",
+    Aliases = {"g"},
+    Args = {
+        {
+            Type = "string",
+            Name = "location",
+            Description = "Name of a BasePart under workspace.Teleports.",
+        },
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player to teleport (default: yourself).",
+            Optional = true,
+        },
+    },
+}

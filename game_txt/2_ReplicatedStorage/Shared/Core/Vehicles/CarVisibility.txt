@@ -1,0 +1,62 @@
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local u10 = {ATTRIBUTE = "HideOtherCars", TAG = "Car"}
+
+local function mine(a1, a2) -- Line: 22; types: a1: userdata, a2: number
+    local v1 = true
+
+    if a1:GetAttribute("DriverUserId") ~= a2 then
+        v1 = true
+
+        if a1:GetAttribute("CoDriverUserId") ~= a2 then
+            v1 = a1:GetAttribute("OwnerUserId") == a2
+        end
+    end
+
+    return v1
+end
+
+function u10.Enabled() -- Line: 29; upvalues: Players (val), u10 (val)
+    local LocalPlayer = Players.LocalPlayer
+    local v1 = false
+
+    if LocalPlayer ~= nil then
+        v1 = LocalPlayer:GetAttribute(u10.ATTRIBUTE) == true
+    end
+
+    return v1
+end
+
+function u10.IsHidden(a1)
+    -- Line: 35
+    -- upvalues: Players (val), CollectionService (val), u10 (val)
+    -- types: a1: userdata?
+    local LocalPlayer = Players.LocalPlayer
+
+    if a1 and LocalPlayer then
+        if not CollectionService:HasTag(a1, u10.TAG) then
+            return false
+        end
+
+        local UserId = LocalPlayer.UserId
+        local v1 = true
+
+        if a1:GetAttribute("DriverUserId") ~= UserId then
+            v1 = true
+
+            if a1:GetAttribute("CoDriverUserId") ~= UserId then
+                v1 = a1:GetAttribute("OwnerUserId") == UserId
+            end
+        end
+
+        if v1 then
+            return false
+        end
+
+        return LocalPlayer:GetAttribute(u10.ATTRIBUTE) == true
+    end
+
+    return false
+end
+
+return u10

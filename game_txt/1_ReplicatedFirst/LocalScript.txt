@@ -1,0 +1,26 @@
+local Players = game:GetService("Players")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
+local StarterGui = game:GetService("StarterGui")
+local TeleportService = game:GetService("TeleportService")
+
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+
+local u28 = TeleportService:GetArrivingTeleportGui()
+
+if u28 then
+    u28.Name = "ArrivingTeleport"
+    u28.ResetOnSpawn = false
+    u28.DisplayOrder = 100
+    u28.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    ReplicatedFirst:RemoveDefaultLoadingScreen()
+
+    task.delay(
+        30,
+        function() -- Line: 19; upvalues: u28 (val)
+            if u28.Parent then
+                u28:Destroy()
+            end
+        end
+    )
+end

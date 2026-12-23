@@ -1,0 +1,51 @@
+return {
+    LoadChildren = function(a1, a2) -- Line: 44; types: a1: userdata, a2: function?
+        local v1
+        local v2 = {}
+        local v3 = a2
+
+        for i, j in a1:GetChildren() do
+            if j:IsA("ModuleScript") then
+                if not v3 or v3(j) then
+                    v1 = require(j)
+                    v2[j.Name] = v1
+                end
+            end
+        end
+
+        return v2
+    end,
+    LoadDescendants = function(a1, a2) -- Line: 74; types: a1: userdata, a2: function?
+        local v1
+        local v2 = {}
+        local v3 = a2
+
+        for i, j in a1:GetDescendants() do
+            if j:IsA("ModuleScript") then
+                if not v3 or v3(j) then
+                    v1 = require(j)
+                    v2[j.Name] = v1
+                end
+            end
+        end
+
+        return v2
+    end,
+    MatchesName = function(a1) -- Line: 97; types: a1: string
+        return function(a1_2) -- Line: 98; upvalues: a1 (val); types: a1_2: userdata
+            return a1_2.Name:match(a1) ~= nil
+        end
+    end,
+    SpawnAll = function(a1, a2) -- Line: 125; types: a1: table, a2: string
+        for i, j in a1 do
+            local u13 = j[a2]
+
+            if type(u13) == "function" then
+                task.spawn(function() -- Line: 129; upvalues: i (val), u13 (val), j (val)
+                    debug.setmemorycategory(i)
+                    u13(j)
+                end)
+            end
+        end
+    end,
+}

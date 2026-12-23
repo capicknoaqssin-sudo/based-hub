@@ -1,0 +1,104 @@
+local v1 = {
+    Enabled = true,
+    Tunnel = {
+        Cooldown = 0.5,
+        Bore = {
+            Half = 160,
+            RoadHalf = 12,
+            RoadTop = -0.4,
+            Kerb = 0.8,
+            WalkTop = 0,
+            Wall = 16,
+            WallThick = 2,
+            Haunch = 4,
+            Crown = 18,
+            LampEvery = 32,
+            LampHeight = 12,
+            Portal = {Wide = 44, Tall = 26, Deep = 3},
+        },
+        Paths = {Floor = "Road", Town = {"TownTunnel", "Bore"}, Desert = {"Desert", "Tunnel"}},
+        Zone = {Margin = 2, Below = 8, Above = 26, Past = 12},
+        Ask = {From = 150, Width = 60, Every = 4},
+        Server = {MinGap = 1, Reach = 600, Ahead = 100},
+    },
+    Look = {Step = 0.25, MoveStep = 0.01, Verify = 1},
+}
+local v2 = {
+    Lighting = {Brightness = 2.2, OutdoorAmbient = {132, 98, 84}, ColorShift_Top = {190, 96, 40}},
+    Atmosphere = {
+        Density = 0.24,
+        Haze = 2,
+        Glare = 0.5,
+        Color = {232, 150, 104},
+        Decay = {110, 58, 70},
+    },
+}
+v1.Desert = {
+    Presets = {
+        Day = {
+            Lighting = {Brightness = 3.6, OutdoorAmbient = {168, 160, 146}, ColorShift_Top = {36, 24, 6}},
+            Atmosphere = {
+                Density = 0.2,
+                Haze = 1.8,
+                Glare = 0.25,
+                Color = {214, 200, 176},
+                Decay = {150, 120, 90},
+            },
+        },
+        Dusk = v2,
+        Dawn = v2,
+        Night = {
+            Lighting = {Brightness = 1.3, OutdoorAmbient = {44, 52, 72}, ColorShift_Top = {0, 0, 0}},
+            Atmosphere = {
+                Density = 0.2,
+                Haze = 1,
+                Glare = 0,
+                Color = {18, 24, 40},
+                Decay = {8, 10, 20},
+            },
+        },
+    },
+    Grade = {
+        Day = {Saturation = 0.05, Contrast = 0.06, TintColor = {255, 248, 236}},
+        Dusk = {Saturation = 0.05, Contrast = 0.06, TintColor = {255, 246, 234}},
+        Dawn = {Saturation = 0.05, Contrast = 0.06, TintColor = {255, 246, 234}},
+        Night = {Saturation = 0, Contrast = 0.03, TintColor = {255, 255, 255}},
+    },
+    NoShadows = {Brightness = 3},
+    Sun = {{0, 0}, {14, 14}, {17.2, 16.6}, {19, 17.9}, {21.2, 18.7}, {23, 23}, {24, 24}},
+}
+v1.ClockAttribute = "Clock"
+v1.Grade = {Name = "RegionGrade"}
+v2 = {233, 157, 108}
+local v3 = {182, 110, 78}
+v1.Plug = {
+    Tag = "TunnelPlug",
+    Attribute = "Mimic",
+    Gain = 1,
+    Tint = {
+        Desert = {Day = {159, 136, 117}, Dusk = v3, Dawn = v3, Night = {21, 25, 41}},
+        Town = {Day = {139, 147, 160}, Dusk = v2, Dawn = v2, Night = {31, 39, 61}},
+    },
+}
+v1.Far = {
+    Tag = "SiteFar",
+    Grow = 48,
+    Highway = 160,
+    Keep = 24,
+    Every = 0.5,
+    PerFrame = 300,
+    Building = "Building",
+}
+v1.Backdrop = {Linger = 30, Path = {"Desert", "Backdrop"}}
+v1.Signs = {
+    Tunnel = "DRY CREEK TUNNEL",
+    RoadClosed = "ROAD CLOSED AHEAD",
+    NoTrespassing = "NO TRESPASSING",
+    TruckBay = "TRUCK BAY",
+    Fiber = "FIBER",
+    Dealer = "DUSTLINE MOTORS",
+    TruckBayName = "your truck bay",
+}
+v1.Debug = {Weight = "RegionWeight", Site = "RegionSite", Near = "RegionNearPlot"}
+
+return v1

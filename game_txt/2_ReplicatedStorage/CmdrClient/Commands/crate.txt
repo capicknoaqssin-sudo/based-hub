@@ -1,0 +1,22 @@
+return {
+    Name = "crate",
+    Description = "Robux shop crates: open | odds | pity | daily | status | track.",
+    Group = "DefaultAdmin",
+    Aliases = {"crates"},
+    Args = {
+        {Type = "string", Name = "action", Description = "open | odds | pity | daily | status | track"},
+        {Type = "string", Name = "first", Description = "The player (odds: the crate)"},
+        {
+            Type = "string",
+            Name = "crate",
+            Description = "Gpu | Parts | Daily | Server",
+            Optional = true,
+        },
+        {
+            Type = "integer",
+            Name = "n",
+            Description = "open: how many (1-10); pity: opens left; track: boxes opened",
+            Optional = true,
+        },
+    },
+}

@@ -1,0 +1,64 @@
+local u0 = {
+    Images = {
+        ["Crate/Gpu"] = "rbxassetid://134539873372516",
+        ["Crate/Parts"] = "rbxassetid://82305967917650",
+        ["Crate/Daily"] = "rbxassetid://112486879735630",
+        ["Crate/Server"] = "rbxassetid://100357293383266",
+        ["Crate/Frost"] = "rbxassetid://116048595202005",
+        ["Pack/Starter"] = "rbxassetid://106759033173009",
+        ["Pack/OP"] = "rbxassetid://77664648733499",
+        ["Pack/Borealis"] = "rbxassetid://77310534741185",
+        ["Pack/Christmas"] = "rbxassetid://73800603249304",
+        ["Pack/ChristmasPika"] = "rbxassetid://133433373759430",
+        ["Pack/ChristmasSmallWarehouse"] = "rbxassetid://136173477697804",
+        ["Pack/ChristmasBigWarehouse"] = "rbxassetid://136261178676436",
+        ["Pack/ChristmasDesertHall"] = "rbxassetid://113434937554685",
+        ["Pack/Season"] = "rbxassetid://112226746298912",
+        ["Pass/Cash2x"] = "rbxassetid://106862957670519",
+        ["Pass/Compute2x"] = "rbxassetid://84428057877644",
+        ["Pass/VIP"] = "rbxassetid://78190474867872",
+        ["Pass/Express"] = "rbxassetid://78711130226358",
+        ["Cash/S"] = "rbxassetid://81905131921368",
+        ["Cash/M"] = "rbxassetid://116972227342663",
+        ["Cash/L"] = "rbxassetid://95228598961252",
+        ["Cash/XL"] = "rbxassetid://113158309306475",
+        ["Cash/XXL"] = "rbxassetid://109716962872973",
+        ["Tab/Featured"] = "rbxassetid://137044871501204",
+        ["Tab/Crates"] = "rbxassetid://133023995201275",
+        ["Tab/Passes"] = "rbxassetid://115935559640889",
+        ["Tab/Packs"] = "rbxassetid://95139294377324",
+        ["Tab/Cash"] = "rbxassetid://123974157641637",
+        ["Part/GpuBudget"] = "rbxassetid://112077091754977",
+        ["Part/GpuGaming"] = "rbxassetid://91003077498057",
+        ["Part/GpuFlagship"] = "rbxassetid://96609239101948",
+        ["Part/GpuWorkstation"] = "rbxassetid://117546507152794",
+        ["Part/GpuHalo"] = "rbxassetid://79263075002544",
+        ["Part/CaseAurora"] = "rbxassetid://111927979164855",
+        ["Part/BoardDuo"] = "rbxassetid://91982723404216",
+        ["Part/Ram16"] = "rbxassetid://122637176986425",
+        ["Part/Ram32"] = "rbxassetid://133250680027025",
+        ["Part/Drive1000"] = "rbxassetid://113664130062154",
+        ["Part/Drive4000"] = "rbxassetid://121278400202338",
+        ["Part/Psu550"] = "rbxassetid://128471997273245",
+        ["Part/Psu850"] = "rbxassetid://97038944900832",
+        ["Part/Psu1600"] = "rbxassetid://140313776932880",
+        ["Part/Fan140"] = "rbxassetid://139515847747727",
+        ["Skip/Skip"] = "rbxassetid://118739532569001",
+        ["Skip/Finish"] = "rbxassetid://103379832826300",
+        ["Boost/Cash"] = "rbxassetid://100955648725668",
+        ["Boost/Train"] = "rbxassetid://81398611852586",
+        ["WelcomeBack/Bonus"] = "rbxassetid://118601454820223",
+    },
+    Tints = {},
+    CrateModels = {},
+}
+
+function u0.Get(a1) -- Line: 104; upvalues: u0 (val); types: a1: string
+    return u0.Images[a1]
+end
+
+function u0.Tint(a1) -- Line: 109; upvalues: u0 (val); types: a1: string
+    return u0.Tints[a1]
+end
+
+return u0

@@ -1,0 +1,608 @@
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local Signal = require(script.Parent.Signal)
+local Symbol = require(script.Parent.Symbol)
+local Trove = require(script.Parent.Trove)
+local Promise = require(script.Parent.Promise)
+local u32 = RunService:IsServer()
+local u33 = {}
+u33[1] = workspace
+u33[2] = game:GetService("Players")
+local Ancestors = Symbol("Ancestors")
+local InstancesToComponents = Symbol("InstancesToComponents")
+local LockConstruct = Symbol("LockConstruct")
+local Components = Symbol("Components")
+local Trove_2 = Symbol("Trove")
+local Extensions = Symbol("Extensions")
+local ActiveExtensions = Symbol("ActiveExtensions")
+local Started = Symbol("Started")
+local u64 = 0
+
+local function NextRenderName() -- Line: 192; upvalues: u64 (ref)
+    u64 = u64 + 1
+    return "ComponentRender" .. tostring(u64)
+end
+
+local function InvokeExtensionFn(a1, a2) -- Line: 197; upvalues: ActiveExtensions (val); types: a2: string
+    local v1
+
+    for i, v in ipairs(a1[ActiveExtensions]) do
+        v1 = v[a2]
+
+        if type(v1) == "function" then
+            v1(a1)
+        end
+    end
+end
+
+local function ShouldConstruct(a1) -- Line: 206; upvalues: ActiveExtensions (val)
+    local ShouldConstruct
+
+    for i, v in ipairs(a1[ActiveExtensions]) do
+        ShouldConstruct = v.ShouldConstruct
+
+        if type(ShouldConstruct) == "function" and not ShouldConstruct(a1) then
+            return false
+        end
+    end
+
+    return true
+end
+
+local function GetActiveExtensions(a1, a2) -- Line: 219
+    local ShouldExtend, v1
+    local v2 = table.create(#a2)
+    local v3 = true
+    local v4, v5 = a2, a1
+
+    for i, v in ipairs(a2) do
+        ShouldExtend = v.ShouldExtend
+        v1 = true
+
+        if type(ShouldExtend) == "function" then
+            v1 = not not ShouldExtend(v5)
+        end
+
+        if not v1 then
+            v3 = false
+        else
+            table.insert(v2, v)
+        end
+    end
+
+    if v3 then
+        return v4
+    end
+
+    return v2
+end
+
+local u69 = {}
+u69.__index = u69
+
+function u69.new(a1)
+    -- Line: 298
+    -- upvalues: Ancestors (val), u33 (val), InstancesToComponents (val), Components (val), LockConstruct (val)
+    -- upvalues: Trove_2 (val), Trove (val), Extensions (val), Started (val), Signal (val), u69 (val)
+    -- types: a1: table
+    local v1 = {}
+    v1.__index = v1
+
+    function v1.__tostring() -- Line: 301; upvalues: a1 (val)
+        return "Component<" .. a1.Tag .. ">"
+    end
+
+    v1[Ancestors] = a1.Ancestors or u33
+    v1[InstancesToComponents] = {}
+    v1[Components] = {}
+    v1[LockConstruct] = {}
+    v1[Trove_2] = (Trove.new())
+    v1[Extensions] = a1.Extensions or {}
+    v1[Started] = false
+    v1.Tag = a1.Tag
+    v1.Started = v1[Trove_2]:Construct(Signal)
+    v1.Stopped = v1[Trove_2]:Construct(Signal)
+
+    setmetatable(v1, u69)
+    v1:_setup()
+
+    return v1
+end
+
+function u69:_instantiate(a2)
+    -- Line: 319
+    -- upvalues: ActiveExtensions (val), GetActiveExtensions (val), Extensions (val), ShouldConstruct (val)
+    -- upvalues: InvokeExtensionFn (val)
+    -- types: self: table, a2: userdata
+    local v1 = setmetatable(
+        {},
+        self
+    )
+    v1.Instance = a2
+    v1[ActiveExtensions] = (GetActiveExtensions(v1, self[Extensions]))
+
+    if not ShouldConstruct(v1) then
+        return nil
+    end
+
+    InvokeExtensionFn(v1, "Constructing")
+
+    if type(v1.Construct) == "function" then
+        v1:Construct()
+    end
+
+    InvokeExtensionFn(v1, "Constructed")
+
+    return v1
+end
+
+function u69:_setup()
+    -- Line: 334
+    -- upvalues: InvokeExtensionFn (val), RunService (val), u32 (val), u64 (ref), Started (val), LockConstruct (val)
+    -- upvalues: InstancesToComponents (val), Components (val), Ancestors (val), Trove_2 (val), CollectionService (val)
+    local u1 = {}
+
+    local function StartComponent(a1)
+        -- Line: 337
+        -- upvalues: InvokeExtensionFn (upval), RunService (upval), u32 (upval), u64 (upval), Started (upval)
+        -- upvalues: self (val)
+        InvokeExtensionFn(a1, "Starting")
+        a1:Start()
+        InvokeExtensionFn(a1, "Started")
+
+        local v1 = typeof(a1.HeartbeatUpdate) == "function"
+        local v2 = typeof(a1.SteppedUpdate) == "function"
+        local v3 = typeof(a1.RenderSteppedUpdate) == "function"
+
+        if v1 then
+            a1._heartbeatUpdate = RunService.Heartbeat:Connect(function(a1_2) -- Line: 345; upvalues: a1 (val)
+                a1:HeartbeatUpdate(a1_2)
+            end)
+        end
+
+        if v2 then
+            a1._steppedUpdate = RunService.Stepped:Connect(function(a1_2, a2) -- Line: 350; upvalues: a1 (val)
+                a1:SteppedUpdate(a2)
+            end)
+        end
+
+        if v3 and not u32 then
+            if not a1.RenderPriority then
+                a1._renderSteppedUpdate = RunService.RenderStepped:Connect(function(a1_2)
+                    -- Line: 361
+                    -- upvalues: a1 (val)
+                    a1:RenderSteppedUpdate(a1_2)
+                end)
+            else
+                u64 = u64 + 1
+                a1._renderName = "ComponentRender" .. tostring(u64)
+
+                RunService:BindToRenderStep(
+                    a1._renderName,
+                    a1.RenderPriority,
+                    function(a1_2) -- Line: 357; upvalues: a1 (val)
+                        a1:RenderSteppedUpdate(a1_2)
+                    end
+                )
+            end
+        end
+
+        a1[Started] = true
+        self.Started:Fire(a1)
+    end
+
+    local function StopComponent(a1) -- Line: 370; upvalues: RunService (upval), InvokeExtensionFn (upval), self (val)
+        if a1._heartbeatUpdate then
+            a1._heartbeatUpdate:Disconnect()
+        end
+
+        if a1._steppedUpdate then
+            a1._steppedUpdate:Disconnect()
+        end
+
+        if a1._renderSteppedUpdate then
+            a1._renderSteppedUpdate:Disconnect()
+        elseif a1._renderName then
+            RunService:UnbindFromRenderStep(a1._renderName)
+        end
+
+        InvokeExtensionFn(a1, "Stopping")
+        a1:Stop()
+        InvokeExtensionFn(a1, "Stopped")
+        self.Stopped:Fire(a1)
+    end
+
+    local function SafeConstruct(a1, a2) -- Line: 388; upvalues: self (val), LockConstruct (upval)
+        if self[LockConstruct][a1] ~= a2 then
+            return nil
+        end
+
+        local v1 = self:_instantiate(a1)
+
+        if self[LockConstruct][a1] ~= a2 then
+            return nil
+        end
+
+        return v1
+    end
+
+    local function TryConstructComponent(a1)
+        -- Line: 399
+        -- upvalues: self (val), InstancesToComponents (upval), LockConstruct (upval), Components (upval)
+        -- upvalues: StartComponent (val)
+        if self[InstancesToComponents][a1] then
+            return
+        end
+
+        local u10 = (self[LockConstruct][a1] or 0) + 1
+        self[LockConstruct][a1] = u10
+
+        task.defer(function()
+            -- Line: 406
+            -- upvalues: a1 (val), u10 (ref), self (upval), LockConstruct (upval), InstancesToComponents (upval)
+            -- upvalues: Components (upval), StartComponent (upval)
+            local u17
+            local v1 = a1
+            local v2 = u10
+
+            if self[LockConstruct][v1] == v2 then
+                local v3 = self:_instantiate(v1)
+                u17 = if self[LockConstruct][v1] == v2 then v3 else nil
+            else
+                u17 = nil
+            end
+
+            if not u17 then
+                return
+            end
+
+            v1 = self[InstancesToComponents]
+            v1[a1] = u17
+
+            table.insert(self[Components], u17)
+
+            task.defer(function()
+                -- Line: 413
+                -- upvalues: self (upval), InstancesToComponents (upval), a1 (upval), u17 (val), StartComponent (upval)
+                if self[InstancesToComponents][a1] == u17 then
+                    StartComponent(u17)
+                end
+            end)
+        end)
+    end
+
+    local function TryDeconstructComponent(a1)
+        -- Line: 421
+        -- upvalues: self (val), InstancesToComponents (upval), LockConstruct (upval), Components (upval)
+        -- upvalues: Started (upval), StopComponent (val)
+        local v1 = self[InstancesToComponents][a1]
+
+        if not v1 then
+            return
+        end
+
+        local v2 = self[InstancesToComponents]
+        v2[a1] = nil
+        v2 = self[LockConstruct]
+        v2[a1] = nil
+        v2 = self[Components]
+        local v3 = table.find(v2, v1)
+
+        if v3 then
+            local v4 = #v2
+            v2[v3] = v2[v4]
+            v2[v4] = nil
+        end
+
+        if v1[Started] then
+            task.spawn(StopComponent, v1)
+        end
+    end
+
+    local function StartWatchingInstance(a1)
+        -- Line: 440
+        -- upvalues: u1 (val), self (val), Ancestors (upval), Trove_2 (upval), InstancesToComponents (upval)
+        -- upvalues: LockConstruct (upval), Components (upval), StartComponent (val), TryDeconstructComponent (val)
+        local u45
+
+        if u1[a1] then
+            return
+        end
+
+        local function IsInAncestorList() -- Line: 444; upvalues: self (upval), Ancestors (upval), a1 (val)
+            for i, v in ipairs(self[Ancestors]) do
+                if a1:IsDescendantOf(v) then
+                    return true
+                end
+            end
+
+            return false
+        end
+
+        u1[a1] = (self[Trove_2]:Connect(
+            a1.AncestryChanged,
+            function(a1_2, a2)
+                -- Line: 452
+                -- upvalues: self (upval), Ancestors (upval), a1 (val), InstancesToComponents (upval)
+                -- upvalues: LockConstruct (upval), Components (upval), StartComponent (upval)
+                -- upvalues: TryDeconstructComponent (upval)
+                if a2 then
+                    local u24, u34
+
+                    for i, v in ipairs(self[Ancestors]) do
+                        if a1:IsDescendantOf(v) then
+                            if false then
+                                TryDeconstructComponent(a1)
+                                return
+                            end
+
+                            u24 = a1
+
+                            if self[InstancesToComponents][u24] then
+                                return
+                            end
+
+                            u34 = (self[LockConstruct][u24] or 0) + 1
+                            self[LockConstruct][u24] = u34
+
+                            task.defer(function()
+                                -- Line: 406
+                                -- upvalues: u24 (val), u34 (ref), self (upval), LockConstruct (upval)
+                                -- upvalues: InstancesToComponents (upval), Components (upval), StartComponent (upval)
+                                local u17
+                                local v1 = u24
+                                local v2 = u34
+
+                                if self[LockConstruct][v1] == v2 then
+                                    local v3 = self:_instantiate(v1)
+                                    u17 = if self[LockConstruct][v1] == v2 then v3 else nil
+                                else
+                                    u17 = nil
+                                end
+
+                                if not u17 then
+                                    return
+                                end
+
+                                v1 = self[InstancesToComponents]
+                                v1[u24] = u17
+
+                                table.insert(self[Components], u17)
+
+                                task.defer(function()
+                                    -- Line: 413
+                                    -- upvalues: self (upval), InstancesToComponents (upval), u24 (upval), u17 (val)
+                                    -- upvalues: StartComponent (upval)
+                                    if self[InstancesToComponents][u24] == u17 then
+                                        StartComponent(u17)
+                                    end
+                                end)
+                            end)
+
+                            return
+                        end
+                    end
+
+                    if false then
+                        u24 = a1
+
+                        if self[InstancesToComponents][u24] then
+                            return
+                        end
+
+                        u34 = (self[LockConstruct][u24] or 0) + 1
+                        self[LockConstruct][u24] = u34
+
+                        task.defer(function()
+                            -- Line: 406
+                            -- upvalues: u24 (val), u34 (ref), self (upval), LockConstruct (upval)
+                            -- upvalues: InstancesToComponents (upval), Components (upval), StartComponent (upval)
+                            local u17
+                            local v1 = u24
+                            local v2 = u34
+
+                            if self[LockConstruct][v1] == v2 then
+                                local v3 = self:_instantiate(v1)
+                                u17 = if self[LockConstruct][v1] == v2 then v3 else nil
+                            else
+                                u17 = nil
+                            end
+
+                            if not u17 then
+                                return
+                            end
+
+                            v1 = self[InstancesToComponents]
+                            v1[u24] = u17
+
+                            table.insert(self[Components], u17)
+
+                            task.defer(function()
+                                -- Line: 413
+                                -- upvalues: self (upval), InstancesToComponents (upval), u24 (upval), u17 (val)
+                                -- upvalues: StartComponent (upval)
+                                if self[InstancesToComponents][u24] == u17 then
+                                    StartComponent(u17)
+                                end
+                            end)
+                        end)
+
+                        return
+                    end
+                end
+
+                TryDeconstructComponent(a1)
+            end
+        ))
+
+        for i, v in ipairs(self[Ancestors]) do
+            if a1:IsDescendantOf(v) then
+                if true then
+                    if self[InstancesToComponents][a1] then
+                        return
+                    end
+
+                    u45 = (self[LockConstruct][a1] or 0) + 1
+                    self[LockConstruct][a1] = u45
+
+                    task.defer(function()
+                        -- Line: 406
+                        -- upvalues: a1 (val), u45 (ref), self (upval), LockConstruct (upval)
+                        -- upvalues: InstancesToComponents (upval), Components (upval), StartComponent (upval)
+                        local u17
+                        local v1 = a1
+                        local v2 = u45
+
+                        if self[LockConstruct][v1] == v2 then
+                            local v3 = self:_instantiate(v1)
+                            u17 = if self[LockConstruct][v1] == v2 then v3 else nil
+                        else
+                            u17 = nil
+                        end
+
+                        if not u17 then
+                            return
+                        end
+
+                        v1 = self[InstancesToComponents]
+                        v1[a1] = u17
+
+                        table.insert(self[Components], u17)
+
+                        task.defer(function()
+                            -- Line: 413
+                            -- upvalues: self (upval), InstancesToComponents (upval), a1 (upval), u17 (val)
+                            -- upvalues: StartComponent (upval)
+                            if self[InstancesToComponents][a1] == u17 then
+                                StartComponent(u17)
+                            end
+                        end)
+                    end)
+                end
+
+                return
+            end
+        end
+
+        if false then
+            if self[InstancesToComponents][a1] then
+                return
+            end
+
+            u45 = (self[LockConstruct][a1] or 0) + 1
+            self[LockConstruct][a1] = u45
+
+            task.defer(function()
+                -- Line: 406
+                -- upvalues: a1 (val), u45 (ref), self (upval), LockConstruct (upval), InstancesToComponents (upval)
+                -- upvalues: Components (upval), StartComponent (upval)
+                local u17
+                local v1 = a1
+                local v2 = u45
+
+                if self[LockConstruct][v1] == v2 then
+                    local v3 = self:_instantiate(v1)
+                    u17 = if self[LockConstruct][v1] == v2 then v3 else nil
+                else
+                    u17 = nil
+                end
+
+                if not u17 then
+                    return
+                end
+
+                v1 = self[InstancesToComponents]
+                v1[a1] = u17
+
+                table.insert(self[Components], u17)
+
+                task.defer(function()
+                    -- Line: 413
+                    -- upvalues: self (upval), InstancesToComponents (upval), a1 (upval), u17 (val)
+                    -- upvalues: StartComponent (upval)
+                    if self[InstancesToComponents][a1] == u17 then
+                        StartComponent(u17)
+                    end
+                end)
+            end)
+        end
+    end
+
+    local function InstanceTagged(a1) -- Line: 465; upvalues: StartWatchingInstance (val); types: a1: userdata
+        StartWatchingInstance(a1)
+    end
+
+    self[Trove_2]:Connect(CollectionService:GetInstanceAddedSignal(self.Tag), InstanceTagged)
+
+    self[Trove_2]:Connect(
+        CollectionService:GetInstanceRemovedSignal(self.Tag),
+        function(a1) -- Line: 469; upvalues: u1 (val), TryDeconstructComponent (val); types: a1: userdata
+            local v1 = u1[a1]
+
+            if v1 then
+                v1:Disconnect()
+
+                u1[a1] = nil
+            end
+
+            TryDeconstructComponent(a1)
+        end
+    )
+
+    for i, v in ipairs((CollectionService:GetTagged(self.Tag))) do
+        task.defer(InstanceTagged, v)
+    end
+end
+
+function u69.GetAll(a1) -- Line: 506; upvalues: Components (val)
+    return a1[Components]
+end
+
+function u69:FromInstance(a2) -- Line: 523; upvalues: InstancesToComponents (val); types: self: table, a2: userdata
+    return self[InstancesToComponents][a2]
+end
+
+function u69.WaitForInstance(a1, a2, a3)
+    -- Line: 546
+    -- upvalues: Promise (val)
+    -- types: a1: table, a2: userdata, a3: number?
+    local u6 = a1:FromInstance(a2)
+
+    if u6 then
+        return (Promise.resolve(u6))
+    end
+
+    return (((Promise.fromEvent(
+        a1.Started,
+        function(a1) -- Line: 551; upvalues: a2 (val), u6 (ref)
+            local v1
+
+            if a1.Instance == a2 then
+                u6 = a1
+            end
+
+            return v1
+        end
+    )):andThen(function() -- Line: 558; upvalues: u6 (ref)
+        return u6
+    end)):timeout(if type(a3) ~= "number" then 60 else a3))
+end
+
+function u69.Construct(a1) -- Line: 578
+end
+
+function u69.Start(a1) -- Line: 595
+end
+
+function u69.Stop(a1) -- Line: 615
+end
+
+function u69.GetComponent(a1, a2) -- Line: 634; upvalues: InstancesToComponents (val)
+    return a2[InstancesToComponents][a1.Instance]
+end
+
+function u69:Destroy() -- Line: 719; upvalues: Trove_2 (val)
+    self[Trove_2]:Destroy()
+end
+
+return u69

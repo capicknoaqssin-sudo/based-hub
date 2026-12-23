@@ -1,0 +1,13 @@
+return {
+    Name = "machine",
+    Description = "Machines: boot <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "boot"},
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player whose starter tower is finished and booted",
+        },
+    },
+}

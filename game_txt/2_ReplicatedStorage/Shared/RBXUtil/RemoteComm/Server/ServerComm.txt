@@ -1,0 +1,56 @@
+local Parent = require(script.Parent)
+local Util = require(script.Parent.Parent.Util)
+
+require(script.Parent.Parent.Types)
+
+local u16 = {}
+u16.__index = u16
+
+function u16.new(a1, a2) -- Line: 44; upvalues: Util (val), u16 (val); types: a1: userdata, a2: string?
+    assert(Util.IsServer, "ServerComm must be constructed from the server")
+    assert(typeof(a1) == "Instance", "Parent must be of type Instance")
+
+    local DefaultCommFolderName = Util.DefaultCommFolderName
+
+    if a2 then
+        DefaultCommFolderName = a2
+    end
+
+    local v1 = "Parent already has another ServerComm bound to namespace " .. DefaultCommFolderName
+    assert(not a1:FindFirstChild(DefaultCommFolderName), v1)
+
+    local v2 = setmetatable(
+        {},
+        u16
+    )
+    v2._instancesFolder = Instance.new("Folder")
+    v2._instancesFolder.Name = DefaultCommFolderName
+    v2._instancesFolder.Parent = a1
+
+    return v2
+end
+
+function u16.BindFunction(a1, a2, a3, a4, a5) -- Line: 76; upvalues: Parent (val); types: a1: table, a2: string
+    return Parent.BindFunction(a1._instancesFolder, a2, a3, a4, a5)
+end
+
+function u16.WrapMethod(a1, a2, a3, a4, a5)
+    -- Line: 108
+    -- upvalues: Parent (val)
+    -- types: a1: table, a2: table, a3: string
+    return Parent.WrapMethod(a1._instancesFolder, a2, a3, a4, a5)
+end
+
+function u16.CreateSignal(a1, a2, a3, a4) -- Line: 141; upvalues: Parent (val); types: a1: table, a2: string
+    return Parent.CreateSignal(a1._instancesFolder, a2, a3, a4)
+end
+
+function u16.CreateProperty(a1, a2, a3, a4, a5) -- Line: 189; upvalues: Parent (val); types: a1: table, a2: string
+    return Parent.CreateProperty(a1._instancesFolder, a2, a3, a4, a5)
+end
+
+function u16:Destroy() -- Line: 201
+    self._instancesFolder:Destroy()
+end
+
+return u16

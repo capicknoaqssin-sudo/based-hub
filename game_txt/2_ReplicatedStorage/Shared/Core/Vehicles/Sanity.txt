@@ -1,0 +1,89 @@
+local v1 = {}
+
+local function finite(a1) -- Line: 19
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = math.abs(a1) ~= (1 / 0)
+        end
+    end
+
+    return v1
+end
+
+function v1.Over(a1, a2, a3, a4) -- Line: 23; types: a1: number, a2: number, a3: number
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = math.abs(a1) ~= (1 / 0)
+        end
+    end
+
+    local v2 = if not v1 then 0 else math.max(a1, 0)
+    local v3 = false
+
+    if type(a2) == "number" then
+        v3 = false
+
+        if a2 == a2 then
+            v3 = math.abs(a2) ~= (1 / 0)
+        end
+    end
+
+    v1 = if not v3 then (1 / 0) else math.abs(a2)
+    local v4 = false
+
+    if type(a3) == "number" then
+        v4 = false
+
+        if a3 == a3 then
+            v4 = math.abs(a3) ~= (1 / 0)
+        end
+    end
+
+    v3 = if not v4 then 0 else math.max(a3, 0)
+
+    if v1 <= (a4.MaxSpeed or (1 / 0)) then
+        return 0, false
+    end
+
+    v2 = v2 + v3
+
+    if (a4.Grace or 0) <= v2 then
+        return 0, true
+    end
+
+    return v2, false
+end
+
+function v1.Trespassing(a1, a2, a3) -- Line: 37; types: a3: boolean
+    if type(a1) == "number" and a1 ~= 0 then
+        if a1 == a2 then
+            return false
+        end
+
+        return not a3
+    end
+
+    return false
+end
+
+function v1.KerbSpot(a1, a2, a3) -- Line: 47; types: a1: userdata, a2: vector, a3: number
+    local v1 = a1:PointToWorldSpace(a2 + (Vector3.new(a3, 0, 0)))
+    local RightVector = a1.RightVector
+    local v2 = Vector3.new(RightVector.X, 0, RightVector.Z)
+
+    if v2.Magnitude < 0.001 then
+        v2 = Vector3.new(1, 0, 0)
+    end
+
+    return CFrame.lookAt(v1, v1 + v2.Unit)
+end
+
+return v1

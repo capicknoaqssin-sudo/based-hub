@@ -1,0 +1,1 @@
+return {CarView = {Full = {60, 60, 60}, Wheels = {120, 250, 250}, WheelsHz = {30, 30, 30}}}

@@ -1,0 +1,316 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AwayNotice = require(ReplicatedStorage.Balancing.Core.AwayNotice)
+local u10 = {}
+
+function u10.Kind(a1) -- Line: 19; upvalues: AwayNotice (val)
+    if type(a1) == "table" then
+        return a1
+    end
+
+    if type(a1) == "string" then
+        return AwayNotice.Kinds[a1]
+    end
+
+    return nil
+end
+
+function u10.Ready(a1) -- Line: 30; upvalues: u10 (val)
+    local v1 = u10.Kind(a1)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = false
+
+        if type(v1.MessageId) == "string" then
+            v2 = v1.MessageId ~= ""
+        end
+    end
+
+    return v2
+end
+
+function u10.Due(a1, a2, a3) -- Line: 37; upvalues: AwayNotice (val); types: a1: number, a2: table?, a3: number?
+    local v1 = nil
+    local v2 = nil
+    local v3 = nil
+    local v4, v5 = a3, a1
+
+    for i, j in a2 or {}, v2, v3 do
+        if type(j) == "number" and j == j and j < (1 / 0) then
+            if v1 == nil or j < v1 then
+                v1 = j
+            end
+        end
+    end
+
+    if v1 == nil then
+        return nil
+    end
+
+    return (math.max(v1, v5 + (v4 or AwayNotice.FloorSeconds)))
+end
+
+function u10.Claimable(a1, a2, a3, a4)
+    -- Line: 52
+    -- upvalues: u10 (val), AwayNotice (val)
+    -- types: a3: number, a4: number?
+    if type(a1) == "table" and type(a2) == "number" then
+        if a1.Claim == nil
+            and u10.Kind(a1.Kind) ~= nil
+            and type(a1.Kind) == "string" then
+            local v1 = false
+
+            if a2 <= a3 then
+                local v2 = a3 - a2
+                v1 = v2 <= (a4 or AwayNotice.MaxAgeSeconds)
+            end
+
+            return v1
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function u10.Pick(a1, a2, a3)
+    -- Line: 65
+    -- upvalues: AwayNotice (val), u10 (val)
+    -- types: a1: table, a2: number, a3: number?
+    local MaxAgeSeconds = a3 or AwayNotice.MaxAgeSeconds
+    local v1 = {}
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+    local v5 = a2
+
+    for i, j in a1, v3, v4 do
+        if type(j) == "table"
+            and type(j.sortKey) == "number"
+            and type(j.value) == "table"
+            and j.value.Claim == nil then
+            if not (j.sortKey <= v5) then
+                if u10.Claimable(j.value, j.sortKey, v5, MaxAgeSeconds) then
+                    table.insert(v1, j)
+                end
+            elseif MaxAgeSeconds < v5 - j.sortKey then
+                table.insert(v2, j)
+            elseif u10.Claimable(j.value, j.sortKey, v5, MaxAgeSeconds) then
+                table.insert(v1, j)
+            end
+        end
+    end
+
+    return v1, v2
+end
+
+function u10.Claim(a1, a2, a3) -- Line: 85; types: a2: string, a3: number
+    local v1 = table.clone(a1)
+    v1.Claim = a2
+    v1.ClaimAt = a3
+
+    return v1
+end
+
+function u10.Release(a1, a2, a3) -- Line: 95; upvalues: AwayNotice (val); types: a2: string, a3: number?
+    if type(a1) == "table" and a1.Claim == a2 then
+        local v1 = (tonumber(a1.Tries) or 0) + 1
+
+        if (a3 or AwayNotice.Tries) <= v1 then
+            return nil
+        end
+
+        local v2 = table.clone(a1)
+        v2.Claim = nil
+        v2.ClaimAt = nil
+        v2.Tries = v1
+
+        return v2
+    end
+
+    return nil
+end
+
+local function len(a1) -- Line: 110; types: a1: string
+    return utf8.len(a1) or #a1
+end
+
+local function head(a1, a2) -- Line: 115; types: a1: string, a2: number
+    if a2 <= 0 then
+        return ""
+    end
+
+    local v1 = utf8.offset(a1, a2 + 1)
+
+    if v1 then
+        return (string.sub(a1, 1, v1 - 1))
+    end
+
+    return a1
+end
+
+function u10.Render(a1, a2) -- Line: 124; upvalues: u10 (val); types: a2: table
+    local v1 = u10.Kind(a1)
+    return (string.gsub(
+        if not v1 then "" else if type(v1.Text) ~= "string" then "" else v1.Text,
+        "{([%w_]+)}",
+        function(a1) -- Line: 128; upvalues: a2 (val)
+            local v1 = a2[a1]
+
+            if v1 ~= nil then
+                return v1
+            end
+
+            return ""
+        end
+    ))
+end
+
+function u10.Params(a1, a2) -- Line: 139; upvalues: u10 (val), AwayNotice (val); types: a2: table?
+    local Params_2, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = u10.Kind(a1)
+
+    if v10 == nil then
+        return nil
+    end
+
+    local v11 = {}
+    local Params = v10.Params or {}
+    local v12 = nil
+    local v13 = nil
+    local v14 = a2
+
+    for i, j in Params, v12, v13 do
+        v9 = if not v14 then nil else v14[j]
+        v1 = if v9 ~= nil then tostring(v9) else ""
+        v11[j] = (string.gsub(v1, "[\r\n]+", " "))
+    end
+
+    local Ellipsis = AwayNotice.Ellipsis
+
+    for k = 1, 32 do
+        v1 = u10.Render(v10, v11)
+        v8 = (utf8.len(v1) or #v1) - AwayNotice.MaxChars
+
+        if v8 <= 0 then
+            break
+        end
+
+        v9 = nil
+        v1 = 0
+        Params_2 = v10.Params or {}
+        v3 = nil
+        v4 = nil
+
+        for n, m in Params_2, v3, v4 do
+            v7 = v11[m]
+            v6 = utf8.len(v7) or #v7
+
+            if v1 < v6 then
+                v9 = m
+                v6 = v11[m]
+                v1 = utf8.len(v6) or #v6
+            end
+        end
+
+        if v9 == nil then
+            break
+        end
+
+        v3 = v1 - v8
+        v4 = utf8.len(Ellipsis) or #Ellipsis
+        v2 = v3 - v4
+
+        if not (v2 > 0) then
+            v3 = ""
+        else
+            v5 = v11[v9]
+
+            if not (v2 <= 0) then
+                v1 = utf8.offset(v5, v2 + 1)
+                v4 = if not v1 then v5 else string.sub(v5, 1, v1 - 1)
+            else
+                v4 = ""
+            end
+
+            v3 = v4 .. Ellipsis
+        end
+
+        v11[v9] = v3
+    end
+
+    local v15 = {}
+
+    for i5, i6 in v11 do
+        v15[i5] = {stringValue = i6}
+    end
+
+    return v15
+end
+
+function u10.Launch(a1) -- Line: 178; upvalues: u10 (val), AwayNotice (val)
+    local v1 = u10.Kind(a1)
+    local LaunchData_2 = if not v1 then
+        ""
+    else
+        if type(v1.LaunchData) ~= "string" then "" else v1.LaunchData
+    local MaxLaunchBytes = AwayNotice.MaxLaunchBytes
+
+    if #LaunchData_2 <= MaxLaunchBytes then
+        return LaunchData_2
+    end
+
+    local v2 = string.sub(LaunchData_2, 1, MaxLaunchBytes)
+
+    while #v2 > 0 do
+        if utf8.len(v2) ~= nil then
+            break
+        end
+
+        v2 = string.sub(v2, 1, #v2 - 1)
+    end
+
+    return v2
+end
+
+function u10.KindOfLaunch(a1) -- Line: 193; upvalues: AwayNotice (val), u10 (val)
+    if type(a1) == "string" and a1 ~= "" then
+        for i, j in AwayNotice.Kinds do
+            if u10.Launch(j) == a1 then
+                return i
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.Body(a1, a2) -- Line: 207; upvalues: u10 (val), AwayNotice (val); types: a2: table?
+    local v1 = u10.Kind(a1)
+    local v2 = u10.Params(v1, a2)
+
+    if v1 ~= nil and v2 ~= nil then
+        local v3 = {type = "MOMENT", messageId = v1.MessageId, parameters = v2}
+        v2 = u10.Launch(v1)
+
+        if v2 ~= "" then
+            v3.joinExperience = {launchData = v2}
+        end
+
+        if type(v1.Category) == "string" and v1.Category ~= "" then
+            v3.analyticsData = {category = v1.Category}
+        end
+
+        return {
+            source = {universe = "universes/" .. tostring(AwayNotice.Universe)},
+            payload = v3,
+        }
+    end
+
+    return nil
+end
+
+return u10

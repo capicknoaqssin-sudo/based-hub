@@ -1,0 +1,851 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Build = require(ReplicatedStorage.Balancing.Core.Build)
+local u10 = {Data = Build}
+
+local function finite(a1) -- Line: 116
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function rulesOf(a1) -- Line: 123; upvalues: Build (val)
+    if type(a1) == "table"
+        and type(a1.Phases) == "table"
+        and type(a1.Crew) == "table" then
+        return a1
+    end
+
+    return Build
+end
+
+function u10.Count(a1) -- Line: 131; upvalues: Build (val)
+    return #(if type(a1) ~= "table" or type(a1.Phases) ~= "table" then Build else if type(a1.Crew) ~= "table" then Build else a1).Phases
+end
+
+function u10.Phase(a1, a2) -- Line: 135; upvalues: Build (val)
+    local v1
+
+    if not (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) then
+        return nil
+    end
+
+    return (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2).Phases[v1]
+end
+
+local function need(a1, a2) -- Line: 143
+    local v1 = a2.Phases[a1.Phase]
+
+    if not v1 then
+        return 0
+    end
+
+    local CrewMinutes = v1.CrewMinutes
+
+    return (math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0))
+end
+
+function u10.ValidCrew(a1, a2) -- Line: 148; upvalues: Build (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Phases) ~= "table" then
+        Build
+    else
+        if type(a2.Crew) ~= "table" then Build else a2
+    local v2 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v3 = false
+
+    if v2 ~= nil then
+        v3 = false
+
+        if v2 == math.floor(v2) then
+            v3 = false
+
+            if v1.Crew.Min <= v2 then
+                v3 = v2 <= v1.Crew.Max
+            end
+        end
+    end
+
+    return v3
+end
+
+function u10.New(a1) -- Line: 154; upvalues: Build (val)
+    local v1 = if type(a1) ~= "table" or type(a1.Phases) ~= "table" then
+        Build
+    else
+        if type(a1.Crew) ~= "table" then Build else a1
+    local v2 = {Phase = 0, Work = 0, At = 0}
+    local Default = v1.Crew.Default or v1.Crew.Min
+    v2.Crew = Default
+
+    return v2
+end
+
+function u10.Read(a1, a2) -- Line: 159; upvalues: Build (val), u10 (val)
+    local v1
+    local v2 = u10.New(if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+
+    if type(a1) ~= "table" then
+        return v2
+    end
+
+    local Phase = a1.Phase
+    local v3 = if type(Phase) ~= "number" then
+        nil
+    else
+        if Phase ~= Phase then
+            nil
+        else
+            if not (Phase > (-1 / 0)) then nil else if not (Phase < (1 / 0)) then nil else Phase
+
+    if v3 and v3 == math.floor(v3) and v3 >= 0 and v3 <= #v1.Phases then
+        v2.Phase = v3
+    end
+
+    if 0 < v2.Phase then
+        local v4
+        local Work = a1.Work
+        v3 = v1.Phases[v2.Phase]
+
+        if not v3 then
+            v4 = 0
+        else
+            local CrewMinutes = v3.CrewMinutes
+            v4 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+        end
+
+        v2.Work = math.clamp((if type(Work) ~= "number" then nil else if Work ~= Work then nil else if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work) or 0, 0, v4)
+    end
+
+    if u10.ValidCrew(a1.Crew, v1) then
+        v2.Crew = a1.Crew
+    end
+
+    if type(a1.Paused) == "string" then
+        local find = table.find
+        local PauseReasons = v1.PauseReasons or {}
+
+        if find(PauseReasons, a1.Paused) then
+            v2.Paused = a1.Paused
+        end
+    end
+
+    local At = a1.At
+    v2.At = (if type(At) ~= "number" then
+        nil
+    else
+        if At ~= At then nil else if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At)
+        or 0
+
+    return v2
+end
+
+function u10.Owned(a1) -- Line: 182
+    local v1 = true
+
+    if a1 ~= true then
+        v1 = 0
+            < ((if type(a1) ~= "number" then
+                nil
+            else
+                if a1 ~= a1 then
+                    nil
+                else
+                    if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+                or 0)
+    end
+
+    return v1
+end
+
+function u10.Speed(a1, a2) -- Line: 186; upvalues: Build (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Phases) ~= "table" then
+        Build
+    else
+        if type(a2.Crew) ~= "table" then Build else a2
+    local v2 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if v2 and not (v2 <= 0) then
+        local Reference = v1.Crew.Reference
+        local Min = (if type(Reference) ~= "number" then
+            nil
+        else
+            if Reference ~= Reference then
+                nil
+            else
+                if not (Reference > (-1 / 0)) then nil else if not (Reference < (1 / 0)) then nil else Reference)
+            or v1.Crew.Min
+
+        return Min * (v2 / Min) ^ v1.Crew.Exponent
+    end
+
+    return 0
+end
+
+function u10.Wage(a1, a2) -- Line: 196; upvalues: Build (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if v1 and not (v1 <= 0) then
+        return v1
+            * (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2).Crew.WagePerWorkerPerMin
+    end
+
+    return 0
+end
+
+function u10.Running(a1, a2) -- Line: 204; upvalues: Build (val), u10 (val)
+    local v1 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+    local v2 = false
+
+    if 1 <= v1.Phase then
+        local v3, v4
+        local Work = v1.Work
+        local v5 = v3.Phases[v1.Phase]
+
+        if not v5 then
+            v4 = 0
+        else
+            local CrewMinutes = v5.CrewMinutes
+            v4 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+        end
+
+        v2 = Work < v4
+    end
+
+    return v2
+end
+
+function u10.Open(a1, a2) -- Line: 210; upvalues: Build (val), u10 (val)
+    local v1
+    local v2 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+    local v3 = false
+
+    if #v1.Phases > 0 then
+        v3 = false
+
+        if v2.Phase == #v1.Phases then
+            local v4
+            local Work = v2.Work
+            local v5 = v1.Phases[v2.Phase]
+
+            if not v5 then
+                v4 = 0
+            else
+                local CrewMinutes = v5.CrewMinutes
+                v4 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+            end
+
+            v3 = v4 <= Work
+        end
+    end
+
+    return v3
+end
+
+local function tierAtLeast(a1, a2, a3) -- Line: 218
+    if a1 == a2 then
+        return true
+    end
+
+    if type(a3) ~= "table" then
+        return false
+    end
+
+    local v1 = table.find(a3, a1)
+    local v2 = table.find(a3, a2)
+    local v3 = false
+
+    if v1 ~= nil then
+        v3 = false
+
+        if v2 ~= nil then
+            v3 = v2 <= v1
+        end
+    end
+
+    return v3
+end
+
+function u10.CanBuyLand(a1, a2, a3, a4, a5, a6) -- Line: 229; upvalues: Build (val), u10 (val)
+    local v1, v2
+    local Price = (if type(a4) ~= "table" or type(a4.Phases) ~= "table" then Build else if type(a4.Crew) ~= "table" then Build else a4).Land.Price
+
+    if u10.Owned(a1) then
+        return false, "Owned", Price
+    end
+
+    local NeedsPremises = v1.Land.NeedsPremises
+
+    if a2 == NeedsPremises then
+        v2 = true
+    elseif type(a5) == "table" then
+        local v3 = table.find(a5, a2)
+        local v4 = table.find(a5, NeedsPremises)
+        v2 = false
+
+        if v3 ~= nil then
+            v2 = false
+
+            if v4 ~= nil then
+                v2 = v4 <= v3
+            end
+        end
+    else
+        v2 = false
+    end
+
+    if not v2 then
+        return false, "NeedsPremises", Price
+    end
+
+    local NeedsGen = v1.Land.NeedsGen
+    v2 = if type(NeedsGen) ~= "number" then
+        nil
+    else
+        if NeedsGen ~= NeedsGen then
+            nil
+        else
+            if not (NeedsGen > (-1 / 0)) then nil else if not (NeedsGen < (1 / 0)) then nil else NeedsGen
+
+    if v2
+        and ((if type(a6) ~= "number" then
+            nil
+        else
+            if a6 ~= a6 then
+                nil
+            else
+                if not (a6 > (-1 / 0)) then nil else if not (a6 < (1 / 0)) then nil else a6)
+            or -1)
+            < v2 then
+        return false, "NeedsGen", Price
+    end
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < Price then
+        return false, "CantAfford", Price
+    end
+
+    return true, nil, Price
+end
+
+function u10.CanStart(a1, a2, a3, a4, a5) -- Line: 255; upvalues: Build (val), u10 (val); types: a5: boolean?
+    local v1
+    local v2 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+
+    if not u10.Owned(a4) then
+        return false, "NoLand", nil, nil
+    end
+
+    if u10.Running(v2, v1) then
+        return false, "Running", v2.Phase, nil
+    end
+
+    local v3 = v2.Phase + 1
+    v2 = v1.Phases[v3]
+
+    if not v2 then
+        return false, "AllDone", nil, nil
+    end
+
+    if a5 == false and v3 == 1 then
+        return false, "NoPlans", v3, v2.Materials
+    end
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < v2.Materials then
+        return false, "CantAfford", v3, v2.Materials
+    end
+
+    return true, nil, v3, v2.Materials
+end
+
+function u10.Start(a1, a2, a3) -- Line: 285; upvalues: Build (val), u10 (val)
+    local v1
+    local v2 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+
+    if not u10.Running(v2, v1) and v1.Phases[v2.Phase + 1] then
+        v2.Phase = v2.Phase + 1
+        v2.Work = 0
+        v2.Paused = nil
+        v2.At = (if type(a3) ~= "number" then
+            nil
+        else
+            if a3 ~= a3 then
+                nil
+            else
+                if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+            or 0
+
+        return v2
+    end
+
+    return nil
+end
+
+function u10.SetCrew(a1, a2, a3) -- Line: 298; upvalues: Build (val), u10 (val)
+    local v1
+
+    if not u10.ValidCrew(a3, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2) then
+        return nil, "BadCrew"
+    end
+
+    local v2 = u10.Read(a1, v1)
+    v2.Crew = a3
+
+    return v2, nil
+end
+
+function u10.Advance(a1, a2, a3, a4, a5) -- Line: 310; upvalues: Build (val), u10 (val); types: a5: boolean?
+    local u118, v1, v2, v3, v4
+    local u23 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+    local u37 = math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+    local u53 = math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4) or 0, 0)
+
+    if not u10.Running(u23, v4) then
+        u23.Paused = nil
+        u23.At = u23.At + u53
+
+        return u23, 0, false
+    end
+
+    local u77 = u10.Wage(u23.Crew, v4)
+    local u82 = u10.Speed(u23.Crew, v4)
+
+    if u82 <= 0 then
+        u23.At = u23.At + u53
+        return u23, 0, false
+    end
+
+    if u23.Paused then
+        if u77 <= u37 + 1e-09 then
+            u23.Paused = nil
+        end
+
+        u23.At = u23.At + u53
+
+        return u23, 0, false
+    end
+
+    local v5 = v4.Phases[u23.Phase]
+
+    if not v5 then
+        u118 = 0
+    else
+        local CrewMinutes = v5.CrewMinutes
+        u118 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+    end
+
+    v4 = (u118 - u23.Work) / u82
+    v5 = math.max(math.ceil(v4 - 1e-09) - 1, 0)
+    local v6 = v4 - v5
+    v4 = math.floor(u53 / 60 + 1e-09)
+    local v7 = math.min(v5, v4, if not (u77 > 0) then (1 / 0) else math.floor(u37 / u77 + 1e-09))
+    local u226 = v7 * u77
+    local u240 = v7 * 60
+    local v8 = false
+    u23.Work = u23.Work + v7 * u82
+
+    local function partial()
+        -- Line: 350
+        -- upvalues: u53 (val), u240 (ref), a5 (val), u77 (val), u37 (val), u226 (ref), u23 (val), u82 (val), u118 (val)
+        local v1 = u53 - u240
+
+        if a5 and not (v1 <= 1e-09) then
+            local v2 = u77 * v1 / 60
+
+            if v2 <= u37 - u226 + 1e-09 then
+                u226 = u226 + v2
+                u23.Work = math.min(u23.Work + u82 * v1 / 60, u118)
+            end
+
+            u240 = u53
+        end
+    end
+
+    if v7 == v5 then
+        v2 = u53 - u240 + 1e-09
+
+        if v6 * 60 <= v2 then
+            v2 = u77 * v6
+
+            if not (v2 <= u37 - u226 + 1e-09) then
+                u23.Paused = "Cash"
+                u240 = u53
+            else
+                u226 = u226 + v2
+                u23.Work = u118
+                u240 = u240 + v6 * 60
+                v8 = true
+            end
+        elseif v7 ~= v1 or not (v7 < v4) or not (v7 < v5) then
+            v2 = u53 - u240
+
+            if a5 and not (v2 <= 1e-09) then
+                v3 = u77 * v2 / 60
+
+                if v3 <= u37 - u226 + 1e-09 then
+                    u226 = u226 + v3
+                    u23.Work = math.min(u23.Work + u82 * v2 / 60, u118)
+                end
+
+                u240 = u53
+            end
+        else
+            u23.Paused = "Cash"
+            u240 = u53
+        end
+    elseif v7 ~= v1 or not (v7 < v4) or not (v7 < v5) then
+        v2 = u53 - u240
+
+        if a5 and not (v2 <= 1e-09) then
+            v3 = u77 * v2 / 60
+
+            if v3 <= u37 - u226 + 1e-09 then
+                u226 = u226 + v3
+                u23.Work = math.min(u23.Work + u82 * v2 / 60, u118)
+            end
+
+            u240 = u53
+        end
+    else
+        u23.Paused = "Cash"
+        u240 = u53
+    end
+
+    u23.At = u23.At + u240
+    v3 = u226
+
+    return u23, v3, v8
+end
+
+function u10.Away(a1, a2, a3, a4, a5) -- Line: 388; upvalues: Build (val), u10 (val)
+    local At, CrewMinutes, PlansAt, Work, v1, v2, v3, v4, v5
+    local v6 = if type(a5) ~= "table" then {} else a5
+    local v7 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+    local v8 = (if type(a4) ~= "number" then
+        nil
+    else
+        if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4)
+        or 0
+    local v9 = math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+    local v10 = {
+        Wage = 0,
+        Materials = 0,
+        Started = {},
+        Finished = {},
+        Events = {},
+    }
+    local v11 = false
+
+    if v6.Auto ~= false then
+        v11 = u10.Owned(v6.Owned)
+    end
+
+    if not u10.Running(v7, v5) then
+        local Left = v6.Left
+        At = if type(Left) ~= "number" then
+            nil
+        else
+            if Left ~= Left then
+                nil
+            else
+                if not (Left > (-1 / 0)) then nil else if not (Left < (1 / 0)) then nil else Left
+    else
+        At = nil
+    end
+
+    local v12 = #v5.Phases * 2 + 2
+
+    for i = 1, v12 do
+        if u10.Running(v7, v5) then
+            v1, v2, v3 = u10.Advance(v7, v5, v9, v8 - v7.At, false)
+            v7 = v1
+            v9 = v9 - v2
+            v10.Wage = v10.Wage + v2
+
+            if not v3 then
+                break
+            end
+
+            table.insert(v10.Finished, v7.Phase)
+
+            table.insert(
+                v10.Events,
+                {Kind = "Done", Phase = v7.Phase}
+            )
+
+            At = v7.At
+        end
+
+        if not v11 or not At or At <= 0 or v8 < At then
+            break
+        end
+
+        v1 = v5.Phases[v7.Phase + 1]
+
+        if not v1 then
+            break
+        end
+
+        if 0 < v7.Phase then
+            Work = v7.Work
+            v4 = v5.Phases[v7.Phase]
+
+            if not v4 then
+                v3 = 0
+            else
+                CrewMinutes = v4.CrewMinutes
+                v3 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+            end
+
+            if Work < v3 then
+                break
+            end
+        end
+
+        v2 = At
+
+        if v7.Phase + 1 == 1 then
+            PlansAt = v6.PlansAt
+
+            if not (if type(PlansAt) ~= "number" then
+                    nil
+                else
+                    if PlansAt ~= PlansAt then
+                        nil
+                    else
+                        if not (PlansAt > (-1 / 0)) then nil else if not (PlansAt < (1 / 0)) then nil else PlansAt)
+                or v8 < v3 then
+                break
+            end
+
+            v2 = math.max(v2, v3)
+        end
+
+        if v9 + 1e-09 < v1.Materials then
+            break
+        end
+
+        v9 = v9 - v1.Materials
+        v10.Materials = v10.Materials + v1.Materials
+        v7 = u10.Start(v7, v5, v2)
+
+        table.insert(v10.Started, v7.Phase)
+
+        table.insert(
+            v10.Events,
+            {Kind = "Start", Phase = v7.Phase}
+        )
+    end
+
+    if not u10.Running(v7, v5) then
+        v7.Paused = nil
+        v7.At = math.max(v7.At, v8)
+    end
+
+    return v7, v10
+end
+
+function u10.Skip(a1, a2, a3) -- Line: 441; upvalues: Build (val), u10 (val)
+    local v1
+    local v2 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+    local v3 = math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+    local v4 = u10.Speed(v2.Crew, v1)
+
+    if not (v3 <= 0) and not (v4 <= 0) and u10.Running(v2, v1) then
+        local v5
+        local v6 = v1.Phases[v2.Phase]
+
+        if not v6 then
+            v5 = 0
+        else
+            local CrewMinutes = v6.CrewMinutes
+            v5 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+        end
+
+        v1 = (v5 - v2.Work) / v4 * 60
+
+        if not (v1 <= v3 + 1e-09) then
+            v2.Work = math.min(v2.Work + v3 * v4 / 60, v5)
+            return v2, v3, 0, false
+        end
+
+        v2.Work = v5
+        v2.Paused = nil
+
+        return v2, v1, (math.max(v3 - v1, 0)), true
+    end
+
+    return v2, 0, v3, false
+end
+
+function u10.Progress(a1, a2, a3) -- Line: 462; upvalues: Build (val), u10 (val)
+    local v1, v2
+    local v3 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+    local v4 = v1.Phases[v3.Phase]
+
+    if not v4 then
+        v2 = 0
+    else
+        local CrewMinutes = v4.CrewMinutes
+        v2 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+    end
+
+    if not (v3.Phase < 1) and not (v2 <= 0) then
+        local Work = v3.Work
+
+        if not v3.Paused and Work < v2 then
+            local v5 = u10.Speed(v3.Crew, v1)
+            Work = Work
+                + v5
+                    * math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+                    / 60
+        end
+
+        return (math.clamp(Work / v2, 0, 1))
+    end
+
+    if 1 <= v3.Phase then
+        return 1
+    end
+
+    return 0
+end
+
+function u10.TimeLeft(a1, a2, a3) -- Line: 476; upvalues: Build (val), u10 (val)
+    local v1, v2
+    local v3 = u10.Read(a1, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2)
+
+    if not u10.Running(v3, v1) then
+        return nil
+    end
+
+    local v4 = u10.Speed(v3.Crew, v1)
+
+    if v4 <= 0 then
+        return nil
+    end
+
+    local v5 = v1.Phases[v3.Phase]
+
+    if not v5 then
+        v2 = 0
+    else
+        local CrewMinutes = v5.CrewMinutes
+        v2 = math.max((if type(CrewMinutes) ~= "number" then nil else if CrewMinutes ~= CrewMinutes then nil else if not (CrewMinutes > (-1 / 0)) then nil else if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes) or 0, 0)
+    end
+
+    local v6 = (v2 - v3.Work) / v4 * 60
+
+    if not v3.Paused then
+        v6 = v6
+            - math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)
+    end
+
+    return (math.max(v6, 0))
+end
+
+function u10.PhaseSeconds(a1, a2, a3) -- Line: 493; upvalues: Build (val), u10 (val)
+    local v1
+    local v2 = u10.Phase(a1, if type(a3) ~= "table" or type(a3.Phases) ~= "table" then Build else if type(a3.Crew) ~= "table" then Build else a3)
+    local v3 = u10.Speed(a2, v1)
+
+    if v2 and not (v3 <= 0) then
+        return v2.CrewMinutes / v3 * 60
+    end
+
+    return 0
+end
+
+function u10.TotalWage(a1, a2, a3) -- Line: 503; upvalues: Build (val), u10 (val)
+    local v1
+    local v2 = u10.Speed(a2, if type(a3) ~= "table" or type(a3.Phases) ~= "table" then Build else if type(a3.Crew) ~= "table" then Build else a3)
+
+    if v2 <= 0 then
+        return 0
+    end
+
+    local CrewMinutes = 0
+
+    if a1 ~= nil then
+        local v3 = u10.Phase(a1, v1)
+        CrewMinutes = if not v3 then 0 else v3.CrewMinutes
+    else
+        for i, j in v1.Phases do
+            CrewMinutes = CrewMinutes + j.CrewMinutes
+        end
+    end
+
+    return u10.Wage(a2, v1) * CrewMinutes / v2
+end
+
+function u10.Text(a1, a2, ...) -- Line: 521; upvalues: Build (val)
+    local Text = (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then Build else if type(a2.Crew) ~= "table" then Build else a2).Text
+    local BadRequest = not (type(a1) ~= "string") and Text[a1] or Text.BadRequest
+
+    if select("#", ...) == 0 then
+        return BadRequest
+    end
+
+    local success, err = pcall(string.format, BadRequest, ...)
+
+    if success then
+        return err
+    end
+
+    return BadRequest
+end
+
+function u10.Money(a1) -- Line: 531
+    local v1 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    local u12 = if not (v1 < 0) then "" else "-"
+    v1 = math.abs(v1)
+
+    local function short(a1, a2) -- Line: 535; upvalues: u12 (val); types: a1: number, a2: string
+        return (("%*$%*%*"):format(u12, string.gsub(string.gsub(string.format("%.2f", a1), "0+$", ""), "%.$", ""), a2))
+    end
+
+    if v1 >= 1000000000000 then
+        return (("%*$%*T"):format(u12, (string.gsub(string.gsub(string.format("%.2f", v1 / 1000000000000), "0+$", ""), "%.$", ""))))
+    end
+
+    if v1 >= 1000000000 then
+        return (("%*$%*B"):format(u12, (string.gsub(string.gsub(string.format("%.2f", v1 / 1000000000), "0+$", ""), "%.$", ""))))
+    end
+
+    if v1 >= 1000000 then
+        return (("%*$%*M"):format(u12, (string.gsub(string.gsub(string.format("%.2f", v1 / 1000000), "0+$", ""), "%.$", ""))))
+    end
+
+    if v1 >= 1000 then
+        return (("%*$%*K"):format(u12, (string.gsub(string.gsub(string.format("%.2f", v1 / 1000), "0+$", ""), "%.$", ""))))
+    end
+
+    return (("%*$%*"):format(u12, (string.gsub(string.gsub(string.format("%.2f", v1), "0+$", ""), "%.$", ""))))
+end
+
+return u10

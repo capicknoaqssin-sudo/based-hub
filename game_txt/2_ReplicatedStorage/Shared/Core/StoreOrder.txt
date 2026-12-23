@@ -1,0 +1,77 @@
+return {
+    Sort = function(a1, a2, a3) -- Line: 33; types: a1: table, a2: table, a3: function
+        local v1
+        local v2 = {}
+        local v3 = {}
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in a2, v4, v5 do
+            table.insert(if not a3(j) then v3 else v2, j)
+        end
+
+        for k, n in v3 do
+            table.insert(v2, n)
+        end
+
+        v3 = #v1 ~= #v2
+
+        if not v3 then
+            for m, i5 in v2 do
+                if v1[m] ~= i5 then
+                    v3 = true
+                    break
+                end
+            end
+        end
+
+        if v3 then
+            table.clear(v1)
+
+            for i6, i7 in v2 do
+                v1[i6] = i7
+            end
+        end
+
+        return v3
+    end,
+    Pages = function(a1, a2) -- Line: 59; types: a1: number, a2: number
+        return (math.max(math.ceil(a1 / (math.max(a2, 1))), 1))
+    end,
+    Page = function(a1, a2, a3) -- Line: 63; types: a1: table, a3: number
+        for i, j in a1 do
+            if j.Id == a2 then
+                return (i - 1) // math.max(a3, 1) + 1, i
+            end
+        end
+
+        return nil, nil
+    end,
+    Names = function(a1, a2, a3) -- Line: 72; types: a1: table, a2: number, a3: number
+        local v1 = {}
+        local v2 = (a2 - 1) * a3 + 1
+        local v3 = a2 * a3
+        local v4 = a1
+
+        for i = v2, (math.min(v3, #a1)) do
+            if v4[i] then
+                table.insert(v1, v4[i].Name)
+            end
+        end
+
+        return v1
+    end,
+    Marks = function(a1, a2, a3) -- Line: 82; types: a1: table, a2: number, a3: function
+        local v1
+        local v2 = {}
+
+        for i, j in a1 do
+            if a3(j.Id) then
+                v1 = (i - 1) // math.max(a2, 1) + 1
+                v2[v1] = (v2[v1] or 0) + 1
+            end
+        end
+
+        return v2
+    end,
+}

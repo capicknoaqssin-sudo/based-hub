@@ -1,0 +1,1141 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Architect = require(ReplicatedStorage.Balancing.Core.Architect)
+local u10 = {Data = Architect}
+local u11 = {"Hired", "Work", "At", "CoffeeUntil", "Coffees", "Done", "Stopped"}
+
+local function finite(a1) -- Line: 109
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function rulesOf(a1) -- Line: 116; upvalues: Architect (val)
+    if type(a1) == "table" then
+        local Seconds = a1.Seconds
+
+        if (if type(Seconds) ~= "number" then
+                nil
+            else
+                if Seconds ~= Seconds then
+                    nil
+                else
+                    if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            and type(a1.Coffee) == "table"
+            and type(a1.Stages) == "table"
+            and #a1.Stages > 0 then
+            return a1
+        end
+    end
+
+    return Architect
+end
+
+local function seconds(a1) -- Line: 126
+    local Seconds = a1.Seconds
+    return (math.max((if type(Seconds) ~= "number" then nil else if Seconds ~= Seconds then nil else if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds) or 0, 0))
+end
+
+local function pace(a1) -- Line: 130
+    local Pace = a1.Coffee.Pace
+    return (math.max((if type(Pace) ~= "number" then nil else if Pace ~= Pace then nil else if not (Pace > (-1 / 0)) then nil else if not (Pace < (1 / 0)) then nil else Pace) or 1, 1e-09))
+end
+
+local function choiceString(a1) -- Line: 134
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = false
+
+        if #a1 > 0 then
+            v1 = #a1 <= 32
+        end
+    end
+
+    return v1
+end
+
+local function readChoices(a1) -- Line: 140
+    local v1
+    local v2 = {}
+
+    if type(a1) ~= "table" then
+        return v2
+    end
+
+    local v3 = {}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1, v4, v5 do
+        v1 = false
+
+        if type(i) == "string" then
+            v1 = false
+
+            if #i > 0 then
+                v1 = #i <= 32
+            end
+        end
+
+        if v1 then
+            v1 = false
+
+            if type(j) == "string" then
+                v1 = false
+
+                if #j > 0 then
+                    v1 = #j <= 32
+                end
+            end
+
+            if v1 then
+                table.insert(v3, i)
+            end
+        end
+    end
+
+    table.sort(v3)
+
+    for k = 1, (math.min(#v3, 16)) do
+        v2[v3[k]] = v6[v3[k]]
+    end
+
+    return v2
+end
+
+function u10.New() -- Line: 158
+    return {
+        Hired = 0,
+        Work = 0,
+        At = 0,
+        CoffeeUntil = 0,
+        Coffees = 0,
+        Done = 0,
+        Stopped = 0,
+        Choices = {},
+    }
+end
+
+function u10.Read(a1, a2) -- Line: 162; upvalues: Architect (val), u10 (val), u11 (val), readChoices (val)
+    local v1, v2, v3
+
+    if type(a2) ~= "table" then
+        v2 = Architect
+    else
+        local Seconds = a2.Seconds
+        v2 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v4 = u10.New()
+
+    if type(a1) ~= "table" then
+        return v4
+    end
+
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u11, v5, v6 do
+        v1 = a1[j]
+        v3 = if type(v1) ~= "number" then
+            nil
+        else
+            if v1 ~= v1 then
+                nil
+            else
+                if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1
+
+        if v3 and v3 > 0 then
+            v4[j] = v3
+        end
+    end
+
+    v4.Choices = readChoices(a1.Choices)
+    v4.Coffees = math.floor(v4.Coffees)
+    local Work = v4.Work
+    local Seconds_2 = v2.Seconds
+    v4.Work = math.min(Work, (math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)))
+
+    if 0 < v4.Hired and v4.At < v4.Hired then
+        v4.At = v4.Hired
+    end
+
+    return v4
+end
+
+function u10.Owned(a1) -- Line: 184
+    local v1 = true
+
+    if a1 ~= true then
+        v1 = 0
+            < ((if type(a1) ~= "number" then
+                nil
+            else
+                if a1 ~= a1 then
+                    nil
+                else
+                    if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+                or 0)
+    end
+
+    return v1
+end
+
+function u10.Hired(a1) -- Line: 188
+    local v1 = false
+
+    if type(a1) == "table" then
+        local Hired = a1.Hired
+        v1 = 0
+            < ((if type(Hired) ~= "number" then
+                nil
+            else
+                if Hired ~= Hired then
+                    nil
+                else
+                    if not (Hired > (-1 / 0)) then nil else if not (Hired < (1 / 0)) then nil else Hired)
+                or 0)
+    end
+
+    return v1
+end
+
+function u10.Pace(a1, a2, a3) -- Line: 192; upvalues: Architect (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = u10.Read(a1, v1)
+
+    if not (((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < v2.CoffeeUntil) then
+        return 1
+    end
+
+    local Pace = v1.Coffee.Pace
+
+    return (math.max((if type(Pace) ~= "number" then nil else if Pace ~= Pace then nil else if not (Pace > (-1 / 0)) then nil else if not (Pace < (1 / 0)) then nil else Pace) or 1, 1e-09))
+end
+
+function u10.Gates(a1) -- Line: 200; upvalues: Architect (val)
+    local Key, Upto, v1, v2, v3
+
+    if type(a1) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a1.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a1.Coffee) ~= "table" or type(a1.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a1.Stages > 0) then Architect else a1
+    end
+
+    local Gates_2 = if type(v1.Gates) ~= "table" then Architect.Gates else v1.Gates
+    local Seconds_2 = v1.Seconds
+    local v4 = math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)
+    local v5 = {}
+    local v6 = if type(Gates_2) ~= "table" then {} else Gates_2
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in v6, v7, v8 do
+        if type(j) == "table" then
+            Key = j.Key
+            v2 = false
+
+            if type(Key) == "string" then
+                v2 = false
+
+                if #Key > 0 then
+                    v2 = #Key <= 32
+                end
+            end
+
+            if v2 then
+                for k, n in v1.Stages do
+                    if type(n) == "table" and n.Id == j.After then
+                        Upto = n.Upto
+                        v3 = if type(Upto) ~= "number" then
+                            nil
+                        else
+                            if Upto ~= Upto then
+                                nil
+                            else
+                                if not (Upto > (-1 / 0)) then nil else if not (Upto < (1 / 0)) then nil else Upto
+
+                        table.insert(
+                            v5,
+                            {
+                                Key = j.Key,
+                                After = j.After,
+                                Point = (v3 or 0) * v4,
+                                Stage = k,
+                            }
+                        )
+                        break
+                    end
+                end
+            end
+        end
+    end
+
+    table.sort(
+        v5,
+        function(a1, a2) -- Line: 217
+            if a1.Point ~= a2.Point then
+                return a1.Point < a2.Point
+            end
+
+            return a1.Stage < a2.Stage
+        end
+    )
+
+    return v5
+end
+
+local function waitingOn(a1, a2) -- Line: 227; upvalues: u10 (val)
+    if not (a1.Hired <= 0) and not (0 < a1.Done) then
+        local Seconds = a2.Seconds
+        local v1 = math.max((if type(Seconds) ~= "number" then nil else if Seconds ~= Seconds then nil else if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds) or 0, 0)
+
+        for i, j in u10.Gates(a2) do
+            if a1.Choices[j.Key] == nil
+                and j.Point <= a1.Work + 1e-09
+                and j.Point < v1 - 1e-09 then
+                return j.Key, j
+            end
+        end
+
+        return nil, nil
+    end
+
+    return nil, nil
+end
+
+function u10.Waiting(a1, a2) -- Line: 240; upvalues: Architect (val), waitingOn (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    return waitingOn(u10.Read(a1, v1), v1)
+end
+
+local function stopOf(a1, a2) -- Line: 247; upvalues: u10 (val)
+    local Seconds = a2.Seconds
+    local v1 = math.max((if type(Seconds) ~= "number" then nil else if Seconds ~= Seconds then nil else if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds) or 0, 0)
+    local Point = v1
+
+    for i, j in u10.Gates(a2) do
+        if a1.Choices[j.Key] == nil and j.Point < Point then
+            Point = j.Point
+        end
+    end
+
+    return (math.max(Point, (math.min(a1.Work, v1))))
+end
+
+function u10.Stop(a1, a2) -- Line: 258; upvalues: Architect (val), stopOf (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    return (stopOf(u10.Read(a1, v1), v1))
+end
+
+function u10.Advance(a1, a2, a3) -- Line: 263; upvalues: Architect (val), u10 (val), waitingOn (val), stopOf (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = u10.Read(a1, v1)
+    local v3 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+
+    if not (v2.Hired <= 0) and not (0 < v2.Done) then
+        local v4
+
+        if waitingOn(v2, v1) then
+            local Stopped = nil
+
+            if v2.Stopped <= 0 then
+                v2.Stopped = math.max(math.ceil(v2.At - 1e-06), v2.Hired)
+                Stopped = v2.Stopped
+            end
+
+            if v2.At < v3 then
+                v2.At = v3
+            end
+
+            return v2, nil, Stopped
+        end
+
+        v2.Stopped = 0
+        local v5 = v3 - v2.At
+
+        if v5 < 0 then
+            return v2, nil, nil
+        end
+
+        local Seconds_2 = v1.Seconds
+        local v6 = math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)
+        local v7 = stopOf(v2, v1)
+        local v8 = v7 - v2.Work
+        local Pace = v1.Coffee.Pace
+        local v9 = math.max((if type(Pace) ~= "number" then nil else if Pace ~= Pace then nil else if not (Pace > (-1 / 0)) then nil else if not (Pace < (1 / 0)) then nil else Pace) or 1, 1e-09)
+        v1 = math.clamp(v2.CoffeeUntil - v2.At, 0, v5)
+        local At_2 = nil
+
+        if v8 <= 1e-09 then
+            At_2 = v2.At
+        elseif not (v8 <= v1 * v9 + 1e-09) then
+            v4 = v5 - v1 + 1e-09
+
+            if v8 - v1 * v9 <= v4 then
+                At_2 = v2.At + v1 + (v8 - v1 * v9)
+            end
+        else
+            At_2 = v2.At + v8 / v9
+        end
+
+        v4 = nil
+        local v10 = nil
+
+        if not At_2 then
+            v2.Work = math.min(v2.Work + v1 * v9 + (v5 - v1), v7)
+        else
+            v8 = math.max(math.ceil(At_2 - 1e-06), v2.Hired)
+
+            if not (v6 - 1e-09 <= v7) then
+                v2.Work = v7
+                v2.Stopped = v8
+                v10 = v8
+            else
+                v2.Work = v6
+                v2.Done = v8
+                v4 = v8
+            end
+        end
+
+        v2.At = v3
+
+        return v2, v4, v10
+    end
+
+    v2.At = v3
+
+    return v2, nil, nil
+end
+
+function u10.Done(a1, a2, a3) -- Line: 326; upvalues: Architect (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = u10.Read(a1, v1)
+
+    if 0 < v2.Done then
+        return true
+    end
+
+    if a3 ~= nil and not (v2.Hired <= 0) then
+        local v3
+        _, v3 = u10.Advance(v2, v1, a3)
+
+        return v3 ~= nil
+    end
+
+    return false
+end
+
+function u10.CanHire(a1, a2, a3, a4) -- Line: 339; upvalues: Architect (val), u10 (val)
+    local v1
+
+    if type(a4) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a4.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a4.Coffee) ~= "table" or type(a4.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a4.Stages > 0) then Architect else a4
+    end
+
+    local Fee = v1.Fee
+    local v2 = math.max((if type(Fee) ~= "number" then nil else if Fee ~= Fee then nil else if not (Fee > (-1 / 0)) then nil else if not (Fee < (1 / 0)) then nil else Fee) or 0, 0)
+
+    if not u10.Owned(a2) then
+        return false, "NoLand", v2
+    end
+
+    if u10.Hired(u10.Read(a1, v1)) then
+        return false, "Hired", v2
+    end
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < v2 then
+        return false, "CantAfford", v2
+    end
+
+    return true, nil, v2
+end
+
+function u10.Hire(a1, a2) -- Line: 354; upvalues: u10 (val)
+    local v1 = u10.Read(a1, nil)
+    local v2 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+    v1.Hired = v2
+    v1.At = v2
+    v1.Work = 0
+    v1.Done = 0
+    v1.CoffeeUntil = 0
+    v1.Stopped = 0
+    v1.Choices = {}
+
+    return v1
+end
+
+function u10.CanCoffee(a1, a2, a3) -- Line: 367; upvalues: Architect (val), u10 (val), waitingOn (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = u10.Read(a1, v1)
+
+    if v2.Hired <= 0 then
+        return false, "NotHired"
+    end
+
+    if u10.Done(v2, v1, a3) then
+        return false, "Done"
+    end
+
+    if waitingOn(u10.Advance(v2, v1, a3), v1) then
+        return false, "Waiting"
+    end
+
+    local CoffeeUntil = v2.CoffeeUntil
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < CoffeeUntil then
+        return false, "Still"
+    end
+
+    return true, nil
+end
+
+function u10.Coffee(a1, a2, a3) -- Line: 385; upvalues: Architect (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v3 = u10.Advance(a1, v1, v2)
+    local Seconds_2 = v1.Coffee.Seconds
+    v3.CoffeeUntil = v2
+        + math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)
+    v3.Coffees = v3.Coffees + 1
+
+    return v3
+end
+
+function u10.Progress(a1, a2, a3) -- Line: 394; upvalues: Architect (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = u10.Read(a1, v1)
+
+    if 0 < v2.Done then
+        return 1
+    end
+
+    if v2.Hired <= 0 then
+        return 0
+    end
+
+    local Seconds_2 = v1.Seconds
+    local v3 = math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)
+
+    if v3 <= 0 then
+        return 1
+    end
+
+    return (math.clamp(u10.Advance(v2, v1, a3).Work / v3, 0, 1))
+end
+
+function u10.Stage(a1, a2) -- Line: 411; upvalues: Architect (val)
+    local Upto, v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v1.Stages, v3, v4 do
+        Upto = j.Upto
+
+        if v2
+            < ((if type(Upto) ~= "number" then
+                nil
+            else
+                if Upto ~= Upto then
+                    nil
+                else
+                    if not (Upto > (-1 / 0)) then nil else if not (Upto < (1 / 0)) then nil else Upto)
+                or 0) then
+            return i, j
+        end
+    end
+
+    v2 = #v1.Stages
+
+    return v2, v1.Stages[v2]
+end
+
+function u10.CoffeeLeft(a1, a2) -- Line: 423; upvalues: u10 (val)
+    return (math.max(u10.Read(a1, nil).CoffeeUntil - ((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0), 0))
+end
+
+function u10.TimeLeft(a1, a2, a3) -- Line: 428; upvalues: Architect (val), u10 (val), waitingOn (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v3, v4 = u10.Advance(a1, v1, v2)
+
+    if not (v3.Hired <= 0) and not (0 < v3.Done) and not v4 then
+        local Seconds_2 = v1.Seconds
+        v4 = math.max((math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)) - v3.Work, 0)
+        local Pace = v1.Coffee.Pace
+        local v5 = math.max((if type(Pace) ~= "number" then nil else if Pace ~= Pace then nil else if not (Pace > (-1 / 0)) then nil else if not (Pace < (1 / 0)) then nil else Pace) or 1, 1e-09)
+        v2 = math.max(v3.CoffeeUntil - (if not waitingOn(v3, v1) then v2 else if not (0 < v3.Stopped) then v2 else v3.Stopped), 0)
+
+        if v4 <= v2 * v5 then
+            return v4 / v5
+        end
+
+        return v2 + (v4 - v2 * v5)
+    end
+
+    return nil
+end
+
+function u10.Where(a1, a2) -- Line: 446
+    local v1
+
+    if type(a1) ~= "table" then
+        v1 = if type(a1) ~= "number" then
+            nil
+        else
+            if a1 ~= a1 then
+                nil
+            else
+                if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    else
+        local Hired = a1.Hired
+        v1 = if type(Hired) ~= "number" then
+            nil
+        else
+            if Hired ~= Hired then
+                nil
+            else
+                if not (Hired > (-1 / 0)) then nil else if not (Hired < (1 / 0)) then nil else Hired
+    end
+
+    if v1 and not (v1 <= 0) then
+        if a2 == true then
+            return "DesertHall"
+        end
+
+        return "BigWarehouse"
+    end
+
+    return nil
+end
+
+function u10.Facts(a1, a2, a3) -- Line: 454; upvalues: Architect (val), u10 (val), waitingOn (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v3 = u10.Advance(a1, v1, v2)
+    local v4 = u10.Progress(v3, v1, v2)
+    local v5 = u10.Stage(v4, v1)
+    local v6 = 0 < v3.Hired
+    local v7, v8 = waitingOn(v3, v1)
+    local v9 = 0
+
+    for i in v3.Choices do
+        v9 = v9 + 1
+    end
+
+    local v10 = {Hired = v6}
+    v10.Done = 0 < v3.Done
+    v10.Coffees = v3.Coffees
+    v10.CoffeeOn = v6 and not v7 and v2 < v3.CoffeeUntil
+    local Fee = v1.Fee
+    v10.Fee = math.max((if type(Fee) ~= "number" then nil else if Fee ~= Fee then nil else if not (Fee > (-1 / 0)) then nil else if not (Fee < (1 / 0)) then nil else Fee) or 0, 0)
+    v10.Stage = if v6 then if not v8 then v5 else v8.Stage else 0
+    v10.Work = v4
+    v10.Decision = v7
+    v10.Decided = v9
+
+    return v10
+end
+
+function u10.CanDecide(a1, a2, a3, a4, a5, a6)
+    -- Line: 480
+    -- upvalues: Architect (val), u10 (val), waitingOn (val)
+    -- types: a6: boolean?
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = u10.Read(a1, v1)
+
+    if v2.Hired <= 0 then
+        return false, "NotHired"
+    end
+
+    local v3 = if type(a4) ~= "string" then nil else v2.Choices[a4]
+
+    if v3 ~= nil then
+        if v3 == a5 then
+            return true, "Already"
+        end
+
+        return false, "Chosen"
+    end
+
+    v3 = waitingOn(u10.Advance(v2, v1, a3), v1)
+
+    if v3 ~= nil and v3 == a4 then
+        if a6 ~= false then
+            local v4 = false
+
+            if type(a5) == "string" then
+                v4 = false
+
+                if #a5 > 0 then
+                    v4 = #a5 <= 32
+                end
+            end
+
+            if v4 then
+                return true, nil
+            end
+        end
+
+        return false, "BadOption"
+    end
+
+    return false, "NotWaiting"
+end
+
+function u10.Decide(a1, a2, a3, a4, a5) -- Line: 510; upvalues: Architect (val), u10 (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v2 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v3 = u10.Advance(a1, v1, v2)
+    local v4 = false
+
+    if type(a4) == "string" then
+        v4 = false
+
+        if #a4 > 0 then
+            v4 = #a4 <= 32
+        end
+    end
+
+    if v4 then
+        v4 = false
+
+        if type(a5) == "string" then
+            v4 = false
+
+            if #a5 > 0 then
+                v4 = #a5 <= 32
+            end
+        end
+
+        if v4 then
+            if 0 < v3.Stopped and v3.Stopped < v3.CoffeeUntil then
+                v3.CoffeeUntil = v3.CoffeeUntil + math.max(v2 - v3.Stopped, 0)
+            end
+
+            v3.Choices[a4] = a5
+            v3.Stopped = 0
+            v3.At = v2
+
+            return v3
+        end
+    end
+
+    return v3
+end
+
+function u10.Finish(a1, a2, a3, a4) -- Line: 528; upvalues: Architect (val), u10 (val)
+    local v1, v2, v3
+
+    if type(a2) ~= "table" then
+        v3 = Architect
+    else
+        local Seconds = a2.Seconds
+        v3 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local v4 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v5 = u10.Read(a1, v3)
+
+    for i, j in u10.Gates(v3) do
+        v1 = if type(a4) ~= "table" then nil else a4[j.Key]
+
+        if v5.Choices[j.Key] == nil then
+            v2 = false
+
+            if type(v1) == "string" then
+                v2 = false
+
+                if #v1 > 0 then
+                    v2 = #v1 <= 32
+                end
+            end
+
+            if v2 then
+                v5.Choices[j.Key] = v1
+            end
+        end
+    end
+
+    local Seconds_2 = v3.Seconds
+    v5.Work = math.max((if type(Seconds_2) ~= "number" then nil else if Seconds_2 ~= Seconds_2 then nil else if not (Seconds_2 > (-1 / 0)) then nil else if not (Seconds_2 < (1 / 0)) then nil else Seconds_2) or 0, 0)
+    v5.Done = v4
+    v5.At = v4
+    v5.Stopped = 0
+
+    return v5
+end
+
+function u10.Text(a1, a2, ...) -- Line: 545; upvalues: Architect (val)
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = Architect
+    else
+        local Seconds = a2.Seconds
+        v1 = if not (if type(Seconds) ~= "number" then
+            nil
+        else
+            if Seconds ~= Seconds then
+                nil
+            else
+                if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds)
+            or type(a2.Coffee) ~= "table" or type(a2.Stages) ~= "table" then
+            Architect
+        else
+            if not (#a2.Stages > 0) then Architect else a2
+    end
+
+    local Text = v1.Text or Architect.Text
+    local BadRequest = if type(a1) ~= "string" then
+        Text.BadRequest
+    else
+        Text[a1] or Architect.Text[a1] or Text.BadRequest
+
+    if type(BadRequest) ~= "string" then
+        BadRequest = Architect.Text.BadRequest
+    end
+
+    if select("#", ...) == 0 then
+        return BadRequest
+    end
+
+    local success, err = pcall(string.format, BadRequest, ...)
+
+    if success then
+        return err
+    end
+
+    return BadRequest
+end
+
+return u10

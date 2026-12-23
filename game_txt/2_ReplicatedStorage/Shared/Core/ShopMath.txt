@@ -1,0 +1,261 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RobuxShop = require(ReplicatedStorage.Balancing.Core.RobuxShop)
+local Prebuilt = require(ReplicatedStorage.Shared.Core.Prebuilt)
+local u15 = {}
+
+local function finite(a1) -- Line: 45
+    local v1 = tonumber(a1)
+
+    if v1 and v1 == v1 and v1 > (-1 / 0) and v1 < (1 / 0) then
+        return v1
+    end
+
+    return nil
+end
+
+function u15.CashPack(a1, a2) -- Line: 53; upvalues: RobuxShop (val)
+    if type(a1) ~= "table" then
+        return 0
+    end
+
+    local v1 = tonumber(a2)
+    local v2 = math.max((if not v1 then nil else if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1) or 0, 0)
+    local v3 = tonumber(a1.Minutes)
+    local v4 = math.max((if not v3 then nil else if v3 ~= v3 then nil else if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3) or 0, 0)
+    local v5 = tonumber(a1.Floor)
+    local v6 = math.max((if not v5 then nil else if v5 ~= v5 then nil else if not (v5 > (-1 / 0)) then nil else if not (v5 < (1 / 0)) then nil else v5) or 0, 0)
+    v5 = tonumber(RobuxShop.CashRound)
+    v1 = (if not v5 then
+        nil
+    else
+        if v5 ~= v5 then nil else if not (v5 > (-1 / 0)) then nil else if not (v5 < (1 / 0)) then nil else v5)
+        or 1
+
+    if v1 <= 0 then
+        v1 = 1
+    end
+
+    return math.floor((math.max(v6, v4 * v2)) / v1 + 1e-09) * v1
+end
+
+function u15.PackWorth(a1, a2) -- Line: 68; upvalues: Prebuilt (val)
+    local err, success, v1, v2, v3, v4, v5, v6
+
+    if type(a1) ~= "table" then
+        return 0
+    end
+
+    local v7 = {}
+
+    if type(a2) == "table" then
+        if type(a2.Parts) ~= "table" then
+            v7 = a2
+        else
+            for i, j in a2.Parts do
+                if type(j) == "table" and type(j.Id) == "string" then
+                    v7[j.Id] = j
+                end
+            end
+        end
+    end
+
+    local v8 = tonumber(a1.Cash)
+    local v9 = math.max((if not v8 then nil else if v8 ~= v8 then nil else if not (v8 > (-1 / 0)) then nil else if not (v8 < (1 / 0)) then nil else v8) or 0, 0)
+    local Items_2 = if type(a1.Items) ~= "table" then {} else a1.Items
+    local v10 = nil
+    local v11 = nil
+
+    for k, n in Items_2, v10, v11 do
+        v6 = false
+
+        if type(n) == "table" then
+            v6 = v7[n.Part]
+        end
+
+        if not v6 then
+            v1 = 0
+        else
+            v3 = tonumber(v6.Price)
+            v1 = (if not v3 then
+                nil
+            else
+                if v3 ~= v3 then
+                    nil
+                else
+                    if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3)
+                or 0
+        end
+
+        if not v6 and type(n) == "table" and type(n.Part) == "string" then
+            v2 = if type(a2) ~= "table" or type(a2.Parts) ~= "table" then
+                nil
+            else
+                {Hardware = a2}
+            success, err = pcall(Prebuilt.ItemPrice, n.Part, v2)
+
+            if not success then
+                v4 = 0
+            else
+                v2 = tonumber(err)
+                v4 = (if not v2 then
+                    nil
+                else
+                    if v2 ~= v2 then
+                        nil
+                    else
+                        if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+                    or 0
+            end
+
+            v1 = v4
+        end
+
+        v5 = tonumber(n.Count)
+        v2 = math.max(math.floor((if not v5 then nil else if v5 ~= v5 then nil else if not (v5 > (-1 / 0)) then nil else if not (v5 < (1 / 0)) then nil else v5) or 1), 0)
+        v9 = v9 + math.max(v1, 0) * v2
+    end
+
+    return v9
+end
+
+function u15.Saving(a1, a2, a3) -- Line: 102
+    local v1 = tonumber(a1)
+    local v2 = if not v1 then
+        nil
+    else
+        if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1
+    v1 = tonumber(a2)
+    local v3 = if not v1 then
+        nil
+    else
+        if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1
+    v1 = tonumber(a3)
+    local v4 = if not v1 then
+        nil
+    else
+        if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1
+
+    if v2 and v3 and v4 and not (v2 <= 0) and not (v3 <= 0) and not (v4 < 0) then
+        v1 = v2 * v3
+
+        if v1 <= v4 then
+            return 0
+        end
+
+        return (math.floor((1 - v4 / v1) * 100 + 1e-09))
+    end
+
+    return 0
+end
+
+function u15.TimeLeft(a1, a2) -- Line: 114
+    local v1
+    local Limited = false
+
+    if type(a1) == "table" then
+        Limited = a1.Limited
+    end
+
+    if type(Limited) ~= "table" then
+        v1 = nil
+    else
+        local v2 = tonumber(Limited.Until)
+        v1 = (if not v2 then
+            nil
+        else
+            if v2 ~= v2 then
+                nil
+            else
+                if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+            or nil
+    end
+
+    if not v1 then
+        return nil
+    end
+
+    local v3 = tonumber(a2)
+
+    return (math.max(v1 - ((if not v3 then nil else if v3 ~= v3 then nil else if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3) or 0), 0))
+end
+
+function u15.OnSale(a1, a2) -- Line: 123; upvalues: u15 (val)
+    local v1 = u15.TimeLeft(a1, a2)
+    local v2 = true
+
+    if v1 ~= nil then
+        v2 = v1 > 0
+    end
+
+    return v2
+end
+
+function u15.LeftParts(a1) -- Line: 128
+    local v1 = tonumber(a1)
+    local v2 = math.max((if not v1 then nil else if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1) or 0, 0)
+    local v3 = math.floor(v2 / 86400)
+
+    return v3, (math.floor((v2 - v3 * 86400) / 3600))
+end
+
+function u15.PackView(a1, a2) -- Line: 134
+    if type(a1) == "table" and type(a1.Tiers) == "table" then
+        local v1 = a1.Tiers[a2]
+
+        if type(v1) == "table" and #v1 ~= 0 then
+            local v2
+            local v3 = table.clone(a1)
+            local v4 = {}
+
+            for i, j in v1 do
+                table.insert(v4, j)
+            end
+
+            local Items_2 = if type(a1.Items) ~= "table" then {} else a1.Items
+            local v5 = nil
+            local v6 = nil
+            local v7, v8 = a1, a2
+
+            for k, n in Items_2, v5, v6 do
+                v1 = false
+
+                for m, i5 in v4 do
+                    if type(i5) == "table" and type(n) == "table" and i5.Part == n.Part then
+                        v2 = {
+                            Part = i5.Part,
+                            Count = (i5.Count or 1) + (n.Count or 1),
+                        }
+                        v4[m] = v2
+                        v1 = true
+                        break
+                    end
+                end
+
+                if not v1 then
+                    table.insert(v4, n)
+                end
+            end
+
+            v3.Items = v4
+            v4 = if type(v7.TierArt) ~= "table" then nil else v7.TierArt[v8]
+
+            if type(v4) == "string" and v4 ~= "" then
+                v3.Art = v4
+            end
+
+            v4 = if type(v7.TierLine) ~= "table" then nil else v7.TierLine[v8]
+
+            if type(v4) == "string" and v4 ~= "" then
+                v3.Line = v4
+            end
+
+            return v3
+        end
+
+        return a1
+    end
+
+    return a1
+end
+
+return u15

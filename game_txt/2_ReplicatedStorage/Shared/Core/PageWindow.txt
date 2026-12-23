@@ -1,0 +1,18 @@
+return {
+    Of = function(a1, a2, a3) -- Line: 23; types: a1: number, a2: number, a3: number
+        local v1
+        local v2 = math.max(math.floor((tonumber(a2)) or 1), 1)
+        local v3 = math.max(math.floor((tonumber(a3)) or 1), 1)
+        local v4 = math.clamp(math.floor((tonumber(a1)) or 1), 1, v2)
+
+        if v2 <= v3 then
+            return {From = 1, First = false, Last = false, To = v2}
+        end
+
+        local v5 = v4 < v2
+        local v6 = math.max(v3 - (if not (v4 > 1) then 0 else 1) - (if not v5 then 0 else 1), 1)
+        local v7 = math.clamp(v4 - (v6 - 1) // 2, 1, v2 - v6 + 1)
+
+        return {From = v7, To = v7 + v6 - 1, First = v1, Last = v5}
+    end,
+}

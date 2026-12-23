@@ -1,0 +1,105 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ShopMath = require(ReplicatedStorage.Shared.Core.ShopMath)
+local u10 = {}
+
+local function finite(a1) -- Line: 22
+    local v1 = tonumber(a1)
+
+    if v1 and v1 == v1 and v1 > (-1 / 0) and v1 < (1 / 0) then
+        return v1
+    end
+
+    return nil
+end
+
+function u10.Shown(a1, a2, a3) -- Line: 31; types: a2: string?, a3: table?
+    local v1
+
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    local v2 = a3 or {}
+    local v3 = a2 and table.find(v2, a2) or 1
+    local v4 = not (type(a1.Unlock) ~= "table")
+        and table.find(v2, a1.Unlock.Premises)
+        or nil
+    local v5 = not (type(a1.Until) ~= "string") and table.find(v2, a1.Until) or nil
+
+    if v4 == nil then
+        v1 = true
+
+        if v5 ~= nil then
+            v1 = v3 < v5
+        end
+    else
+        v1 = false
+
+        if v4 <= v3 then
+            v1 = true
+
+            if v5 ~= nil then
+                v1 = v3 < v5
+            end
+        end
+    end
+
+    return v1
+end
+
+function u10.Pick(a1, a2, a3, a4, a5, a6)
+    -- Line: 42
+    -- upvalues: u10 (val), ShopMath (val)
+    -- types: a4: string?, a5: table?, a6: function?
+    local v1 = tonumber(a1)
+    local v2 = if not v1 then
+        nil
+    else
+        if v1 ~= v1 then nil else if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1
+
+    if v2 and not (v2 <= 0) and type(a2) == "table" then
+        local v3, v4, v5
+        v1 = nil
+        local v6 = nil
+        local v7 = nil
+        local v8 = nil
+        local v9 = nil
+
+        for i, j in a2, v8, v9 do
+            if type(j) == "table"
+                and type(j.Product) == "string"
+                and u10.Shown(j, a4, a5) then
+                if not a6 or a6(j.Product) then
+                    v3 = ShopMath.CashPack(j, a3)
+                    v5 = tonumber(j.Robux)
+                    v4 = (if not v5 then
+                        nil
+                    else
+                        if v5 ~= v5 then
+                            nil
+                        else
+                            if not (v5 > (-1 / 0)) then nil else if not (v5 < (1 / 0)) then nil else v5)
+                        or (1 / 0)
+
+                    if v2 <= v3 then
+                        if v1 == nil or v4 < v7 or v4 == v7 and v3 < v6 then
+                            v1 = j
+                            v6 = v3
+                            v7 = v4
+                        end
+                    end
+                end
+            end
+        end
+
+        if v1 then
+            return {Pack = v1, Amount = v6}
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+return u10

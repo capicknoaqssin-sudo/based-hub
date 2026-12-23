@@ -1,0 +1,118 @@
+return {
+    New = function() -- Line: 30
+        return {Slow = 0, Reports = 0}
+    end,
+    Step = function(a1, a2, a3) -- Line: 34
+        local Avg = a3.Avg
+
+        if a3.Focused
+            and not (a3.Since < a1.Settle)
+            and type(Avg) == "number"
+            and Avg > 0 then
+            local Best = a2.Best
+            local v1 = false
+
+            if Best ~= nil then
+                v1 = false
+
+                if a1.Slow < Avg then
+                    v1 = Best * a1.Factor <= Avg
+                end
+            end
+
+            if not v1 then
+                a2.Slow = 0
+
+                if Best == nil or Avg < Best then
+                    a2.Best = Avg
+                end
+
+                return false
+            end
+
+            a2.Slow = a2.Slow + 1
+
+            if not (a2.Slow < a1.Windows) and not (a1.Reports <= a2.Reports) then
+                if a2.LastAt ~= nil and a3.Now - a2.LastAt < a1.Gap then
+                    return false
+                end
+
+                a2.Reports = a2.Reports + 1
+                a2.LastAt = a3.Now
+
+                return true
+            end
+
+            return false
+        end
+
+        a2.Slow = 0
+
+        return false
+    end,
+    Cause = function(a1, a2) -- Line: 61
+        local Frame = a2.Frame
+
+        if type(Frame) == "number" and Frame > 0 then
+            local v1, v2
+            local Causes = a1.Causes
+            local v3 = nil
+            local v4 = nil
+            local v5, v6 = a1, a2
+
+            for i, j in Causes, v3, v4 do
+                v1 = v6[j.Key]
+
+                if type(v1) == "number" and Frame * v5.Share <= v1 then
+                    v2 = if not j.Over then nil else v6[j.Over]
+
+                    if type(v2) == "number" and not (v2 < v1) then
+                        continue
+                    end
+
+                    return j.Name
+                end
+            end
+
+            return v5.Other
+        end
+
+        return a1.Other
+    end,
+    After = function(a1, a2) -- Line: 78; types: a2: number
+        local v1 = a2 / 60
+        local After = a1.After
+
+        for i, j in After.Thresholds do
+            if v1 < j then
+                return After.Labels[i]
+            end
+        end
+
+        return After.Labels[#After.Labels]
+    end,
+    Line = function(a1, a2, a3) -- Line: 89; types: a3: string?
+        local v1, v2
+        local Line = a1.Line
+        local v3 = {}
+
+        for i, j in Line.Fields do
+            v1 = a2[j.Key]
+
+            if type(v1) == "number" and v1 == v1 then
+                v2 = math.abs(v1)
+
+                if v2 < (1 / 0) then
+                    v2 = math.floor(v1 * (j.Scale or 1) + 0.5)
+                    table.insert(v3, (string.format("%s %d%s", j.Label, v2, j.Unit or "")))
+                end
+            end
+        end
+
+        if a3 then
+            table.insert(v3, Line.Cause .. " " .. a3)
+        end
+
+        return Line.Prefix .. table.concat(v3, Line.Join)
+    end,
+}

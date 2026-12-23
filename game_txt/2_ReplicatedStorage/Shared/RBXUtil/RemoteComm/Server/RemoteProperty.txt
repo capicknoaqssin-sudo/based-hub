@@ -1,0 +1,118 @@
+local Players = game:GetService("Players")
+local Util = require(script.Parent.Parent.Util)
+
+require(script.Parent.Parent.Types)
+
+local RemoteSignal = require(script.Parent.RemoteSignal)
+local None = Util.None
+local u23 = {}
+u23.__index = u23
+
+function u23.new(a1, a2, a3, a4, a5)
+    -- Line: 53
+    -- upvalues: u23 (val), RemoteSignal (val), Players (val), None (val)
+    -- types: a1: userdata, a2: string
+    local u8 = setmetatable(
+        {},
+        u23
+    )
+    u8._rs = RemoteSignal.new(a1, a2, a4, a5)
+    u8._value = a3
+    u8._perPlayer = {}
+    u8._playerRemoving = Players.PlayerRemoving:Connect(function(a1) -- Line: 64; upvalues: u8 (val)
+        u8._perPlayer[a1] = nil
+    end)
+
+    u8._rs:Connect(function(a1) -- Line: 67; upvalues: u8 (val), None (upval)
+        local v1 = u8._perPlayer[a1]
+        u8._rs:Fire(a1, if v1 ~= nil then if v1 ~= None then v1 else nil else u8._value)
+    end)
+
+    return u8
+end
+
+function u23.Set(a1, a2) -- Line: 91
+    a1._value = a2
+    table.clear(a1._perPlayer)
+    a1._rs:FireAll(a2)
+end
+
+function u23.SetTop(a1, a2) -- Line: 118; upvalues: Players (val)
+    a1._value = a2
+
+    for i, v in ipairs(Players:GetPlayers()) do
+        if a1._perPlayer[v] == nil then
+            a1._rs:Fire(v, a2)
+        end
+    end
+end
+
+function u23.SetFilter(a1, a2, a3) -- Line: 141; upvalues: Players (val); types: a1: table, a2: function
+    for i, v in ipairs(Players:GetPlayers()) do
+        if a2(v, a3) then
+            a1:SetFor(v, a3)
+        end
+    end
+end
+
+function u23:SetFor(a2, a3) -- Line: 163; upvalues: None (val); types: self: table, a2: userdata
+    if a2.Parent then
+        self._perPlayer[a2] = if a3 ~= nil then a3 else None
+    end
+
+    self._rs:Fire(a2, a3)
+end
+
+function u23.SetForList(a1, a2, a3) -- Line: 179; types: a1: table, a2: table
+    for i, v in ipairs(a2) do
+        a1:SetFor(v, a3)
+    end
+end
+
+function u23:ClearFor(a2) -- Line: 206; types: self: table, a2: userdata
+    if self._perPlayer[a2] == nil then
+        return
+    end
+
+    self._perPlayer[a2] = nil
+    self._rs:Fire(a2, self._value)
+end
+
+function u23.ClearForList(a1, a2) -- Line: 219; types: a1: table, a2: table
+    for i, v in ipairs(a2) do
+        a1:ClearFor(v)
+    end
+end
+
+function u23.ClearFilter(a1, a2) -- Line: 229; upvalues: Players (val); types: a1: table, a2: function
+    for i, v in ipairs(Players:GetPlayers()) do
+        if a2(v) then
+            a1:ClearFor(v)
+        end
+    end
+end
+
+function u23.Get(a1) -- Line: 247
+    return a1._value
+end
+
+function u23.GetFor(a1, a2) -- Line: 281; upvalues: None (val); types: a1: table, a2: userdata
+    local v1 = a1._perPlayer[a2]
+
+    if v1 == nil then
+        return a1._value
+    end
+
+    if v1 == None then
+        return nil
+    end
+
+    return v1
+end
+
+function u23:Destroy() -- Line: 290
+    self._rs:Destroy()
+    self._playerRemoving:Disconnect()
+end
+
+return u23

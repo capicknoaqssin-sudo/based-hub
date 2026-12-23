@@ -1,0 +1,1950 @@
+local u0 = {Kinds = {Box = 1, Ball = 2, Plane = 3}}
+local sqrt = math.sqrt
+local abs = math.abs
+local floor = math.floor
+local max = math.max
+local min = math.min
+local u7 = {
+    "Step",
+    "MaxSteps",
+    "Iterations",
+    "Relax",
+    "Gravity",
+    "Damping",
+    "Bend",
+    "Kink",
+    "MaxSpeed",
+    "Skin",
+    "Friction",
+    "Sleep",
+    "Teleport",
+    "Query",
+}
+
+local function checkConfig(a1) -- Line: 147; upvalues: u7 (val)
+    if type(a1) ~= "table" then
+        error("Rope.new: config must be a table", 3)
+    end
+
+    for i, j in u7 do
+        if a1[j] == nil then
+            error("Rope.new: config." .. j .. " is missing", 3)
+        end
+    end
+end
+
+function u0.Box(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16)
+    -- Line: 160
+    -- upvalues: abs (val)
+    -- types: a2: number, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: number
+    -- types: a10: number, a11: number, a12: number, a13: number, a14: number, a15: number, a16: number
+    local v1 = a1 or {}
+    v1.Kind = 1
+    v1.X = a2
+    v1.Y = a3
+    v1.Z = a4
+    v1.R00 = a5
+    v1.R01 = a6
+    v1.R02 = a7
+    v1.R10 = a8
+    v1.R11 = a9
+    v1.R12 = a10
+    v1.R20 = a11
+    v1.R21 = a12
+    v1.R22 = a13
+    v1.HX = a14
+    v1.HY = a15
+    v1.HZ = a16
+    local v2 = abs(a5) * a14 + abs(a6) * a15 + abs(a7) * a16
+    local v3 = abs(a8) * a14 + abs(a9) * a15 + abs(a10) * a16
+    local v4 = abs(a11) * a14 + abs(a12) * a15 + abs(a13) * a16
+    local v5 = a2 - v2
+    local v6 = a3 - v3
+    local v7 = a4 - v4
+    v1.MinX = v5
+    v1.MinY = v6
+    v1.MinZ = v7
+    v5 = a2 + v2
+    v6 = a3 + v3
+    v7 = a4 + v4
+    v1.MaxX = v5
+    v1.MaxY = v6
+    v1.MaxZ = v7
+
+    return v1
+end
+
+function u0.Ball(a1, a2, a3, a4, a5) -- Line: 194; types: a2: number, a3: number, a4: number, a5: number
+    local v1 = a1 or {}
+    v1.Kind = 2
+    v1.X = a2
+    v1.Y = a3
+    v1.Z = a4
+    v1.R = a5
+    local v2 = a2 - a5
+    local v3 = a3 - a5
+    local v4 = a4 - a5
+    v1.MinX = v2
+    v1.MinY = v3
+    v1.MinZ = v4
+    v2 = a2 + a5
+    v3 = a3 + a5
+    v4 = a4 + a5
+    v1.MaxX = v2
+    v1.MaxY = v3
+    v1.MaxZ = v4
+
+    return v1
+end
+
+function u0.Plane(a1, a2, a3, a4, a5)
+    -- Line: 203
+    -- upvalues: sqrt (val)
+    -- types: a2: number, a3: number, a4: number, a5: number
+    local v1, v2, v3
+    local v4 = a1 or {}
+    local v5 = sqrt(a2 * a2 + a3 * a3 + a4 * a4)
+
+    if not (v5 < 1e-09) then
+        v1, v2, v3 = a2, a3, a4
+    else
+        v1 = 0
+        v2 = 1
+        v3 = 0
+        v5 = 1
+    end
+
+    v4.Kind = 3
+    local v6 = v1 / v5
+    local v7 = v2 / v5
+    local v8 = v3 / v5
+    local v9 = a5 / v5
+    v4.NX = v6
+    v4.NY = v7
+    v4.NZ = v8
+    v4.D = v9
+    v4.MinX = (-1 / 0)
+    v4.MinY = (-1 / 0)
+    v4.MinZ = (-1 / 0)
+    v4.MaxX = (1 / 0)
+    v4.MaxY = (1 / 0)
+    v4.MaxZ = (1 / 0)
+
+    return v4
+end
+
+local function push(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 218
+    -- upvalues: abs (val), sqrt (val)
+    -- types: a2: number, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number
+    local Kind = a1.Kind
+
+    if Kind ~= 1 then
+        local v1
+
+        if Kind == 2 then
+            local v2 = a2 - a1.X
+            local v3 = a3 - a1.Y
+            local v4 = a4 - a1.Z
+            v1 = a1.R + a5
+            local v5 = v2 * v2 + v3 * v3 + v4 * v4
+
+            if v1 * v1 <= v5 then
+                return nil, 0, 0
+            end
+
+            if v5 < 1e-12 then
+                return 0, v1, 0
+            end
+
+            local v6 = sqrt(v5)
+            v5 = (v1 - v6) / v6
+
+            return v2 * v5, v3 * v5, v4 * v5
+        end
+
+        local NX = a1.NX
+        local NY = a1.NY
+        local NZ = a1.NZ
+        local v7 = a2 * NX + a3 * NY + a4 * NZ - a1.D
+
+        if a5 <= v7 then
+            return nil, 0, 0
+        end
+
+        v1 = a5 - v7
+
+        return NX * v1, NY * v1, NZ * v1
+    end
+
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local R00 = a1.R00
+    local R01 = a1.R01
+    local R02 = a1.R02
+    local R10 = a1.R10
+    local R11 = a1.R11
+    local R12 = a1.R12
+    local R20 = a1.R20
+    local R21 = a1.R21
+    local R22 = a1.R22
+    local v8 = a2 - X
+    local v9 = a3 - Y
+    local v10 = a4 - Z
+    local v11 = v8 * R00 + v9 * R10 + v10 * R20
+    local v12 = v8 * R01 + v9 * R11 + v10 * R21
+    local v13 = v8 * R02 + v9 * R12 + v10 * R22
+    local HX = a1.HX
+    local HY = a1.HY
+    local HZ = a1.HZ
+    local v14 = abs(v11)
+    local v15 = abs(v12)
+    local v16 = abs(v13)
+
+    if not (HX + a5 <= v14) and not (HY + a5 <= v15) and not (HZ + a5 <= v16) then
+        local v17, v18
+        local v19 = 0
+        local v20 = 0
+        local v21 = 0
+
+        if not (HX < v14) and not (HY < v15) and not (HZ < v16) then
+            v17 = a6 - X
+            v18 = a7 - Y
+            local v22 = a8 - Z
+            local v23 = v17 * R00 + v18 * R10 + v22 * R20
+            local v24 = v17 * R01 + v18 * R11 + v22 * R21
+            local v25 = v17 * R02 + v18 * R12 + v22 * R22
+            local v26 = abs(v23) - HX
+            local v27 = abs(v24) - HY
+            local v28 = abs(v25) - HZ
+            local v29 = 0
+            local v30 = 1
+
+            if v26 > 0 or v27 > 0 then
+                if not (v27 <= v26) then
+                    if not (v28 <= v27) then
+                        v29 = 3
+                        v30 = if not (v25 > 0) then -1 else 1
+                    else
+                        v29 = 2
+                        v30 = if not (v24 > 0) then -1 else 1
+                    end
+                elseif v28 <= v26 then
+                    v29 = 1
+                    v30 = if not (v23 > 0) then -1 else 1
+                elseif not (v28 <= v27) then
+                    v29 = 3
+                    v30 = if not (v25 > 0) then -1 else 1
+                else
+                    v29 = 2
+                    v30 = if not (v24 > 0) then -1 else 1
+                end
+            elseif not (v28 > 0) then
+                v22 = (1 / 0)
+                v18 = if not (v11 >= 0) then -1 else 1
+                v17 = HX - v14
+
+                if v18 * R10 < -0.7 then
+                    v18 = -v18
+                    v17 = HX + v14
+                end
+
+                if v17 < v22 then
+                    v22 = v17
+                    v29 = 1
+                    v30 = v18
+                end
+
+                v18 = if not (v12 >= 0) then -1 else 1
+                v17 = HY - v15
+
+                if v18 * R11 < -0.7 then
+                    v18 = -v18
+                    v17 = HY + v15
+                end
+
+                if v17 < v22 then
+                    v22 = v17
+                    v29 = 2
+                    v30 = v18
+                end
+
+                v18 = if not (v13 >= 0) then -1 else 1
+                v17 = HZ - v16
+
+                if v18 * R12 < -0.7 then
+                    v18 = -v18
+                    v17 = HZ + v16
+                end
+
+                if v17 < v22 then
+                    v29 = 3
+                    v30 = v18
+                end
+            elseif not (v27 <= v26) then
+                if not (v28 <= v27) then
+                    v29 = 3
+                    v30 = if not (v25 > 0) then -1 else 1
+                else
+                    v29 = 2
+                    v30 = if not (v24 > 0) then -1 else 1
+                end
+            elseif v28 <= v26 then
+                v29 = 1
+                v30 = if not (v23 > 0) then -1 else 1
+            elseif not (v28 <= v27) then
+                v29 = 3
+                v30 = if not (v25 > 0) then -1 else 1
+            else
+                v29 = 2
+                v30 = if not (v24 > 0) then -1 else 1
+            end
+
+            if v29 == 1 then
+                v19 = v30 * (HX + a5) - v11
+            elseif v29 ~= 2 then
+                v21 = v30 * (HZ + a5) - v13
+            else
+                v20 = v30 * (HY + a5) - v12
+            end
+
+            return R00 * v19 + R01 * v20 + R02 * v21, R10 * v19 + R11 * v20 + R12 * v21,
+                R20 * v19 + R21 * v20 + R22 * v21
+        end
+
+        v10 = if not (HX < v14) then 0 else if not (v11 > 0) then v11 + HX else v11 - HX
+        v9 = if not (HY < v15) then 0 else if not (v12 > 0) then v12 + HY else v12 - HY
+        v8 = if not (HZ < v16) then 0 else if not (v13 > 0) then v13 + HZ else v13 - HZ
+        v17 = v10 * v10 + v9 * v9 + v8 * v8
+
+        if a5 * a5 <= v17 then
+            return nil, 0, 0
+        end
+
+        v18 = sqrt(v17)
+        v17 = (a5 - v18) / v18
+        v19 = v10 * v17
+        v20 = v9 * v17
+        v21 = v8 * v17
+
+        return R00 * v19 + R01 * v20 + R02 * v21, R10 * v19 + R11 * v20 + R12 * v21,
+            R20 * v19 + R21 * v20 + R22 * v21
+    end
+
+    return nil, 0, 0
+end
+
+u0.Push = push
+
+local function weigh(a1) -- Line: 338
+    local W = a1.W
+    local N = a1.N
+
+    for i = 1, N do
+        W[i] = 1
+    end
+
+    W[1] = 0
+    W[N] = 0
+
+    if a1.AExit then
+        W[2] = 0
+    end
+
+    if a1.BExit then
+        W[N - 1] = 0
+    end
+
+    for j in a1.Pins do
+        if j >= 1 and j <= N then
+            W[j] = 0
+        end
+    end
+end
+
+local function makeArrays(a1, a2) -- Line: 358; types: a2: number
+    a1.N = a2
+    a1.X = table.create(a2, 0)
+    a1.Y = table.create(a2, 0)
+    a1.Z = table.create(a2, 0)
+    a1.PX = table.create(a2, 0)
+    a1.PY = table.create(a2, 0)
+    a1.PZ = table.create(a2, 0)
+    a1.EX = table.create(a2, 0)
+    a1.EY = table.create(a2, 0)
+    a1.EZ = table.create(a2, 0)
+    a1.W = table.create(a2, 1)
+    a1.Touch = table.create(a2, false)
+    a1.Slip = table.create(a2, false)
+end
+
+function u0.new(a1, a2, a3, a4)
+    -- Line: 374
+    -- upvalues: checkConfig (val), floor (val), max (val), makeArrays (val), weigh (val)
+    -- types: a2: number, a3: number, a4: number
+    checkConfig(a1)
+
+    local v1 = max(floor(a2), 4)
+    local v2 = {
+        Config = a1,
+        Length = a3,
+        Rest = a3 / (v1 - 1),
+        Radius = a4,
+        Side = 1,
+        AX = 0,
+        AY = 0,
+        AZ = 0,
+        A0X = 0,
+        A0Y = 0,
+        A0Z = 0,
+        ADX = 0,
+        ADY = 0,
+        ADZ = 0,
+        AExit = false,
+        BX = 0,
+        BY = 0,
+        BZ = 0,
+        B0X = 0,
+        B0Y = 0,
+        B0Z = 0,
+        BDX = 0,
+        BDY = 0,
+        BDZ = 0,
+        BExit = false,
+        Pins = {},
+        Colliders = {},
+        Count = 0,
+        Active = {},
+        QAge = (1 / 0),
+        QMinX = 0,
+        QMinY = 0,
+        QMinZ = 0,
+        QMaxX = 0,
+        QMaxY = 0,
+        QMaxZ = 0,
+        Acc = 0,
+        MeanSq = 0,
+        Asleep = false,
+        Calm = 0,
+        Hold = 0,
+        MinX = 0,
+        MinY = 0,
+        MinZ = 0,
+        MaxX = 0,
+        MaxY = 0,
+        MaxZ = 0,
+    }
+
+    makeArrays(v2, v1)
+    weigh(v2)
+
+    return v2
+end
+
+function u0.Wake(a1, a2) -- Line: 439; types: a2: number?
+    a1.Asleep = false
+    a1.Calm = 0
+    a1.QAge = (1 / 0)
+
+    if a2 and a1.Hold < a2 then
+        a1.Hold = a2
+    end
+end
+
+function u0.Asleep(a1) -- Line: 448
+    return a1.Asleep
+end
+
+function u0.SetEnd(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 452
+    -- upvalues: sqrt (val), weigh (val), u0 (val)
+    -- types: a2: number, a3: number, a4: number, a5: number, a6: number?, a7: number?, a8: number?
+    local A0X, A0Y, A0Z, v1, v2
+    local v3 = false
+    local v4 = 0
+    local v5 = 0
+    local v6 = 0
+
+    if a6 and a7 and a8 then
+        local v7 = sqrt(a6 * a6 + a7 * a7 + a8 * a8)
+
+        if v7 > 1e-06 then
+            v3 = true
+            v4 = a6 / v7
+            v5 = a7 / v7
+            v6 = a8 / v7
+        end
+    end
+
+    if a2 ~= 1 then
+        A0X = a1.B0X
+        A0Y = a1.B0Y
+        A0Z = a1.B0Z
+        v2 = true
+
+        if v3 == a1.BExit then
+            v2 = v3 and v4 * a1.BDX + v5 * a1.BDY + v6 * a1.BDZ < 0.999
+        end
+
+        v1 = v2
+        a1.BX = a3
+        a1.BY = a4
+        a1.BZ = a5
+        a1.BDX = v4
+        a1.BDY = v5
+        a1.BDZ = v6
+
+        if v3 ~= a1.BExit then
+            a1.BExit = v3
+            weigh(a1)
+        end
+    else
+        A0X = a1.A0X
+        A0Y = a1.A0Y
+        A0Z = a1.A0Z
+        v2 = true
+
+        if v3 == a1.AExit then
+            v2 = v3 and v4 * a1.ADX + v5 * a1.ADY + v6 * a1.ADZ < 0.999
+        end
+
+        v1 = v2
+        a1.AX = a3
+        a1.AY = a4
+        a1.AZ = a5
+        a1.ADX = v4
+        a1.ADY = v5
+        a1.ADZ = v6
+
+        if v3 ~= a1.AExit then
+            a1.AExit = v3
+            weigh(a1)
+        end
+    end
+
+    if a1.Asleep then
+        local Move = a1.Config.Sleep.Move
+        v2 = a3 - A0X
+        local v8 = a4 - A0Y
+        local v9 = a5 - A0Z
+
+        if v1 then
+            u0.Wake(a1)
+        else
+            local v10 = v2 * v2 + v8 * v8 + v9 * v9
+
+            if Move * Move < v10 then
+                u0.Wake(a1)
+            end
+        end
+    end
+end
+
+function u0.SetLength(a1, a2) -- Line: 491; upvalues: abs (val), u0 (val); types: a2: number
+    if a2 == a1.Length then
+        return
+    end
+
+    local v1 = a1.Config.Sleep.Move < abs(a2 - a1.Length)
+    a1.Length = a2
+    a1.Rest = a2 / (a1.N - 1)
+
+    if v1 and a1.Asleep then
+        u0.Wake(a1)
+    end
+end
+
+function u0.Pin(a1, a2, a3, a4, a5)
+    -- Line: 504
+    -- upvalues: weigh (val), u0 (val)
+    -- types: a2: number, a3: number, a4: number, a5: number
+    local v1 = a1.Pins[a2]
+
+    if not v1 then
+        a1.Pins[a2] = {a3, a4, a5}
+        weigh(a1)
+    else
+        v1[1] = a3
+        v1[2] = a4
+        v1[3] = a5
+    end
+
+    if a2 >= 1 and a2 <= a1.N then
+        local X = a1.X
+        local Y = a1.Y
+        local Z = a1.Z
+        X[a2] = a3
+        Y[a2] = a4
+        Z[a2] = a5
+        local PX = a1.PX
+        local PY = a1.PY
+        local PZ = a1.PZ
+        PX[a2] = a3
+        PY[a2] = a4
+        PZ[a2] = a5
+    end
+
+    u0.Wake(a1)
+end
+
+function u0.Unpin(a1, a2) -- Line: 519; upvalues: weigh (val), u0 (val); types: a2: number
+    if a1.Pins[a2] then
+        a1.Pins[a2] = nil
+        weigh(a1)
+        u0.Wake(a1)
+    end
+end
+
+function u0.Place(a1, a2, a3, a4, a5) -- Line: 527; types: a2: number, a3: number, a4: number, a5: number
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    X[a2] = a3
+    Y[a2] = a4
+    Z[a2] = a5
+    local PX = a1.PX
+    local PY = a1.PY
+    local PZ = a1.PZ
+    PX[a2] = a3
+    PY[a2] = a4
+    PZ[a2] = a5
+    local EX = a1.EX
+    local EY = a1.EY
+    local EZ = a1.EZ
+    EX[a2] = a3
+    EY[a2] = a4
+    EZ[a2] = a5
+end
+
+function u0.Bounds(a1) -- Line: 533
+    return a1.MinX, a1.MinY, a1.MinZ, a1.MaxX, a1.MaxY, a1.MaxZ
+end
+
+function u0.Bulge(a1, a2, a3) -- Line: 537; upvalues: push (val); types: a2: number, a3: number
+    local Touch = a1.Touch
+    local v1 = Touch[a2] or Touch[a2 + 1]
+
+    if not v1 then
+        return nil, 0, 0
+    end
+
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v2 = (X[a2] + X[a2 + 1]) * 0.5
+    local v3 = (Y[a2] + Y[a2 + 1]) * 0.5
+    local v4 = (Z[a2] + Z[a2 + 1]) * 0.5
+
+    return push(v1, v2, v3, v4, a3, v2, v3, v4)
+end
+
+function u0.Strain(a1, a2) -- Line: 555; upvalues: sqrt (val), min (val); types: a2: number
+    local v1, v2, v3
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v4 = a1.Rest * (a2 + 1)
+    local v5 = 0
+    local v6 = a1.N - 1
+
+    for i = 1, v6 do
+        v1 = X[i + 1] - X[i]
+        v2 = Y[i + 1] - Y[i]
+        v3 = Z[i + 1] - Z[i]
+        v5 = v5 + min(sqrt(v1 * v1 + v2 * v2 + v3 * v3), v4)
+    end
+
+    return v5 / a1.Length - 1
+end
+
+function u0.Worst(a1) -- Line: 566; upvalues: sqrt (val)
+    local v1, v2, v3, v4
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v5 = 0
+    local v6 = a1.N - 1
+
+    for i = 1, v6 do
+        v3 = X[i + 1] - X[i]
+        v4 = Y[i + 1] - Y[i]
+        v1 = Z[i + 1] - Z[i]
+        v2 = v3 * v3 + v4 * v4 + v1 * v1
+
+        if v5 < v2 then
+            v5 = v2
+        end
+    end
+
+    return (sqrt(v5)) / a1.Rest
+end
+
+function u0.Measure(a1) -- Line: 579; upvalues: sqrt (val)
+    local v1, v2, v3
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v4 = 0
+    local v5 = a1.N - 1
+
+    for i = 1, v5 do
+        v2 = X[i + 1] - X[i]
+        v3 = Y[i + 1] - Y[i]
+        v1 = Z[i + 1] - Z[i]
+        v4 = v4 + sqrt(v2 * v2 + v3 * v3 + v1 * v1)
+    end
+
+    return v4
+end
+
+local function measureBounds(a1) -- Line: 589
+    local v1, v2, v3
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v4 = (1 / 0)
+    local v5 = (1 / 0)
+    local v6 = (1 / 0)
+    local v7 = (-1 / 0)
+    local v8 = (-1 / 0)
+    local v9 = (-1 / 0)
+    local N = a1.N
+
+    for i = 1, N do
+        v1 = X[i]
+        v2 = Y[i]
+        v3 = Z[i]
+
+        if v1 < v4 then
+            v4 = v1
+        end
+
+        if v7 < v1 then
+            v7 = v1
+        end
+
+        if v2 < v5 then
+            v5 = v2
+        end
+
+        if v8 < v2 then
+            v8 = v2
+        end
+
+        if v3 < v6 then
+            v6 = v3
+        end
+
+        if v9 < v3 then
+            v9 = v3
+        end
+    end
+
+    a1.MinX = v4
+    a1.MinY = v5
+    a1.MinZ = v6
+    a1.MaxX = v7
+    a1.MaxY = v8
+    a1.MaxZ = v9
+end
+
+local function placeKinematic(a1, a2) -- Line: 620; types: a2: number
+    local v1, v2, v3, v4, v5, v6
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local PX = a1.PX
+    local PY = a1.PY
+    local PZ = a1.PZ
+    local N = a1.N
+    local Rest = a1.Rest
+    local v7 = a1.A0X + (a1.AX - a1.A0X) * a2
+    local v8 = a1.A0Y + (a1.AY - a1.A0Y) * a2
+    local v9 = a1.A0Z + (a1.AZ - a1.A0Z) * a2
+    X[1] = v7
+    Y[1] = v8
+    Z[1] = v9
+    PX[1] = v7
+    PY[1] = v8
+    PZ[1] = v9
+
+    if a1.AExit then
+        v1 = v7 + a1.ADX * Rest
+        v2 = v8 + a1.ADY * Rest
+        v3 = v9 + a1.ADZ * Rest
+        X[2] = v1
+        Y[2] = v2
+        Z[2] = v3
+        PX[2] = v1
+        PY[2] = v2
+        PZ[2] = v3
+    end
+
+    v9 = a1.B0X + (a1.BX - a1.B0X) * a2
+    v8 = a1.B0Y + (a1.BY - a1.B0Y) * a2
+    v7 = a1.B0Z + (a1.BZ - a1.B0Z) * a2
+    X[N] = v9
+    Y[N] = v8
+    Z[N] = v7
+    PX[N] = v9
+    PY[N] = v8
+    PZ[N] = v7
+
+    if a1.BExit then
+        v1 = v9 + a1.BDX * Rest
+        v2 = v8 + a1.BDY * Rest
+        v3 = v7 + a1.BDZ * Rest
+        local v10 = N - 1
+        local v11 = N - 1
+        v4 = N - 1
+        X[v10] = v1
+        Y[v11] = v2
+        Z[v4] = v3
+        v10 = N - 1
+        v11 = N - 1
+        v4 = N - 1
+        PX[v10] = v1
+        PY[v11] = v2
+        PZ[v4] = v3
+    end
+
+    for i, j in a1.Pins do
+        if i >= 1 and i <= N then
+            v4 = j[1]
+            v5 = j[2]
+            v6 = j[3]
+            X[i] = v4
+            Y[i] = v5
+            Z[i] = v6
+            v4 = j[1]
+            v5 = j[2]
+            v6 = j[3]
+            PX[i] = v4
+            PY[i] = v5
+            PZ[i] = v6
+        end
+    end
+end
+
+local function bendPass(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 664
+    -- upvalues: sqrt (val), min (val)
+    -- types: a1: table, a2: table, a3: table, a4: table, a5: number, a6: number, a7: number, a8: number, a9: number
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23,
+        v24
+    local v25 = a7 * a7
+    local v26 = a8 - a7
+    local v27 = a6 * 0.5
+    local v28 = a5 - 1
+    local v29, v30, v31, v32, v33, v34, v35 = a4, a1, a2, a3, a6, a9, a7
+
+    for i = 2, v28 do
+        v1 = v29[i - 1]
+        v2 = v29[i]
+        v3 = v29[i + 1]
+        v4 = v1 + v2 + v3
+
+        if v4 > 0 then
+            v4 = v30[i - 1]
+            v5 = v31[i - 1]
+            v6 = v32[i - 1]
+            v7 = v30[i]
+            v8 = v31[i]
+            v9 = v32[i]
+            v10 = v30[i + 1]
+            v11 = v31[i + 1]
+            v12 = v32[i + 1]
+            v13 = v7 - (v4 + v7 + v10) * 0.3333333333333333
+            v14 = v8 - (v5 + v8 + v11) * 0.3333333333333333
+            v15 = v9 - (v6 + v9 + v12) * 0.3333333333333333
+            v16 = v33
+            v17 = v27
+            v18 = v13 * v13 + v14 * v14 + v15 * v15
+
+            if v25 < v18 and v26 > 0 then
+                v16 = v33 + (v34 - v33) * min((sqrt(v18) - v35) / v26, 1)
+                v17 = v16 * 0.5
+            end
+
+            if v1 > 0 then
+                v19 = i - 1
+                v20 = i - 1
+                v21 = i - 1
+                v22 = v4 + v13 * v17
+                v23 = v5 + v14 * v17
+                v24 = v6 + v15 * v17
+                v30[v19] = v22
+                v31[v20] = v23
+                v32[v21] = v24
+            end
+
+            if v2 > 0 then
+                v19 = v7 - v13 * v16
+                v20 = v8 - v14 * v16
+                v21 = v9 - v15 * v16
+                v30[i] = v19
+                v31[i] = v20
+                v32[i] = v21
+            end
+
+            if v3 > 0 then
+                v19 = i + 1
+                v20 = i + 1
+                v21 = i + 1
+                v22 = v10 + v13 * v17
+                v23 = v11 + v14 * v17
+                v24 = v12 + v15 * v17
+                v30[v19] = v22
+                v31[v20] = v23
+                v32[v21] = v24
+            end
+        end
+    end
+end
+
+local function step(a1, a2)
+    -- Line: 707
+    -- upvalues: placeKinematic (val), max (val), sqrt (val), bendPass (val), min (val), push (val)
+    -- types: a2: number
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23,
+        v24, v25, v26, v27, v28, v29, v30, v31
+    local Config = a1.Config
+    local Step = Config.Step
+    local N = a1.N
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local PX = a1.PX
+    local PY = a1.PY
+    local PZ = a1.PZ
+    local W = a1.W
+    local Rest = a1.Rest
+
+    placeKinematic(a1, a2)
+
+    local Slip = a1.Slip
+    local Snag = Config.Snag
+
+    if Snag then
+        v1 = max(Rest * Rest, a1.MeanSq)
+        v2 = v1 * Snag.From * Snag.From
+        v3 = v1 * Snag.To * Snag.To
+        v1 = 0
+        v4 = false
+        v5 = true
+
+        for i = 1, N do
+            v8 = false
+            v9 = true
+
+            if i < N then
+                v10 = X[i + 1] - X[i]
+                v11 = Y[i + 1] - Y[i]
+                v12 = Z[i + 1] - Z[i]
+                v13 = v10 * v10 + v11 * v11 + v12 * v12
+                v8 = v2 < v13
+                v9 = v13 < v3
+                v1 = v1 + v13
+            end
+
+            if v8 or v4 then
+                Slip[i] = true
+            elseif v9 and v5 then
+                Slip[i] = false
+            end
+
+            v4 = v8
+            v5 = v9
+        end
+
+        a1.MeanSq = v1 / (N - 1)
+    end
+
+    local v32 = 1 - Config.Damping * Step
+    v1 = Config.Gravity * Step * Step
+    v2 = Config.MaxSpeed * Step
+    v3 = v2 * v2
+
+    for j = 1, N do
+        if 0 < W[j] then
+            v6 = X[j]
+            v7 = Y[j]
+            v8 = Z[j]
+            v9 = (v6 - PX[j]) * v32
+            v10 = (v7 - PY[j]) * v32
+            v11 = (v8 - PZ[j]) * v32
+            v12 = v9 * v9 + v10 * v10 + v11 * v11
+
+            if v3 < v12 then
+                v13 = v2 / sqrt(v12)
+                v9 = v9 * v13
+                v10 = v10 * v13
+                v11 = v11 * v13
+            end
+
+            PX[j] = v6
+            PY[j] = v7
+            PZ[j] = v8
+            v13 = v6 + v9
+            v14 = v7 + v10 - v1
+            v15 = v8 + v11
+            X[j] = v13
+            Y[j] = v14
+            Z[j] = v15
+        end
+    end
+
+    local Bend = Config.Bend
+    local Relax = Config.Relax
+    local Kink = Config.Kink
+    v4 = 0.6666666666666666 * Rest * math.sin((math.rad(Kink.From)) * 0.5)
+    v5 = 0.6666666666666666 * Rest * math.sin((math.rad(Kink.To)) * 0.5)
+    local Iterations = Config.Iterations
+
+    for k = 1, Iterations do
+        if Bend > 0 then
+            bendPass(X, Y, Z, W, N, Bend, v4, v5, (max(Kink.Max, Bend)))
+        end
+
+        v8 = k % 2 == 1
+        v9 = N - 1
+
+        for n = 1, v9 do
+            v13 = (if not v8 then N - n else n) + 1
+            v14 = W[v12]
+            v15 = W[v13]
+            v16 = v14 + v15
+
+            if v16 > 0 then
+                v17 = X[v12]
+                v18 = Y[v12]
+                v19 = Z[v12]
+                v20 = X[v13]
+                v21 = Y[v13]
+                v22 = Z[v13]
+                v23 = v20 - v17
+                v24 = v21 - v18
+                v25 = v22 - v19
+                v26 = sqrt(v23 * v23 + v24 * v24 + v25 * v25)
+
+                if v26 > 1e-09 then
+                    v27 = (v26 - Rest) * Relax / (v26 * v16)
+
+                    if v14 > 0 then
+                        v28 = v27 * v14
+                        v29 = v17 + v23 * v28
+                        v30 = v18 + v24 * v28
+                        v31 = v19 + v25 * v28
+                        X[v12] = v29
+                        Y[v12] = v30
+                        Z[v12] = v31
+                    end
+
+                    if v15 > 0 then
+                        v28 = v27 * v15
+                        v29 = v20 - v23 * v28
+                        v30 = v21 - v24 * v28
+                        v31 = v22 - v25 * v28
+                        X[v13] = v29
+                        Y[v13] = v30
+                        Z[v13] = v31
+                    end
+                end
+            end
+        end
+    end
+
+    local Touch = a1.Touch
+    local Active = a1.Active
+    v3 = 0
+    v1 = a1.Radius + Config.Skin
+
+    if 0 < a1.Count then
+        local Colliders = a1.Colliders
+        local v33 = v1 + v2 * 2
+        v6 = min(a1.MinX, a1.AX, a1.BX) - v33
+        v7 = min(a1.MinY, a1.AY, a1.BY) - v33
+        v8 = min(a1.MinZ, a1.AZ, a1.BZ) - v33
+        v9 = max(a1.MaxX, a1.AX, a1.BX) + v33
+        v10 = max(a1.MaxY, a1.AY, a1.BY) + v33
+        v11 = max(a1.MaxZ, a1.AZ, a1.BZ) + v33
+        local Count = a1.Count
+
+        for m = 1, Count do
+            v33 = Colliders[m]
+
+            if v6 < v33.MaxX
+                and v33.MinX < v9
+                and v7 < v33.MaxY
+                and v33.MinY < v10
+                and v8 < v33.MaxZ
+                and v33.MinZ < v11 then
+                v3 = v3 + 1
+                Active[v3] = v33
+            end
+        end
+    end
+
+    if v3 > 0 then
+        local v34, v35, v36, v37, v38
+        local Static = Config.Friction.Static
+        local Kinetic = Config.Friction.Kinetic
+        v6 = v1 + Rest * 0.5
+
+        for i5 = 1, N do
+            v10 = false
+
+            if 0 < W[i5] then
+                v11 = X[i5]
+                v12 = Y[i5]
+                v13 = Z[i5]
+                v14 = PX[i5]
+                v15 = PY[i5]
+                v16 = PZ[i5]
+                v17 = 0
+                v18 = 0
+                v19 = 0
+                v20 = false
+                v21 = Slip[i5]
+                v22 = v3
+
+                for i6 = 1, v22 do
+                    v25 = Active[i6]
+
+                    if v25.MinX - v6 < v11
+                        and v11 < v25.MaxX + v6
+                        and v25.MinY - v6 < v12
+                        and v12 < v25.MaxY + v6
+                        and v25.MinZ - v6 < v13
+                        and v13 < v25.MaxZ + v6 then
+                        if v25.Kind ~= 3 then
+                            v10 = v25
+                        end
+
+                        v26, v27, v28 = push(v25, v11, v12, v13, v1, v14, v15, v16)
+
+                        if v26 and v21 then
+                            if v27 <= 0
+                                or v27 * v27 < 0.5 * (v26 * v26 + v27 * v27 + v28 * v28) then
+                                v26 = nil
+                                v10 = false
+                            end
+                        end
+
+                        if v26 then
+                            v11 = v11 + v26
+                            v12 = v12 + v27
+                            v13 = v13 + v28
+                            v17 = v17 + v26
+                            v18 = v18 + v27
+                            v19 = v19 + v28
+                            v20 = true
+                        end
+                    end
+                end
+
+                if v20 then
+                    v22 = v17 * v17 + v18 * v18 + v19 * v19
+
+                    if v22 > 1e-14 then
+                        v23 = sqrt(v22)
+                        v24 = 1 / v23
+                        v25 = v17 * v24
+                        v26 = v18 * v24
+                        v27 = v19 * v24
+                        v28 = v11 - v14
+                        v29 = v12 - v15
+                        v30 = v13 - v16
+                        v24 = v28 * v25 + v29 * v26 + v30 * v27
+                        v31 = v28 - v25 * v24
+                        v34 = v29 - v26 * v24
+                        v35 = v30 - v27 * v24
+                        v30 = v31 * v31 + v34 * v34 + v35 * v35
+                        v29 = Static * v23
+
+                        if not v21 then
+                            if not (v30 <= v29 * v29) then
+                                v28 = Kinetic * v23 / sqrt(v30)
+                                v11 = v11 - v31 * v28
+                                v12 = v12 - v34 * v28
+                                v13 = v13 - v35 * v28
+                            else
+                                v11 = v11 - v31
+                                v12 = v12 - v34
+                                v13 = v13 - v35
+                            end
+                        end
+
+                        v36 = v14 + v25 * v24
+                        v37 = v15 + v26 * v24
+                        v38 = v16 + v27 * v24
+                        PX[i5] = v36
+                        PY[i5] = v37
+                        PZ[i5] = v38
+                    end
+
+                    X[i5] = v11
+                    Y[i5] = v12
+                    Z[i5] = v13
+                end
+            end
+
+            Touch[i5] = v10
+        end
+    end
+
+    local EX = a1.EX
+    local EY = a1.EY
+    local EZ = a1.EZ
+    v5 = 0
+    v8 = (1 / 0)
+    v9 = (1 / 0)
+    v10 = (1 / 0)
+    v11 = (-1 / 0)
+    v12 = (-1 / 0)
+    v13 = (-1 / 0)
+
+    for i7 = 1, N do
+        v17 = X[i7]
+        v18 = Y[i7]
+        v19 = Z[i7]
+
+        if v17 < v8 then
+            v8 = v17
+        end
+
+        if v11 < v17 then
+            v11 = v17
+        end
+
+        if v18 < v9 then
+            v9 = v18
+        end
+
+        if v12 < v18 then
+            v12 = v18
+        end
+
+        if v19 < v10 then
+            v10 = v19
+        end
+
+        if v13 < v19 then
+            v13 = v19
+        end
+
+        if 0 < W[i7] then
+            v20 = v17 - EX[i7]
+            v21 = v18 - EY[i7]
+            v22 = v19 - EZ[i7]
+            v4 = v20 * v20 + v21 * v21 + v22 * v22
+
+            if v5 < v4 then
+                v5 = v4
+            end
+        end
+
+        EX[i7] = v17
+        EY[i7] = v18
+        EZ[i7] = v19
+    end
+
+    a1.MinX = v8
+    a1.MinY = v9
+    a1.MinZ = v10
+    a1.MaxX = v11
+    a1.MaxY = v12
+    a1.MaxZ = v13
+    local Sleep = Config.Sleep
+    v12 = Sleep.Speed * Step
+
+    if not (v5 < v12 * v12) then
+        a1.Calm = 0
+    else
+        a1.Calm = a1.Calm + Step
+    end
+
+    if 0 < a1.Hold then
+        a1.Hold = a1.Hold - Step
+    end
+
+    if Sleep.Seconds <= a1.Calm and a1.Hold <= 0 then
+        a1.Asleep = true
+        a1.Acc = 0
+
+        for i8 = 1, N do
+            v17 = X[i8]
+            v18 = Y[i8]
+            v19 = Z[i8]
+            PX[i8] = v17
+            PY[i8] = v18
+            PZ[i8] = v19
+        end
+    end
+end
+
+local function refresh(a1, a2, a3) -- Line: 976; upvalues: min (val), max (val); types: a3: number
+    if not a2 then
+        a1.Count = 0
+        return
+    end
+
+    local Query = a1.Config.Query
+    local v1 = min(a1.MinX, a1.AX, a1.BX)
+    local v2 = min(a1.MinY, a1.AY, a1.BY)
+    local v3 = min(a1.MinZ, a1.AZ, a1.BZ)
+    local v4 = max(a1.MaxX, a1.AX, a1.BX)
+    local v5 = max(a1.MaxY, a1.AY, a1.BY)
+    local v6 = max(a1.MaxZ, a1.AZ, a1.BZ)
+    a1.QAge = a1.QAge + a3
+
+    if a1.QAge < Query.Seconds
+        and a1.QMinX <= v1
+        and a1.QMinY <= v2
+        and a1.QMinZ <= v3
+        and v4 <= a1.QMaxX
+        and v5 <= a1.QMaxY
+        and v6 <= a1.QMaxZ then
+        return
+    end
+
+    local Margin = Query.Margin
+    local v7 = v1 - Margin
+    local v8 = v2 - Margin
+    local v9 = v3 - Margin
+    a1.QMinX = v7
+    a1.QMinY = v8
+    a1.QMinZ = v9
+    v7 = v4 + Margin
+    v8 = v5 + Margin
+    v9 = v6 + Margin
+    a1.QMaxX = v7
+    a1.QMaxY = v8
+    a1.QMaxZ = v9
+    local v10 = a2(a1.Colliders, a1.QMinX, a1.QMinY, a1.QMinZ, a1.QMaxX, a1.QMaxY, a1.QMaxZ)
+    a1.Count = if type(v10) ~= "number" then 0 else v10
+    a1.QAge = 0
+    local Touch = a1.Touch
+    local N = a1.N
+
+    for i = 1, N do
+        Touch[i] = false
+    end
+end
+
+local function carry(a1) -- Line: 1016; upvalues: measureBounds (val)
+    local v1, v2, v3, v4, v5
+    local N = a1.N
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local PX = a1.PX
+    local PY = a1.PY
+    local PZ = a1.PZ
+    local v6 = a1.AX - a1.A0X
+    local v7 = a1.AY - a1.A0Y
+    local v8 = a1.AZ - a1.A0Z
+    local v9 = a1.BX - a1.B0X
+    local v10 = a1.BY - a1.B0Y
+    local v11 = a1.BZ - a1.B0Z
+
+    for i = 1, N do
+        v1 = (i - 1) / (N - 1)
+        v2 = 1 - v1
+        v3 = X[i] + v6 * v2 + v9 * v1
+        v4 = Y[i] + v7 * v2 + v10 * v1
+        v5 = Z[i] + v8 * v2 + v11 * v1
+        X[i] = v3
+        Y[i] = v4
+        Z[i] = v5
+        PX[i] = v3
+        PY[i] = v4
+        PZ[i] = v5
+    end
+
+    local AX = a1.AX
+    local AY = a1.AY
+    local AZ = a1.AZ
+    a1.A0X = AX
+    a1.A0Y = AY
+    a1.A0Z = AZ
+    local BX = a1.BX
+    local BY = a1.BY
+    local BZ = a1.BZ
+    a1.B0X = BX
+    a1.B0Y = BY
+    a1.B0Z = BZ
+
+    measureBounds(a1)
+
+    a1.QAge = (1 / 0)
+end
+
+local function run(a1, a2, a3) -- Line: 1036; upvalues: carry (val), refresh (val), step (val); types: a2: number
+    local Teleport = a1.Config.Teleport
+    local v1 = Teleport * Teleport
+    local v2 = a1.AX - a1.A0X
+    local v3 = a1.AY - a1.A0Y
+    local v4 = a1.AZ - a1.A0Z
+    local v5 = a1.BX - a1.B0X
+    local v6 = a1.BY - a1.B0Y
+    local v7 = a1.BZ - a1.B0Z
+
+    if v1 < v2 * v2 + v3 * v3 + v4 * v4
+        or v1 < v5 * v5 + v6 * v6 + v7 * v7 then
+        carry(a1)
+    end
+
+    refresh(a1, a3, a2 * a1.Config.Step)
+
+    for i = 1, a2 do
+        step(a1, i / a2)
+
+        if a1.Asleep then
+            break
+        end
+    end
+
+    local AX = a1.AX
+    local AY = a1.AY
+    local AZ = a1.AZ
+    a1.A0X = AX
+    a1.A0Y = AY
+    a1.A0Z = AZ
+    local BX = a1.BX
+    local BY = a1.BY
+    local BZ = a1.BZ
+    a1.B0X = BX
+    a1.B0Y = BY
+    a1.B0Z = BZ
+end
+
+function u0.Advance(a1, a2, a3) -- Line: 1055; upvalues: max (val), floor (val), run (val); types: a2: number
+    if a1.Asleep then
+        return 0
+    end
+
+    local Config = a1.Config
+    local Step = Config.Step
+    local v1 = a1.Acc + max(a2, 0)
+    local MaxSteps = floor(v1 / Step)
+
+    if not (Config.MaxSteps < MaxSteps) then
+        v1 = v1 - MaxSteps * Step
+    else
+        MaxSteps = Config.MaxSteps
+        v1 = 0
+    end
+
+    a1.Acc = v1
+
+    if MaxSteps <= 0 then
+        return 0
+    end
+
+    run(a1, MaxSteps, a3)
+
+    return MaxSteps
+end
+
+function u0.Settle(a1, a2, a3) -- Line: 1078; upvalues: floor (val), min (val), run (val); types: a2: number
+    local v1
+    local v2 = floor(a2 / a1.Config.Step + 0.5)
+    local v3 = 0
+
+    while v3 < v2 do
+        if a1.Asleep then
+            break
+        end
+
+        v1 = min(v2 - v3, 30)
+        run(a1, v1, a3)
+
+        v3 = v3 + v1
+    end
+
+    return v3
+end
+
+local u53 = table.create(6)
+
+for i = 1, 6 do
+    u53[i] = {Axis = 0, Sign = 1, Cost = 0}
+end
+
+local function unthread(a1, a2, a3)
+    -- Line: 1105
+    -- upvalues: abs (val), u53 (val), push (val)
+    -- types: a2: number, a3: number
+    local along, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22,
+        v23, v24, v25
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v26 = a1.Radius + a1.Config.Skin
+    local Colliders = a1.Colliders
+    local Count = a1.Count
+    local v27, v28 = a2, a3
+
+    for i = 1, Count do
+        v1 = Colliders[i]
+
+        if v1.Kind == 1 then
+            local X_2 = v1.X
+            local Y_2 = v1.Y
+            local Z_2 = v1.Z
+            v2 = {v1.HX + v26, v1.HY + v26, v1.HZ + v26}
+            local u764 = {}
+            v3 = {v1.R00, v1.R10, v1.R20}
+            v4 = {v1.R01, v1.R11, v1.R21}
+            v5 = {v1.R02, v1.R12, v1.R22}
+            u764[1] = v3
+            u764[2] = v4
+            u764[3] = v5
+
+            function along(a1, a2)
+                -- Line: 1121
+                -- upvalues: u764 (val), X (val), X_2 (val), Y (val), Y_2 (val), Z (val), Z_2 (val)
+                -- types: a1: number, a2: number
+                local v1 = u764[a2]
+                return (X[a1] - X_2) * v1[1] + (Y[a1] - Y_2) * v1[2]
+                    + (Z[a1] - Z_2) * v1[3]
+            end
+
+            v4 = v27 + 1
+
+            while v4 < v28 do
+                v5 = v4
+                v6 = v4 - 1
+
+                while v4 < v28 do
+                    v9 = u764[1]
+
+                    if not ((abs((X[v4] - X_2) * v9[1] + (Y[v4] - Y_2) * v9[2] + (Z[v4] - Z_2) * v9[3]))
+                        < v2[1]) then
+                        break
+                    end
+
+                    v9 = u764[2]
+
+                    if not ((abs((X[v4] - X_2) * v9[1] + (Y[v4] - Y_2) * v9[2] + (Z[v4] - Z_2) * v9[3]))
+                        < v2[2]) then
+                        break
+                    end
+
+                    v9 = u764[3]
+
+                    if not ((abs((X[v4] - X_2) * v9[1] + (Y[v4] - Y_2) * v9[2] + (Z[v4] - Z_2) * v9[3]))
+                        < v2[3]) then
+                        break
+                    end
+
+                    v6 = v4
+                    v4 = v4 + 1
+                end
+
+                if not (v6 < v5) then
+                    v7 = 0
+
+                    for j = 1, 3 do
+                        v10 = {1, -1}
+                        v11 = nil
+                        v12 = nil
+
+                        for k, n in v10, v11, v12 do
+                            v15 = false
+                            v18 = v5 - 1
+                            v19 = u764[j]
+                            v20 = (X[v18] - X_2) * v19[1] + (Y[v18] - Y_2) * v19[2]
+                            v22 = Z[v18] - Z_2
+                            v16 = n * (v20 + v22 * v19[3])
+
+                            if -v2[j] <= v16 then
+                                v18 = v6 + 1
+                                v19 = u764[j]
+                                v20 = (X[v18] - X_2) * v19[1] + (Y[v18] - Y_2) * v19[2]
+                                v22 = Z[v18] - Z_2
+                                v16 = n * (v20 + v22 * v19[3])
+                                v15 = -v2[j] <= v16
+                            end
+
+                            if v15 then
+                                v16 = n * u764[j][2]
+
+                                if v16 >= -0.7 then
+                                    v16 = 0
+
+                                    for m = v5, v6 do
+                                        v21 = v2[j]
+                                        v23 = u764[j]
+                                        v24 = (X[m] - X_2) * v23[1]
+                                            + (Y[m] - Y_2) * v23[2]
+                                        v25 = Z[m] - Z_2
+                                        v16 = v16 + (v21 - n * (v24 + v25 * v23[3]))
+                                    end
+
+                                    v7 = v7 + 1
+                                    v17 = u53[v7]
+                                    v17.Axis = j
+                                    v17.Sign = n
+                                    v17.Cost = v16
+                                end
+                            end
+                        end
+                    end
+
+                    for i5 = v7 + 1, 6 do
+                        v10 = u53[i5]
+                        v10.Cost = (1 / 0)
+                    end
+
+                    table.sort(
+                        u53,
+                        function(a1, a2) -- Line: 1161
+                            return a1.Cost < a2.Cost
+                        end
+                    )
+
+                    v8 = if not (v7 > 0) then nil else u53[1]
+
+                    for i6 = 1, v7 do
+                        v11 = u53[i6]
+                        v12 = u764[v11.Axis]
+                        v13 = true
+
+                        for i7 = v5, v6 do
+                            v18 = v11.Sign * v2[v11.Axis]
+                            v21 = u764[v11.Axis]
+                            v17 = v18
+                                - ((X[i7] - X_2) * v21[1] + (Y[i7] - Y_2) * v21[2]
+                                    + (Z[i7] - Z_2) * v21[3])
+                            v18 = X[i7] + v12[1] * v17
+                            v19 = Y[i7] + v12[2] * v17
+                            v20 = Z[i7] + v12[3] * v17
+
+                            for i8 = 1, Count do
+                                v17 = Colliders[i8]
+
+                                if v17 ~= v1
+                                    and push(v17, v18, v19, v20, v26 * 0.9, v18, v19, v20) then
+                                    v13 = false
+                                    break
+                                end
+                            end
+
+                            if not v13 then
+                                break
+                            end
+                        end
+
+                        if v13 then
+                            v8 = v11
+                            break
+                        end
+                    end
+
+                    if v8 then
+                        v7 = u764[v8.Axis]
+
+                        for i9 = v5, v6 do
+                            v12 = v8.Sign * v2[v8.Axis]
+                            v15 = u764[v8.Axis]
+                            v11 = v12
+                                - ((X[i9] - X_2) * v15[1] + (Y[i9] - Y_2) * v15[2]
+                                    + (Z[i9] - Z_2) * v15[3])
+                            v12 = X[i9] + v7[1] * v11
+                            v13 = Y[i9] + v7[2] * v11
+                            v14 = Z[i9] + v7[3] * v11
+                            X[i9] = v12
+                            Y[i9] = v13
+                            Z[i9] = v14
+                        end
+                    end
+                else
+                    v4 = v4 + 1
+                end
+            end
+        end
+    end
+end
+
+local u75 = table.create(49, 0)
+local u79 = table.create(49, 0)
+local u83 = table.create(49, 0)
+local u87 = table.create(49, 0)
+
+function u0.Lay(a1, a2, a3)
+    -- Line: 1219
+    -- upvalues: placeKinematic (val), sqrt (val), max (val), u75 (val), u79 (val), u83 (val), u87 (val), min (val)
+    -- upvalues: measureBounds (val), refresh (val), unthread (val), u0 (val)
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17
+    local Config = a1.Config
+    local Lay = Config.Lay or {}
+    local N = a1.N
+    local Rest = a1.Rest
+    local v18 = a1.Radius + Config.Skin
+    local v19 = Lay.Lift or 1
+    local v20 = if not a1.AExit then 1 else 2
+    local v21 = if not a1.BExit then N else N - 1
+    local AX = a1.AX
+    local AY = a1.AY
+    local AZ = a1.AZ
+    a1.A0X = AX
+    a1.A0Y = AY
+    a1.A0Z = AZ
+    local BX = a1.BX
+    local BY = a1.BY
+    local BZ = a1.BZ
+    a1.B0X = BX
+    a1.B0Y = BY
+    a1.B0Z = BZ
+
+    placeKinematic(a1, 1)
+
+    local X = a1.X
+    local Y = a1.Y
+    local Z = a1.Z
+    local v22 = X[v20]
+    local v23 = Y[v20]
+    local v24 = Z[v20]
+    local v25 = X[v21]
+    local v26 = Y[v21]
+    local v27 = Z[v21]
+    local v28 = v25 - v22
+    local v29 = v26 - v23
+    local v30 = v27 - v24
+    local v31 = sqrt(v28 * v28 + v29 * v29 + v30 * v30)
+    local v32 = Rest * (v21 - v20)
+    local v33 = max(v32 - v31, 0)
+    local v34 = v28 * (if not (v31 > 1e-06) then 0 else 1 / v31)
+    local v35 = v29 * v4
+    local v36 = v30 * v4
+    local v37 = v30
+    local v38 = -v28
+    v4 = sqrt(v37 * v37 + v38 * v38)
+
+    if v4 < 1e-06 then
+        v37 = 1
+        v38 = 0
+        v4 = 1
+    end
+
+    v37 = v37 * a1.Side / v4
+    v38 = v38 * a1.Side / v4
+    v4 = math.clamp(v31 * (Lay.Bow or 0.3) + v33 * (Lay.SlackBow or 0.3), Lay.MinBow or 0.3, (max(Lay.MaxBow or 1.5, Lay.MinBow or 0.3)))
+    local v39 = v34
+    local ADY = v35
+    local v40 = v36
+
+    if a1.AExit then
+        local ADX = a1.ADX
+        ADY = a1.ADY
+        local ADZ = a1.ADZ
+        v30 = max(-(ADX * v34 + ADY * v35 + ADZ * v36), 0)
+        v39 = ADX + v37 * v30
+        v40 = ADZ + v38 * v30
+    end
+
+    local v41 = -v34
+    local BDY = -v35
+    local v42 = -v36
+
+    if a1.BExit then
+        local BDX = a1.BDX
+        BDY = a1.BDY
+        local BDZ = a1.BDZ
+        v29 = max(BDX * v34 + BDY * v35 + BDZ * v36, 0)
+        v41 = BDX + v37 * v29
+        v42 = BDZ + v38 * v29
+    end
+
+    local v43 = v22 + v39 * v4
+    local v44 = v23 + ADY * v4
+    local v45 = v24 + v40 * v4
+    local v46 = v25 + v41 * v4
+    local v47 = v26 + BDY * v4
+    local v48 = v27 + v42 * v4
+    v42 = 0
+
+    for i = 0, 48 do
+        v6 = i / 48
+        v41 = 1 - v6
+        v7 = v41 * v41 * v41
+        v8 = v41 * 3 * v41 * v6
+        v9 = v41 * 3 * v6 * v6
+        v10 = v6 * v6 * v6
+        v6 = v7 * v22 + v8 * v43 + v9 * v46 + v10 * v25
+        v41 = v7 * v23 + v8 * v44 + v9 * v47 + v10 * v26
+        v40 = v7 * v24 + v8 * v45 + v9 * v48 + v10 * v27
+
+        if i > 0 then
+            v11 = v6 - u75[i]
+            v12 = v41 - u79[i]
+            v13 = v40 - u83[i]
+            v42 = v42 + sqrt(v11 * v11 + v12 * v12 + v13 * v13)
+        end
+
+        v12 = i + 1
+        v14 = i + 1
+        v16 = i + 1
+        v17 = i + 1
+        u75[v12] = v6
+        u79[v14] = v41
+        u83[v16] = v40
+        u87[v17] = v42
+    end
+
+    v48 = sqrt(max(v31, 0.5) * 0.375 * max(v32 - v42, 0))
+    v47 = Lay.Lean or 0
+    local Pins = v1.Pins
+    v45 = 1
+    local v49 = v20 + 1
+    local v50 = v21 - 1
+
+    for j = v49, v50 do
+        if not Pins[j] then
+            v44 = (j - v20) / (v21 - v20)
+            v43 = v42 * v44
+
+            while v45 < 48 do
+                if not (u87[v45 + 1] < v43) then
+                    break
+                end
+
+                v45 = v45 + 1
+            end
+
+            v7 = u87[v45]
+            v8 = u87[v45 + 1]
+            v5 = if not (1e-09 < v8 - v7) then
+                0
+            else
+                math.clamp((v43 - v7) / (v8 - v7), 0, 1)
+            v8 = v48 * 4 * v44 * (1 - v44)
+            v7 = u75[v45] + (u75[v45 + 1] - u75[v45]) * v5
+            v44 = u79[v45] + (u79[v45 + 1] - u79[v45]) * v5
+            v43 = u83[v45] + (u83[v45 + 1] - u83[v45]) * v5
+            v5 = v44 - v8
+
+            if v2 then
+                v39 = v2(v7, v44 + v19, v43, v19 + v48 + 1)
+
+                if type(v39) == "number" and v5 < v39 + v18 then
+                    v36 = min(v39 + v18 - v5, v8) * v47
+                    v5 = v39 + v18
+                    v7 = v7 + v37 * v36
+                    v43 = v43 + v38 * v36
+                end
+            end
+
+            X[j] = v7
+            Y[j] = v5
+            Z[j] = v43
+        end
+    end
+
+    if v3 then
+        measureBounds(v1)
+
+        v1.QAge = (1 / 0)
+        refresh(v1, v3, 0)
+        unthread(v1, v20, v21)
+    end
+
+    for k = 1, N do
+        v13 = X[k]
+        v14 = Y[k]
+        v15 = Z[k]
+        v1.PX[k] = v13
+        v1.PY[k] = v14
+        v1.PZ[k] = v15
+        v1.EX[k] = v13
+        v1.EY[k] = v14
+        v1.EZ[k] = v15
+        v1.Touch[k] = false
+        v1.Slip[k] = false
+    end
+
+    v1.MeanSq = 0
+    v1.Acc = 0
+
+    measureBounds(v1)
+    u0.Wake(v1)
+end
+
+function u0.Resample(a1, a2)
+    -- Line: 1336
+    -- upvalues: floor (val), max (val), sqrt (val), makeArrays (val), weigh (val), measureBounds (val), u0 (val)
+    -- types: a2: number
+    local v1 = max(floor(a2), 4)
+
+    if v1 ~= a1.N and next(a1.Pins) == nil then
+        local v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+        local N = a1.N
+        local X = a1.X
+        local Y = a1.Y
+        local Z = a1.Z
+        local PX = a1.PX
+        local PY = a1.PY
+        local PZ = a1.PZ
+        local v12 = table.create(N, 0)
+
+        for i = 2, N do
+            v2 = X[i] - X[i - 1]
+            v3 = Y[i] - Y[i - 1]
+            v4 = Z[i] - Z[i - 1]
+            v5 = v12[i - 1]
+            v6 = v2 * v2 + v3 * v3
+            v12[i] = v5 + sqrt(v6 + v4 * v4)
+        end
+
+        local v13 = v12[N]
+        makeArrays(a1, v1)
+
+        v5 = 1
+
+        for j = 1, v1 do
+            v7 = v13 * (j - 1) / (v1 - 1)
+
+            while v5 < N - 1 do
+                if not (v12[v5 + 1] < v7) then
+                    break
+                end
+
+                v5 = v5 + 1
+            end
+
+            v8 = v12[v5]
+            v9 = v12[v5 + 1]
+            v9 = 1
+                - (if not (1e-09 < v9 - v8) then
+                    0
+                else
+                    math.clamp((v7 - v8) / (v9 - v8), 0, 1))
+            v11 = X[v5] * v9
+            a1.X[j] = v11 + X[v5 + 1] * v10
+            v11 = Y[v5] * v9
+            a1.Y[j] = v11 + Y[v5 + 1] * v10
+            v11 = Z[v5] * v9
+            a1.Z[j] = v11 + Z[v5 + 1] * v10
+            v11 = PX[v5] * v9
+            a1.PX[j] = v11 + PX[v5 + 1] * v10
+            v11 = PY[v5] * v9
+            a1.PY[j] = v11 + PY[v5 + 1] * v10
+            v11 = PZ[v5] * v9
+            a1.PZ[j] = v11 + PZ[v5 + 1] * v10
+        end
+
+        a1.Rest = a1.Length / (v1 - 1)
+        weigh(a1)
+        measureBounds(a1)
+        u0.Wake(a1)
+
+        return true
+    end
+
+    return false
+end
+
+return u0

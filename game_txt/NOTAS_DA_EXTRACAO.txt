@@ -1,0 +1,31 @@
+Origem: place-20261223-004244-7559281-0.rbxl_Decompiler.com.zip
+
+Scripts incluídos: 524
+Scripts excluídos: 42352
+Incluídos / ReplicatedFirst: 1
+Incluídos / ReplicatedStorage: 521
+Incluídos / Teams: 2
+Excluídos / CoreGui: 2069
+Excluídos / CorePackages: 40223
+Excluídos / StarterPlayer: 59
+Excluídos / TestService: 1
+
+Arquivos .lua copiados sem modificar o conteúdo; extensão alterada para .txt. A árvore omite CoreGui, CorePackages e RobloxReplicatedStorage. Não foi executado ou reconstruído código.
+
+NOTAS ORIGINAIS DO EXTRATOR
+
+Roblox place/model extraction
+
+Instances read: 139905
+Script containers found: 42880
+Plain-text sources copied directly: 42876
+Compiled Luau sources sent to the bytecode decompiler: 0
+Protected or unrecognized sources: 4
+
+Most .rbxl/.rbxm files saved by Roblox Studio contain the original plain-text Source, so no decompilation is needed for those scripts.
+
+Warnings and degradation details:
+- CorePackages/Packages/_Index/CommonMark/CommonMark/internal/InlineParserImpl.lua: Source is neither UTF-8 text nor recognized Luau bytecode; it may be encrypted or DRM-protected.
+- CorePackages/Packages/_Index/CommonMark/CommonMark/internal/LinkReferenceDefinitionParser.lua: Source is neither UTF-8 text nor recognized Luau bytecode; it may be encrypted or DRM-protected.
+- CorePackages/Packages/_Index/CommonMark/CommonMark/internal/util/Escaping.lua: Source is neither UTF-8 text nor recognized Luau bytecode; it may be encrypted or DRM-protected.
+- CorePackages/Packages/_Index/MarkdownCore/MarkdownCore/Utils/Highlighter/Lexer.lua: Source is neither UTF-8 text nor recognized Luau bytecode; it may be encrypted or DRM-protected.

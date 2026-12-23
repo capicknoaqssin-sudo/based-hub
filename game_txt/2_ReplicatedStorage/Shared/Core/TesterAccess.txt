@@ -1,0 +1,36 @@
+local u0 = {TestAttribute = "TesterPanelTest"}
+
+function u0.Can(a1, a2, a3, a4) -- Line: 31; types: a1: boolean, a2: boolean, a3: boolean, a4: boolean
+    if a1 ~= true and a2 ~= true then
+        local v1 = false
+
+        if a3 == true then
+            v1 = a4 == true
+        end
+
+        return v1
+    end
+
+    return true
+end
+
+function u0.Facts(a1, a2, a3, a4, a5) -- Line: 38; types: a1: boolean, a3: boolean, a4: boolean, a5: boolean
+    if a1 == true and a2 == "Tester" then
+        return false, false, true, true
+    end
+
+    if a1 == true and a2 == "Player" then
+        return false, false, false, false
+    end
+
+    return a1 == true, a3 == true, a4 == true, a5 == true
+end
+
+function u0.Allowed(a1, a2, a3, a4, a5)
+    -- Line: 53
+    -- upvalues: u0 (val)
+    -- types: a1: boolean, a3: boolean, a4: boolean, a5: boolean
+    return u0.Can(u0.Facts(a1, a2, a3, a4, a5))
+end
+
+return u0

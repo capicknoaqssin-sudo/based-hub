@@ -1,0 +1,22 @@
+return {
+    Enabled = true,
+    OffAttribute = "LotCullOff",
+    Check = 0.25,
+    HideAfter = 5,
+    ShowAfter = 1.5,
+    PassSpeed = 30,
+    StreetMax = 120,
+    StreetBand = 20,
+    CountEvery = 2,
+    Park = true,
+    HoldRebuild = true,
+    RebuildAttribute = "LotRestoring",
+    Band = 3,
+    PerFrame = {In = 8, Out = 4},
+    BudgetMs = 2,
+    Zone = {
+        Default = {Front = 40, Side = 24, Depth = 10},
+        Sites = {Desert = {Front = 88, Side = 16, Depth = 10}},
+    },
+    Folders = {{Name = "Objects", KeepStates = {"Held"}}, {Name = "Cables"}, {Name = "Decor"}},
+}

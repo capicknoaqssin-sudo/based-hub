@@ -1,0 +1,16 @@
+return {
+    Name = "skip",
+    Description = "Training skips: status <player> | bank <player> <seconds> | flag <player> <key> <value>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "status | bank | flag"},
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "a",
+            Description = "bank: seconds; flag: the experiment key",
+            Optional = true,
+        },
+        {Type = "string", Name = "b", Description = "flag: the value", Optional = true},
+    },
+}

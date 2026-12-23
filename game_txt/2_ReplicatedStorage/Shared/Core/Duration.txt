@@ -1,0 +1,130 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Duration = require(ReplicatedStorage.Balancing.Core.Bench).Duration
+local v1 = {Words = Duration}
+
+local function finite(a1) -- Line: 26
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.TooLong(a1) -- Line: 30; upvalues: Duration (val)
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    return not v1 or Duration.LongFrom < a1
+end
+
+local function days(a1) -- Line: 34; upvalues: Duration (val); types: a1: number
+    return string.format(Duration.Days, (math.max(math.floor(a1 / 86400 + 0.5), 2)))
+end
+
+function v1.Text(a1, a2) -- Line: 38; upvalues: Duration (val), days (val); types: a2: boolean?
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    if not v1 then
+        return nil
+    end
+
+    if Duration.LongFrom < a1 and not a2 then
+        return nil
+    end
+
+    v1 = math.max(math.ceil(a1), 0)
+
+    if v1 < 60 then
+        return string.format(Duration.Seconds, v1)
+    end
+
+    local v2 = math.floor(v1 / 60 + 0.5)
+
+    if v2 < 60 then
+        return string.format(Duration.Minutes, v2)
+    end
+
+    if not (v1 < Duration.DaysFrom) then
+        return days(v1)
+    end
+
+    local v3 = v2 // 60
+    local v4 = v2 % 60
+
+    if v4 == 0 then
+        return string.format(Duration.Hours, v3)
+    end
+
+    return string.format(Duration.HoursMinutes, v3, v4)
+end
+
+function v1.Clock(a1, a2) -- Line: 63; upvalues: Duration (val), days (val); types: a2: boolean?
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    if not v1 then
+        return nil
+    end
+
+    if Duration.LongFrom < a1 and not a2 then
+        return nil
+    end
+
+    v1 = math.max(math.ceil(a1), 0)
+
+    if Duration.DaysFrom <= v1 then
+        return days(v1)
+    end
+
+    if v1 >= 3600 then
+        return string.format("%d:%02d:%02d", v1 // 3600, v1 % 3600 // 60, v1 % 60)
+    end
+
+    return string.format("%d:%02d", v1 // 60, v1 % 60)
+end
+
+return v1

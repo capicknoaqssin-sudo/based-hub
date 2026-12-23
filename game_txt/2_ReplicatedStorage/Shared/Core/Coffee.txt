@@ -1,0 +1,790 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Coffee = require(ReplicatedStorage.Balancing.Core.Coffee)
+local u10 = {Config = Coffee}
+local States = Coffee.States
+
+function u10.New(a1) -- Line: 67; upvalues: States (val), Coffee (val); types: a1: number?
+    local v1 = {Live = true, Machine = States.Idle}
+    v1.Mugs = {}
+
+    for i = 1, a1 or Coffee.Mugs do
+        v1.Mugs[i] = {Fill = 0, Where = "Hook", Id = i, Hook = i}
+    end
+
+    return v1
+end
+
+function u10.Text(a1) -- Line: 75; upvalues: Coffee (val)
+    if type(a1) == "string" then
+        return Coffee.Text[a1]
+    end
+
+    return nil
+end
+
+function u10.Mug(a1, a2) -- Line: 79
+    if type(a2) == "number" then
+        return a1.Mugs[a2]
+    end
+
+    return nil
+end
+
+function u10.CupMug(a1) -- Line: 84
+    for i, j in a1.Mugs do
+        if j.Where == "Cup" then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u10.HeldBy(a1, a2) -- Line: 94
+    if a2 == nil then
+        return nil
+    end
+
+    for i, j in a1.Mugs do
+        if j.Where == "Held" and j.Holder == a2 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u10.FreeHook(a1, a2) -- Line: 107; types: a2: number?
+    local v1 = {}
+
+    for i, j in a1.Mugs do
+        if j.Where == "Hook" and j.Hook then
+            v1[j.Hook] = true
+        end
+    end
+
+    local v2 = #a1.Mugs
+
+    if a2 and a2 >= 1 and a2 <= v2 and not v1[a2] then
+        return a2
+    end
+
+    for k = 1, v2 do
+        if not v1[k] then
+            return k
+        end
+    end
+
+    return nil
+end
+
+local function toHook(a1, a2) -- Line: 128; upvalues: u10 (val)
+    if a2.Where == "Hook" then
+        return a2.Hook
+    end
+
+    local v1 = u10.FreeHook(a1, a2.Id)
+
+    if not v1 then
+        return nil
+    end
+
+    a2.Fill = 0
+    a2.FilledAt = nil
+    a2.Where = "Hook"
+    a2.Hook = v1
+    a2.Holder = nil
+    a2.LooseAt = nil
+
+    return v1
+end
+
+local function toCup(a1) -- Line: 146
+    a1.Where = "Cup"
+    a1.Hook = nil
+    a1.Holder = nil
+    a1.LooseAt = nil
+end
+
+local function toLoose(a1, a2) -- Line: 153; types: a2: number
+    a1.Where = "Loose"
+    a1.Hook = nil
+    a1.Holder = nil
+    a1.LooseAt = a2
+end
+
+local function settle(a1) -- Line: 161; upvalues: States (val), u10 (val)
+    if a1.Machine == States.Brewing then
+        return
+    end
+
+    local v1 = u10.CupMug(a1)
+
+    if v1 and 1 <= v1.Fill then
+        a1.Machine = States.Ready
+        return
+    end
+
+    if not a1.Live then
+        a1.Machine = States.NoPower
+        return
+    end
+
+    a1.Machine = States.Idle
+end
+
+function u10.CanBrew(a1, a2) -- Line: 180; upvalues: States (val), u10 (val)
+    if not a2.InReach then
+        return false, "TooFar"
+    end
+
+    if a1.Machine == States.Brewing then
+        return false, "Brewing"
+    end
+
+    if a2.TwoHands then
+        return false, "HandsFull"
+    end
+
+    local v1 = u10.CupMug(a1)
+
+    if v1 and 1 <= v1.Fill then
+        return false, "Ready"
+    end
+
+    if not a2.Live then
+        return false, "NoPower"
+    end
+
+    for i, j in a1.Mugs do
+        if j.Fill < 1 and j.Where ~= "Held" then
+            return true, nil
+        end
+    end
+
+    return false, "NoMug"
+end
+
+function u10.Brew(a1, a2, a3) -- Line: 208; upvalues: u10 (val), States (val), Coffee (val); types: a2: number
+    local Hook, v1
+    local v2, v3 = u10.CanBrew(a1, a3)
+
+    if not v2 then
+        if v3 == "NoPower" then
+            a1.Live = false
+
+            if a1.Machine ~= States.Brewing then
+                v1 = u10.CupMug(a1)
+
+                if not v1 then
+                    if a1.Live then
+                        a1.Machine = States.Idle
+                    else
+                        a1.Machine = States.NoPower
+                    end
+                elseif 1 <= v1.Fill then
+                    a1.Machine = States.Ready
+                elseif a1.Live then
+                    a1.Machine = States.Idle
+                else
+                    a1.Machine = States.NoPower
+                end
+            end
+        end
+
+        return false, v3
+    end
+
+    a1.Live = true
+    v3 = {}
+    local Mugs = a1.Mugs
+    local v4 = nil
+    local v5 = nil
+    local v6, v7 = a1, a2
+
+    for i, j in Mugs, v4, v5 do
+        if j.Where == "Loose" and j.Fill < 1 then
+            if j.Where ~= "Hook" then
+                v2 = u10.FreeHook(v6, j.Id)
+
+                if v2 then
+                    j.Fill = 0
+                    j.FilledAt = nil
+                    j.Where = "Hook"
+                    j.Hook = v2
+                    j.Holder = nil
+                    j.LooseAt = nil
+                    Hook = v2
+                else
+                    Hook = nil
+                end
+            else
+                Hook = j.Hook
+            end
+
+            if Hook then
+                table.insert(v3, j.Id)
+            end
+        end
+    end
+
+    v1 = u10.CupMug(v6)
+
+    if not v1 then
+        for k, n in v6.Mugs do
+            if n.Fill < 1 and n.Where == "Hook" then
+                v1 = n
+                break
+            end
+        end
+    end
+
+    if not v1 then
+        return false, "NoMug"
+    end
+
+    v1.Where = "Cup"
+    v1.Hook = nil
+    v1.Holder = nil
+    v1.LooseAt = nil
+    v6.Machine = States.Brewing
+    v6.BrewEnds = v7 + Coffee.Brew.Seconds
+
+    return true, {Mug = v1.Id, Returned = v3, Ends = v6.BrewEnds}
+end
+
+function u10.Power(a1, a2) -- Line: 244; upvalues: States (val), u10 (val); types: a2: boolean
+    local v1
+    a1.Live = a2 == true
+    local v2 = nil
+
+    if a1.Machine == States.Brewing and not a1.Live then
+        v1 = u10.CupMug(a1)
+        a1.Machine = States.NoPower
+        a1.BrewEnds = nil
+        v2 = {Kind = "Cut", Mug = if not v1 then nil else v1.Id}
+    end
+
+    if a1.Machine == States.Brewing then
+        return v2
+    end
+
+    v1 = u10.CupMug(a1)
+
+    if v1 and 1 <= v1.Fill then
+        a1.Machine = States.Ready
+        return v2
+    end
+
+    if not a1.Live then
+        a1.Machine = States.NoPower
+        return v2
+    end
+
+    a1.Machine = States.Idle
+
+    return v2
+end
+
+function u10.Step(a1, a2, a3)
+    -- Line: 259
+    -- upvalues: u10 (val), States (val), Coffee (val)
+    -- types: a2: number, a3: boolean
+    local Hook, v1
+    local v2 = {}
+    local v3 = u10.Power(a1, a3)
+
+    if v3 then
+        table.insert(v2, v3)
+    end
+
+    if a1.Machine == States.Brewing then
+        v3 = u10.CupMug(a1)
+
+        if not v3 then
+            a1.Machine = States.Idle
+            a1.BrewEnds = nil
+        elseif (a1.BrewEnds or a2) <= a2 then
+            v3.Fill = 1
+            v3.FilledAt = a2
+            a1.Machine = States.Ready
+            a1.BrewEnds = nil
+
+            table.insert(
+                v2,
+                {Kind = "Brewed", Mug = v3.Id}
+            )
+        end
+
+        if a1.Machine ~= States.Brewing then
+            v3 = u10.CupMug(a1)
+
+            if not v3 then
+                if a1.Live then
+                    a1.Machine = States.Idle
+                else
+                    a1.Machine = States.NoPower
+                end
+            elseif 1 <= v3.Fill then
+                a1.Machine = States.Ready
+            elseif a1.Live then
+                a1.Machine = States.Idle
+            else
+                a1.Machine = States.NoPower
+            end
+        end
+    end
+
+    local Mugs = a1.Mugs
+    local v4 = nil
+    local v5 = nil
+    local v6, v7 = a2, a1
+
+    for i, j in Mugs, v4, v5 do
+        if j.Where == "Loose"
+            and j.Fill < 1
+            and Coffee.Mug.ReturnSeconds <= v6 - (j.LooseAt or v6) then
+            if j.Where ~= "Hook" then
+                v1 = u10.FreeHook(v7, j.Id)
+
+                if v1 then
+                    j.Fill = 0
+                    j.FilledAt = nil
+                    j.Where = "Hook"
+                    j.Hook = v1
+                    j.Holder = nil
+                    j.LooseAt = nil
+                    Hook = v1
+                else
+                    Hook = nil
+                end
+            else
+                Hook = j.Hook
+            end
+
+            if Hook then
+                table.insert(
+                    v2,
+                    {Kind = "Returned", Mug = j.Id}
+                )
+            end
+        end
+    end
+
+    return v2
+end
+
+function u10.CanTake(a1, a2, a3) -- Line: 297; upvalues: u10 (val), States (val)
+    local v1 = u10.Mug(a1, a2)
+
+    if not v1 then
+        return false, "NoObject"
+    end
+
+    if v1.Where == "Held" then
+        return false, "AlreadyHeld"
+    end
+
+    if not a3.InReach then
+        return false, "TooFar"
+    end
+
+    if v1.Where == "Cup" and a1.Machine == States.Brewing then
+        return false, "Brewing"
+    end
+
+    if not a3.HandsFull and not u10.HeldBy(a1, a3.Holder) then
+        return true, nil
+    end
+
+    return false, "HandsFull"
+end
+
+function u10.Take(a1, a2, a3) -- Line: 317; upvalues: u10 (val), States (val)
+    local v1, v2 = u10.CanTake(a1, a2, a3)
+
+    if not v1 then
+        return false, v2
+    end
+
+    v2 = a1.Mugs[a2]
+    v2.Where = "Held"
+    v2.Holder = a3.Holder
+    v2.Hook = nil
+    v2.LooseAt = nil
+
+    if a1.Machine ~= States.Brewing then
+        v2 = u10.CupMug(a1)
+
+        if not v2 then
+            if a1.Live then
+                a1.Machine = States.Idle
+            else
+                a1.Machine = States.NoPower
+            end
+        elseif 1 <= v2.Fill then
+            a1.Machine = States.Ready
+        elseif a1.Live then
+            a1.Machine = States.Idle
+        else
+            a1.Machine = States.NoPower
+        end
+    end
+
+    return true, nil
+end
+
+function u10.Snap(a1, a2, a3) -- Line: 334; upvalues: u10 (val), States (val), Coffee (val); types: a3: table
+    local v1
+    local v2 = u10.Mug(a1, a2)
+
+    if not v2 then
+        return nil
+    end
+
+    local v3 = {}
+    local v4 = nil
+
+    for i, j in a1.Mugs, v4 do
+        if j ~= v2 and j.Where == "Hook" and j.Hook then
+            v3[j.Hook] = true
+        end
+    end
+
+    local v5 = u10.CupMug(a1)
+
+    if v5 == nil then
+        v4 = a1.Machine ~= States.Brewing
+    else
+        v4 = false
+
+        if v5 == v2 then
+            v4 = a1.Machine ~= States.Brewing
+        end
+    end
+
+    local v6 = nil
+    local SnapRadius = Coffee.Mug.SnapRadius
+    local v7 = nil
+    local v8 = nil
+
+    for k, n in a3, v7, v8 do
+        v5 = false
+
+        if n.Kind == "Cup" then
+            v5 = v4
+        elseif n.Kind == "Hook" then
+            v1 = false
+
+            if v2.Fill < 1 then
+                v1 = false
+
+                if type(n.Index) == "number" then
+                    v1 = false
+
+                    if a1.Mugs[n.Index] ~= nil then
+                        v1 = not v3[n.Index]
+                    end
+                end
+            end
+
+            v5 = v1
+        end
+
+        if v5 and type(n.Distance) == "number" and n.Distance <= SnapRadius then
+            v6 = n
+            SnapRadius = n.Distance
+        end
+    end
+
+    return v6
+end
+
+function u10.PutDown(a1, a2, a3, a4, a5) -- Line: 368; upvalues: u10 (val), States (val); types: a4: number
+    local v1 = u10.Mug(a1, a2)
+
+    if v1 and v1.Where == "Held" and v1.Holder == a3 then
+        local v2 = if not a5 then
+            nil
+        else
+            u10.Snap(
+                a1,
+                a2,
+                {{Distance = 0, Kind = a5.Kind, Index = a5.Index}}
+            )
+
+        if not v2 then
+            if not v2 or v2.Kind ~= "Hook" then
+                v1.Where = "Loose"
+                v1.Hook = nil
+                v1.Holder = nil
+                v1.LooseAt = a4
+            else
+                v1.Where = "Hook"
+                v1.Hook = v2.Index
+                v1.Holder = nil
+                v1.LooseAt = nil
+            end
+        elseif v2.Kind == "Cup" then
+            v1.Where = "Cup"
+            v1.Hook = nil
+            v1.Holder = nil
+            v1.LooseAt = nil
+        elseif not v2 or v2.Kind ~= "Hook" then
+            v1.Where = "Loose"
+            v1.Hook = nil
+            v1.Holder = nil
+            v1.LooseAt = a4
+        else
+            v1.Where = "Hook"
+            v1.Hook = v2.Index
+            v1.Holder = nil
+            v1.LooseAt = nil
+        end
+
+        if a1.Machine ~= States.Brewing then
+            v2 = u10.CupMug(a1)
+
+            if not v2 then
+                if a1.Live then
+                    a1.Machine = States.Idle
+                else
+                    a1.Machine = States.NoPower
+                end
+            elseif 1 <= v2.Fill then
+                a1.Machine = States.Ready
+            elseif a1.Live then
+                a1.Machine = States.Idle
+            else
+                a1.Machine = States.NoPower
+            end
+        end
+
+        return true, nil, v1.Where
+    end
+
+    return false, "NotHeld", nil
+end
+
+function u10.Drink(a1, a2, a3, a4) -- Line: 388; upvalues: u10 (val); types: a4: number
+    local v1 = u10.Mug(a1, a2)
+
+    if v1 and v1.Where == "Held" and v1.Holder == a3 then
+        if v1.Fill < 1 then
+            return false, "Empty"
+        end
+
+        v1.Fill = 0
+        v1.FilledAt = nil
+
+        return true, nil
+    end
+
+    return false, "NotHeld"
+end
+
+function u10.Release(a1, a2, a3) -- Line: 404; upvalues: u10 (val), States (val); types: a3: number
+    local Hook, v1, v2
+    local v3 = {}
+    local Mugs = a1.Mugs
+    local v4 = nil
+    local v5 = nil
+    local v6, v7 = a1, a2
+
+    for i, j in Mugs, v4, v5 do
+        if j.Where == "Held" then
+            if v7 == nil or j.Holder == v7 then
+                v2 = 1 <= j.Fill
+
+                if not v2 or u10.CupMug(v6) ~= nil or v6.Machine == States.Brewing then
+                    j.Where = "Loose"
+
+                    if j.Where ~= "Hook" then
+                        v1 = u10.FreeHook(v6, j.Id)
+
+                        if v1 then
+                            j.Fill = 0
+                            j.FilledAt = nil
+                            j.Where = "Hook"
+                            j.Hook = v1
+                            j.Holder = nil
+                            j.LooseAt = nil
+                            Hook = v1
+                        else
+                            Hook = nil
+                        end
+                    else
+                        Hook = j.Hook
+                    end
+
+                    table.insert(
+                        v3,
+                        {Where = "Hook", Mug = j.Id, Hook = Hook, Spilled = v2}
+                    )
+                else
+                    j.Where = "Cup"
+                    j.Hook = nil
+                    j.Holder = nil
+                    j.LooseAt = nil
+
+                    table.insert(
+                        v3,
+                        {Where = "Cup", Spilled = false, Mug = j.Id}
+                    )
+                end
+            end
+        end
+    end
+
+    if v6.Machine == States.Brewing then
+        return v3
+    end
+
+    local v8 = u10.CupMug(v6)
+
+    if v8 and 1 <= v8.Fill then
+        v6.Machine = States.Ready
+        return v3
+    end
+
+    if not v6.Live then
+        v6.Machine = States.NoPower
+        return v3
+    end
+
+    v6.Machine = States.Idle
+
+    return v3
+end
+
+function u10.Fall(a1, a2) -- Line: 429; upvalues: u10 (val), States (val)
+    local v1 = u10.Mug(a1, a2)
+
+    if v1 and v1.Where == "Loose" then
+        local Hook
+
+        if v1.Where ~= "Hook" then
+            local v2 = u10.FreeHook(a1, v1.Id)
+
+            if v2 then
+                v1.Fill = 0
+                v1.FilledAt = nil
+                v1.Where = "Hook"
+                v1.Hook = v2
+                v1.Holder = nil
+                v1.LooseAt = nil
+                Hook = v2
+            else
+                Hook = nil
+            end
+        else
+            Hook = v1.Hook
+        end
+
+        if a1.Machine == States.Brewing then
+            return Hook
+        end
+
+        v1 = u10.CupMug(a1)
+
+        if v1 and 1 <= v1.Fill then
+            a1.Machine = States.Ready
+            return Hook
+        end
+
+        if not a1.Live then
+            a1.Machine = States.NoPower
+            return Hook
+        end
+
+        a1.Machine = States.Idle
+
+        return Hook
+    end
+
+    return nil
+end
+
+local u33 = {"MinX", "MaxX", "MinY", "MaxY", "MinZ", "MaxZ"}
+
+function u10.Lift(a1, a2, a3) -- Line: 450; upvalues: Coffee (val), u33 (val)
+    local Overlay = Coffee.Overlay
+
+    if Overlay and type(a1) == "number" and type(a2) == "table" and type(a3) == "table" then
+        local X_2, Z_2, v1
+        local v2 = 0
+        local v3 = nil
+        local v4 = nil
+        local v5, v6 = a1, a2
+
+        for i, j in a3, v3, v4 do
+            if type(j) == "table" then
+                v1 = true
+
+                for k, n in u33 do
+                    if type(j[n]) ~= "number" then
+                        v1 = false
+                    end
+                end
+
+                if v1 then
+                    v1 = j.MaxY - v5
+
+                    if not (Overlay.MaxThick < j.MaxY - j.MinY)
+                        and not (v1 <= Overlay.MinRise)
+                        and not (Overlay.MaxLift < v1)
+                        and not (v1 <= v2) then
+                        for m, i5 in v6 do
+                            if type(i5) == "table"
+                                and type(i5.X) == "number"
+                                and type(i5.Z) == "number" then
+                                X_2 = i5.X
+
+                                if j.MinX <= X_2 and i5.X <= j.MaxX then
+                                    Z_2 = i5.Z
+
+                                    if j.MinZ <= Z_2 and i5.Z <= j.MaxZ then
+                                        v2 = v1
+                                        break
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        return v2
+    end
+
+    return 0
+end
+
+function u10.PerkUntil(a1, a2) -- Line: 495; upvalues: Coffee (val); types: a2: number
+    local Perk = Coffee.Perk
+
+    if Perk.Stack and type(a1) == "number" and a2 < a1 then
+        return a1 + Perk.Seconds
+    end
+
+    return a2 + Perk.Seconds
+end
+
+function u10.WalkFactor(a1, a2) -- Line: 504; upvalues: Coffee (val); types: a2: number
+    if type(a1) == "number" and a2 < a1 then
+        return Coffee.Perk.WalkFactor
+    end
+
+    return 1
+end
+
+function u10.BrewFraction(a1, a2) -- Line: 513; upvalues: Coffee (val); types: a2: number
+    if type(a1) ~= "number" then
+        return 0
+    end
+
+    return (math.clamp(1 - (a1 - a2) / (math.max(Coffee.Brew.Seconds, 0.01)), 0, 1))
+end
+
+return u10

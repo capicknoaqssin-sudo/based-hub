@@ -1,0 +1,278 @@
+local u0 = {
+    Verbs = {
+        Take = "Take",
+        TakeLead = "Act",
+        OpenBox = "Act",
+        CutWrap = "Act",
+        OpenContainer = "Act",
+        Door = "Act",
+        UseMonitor = "Act",
+        UseFriendMonitor = "Act",
+        Breaker = "Breaker",
+        Power = "Power",
+        TakeMachine = "Never",
+        TakePack = "Never",
+        Flatten = "Never",
+        FlattenAll = "Never",
+        Recycle = "Never",
+        SendOff = "Never",
+        Unplug = "Never",
+        ClipNear = "Never",
+        UnclipAll = "Never",
+        Focus = "Never",
+        Switch = "Never",
+        Fit = "Never",
+        PlugIn = "Never",
+        Rack = "Never",
+        PutDown = "Never",
+        LetGo = "Never",
+        Bolt = "Never",
+        Bin = "Never",
+        PutBack = "Never",
+        PackIn = "Never",
+        Stick = "Never",
+        Clip = "Never",
+        Unclip = "Never",
+        Load = "Never",
+        LoadAll = "Never",
+        Lift = "Never",
+        DecorBox = "Never",
+        DecorPower = "Never",
+        TakeDown = "Never",
+        FiberDrum = "Never",
+        FiberState = "Never",
+        FiberHow = "Never",
+        LightsUp = "Never",
+        LightsDown = "Never",
+        LightsLevel = "Never",
+        LiftCall = "Never",
+        Brew = "Never",
+        ShopSignBuy = "Never",
+        ShopCrateOpen = "Never",
+        ShopCrateInside = "Never",
+        ShopDailyClaim = "Never",
+        ShopCrateAmount = "Never",
+        Drive = "Never",
+        CallTruck = "Never",
+        CallForklift = "Never",
+        BrowseTrucks = "Never",
+        TalkSales = "Never",
+        ArchitectHire = "Never",
+        ArchitectPlans = "Never",
+        ArchitectManage = "Never",
+        ArchitectCoffee = "Never",
+        ArchitectDecide = "Never",
+        ArchitectDecideSee = "Never",
+        ChiefHire = "Never",
+        ChiefBoard = "Never",
+        ChiefBoardSee = "Never",
+        ProgramBoard = "Never",
+        ProgramBoardSee = "Never",
+        ProgramBoardInfo = "Never",
+        SupplierMeet = "Never",
+        SupplierLook = "Never",
+        RocketSection = "Never",
+        RocketStack = "Never",
+        RocketInspect = "Never",
+        RocketInspectUsed = "Never",
+        RocketConsole = "Never",
+        RocketConsoleInfo = "Never",
+        RocketMark = "Never",
+        FitComputer = "Never",
+        FitComputerInfo = "Never",
+        Info = "Never",
+        Tell = "Never",
+        Reading = "Never",
+        HallCard = "Never",
+        FanAim = "Never",
+        FanCrowded = "Never",
+        SeasonOpen = "Act",
+        SeasonTrade = "Act",
+    },
+}
+local v1 = {
+    "Take",
+    "TakeLead",
+    "CutWrap",
+    "OpenContainer",
+    "OpenBox",
+    "Door",
+    "UseMonitor",
+    "UseFriendMonitor",
+    "Breaker",
+    "Power",
+}
+local u101 = {}
+
+for i, j in v1 do
+    u101[j] = #v1 - i + 1
+end
+
+local u112 = {"Grab", "Use", "Focus"}
+local u116 = {Fit = true, PlugIn = true, Rack = true}
+local u117 = {Take = true, Unplug = true}
+local u118 = {}
+
+function u118.Take(a1) -- Line: 169
+    if a1.State ~= "Loose" and a1.State ~= "Stowed" then
+        return false
+    end
+
+    if a1.Kind ~= "Case" and a1.Kind ~= "Cart" then
+        if a1.Mounted ~= true and a1.Bolted ~= true and a1.Pallet ~= true then
+            if a1.Rolls ~= true and a1.Kind ~= "Rack" then
+                return true
+            end
+
+            return a1.Wanted == "Take"
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function u118.Power(a1) -- Line: 184
+    local v1 = false
+
+    if a1.Running ~= true then
+        v1 = true
+
+        if a1.Button ~= true then
+            v1 = a1.Wanted == "Power"
+        end
+    end
+
+    return v1
+end
+
+function u118.Breaker(a1) -- Line: 187
+    return a1.BreakerOn == false
+end
+
+function u0.Acts(a1, a2) -- Line: 192; upvalues: u0 (val), u118 (val)
+    local v1
+
+    if (if type(a1) ~= "string" then nil else u0.Verbs[a1]) == "Act" then
+        return true
+    end
+
+    local v2 = if not v1 then nil else u118[v1]
+    local v3 = false
+
+    if v2 ~= nil then
+        v3 = v2(a2) == true
+    end
+
+    return v3
+end
+
+function u0.Pick(a1, a2) -- Line: 204; upvalues: u112 (val), u0 (val), u101 (val)
+    local v1, v2, v3
+
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local v4 = nil
+    local v5 = -1
+    local v6 = nil
+    local v7 = nil
+    local v8, v9 = a1, a2
+
+    for i, j in u112, v6, v7 do
+        v3 = v8[j]
+
+        if type(v3) == "table" then
+            if v9.Carrying ~= true then
+                if v3.Info ~= true then
+                    if type(v3.Hold) ~= "number" then
+                        if u0.Acts(v3.Id, v9) then
+                            v2 = (u101[v3.Id] or 0)
+                                + (if v9.Wanted ~= v3.Id then 0 else 100)
+                            v1 = v2 + (if not v3.Blocked then 1000 else 0)
+
+                            if v5 < v1 then
+                                v4 = j
+                                v5 = v1
+                            end
+                        end
+                    elseif not (0 < v3.Hold) and u0.Acts(v3.Id, v9) then
+                        v2 = (u101[v3.Id] or 0) + (if v9.Wanted ~= v3.Id then 0 else 100)
+                        v1 = v2 + (if not v3.Blocked then 1000 else 0)
+
+                        if v5 < v1 then
+                            v4 = j
+                            v5 = v1
+                        end
+                    end
+                end
+            elseif j == "Use" and v3.Info ~= true then
+                if type(v3.Hold) ~= "number" then
+                    if u0.Acts(v3.Id, v9) then
+                        v2 = (u101[v3.Id] or 0) + (if v9.Wanted ~= v3.Id then 0 else 100)
+                        v1 = v2 + (if not v3.Blocked then 1000 else 0)
+
+                        if v5 < v1 then
+                            v4 = j
+                            v5 = v1
+                        end
+                    end
+                elseif not (0 < v3.Hold) and u0.Acts(v3.Id, v9) then
+                    v2 = (u101[v3.Id] or 0) + (if v9.Wanted ~= v3.Id then 0 else 100)
+                    v1 = v2 + (if not v3.Blocked then 1000 else 0)
+
+                    if v5 < v1 then
+                        v4 = j
+                        v5 = v1
+                    end
+                end
+            end
+        end
+    end
+
+    return v4
+end
+
+function u0.Places(a1) -- Line: 229; upvalues: u116 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = u116[a1] == true
+    end
+
+    return v1
+end
+
+function u0.Guarded(a1) -- Line: 233; upvalues: u117 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = u117[a1] == true
+    end
+
+    return v1
+end
+
+function u0.ClearlyOn(a1, a2, a3) -- Line: 237; types: a1: boolean, a2: number
+    return a1 and a2 <= a3.Small
+end
+
+function u0.Pulled(a1, a2) -- Line: 241; types: a1: number, a2: number
+    if a1 <= 0 then
+        return a1
+    end
+
+    return (math.max(0, a1 - a2))
+end
+
+function u0.Size(a1, a2, a3) -- Line: 245; types: a1: number, a2: number, a3: number
+    if a2 == 1 then
+        return a1
+    end
+
+    return (math.max(math.min(a1, a3), (math.floor(a1 * a2 + 0.5))))
+end
+
+return u0

@@ -1,0 +1,14 @@
+return {
+    Name = "breaker",
+    Description = "Breakers: trip | reset <player> <circuit>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "trip | reset"},
+        {Type = "player", Name = "target", Description = "The player whose breaker is flipped"},
+        {
+            Type = "integer",
+            Name = "circuit",
+            Description = "The circuit's number in the panel (the garage: 1 bench wall, 2 shelf wall)",
+        },
+    },
+}

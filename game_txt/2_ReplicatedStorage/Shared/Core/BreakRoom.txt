@@ -1,0 +1,312 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Breaks = require(ReplicatedStorage.Balancing.Core.Breaks)
+local u10 = {}
+
+local function rulesOf(a1) -- Line: 41; upvalues: Breaks (val)
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return Breaks
+end
+
+local function finite(a1) -- Line: 45
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+function u10.Hash(a1) -- Line: 52
+    local v1 = tostring(a1)
+    local v2 = 2166136261
+    local v3 = #v1
+
+    for i = 1, v3 do
+        v2 = bit32.bxor(v2, (string.byte(v1, i)))
+        v2 = ((bit32.lshift(v2, 24)) + v2 * 403 % 4294967296) % 4294967296
+    end
+
+    return v2
+end
+
+function u10.Random(a1) -- Line: 63
+    local u17 = ((if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        and math.floor(a1)
+        or 0)
+        % 4294967296
+
+    if u17 == 0 then
+        u17 = 2463534242
+    end
+
+    return function() -- Line: 68; upvalues: u17 (ref)
+        local v1 = u17
+        v1 = bit32.bxor(v1, (bit32.lshift(v1, 13)))
+        v1 = bit32.bxor(v1, (bit32.rshift(v1, 17)))
+        v1 = bit32.bxor(v1, (bit32.lshift(v1, 5)))
+        u17 = v1
+
+        return v1 / 4294967296
+    end
+end
+
+local function before(a1, a2) -- Line: 78
+    local v1 = type(a1)
+    local v2 = type(a2)
+
+    if v1 == "number" and v2 == "number" then
+        return a1 < a2
+    end
+
+    if v1 ~= v2 then
+        return v1 == "number"
+    end
+
+    return (tostring(a1)) < tostring(a2)
+end
+
+local function sorted(a1) -- Line: 89; upvalues: before (val); types: a1: table
+    local v1 = table.clone(a1)
+    table.sort(v1, before)
+
+    return v1
+end
+
+function u10.Key(a1) -- Line: 95; upvalues: before (val); types: a1: table
+    local v1 = table.clone(a1)
+    table.sort(v1, before)
+
+    for i, j in v1 do
+        v1[i] = (tostring(j))
+    end
+
+    return table.concat(v1, ",")
+end
+
+function u10.Since(a1, a2, a3) -- Line: 103; upvalues: Breaks (val)
+    local v1, v2
+
+    if (if type(a3) ~= "table" then Breaks else a3).Enabled == false then
+        return nil
+    end
+
+    if a1 ~= "Idle" and a1 ~= "Waiting" then
+        return nil
+    end
+
+    if not (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) then
+        return nil
+    end
+
+    local Grace = v1.Grace
+
+    return v2
+        + ((if type(Grace) ~= "number" then
+            nil
+        else
+            if Grace ~= Grace then
+                nil
+            else
+                if not (Grace > (-1 / 0)) then nil else if not (Grace < (1 / 0)) then nil else Grace)
+            or 0)
+end
+
+function u10.Slots(a1) -- Line: 115; upvalues: before (val); types: a1: table
+    local v1 = {}
+    local v2 = 0
+    local v3 = table.clone(a1)
+
+    table.sort(v3, before)
+
+    for i, j in v3 do
+        if v1[j] == nil then
+            v2 = v2 + 1
+            v1[j] = v2
+        end
+    end
+
+    return v1
+end
+
+function u10.Spot(a1, a2) -- Line: 127
+    local v1 = math.max(math.floor((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 1), 1)
+    return (math.max(math.floor((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 1), 1)
+        - 1)
+        % v1
+        + 1
+end
+
+function u10.Fan(a1) -- Line: 133
+    local v1 = math.max(math.floor((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 1), 1)
+
+    if v1 == 1 then
+        return 0, 0
+    end
+
+    local v2 = math.floor((v1 - 2) / 6) + 1
+
+    return ((v1 - 2) % 6 + (v2 - 1) * 0.5) * 3.141592653589793 / 3, v2
+end
+
+function u10.Sip(a1, a2, a3) -- Line: 144; upvalues: Breaks (val), u10 (val)
+    local v1
+    local Sip = (if type(a3) ~= "table" then Breaks else a3).Sip or {}
+
+    if not (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) then
+        return 0
+    end
+
+    local v2 = u10.Hash("sip:" .. tostring(a2))
+    local Spread = Sip.Spread
+    local v3 = math.max(math.floor((if type(Spread) ~= "number" then nil else if Spread ~= Spread then nil else if not (Spread > (-1 / 0)) then nil else if not (Spread < (1 / 0)) then nil else Spread) or 0), 0)
+    local Every = Sip.Every
+    local v4 = math.max(((if type(Every) ~= "number" then nil else if Every ~= Every then nil else if not (Every > (-1 / 0)) then nil else if not (Every < (1 / 0)) then nil else Every) or 10) + (if not (v3 > 0) then 0 else v2 % (v3 + 1)), 1)
+    local For = Sip.For
+    v3 = math.clamp((if type(For) ~= "number" then nil else if For ~= For then nil else if not (For > (-1 / 0)) then nil else if not (For < (1 / 0)) then nil else For) or 1.5, 0.1, v4)
+    local v5 = (v1 + v2 % 997 / 997 * v4) % v4
+
+    if v3 <= v5 then
+        return 0
+    end
+
+    return (math.sin(3.141592653589793 * v5 / v3))
+end
+
+function u10.Trip(a1, a2, a3) -- Line: 162; upvalues: Breaks (val), before (val), u10 (val)
+    local Trip = (if type(a3) ~= "table" then Breaks else a3).Trip
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if type(Trip) == "table" and v1 and type(a2) == "table" then
+        local Settle, Since, v2
+        local Every = Trip.Every
+        local v3 = math.max((if type(Every) ~= "number" then nil else if Every ~= Every then nil else if not (Every > (-1 / 0)) then nil else if not (Every < (1 / 0)) then nil else Every) or 60, 1)
+        local v4 = math.floor(v1 / v3)
+        local v5 = v4 * v3
+        v3 = {}
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in a2, v6, v7 do
+            v2 = false
+
+            if type(j) == "table" then
+                Since = j.Since
+                v2 = if type(Since) ~= "number" then
+                    nil
+                else
+                    if Since ~= Since then
+                        nil
+                    else
+                        if not (Since > (-1 / 0)) then nil else if not (Since < (1 / 0)) then nil else Since
+            end
+
+            if v2 then
+                Settle = Trip.Settle
+
+                if v2
+                        + ((if type(Settle) ~= "number" then
+                            nil
+                        else
+                            if Settle ~= Settle then
+                                nil
+                            else
+                                if not (Settle > (-1 / 0)) then
+                                    nil
+                                else
+                                    if not (Settle < (1 / 0)) then nil else Settle)
+                            or 0)
+                        <= v5
+                    and j.Id ~= nil then
+                    table.insert(v3, j.Id)
+                end
+            end
+        end
+
+        if #v3 == 0 then
+            return nil
+        end
+
+        v3 = table.clone(v3)
+        table.sort(v3, before)
+
+        local v8 = u10.Random(u10.Hash((("trip:%*:%*"):format(v4, (u10.Key(v3))))))
+        v6 = v8()
+        local Chance = Trip.Chance
+
+        if ((if type(Chance) ~= "number" then
+            nil
+        else
+            if Chance ~= Chance then
+                nil
+            else
+                if not (Chance > (-1 / 0)) then nil else if not (Chance < (1 / 0)) then nil else Chance)
+            or 0)
+            <= v6 then
+            return nil
+        end
+
+        v4 = v3[math.floor((v8()) * #v3) + 1]
+        local Walk = Trip.Walk
+        v8 = math.max((if type(Walk) ~= "number" then nil else if Walk ~= Walk then nil else if not (Walk > (-1 / 0)) then nil else if not (Walk < (1 / 0)) then nil else Walk) or 2, 0.1)
+        local Stay = Trip.Stay
+        v3 = math.max((if type(Stay) ~= "number" then nil else if Stay ~= Stay then nil else if not (Stay > (-1 / 0)) then nil else if not (Stay < (1 / 0)) then nil else Stay) or 3, 0)
+        local After = Trip.After
+        v6 = v5
+            + ((if type(After) ~= "number" then
+                nil
+            else
+                if After ~= After then
+                    nil
+                else
+                    if not (After > (-1 / 0)) then nil else if not (After < (1 / 0)) then nil else After)
+                or 0)
+        v5 = v1 - v6
+        local v9 = v6 + v8 * 2 + v3
+
+        if not (v5 < 0) and not (v9 <= v1) then
+            local v10
+            v1 = {Id = v4, Start = v6, Finish = v9}
+
+            if v5 < v8 then
+                v10 = v5 / v8
+                v1.Phase = "Out"
+                v1.Share = v10
+
+                return v1
+            end
+
+            if v5 < v8 + v3 then
+                v1.Phase = "Stay"
+                v1.Share = 1
+
+                return v1
+            end
+
+            v10 = 1 - (v5 - v8 - v3) / v8
+            v1.Phase = "Back"
+            v1.Share = v10
+
+            return v1
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+return u10

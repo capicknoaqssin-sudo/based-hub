@@ -1,0 +1,15 @@
+return function(a1) -- Line: 45; types: a1: string?
+    local v1 = newproxy(true)
+
+    if not a1 then
+        a1 = ""
+    end
+
+    local v2 = getmetatable(v1)
+
+    function v2.__tostring() -- Line: 50; upvalues: a1 (ref)
+        return "Symbol(" .. a1 .. ")"
+    end
+
+    return v1
+end

@@ -1,0 +1,1502 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Staff = require(ReplicatedStorage.Balancing.Core.Staff)
+local u10 = {Data = Staff}
+
+local function finite(a1) -- Line: 128
+    if type(a1) == "number" and a1 == a1 and math.abs(a1) ~= (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function whole(a1) -- Line: 135
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if math.abs(a1) == (1 / 0) then nil else a1
+
+    if v1 and v1 == math.floor(v1) then
+        return v1
+    end
+
+    return nil
+end
+
+local function rulesOf(a1) -- Line: 140; upvalues: Staff (val)
+    if type(a1) == "table"
+        and type(a1.Roles) == "table"
+        and type(a1.Traits) == "table" then
+        return a1
+    end
+
+    return Staff
+end
+
+local function mix(a1, a2) -- Line: 149; types: a1: number, a2: number
+    local v1 = (a1 % 2147483647 * 48271 % 2147483647 + a2 % 2147483647 * 69621 + 12345) % 2147483647
+        * 16807
+        % 2147483647
+    return (v1 + math.floor(v1 / 65536)) % 2147483647
+end
+
+local function roll(a1, ...) -- Line: 156; types: a1: number
+    local v1
+    local v2 = (a1 % 2147483647 * 48271 % 2147483647 + 184804419135 + 12345) % 2147483647 * 16807
+        % 2147483647
+    local v3 = (v2 + math.floor(v2 / 65536)) % 2147483647
+
+    for i, j in {...} do
+        v1 = (v3 % 2147483647 * 48271 % 2147483647 + j % 2147483647 * 69621 + 12345) % 2147483647
+            * 16807
+            % 2147483647
+        v3 = (v1 + math.floor(v1 / 65536)) % 2147483647
+    end
+
+    return v3
+end
+
+function u10.Role(a1, a2) -- Line: 164; upvalues: Staff (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+
+    if type(a1) == "string" then
+        return v1.Roles[a1]
+    end
+
+    return nil
+end
+
+function u10.Trait(a1, a2) -- Line: 169; upvalues: Staff (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+
+    if type(a1) == "string" then
+        return v1.Traits[a1]
+    end
+
+    return nil
+end
+
+local function gates(a1) -- Line: 177
+    if type(a1.RoleGates) == "table" then
+        return a1.RoleGates
+    end
+
+    return {}
+end
+
+local function roleIndex(a1, a2) -- Line: 183; types: a2: string
+    local v1 = table.find(a1.RoleOrder, a2)
+
+    if v1 then
+        return v1
+    end
+
+    for i, j in if type(a1.RoleGates) ~= "table" then {} else a1.RoleGates do
+        if type(j) == "table" and j.Role == a2 then
+            return #a1.RoleOrder + i
+        end
+    end
+
+    local v2 = #a1.RoleOrder
+
+    return v2 + #(if type(a1.RoleGates) ~= "table" then {} else a1.RoleGates) + 1
+end
+
+local function graded(a1, a2) -- Line: 196
+    local v1 = false
+
+    if type(a2) == "string" then
+        v1 = a1.Roles[a2]
+    end
+
+    local v2 = false
+
+    if type(v1) == "table" then
+        v2 = v1.Graded == true
+    end
+
+    return v2
+end
+
+local function firstGrade(a1) -- Line: 201
+    if type(a1.GradeOrder) == "table" then
+        return a1.GradeOrder[1]
+    end
+
+    return nil
+end
+
+local function gradeRow(a1, a2) -- Line: 206
+    if type(a2) == "string" and type(a1.Grades) == "table" then
+        local v1 = a1.Grades[a2]
+
+        if type(v1) == "table" then
+            return v1
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+local function savedGrade(a1, a2, a3) -- Line: 216
+    local v1 = false
+
+    if type(a2) == "string" then
+        v1 = a1.Roles[a2]
+    end
+
+    local v2 = false
+
+    if type(v1) == "table" then
+        v2 = v1.Graded == true
+    end
+
+    if not v2 then
+        return nil
+    end
+
+    if type(a3) ~= "string" then
+        v1 = nil
+    elseif type(a1.Grades) == "table" then
+        local v3 = a1.Grades[a3]
+        v1 = if type(v3) ~= "table" then nil else v3
+    else
+        v1 = nil
+    end
+
+    if v1 then
+        return a3
+    end
+
+    if type(a1.GradeOrder) == "table" then
+        return a1.GradeOrder[1]
+    end
+
+    return nil
+end
+
+local function nameOf(a1, a2) -- Line: 223; types: a2: number
+    local Board = a1.Board
+    return (("%* %*"):format(Board.First[a2 % #Board.First + 1], Board.Last[(math.floor(a2 / 97)) % #Board.Last + 1]))
+end
+
+local function lookOf(a1, a2) -- Line: 230; types: a2: number
+    return (math.floor(a2 / 13)) % math.max(#a1.Board.Looks, 1) + 1
+end
+
+local function readPerson(a1, a2) -- Line: 236; upvalues: u10 (val), roll (val)
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local Id = a1.Id
+    local v1 = if type(Id) ~= "number" then
+        nil
+    else
+        if Id ~= Id then nil else if math.abs(Id) == (1 / 0) then nil else Id
+    local v2 = if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1
+
+    if v2 and not (v2 < 1) and u10.Role(a1.Role, a2) then
+        local Name_2
+        local v3 = {Id = v2, Role = a1.Role}
+        v3.Trait = if not u10.Trait(a1.Trait, a2) then "Plain" else a1.Trait
+
+        if type(a1.Name) ~= "string" or a1.Name == "" then
+            local v4 = roll(v2, 7)
+            local Board = a2.Board
+            Name_2 = ("%* %*"):format(Board.First[v4 % #Board.First + 1], Board.Last[(math.floor(v4 / 97)) % #Board.Last + 1])
+        else
+            Name_2 = a1.Name
+        end
+
+        v3.Name = Name_2
+        local Look = a1.Look
+        local v5 = if type(Look) ~= "number" then
+            nil
+        else
+            if Look ~= Look then nil else if math.abs(Look) == (1 / 0) then nil else Look
+        v3.Look = math.clamp((if not v5 then nil else if v5 ~= math.floor(v5) then nil else v5) or (math.floor((roll(v2, 9)) / 13)) % math.max(#a2.Board.Looks, 1) + 1, 1, (math.max(#a2.Board.Looks, 1)))
+        local At = a1.At
+        v3.At = (if type(At) ~= "number" then
+            nil
+        else
+            if At ~= At then nil else if math.abs(At) == (1 / 0) then nil else At)
+            or 0
+        local Role = a1.Role
+        local Grade = a1.Grade
+        local v6 = false
+
+        if type(Role) == "string" then
+            v6 = a2.Roles[Role]
+        end
+
+        v5 = false
+
+        if type(v6) == "table" then
+            v5 = v6.Graded == true
+        end
+
+        if v5 then
+            if type(Grade) ~= "string" then
+                v5 = nil
+            elseif type(a2.Grades) == "table" then
+                v6 = a2.Grades[Grade]
+                v5 = if type(v6) ~= "table" then nil else v6
+            else
+                v5 = nil
+            end
+
+            v1 = if not v5 then
+                if type(a2.GradeOrder) ~= "table" then nil else a2.GradeOrder[1]
+            else
+                Grade
+        else
+            v1 = nil
+        end
+
+        v3.Grade = v1
+
+        return v3
+    end
+
+    return nil
+end
+
+function u10.Read(a1, a2) -- Line: 255; upvalues: Staff (val), readPerson (val), roll (val), u10 (val)
+    local v1, v2, v3, v4
+    local v5 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v6 = {NextPerson = 1, People = {}, Board = {Seed = 0, At = 0, Taken = {}, Bump = {}}}
+
+    if type(a1) ~= "table" then
+        return v6
+    end
+
+    local People_2 = if type(a1.People) ~= "table" then a1.Crew else a1.People
+    local v7 = 0
+
+    if type(People_2) ~= "table" then
+        local Board, People_4
+        local Hired = a1.Hired
+        local v8 = if type(Hired) ~= "number" then
+            nil
+        else
+            if Hired ~= Hired then nil else if math.abs(Hired) == (1 / 0) then nil else Hired
+        local Max = v5.Roles.Technician.Max
+
+        for i = 1, (math.clamp((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0, Max)) do
+            People_4 = v6.People
+            v1 = {Role = "Technician", Trait = "Plain", At = 0, Id = i}
+            v2 = roll(i, 7)
+            Board = v5.Board
+            v1.Name = ("%* %*"):format(Board.First[v2 % #Board.First + 1], Board.Last[(math.floor(v2 / 97)) % #Board.Last + 1])
+            v1.Look = (math.floor((roll(i, 9)) / 13))
+                % math.max(#v5.Board.Looks, 1)
+                + 1
+
+            table.insert(People_4, v1)
+
+            v7 = i
+        end
+    else
+        local v9
+        local v10 = {}
+        v3 = {}
+
+        for j, k in People_2 do
+            v9 = readPerson(k, v5)
+
+            if v9 and not v10[v9.Id] then
+                v2 = v5.Roles[v9.Role]
+                v3[v9.Role] = (v3[v9.Role] or 0) + 1
+
+                if v3[v9.Role] <= v2.Max then
+                    v10[v9.Id] = true
+                    table.insert(v6.People, v9)
+
+                    v7 = math.max(v7, v9.Id)
+                end
+            end
+        end
+    end
+
+    table.sort(
+        v6.People,
+        function(a1, a2) -- Line: 294
+            return a1.Id < a2.Id
+        end
+    )
+
+    local Board_2 = a1.Board
+
+    if type(Board_2) == "table" then
+        local Board_3 = v6.Board
+        local Seed = Board_2.Seed
+        local v11 = if type(Seed) ~= "number" then
+            nil
+        else
+            if Seed ~= Seed then nil else if math.abs(Seed) == (1 / 0) then nil else Seed
+        Board_3.Seed = math.max((if not v11 then nil else if v11 ~= math.floor(v11) then nil else v11) or 0, 0)
+        local Board_4 = v6.Board
+        local At = Board_2.At
+        Board_4.At = math.max((if type(At) ~= "number" then nil else if At ~= At then nil else if math.abs(At) == (1 / 0) then nil else At) or 0, 0)
+
+        if type(Board_2.Taken) == "table" then
+            for n, m in Board_2.Taken do
+                if type(m) == "string" then
+                    v6.Board.Taken[m] = true
+                elseif type(n) == "string" and m == true then
+                    v6.Board.Taken[n] = true
+                end
+            end
+        end
+
+        if type(Board_2.Bump) == "table" then
+            v3 = nil
+            v4 = nil
+
+            for i5, i6 in Board_2.Bump, v3, v4 do
+                if u10.Role(i5, v5) then
+                    v1 = if type(i6) ~= "number" then
+                        nil
+                    else
+                        if i6 ~= i6 then nil else if math.abs(i6) == (1 / 0) then nil else i6
+
+                    if (if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1)
+                        and i6 > 0 then
+                        v6.Board.Bump[i5] = i6
+                    end
+                end
+            end
+        end
+    end
+
+    local NextPerson = a1.NextPerson
+    local v12 = if type(NextPerson) ~= "number" then
+        nil
+    else
+        if NextPerson ~= NextPerson then
+            nil
+        else
+            if math.abs(NextPerson) == (1 / 0) then nil else NextPerson
+    v4 = v7 + 1
+    v6.NextPerson = math.max((if not v12 then nil else if v12 ~= math.floor(v12) then nil else v12) or 1, v4, 1)
+
+    return v6
+end
+
+function u10.Write(a1) -- Line: 322
+    local v1 = {}
+    local v2 = 0
+
+    for i, j in a1.People do
+        table.insert(
+            v1,
+            {
+                Id = j.Id,
+                Role = j.Role,
+                Trait = j.Trait,
+                Name = j.Name,
+                Look = j.Look,
+                At = j.At,
+                Grade = j.Grade,
+            }
+        )
+
+        if j.Role == "Technician" then
+            v2 = v2 + 1
+        end
+    end
+
+    local v3 = {}
+
+    for k in a1.Board.Taken do
+        table.insert(v3, k)
+    end
+
+    table.sort(v3)
+
+    local v4 = {}
+
+    for n, m in a1.Board.Bump do
+        v4[n] = m
+    end
+
+    return {
+        Crew = v1,
+        Board = {Seed = a1.Board.Seed, At = a1.Board.At, Taken = v3, Bump = v4},
+        NextPerson = a1.NextPerson,
+        Hired = v2,
+    }
+end
+
+function u10.Count(a1, a2) -- Line: 358
+    local v1 = 0
+
+    for i, j in not (type(a1) ~= "table") and a1.People or {} do
+        if j.Role == a2 then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+function u10.Of(a1, a2) -- Line: 368
+    local v1 = {}
+
+    for i, j in not (type(a1) ~= "table") and a1.People or {} do
+        if j.Role == a2 then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+function u10.Find(a1, a2) -- Line: 378
+    for i, j in not (type(a1) ~= "table") and a1.People or {} do
+        if j.Id == a2 then
+            return j, i
+        end
+    end
+
+    return nil, nil
+end
+
+function u10.Technicians(a1, a2) -- Line: 387; upvalues: Staff (val), u10 (val)
+    local Plain
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v2 = 0
+    local v3 = 0
+    local v4 = 0
+    local v5 = {}
+
+    for i, j in u10.Of(a1, "Technician") do
+        Plain = v1.Traits[j.Trait] or v1.Traits.Plain
+        v2 = v2 + 1
+        v3 = v3 + Plain.Speed
+        v4 = v4 + Plain.Wage
+
+        table.insert(v5, Plain.Speed)
+    end
+
+    table.sort(
+        v5,
+        function(a1, a2) -- Line: 398
+            return a2 < a1
+        end
+    )
+
+    return v2, if not (v2 > 0) then 1 else v3 / v2, v4, v5
+end
+
+function u10.Fee(a1, a2, a3, a4) -- Line: 406; upvalues: Staff (val), u10 (val)
+    local v1
+    local v2 = u10.Role(a1, if type(a3) ~= "table" or type(a3.Roles) ~= "table" then Staff else if type(a3.Traits) ~= "table" then Staff else a3)
+    local v3 = u10.Trait(a2, v1)
+
+    if v2 and v3 then
+        local v4
+
+        if v2.Graded ~= true or type(a4) ~= "string" then
+            v4 = nil
+        elseif type(v1.Grades) == "table" then
+            local v5 = v1.Grades[a4]
+            v4 = if type(v5) ~= "table" then nil else v5
+        else
+            v4 = nil
+        end
+
+        if v4 then
+            return (math.floor((v2.Fee.Base + v2.Fee.Trait * v3.Fee) * v4.Fee + 0.5))
+        end
+
+        return (math.floor(v2.Fee.Base + v2.Fee.Trait * v3.Fee + 0.5))
+    end
+
+    return 0
+end
+
+function u10.Pay(a1, a2) -- Line: 419; upvalues: Staff (val), u10 (val)
+    local v1
+    local v2 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v3 = false
+
+    if type(a1) == "table" then
+        v3 = u10.Role(a1.Role, v2)
+    end
+
+    if not v3 then
+        return 0
+    end
+
+    local Plain = v2.Traits[a1.Trait] or v2.Traits.Plain
+    local PerMinute = if v3.Pay ~= "Minute" then
+        v3.PerPiece
+    else
+        v3.PerMinute or v2.Wage.PerMinute
+
+    if v3.Graded ~= true then
+        v1 = nil
+    else
+        local Grade = a1.Grade
+
+        if type(Grade) ~= "string" then
+            v1 = nil
+        elseif type(v2.Grades) == "table" then
+            local v4 = v2.Grades[Grade]
+            v1 = if type(v4) ~= "table" then nil else v4
+        else
+            v1 = nil
+        end
+    end
+
+    if v1 then
+        return (math.floor(PerMinute * Plain.Wage * v1.Wage + 0.5))
+    end
+
+    return (math.floor(PerMinute * Plain.Wage + 0.5))
+end
+
+function u10.Grade(a1, a2) -- Line: 436; upvalues: Staff (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+
+    if type(a1) == "string" and type(v1.Grades) == "table" then
+        local v2 = v1.Grades[a1]
+
+        if type(v2) == "table" then
+            return v2
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.Care(a1, a2) -- Line: 440; upvalues: Staff (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+
+    if type(a1) == "table" then
+        local Role = a1.Role
+        local v2 = false
+
+        if type(Role) == "string" then
+            v2 = v1.Roles[Role]
+        end
+
+        local v3 = false
+
+        if type(v2) == "table" then
+            v3 = v2.Graded == true
+        end
+
+        if v3 then
+            local v4
+            local Grade = a1.Grade
+
+            if type(Grade) ~= "string" then
+                v3 = nil
+            elseif type(v1.Grades) == "table" then
+                v2 = v1.Grades[Grade]
+                v3 = if type(v2) ~= "table" then nil else v2
+            else
+                v3 = nil
+            end
+
+            if not v3 then
+                local v5 = if type(v1.GradeOrder) ~= "table" then nil else v1.GradeOrder[1]
+
+                if type(v5) ~= "string" then
+                    v3 = nil
+                elseif type(v1.Grades) == "table" then
+                    v2 = v1.Grades[v5]
+                    v3 = if type(v2) ~= "table" then nil else v2
+                else
+                    v3 = nil
+                end
+            end
+
+            local Plain = v1.Traits[a1.Trait] or v1.Traits.Plain
+
+            if not v3 then
+                v4 = 1
+            else
+                local Care = v3.Care
+                v4 = (if type(Care) ~= "number" then
+                    nil
+                else
+                    if Care ~= Care then nil else if math.abs(Care) == (1 / 0) then nil else Care)
+                    or 1
+            end
+
+            local Care_2 = Plain.Care
+
+            return v4
+                * ((if type(Care_2) ~= "number" then
+                    nil
+                else
+                    if Care_2 ~= Care_2 then
+                        nil
+                    else
+                        if math.abs(Care_2) == (1 / 0) then nil else Care_2)
+                    or 1)
+        end
+    end
+
+    return 1
+end
+
+function u10.Roles(a1, a2) -- Line: 450; upvalues: Staff (val)
+    local v1, v2
+    local v3 = table.clone((if type(a1) ~= "table" or type(a1.Roles) ~= "table" then Staff else if type(a1.Traits) ~= "table" then Staff else a1).RoleOrder)
+    local RoleGates_2 = if type(v1.RoleGates) ~= "table" then {} else v1.RoleGates
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in RoleGates_2, v4, v5 do
+        if type(j) == "table" and type(j.Role) == "string" and v1.Roles[j.Role] then
+            v2 = false
+
+            if a2 == true then
+                v2 = true
+            elseif type(a2) == "function" then
+                v2 = a2(j.Attribute) == true
+            elseif type(a2) == "table" then
+                v2 = a2[j.Attribute] == true
+            end
+
+            if v2 and not table.find(v3, j.Role) then
+                table.insert(v3, j.Role)
+            end
+        end
+    end
+
+    return v3
+end
+
+function u10.Team(a1, a2) -- Line: 471; upvalues: Staff (val), u10 (val)
+    local Grade, Plain, Speed, v1, v2, v3, v4
+    local v5 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local GradeOrder_2 = if type(v5.GradeOrder) ~= "table" then {} else v5.GradeOrder
+    local v6 = {
+        Count = 0,
+        Speed = 0,
+        Care = 1,
+        WagePerMin = 0,
+        Grades = {},
+        People = {},
+    }
+
+    for i, j in GradeOrder_2 do
+        v6.Grades[j] = 0
+    end
+
+    local v7 = 0
+    local v8 = 0
+    local People = (u10.Read(a1, v5)).People
+    local v9 = nil
+    local v10 = nil
+
+    for k, n in People, v9, v10 do
+        if n.Role == "Engineer" then
+            Plain = v5.Traits[n.Trait] or v5.Traits.Plain
+            Speed = Plain.Speed
+            v2 = (if type(Speed) ~= "number" then
+                nil
+            else
+                if Speed ~= Speed then nil else if math.abs(Speed) == (1 / 0) then nil else Speed)
+                or 1
+            v1 = u10.Care(n, v5)
+            v3 = u10.Pay(n, v5)
+            v6.Count = v6.Count + 1
+            v6.Speed = v6.Speed + v2
+            v6.WagePerMin = v6.WagePerMin + v3
+            v7 = v7 + v2 * v1
+            Grade = n.Grade
+                or (if type(v5.GradeOrder) ~= "table" then nil else v5.GradeOrder[1])
+
+            if Grade ~= nil then
+                v6.Grades[Grade] = (v6.Grades[Grade] or 0) + 1
+                v4 = table.find(GradeOrder_2, Grade) or 0
+
+                if v8 < v4 then
+                    v8 = v4
+                    v6.Best = Grade
+                end
+            end
+
+            table.insert(
+                v6.People,
+                {
+                    Id = n.Id,
+                    Name = n.Name,
+                    Look = n.Look,
+                    Grade = Grade,
+                    Trait = n.Trait,
+                    Speed = v2,
+                    Care = v1,
+                    Wage = v3,
+                }
+            )
+        end
+    end
+
+    if 0 < v6.Speed then
+        v6.Care = v7 / v6.Speed
+    end
+
+    return v6
+end
+
+function u10.Text(a1, a2, ...) -- Line: 519; upvalues: Staff (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v2 = false
+
+    if type(a1) == "string" then
+        v2 = v1.CrewText[a1]
+    end
+
+    if type(v2) ~= "string" then
+        return v1.Text.BadRequest
+    end
+
+    local success, err = pcall(string.format, v2, ...)
+
+    if success then
+        return err
+    end
+
+    return v2
+end
+
+function u10.PayText(a1, a2, a3) -- Line: 529; upvalues: Staff (val), u10 (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v2 = false
+
+    if type(a1) == "table" then
+        v2 = u10.Role(a1.Role, v1)
+    end
+
+    if not v2 then
+        return ""
+    end
+
+    local v3 = u10.Pay(a1, v1)
+    local v4 = if type(a3) ~= "function" then ("$%*"):format(v3) else a3(v3)
+
+    if v2.Pay == "Minute" then
+        return u10.Text("PayMinute", v1, v4)
+    end
+
+    return u10.Text("PayPiece", v1, v4, v2.Piece)
+end
+
+function u10.Title(a1, a2) -- Line: 543; upvalues: Staff (val), u10 (val)
+    local v1, v2, v3
+    local v4 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v5 = false
+
+    if type(a1) == "table" then
+        v5 = u10.Role(a1.Role, v4)
+    end
+
+    if not v5 then
+        return ""
+    end
+
+    local v6 = v4.Traits[a1.Trait]
+
+    if v5.Graded ~= true then
+        if v6 and v6.Name ~= "" then
+            return (("%* %*"):format(v6.Name, (string.lower(v5.Name))))
+        end
+
+        return v5.Name
+    end
+
+    local Grade = a1.Grade
+
+    if type(Grade) ~= "string" then
+        v1 = nil
+    elseif type(v4.Grades) == "table" then
+        v3 = v4.Grades[Grade]
+        v1 = if type(v3) ~= "table" then nil else v3
+    else
+        v1 = nil
+    end
+
+    if not v1 then
+        v2 = if type(v4.GradeOrder) ~= "table" then nil else v4.GradeOrder[1]
+
+        if type(v2) ~= "string" then
+            v1 = nil
+        elseif type(v4.Grades) == "table" then
+            v3 = v4.Grades[v2]
+            v1 = if type(v3) ~= "table" then nil else v3
+        else
+            v1 = nil
+        end
+    end
+
+    v2 = {}
+
+    if v6 and v6.Name ~= "" then
+        table.insert(v2, v6.Name)
+    end
+
+    if v1 and v1.Name ~= "" then
+        table.insert(v2, (string.lower(v1.Name)))
+    end
+
+    table.insert(v2, (string.lower(v5.Name)))
+
+    v1 = table.concat(v2, " ")
+
+    return (string.upper((string.sub(v1, 1, 1)))) .. string.sub(v1, 2)
+end
+
+function u10.Refresh(a1, a2, a3, a4) -- Line: 572; upvalues: Staff (val)
+    local v1 = if type(a4) ~= "table" or type(a4.Roles) ~= "table" then
+        Staff
+    else
+        if type(a4.Traits) ~= "table" then Staff else a4
+    local v2 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if math.abs(a2) == (1 / 0) then nil else a2)
+        or 0
+    local Board = a1.Board
+
+    if 0 < Board.At
+        and v2 - Board.At < v1.Board.Refresh
+        and Board.At <= v2 then
+        return a1, false
+    end
+
+    local v3 = {}
+    local v4 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if math.abs(a3) == (1 / 0) then nil else a3
+    v3.Seed = math.max((if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4) or 0, 0)
+        % 2147483647
+    v3.At = math.max(v2, 1)
+    v3.Taken = {}
+    v3.Bump = {}
+    a1.Board = v3
+
+    return a1, true
+end
+
+function u10.RefreshLeft(a1, a2, a3) -- Line: 583; upvalues: Staff (val)
+    local v1 = if type(a3) ~= "table" or type(a3.Roles) ~= "table" then
+        Staff
+    else
+        if type(a3.Traits) ~= "table" then Staff else a3
+    local Board = false
+
+    if type(a1) == "table" then
+        Board = a1.Board
+    end
+
+    if Board and not (Board.At <= 0) then
+        return (math.clamp(Board.At + v1.Board.Refresh - ((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if math.abs(a2) == (1 / 0) then nil else a2) or 0), 0, v1.Board.Refresh))
+    end
+
+    return 0
+end
+
+local function traitFor(a1, a2, a3) -- Line: 593; types: a2: number
+    local Weights = if type(a3) ~= "table" then a1.Board.Weights else a3
+    local v1 = 0
+
+    for i, j in a1.TraitOrder do
+        v1 = v1 + (Weights[j] or 0)
+    end
+
+    if v1 <= 0 then
+        return "Plain"
+    end
+
+    local v2 = a2 % v1
+
+    for k, n in a1.TraitOrder do
+        v1 = Weights[n] or 0
+
+        if v2 < v1 then
+            return n
+        end
+
+        v2 = v2 - v1
+    end
+
+    return "Plain"
+end
+
+local function gradeFor(a1, a2, a3) -- Line: 615; types: a3: number
+    local GradeOrder_2 = if type(a1.GradeOrder) ~= "table" then {} else a1.GradeOrder
+    local GradeWeights = false
+
+    if type(a2) == "table" then
+        GradeWeights = a2.GradeWeights
+    end
+
+    if type(GradeWeights) ~= "table" then
+        return GradeOrder_2[1]
+    end
+
+    local v1 = 0
+
+    for i, j in GradeOrder_2 do
+        v1 = v1 + (GradeWeights[j] or 0)
+    end
+
+    if v1 <= 0 then
+        return GradeOrder_2[1]
+    end
+
+    local v2 = a3 % v1
+
+    for k, n in GradeOrder_2 do
+        v1 = GradeWeights[n] or 0
+
+        if v2 < v1 then
+            return n
+        end
+
+        v2 = v2 - v1
+    end
+
+    return GradeOrder_2[1]
+end
+
+local function applicant(a1, a2, a3, a4)
+    -- Line: 639
+    -- upvalues: roleIndex (val), roll (val), traitFor (val), gradeFor (val), u10 (val)
+    -- types: a3: string, a4: number
+    local Board_3, v1, v2, v3, v4, v5
+    local Board = a1.Board
+    local v6 = a2.Roles[a3]
+    local v7 = roll(Board.Seed, roleIndex(a2, a3), a4, not (a4 ~= 1) and Board.Bump[a3] or 0)
+    local v8 = if a4 ~= 1 then traitFor(a2, roll(v7, 3), v6 and v6.Weights) else "Plain"
+    local v9 = nil
+
+    if v6 and v6.Graded == true then
+        v9 = if a4 ~= 1 then
+            gradeFor(a2, v6, roll(v7, 11))
+        else
+            if type(a2.GradeOrder) ~= "table" then nil else a2.GradeOrder[1]
+    end
+
+    v6 = ("%*:%*"):format(a3, a4)
+    local v10 = Board.Taken[v6] == true
+    local Board_2 = a2.Board
+    local v11 = ("%* %*"):format(Board_2.First[v7 % #Board_2.First + 1], Board_2.Last[(math.floor(v7 / 97)) % #Board_2.Last + 1])
+
+    for i = 1, if not v10 then 4 else 0 do
+        v2 = false
+
+        for j, k in a1.People do
+            if k.Name == v11 then
+                v2 = true
+                break
+            end
+        end
+
+        if not v2 then
+            break
+        end
+
+        v3 = roll(v7, i + 100)
+        Board_3 = v1.Board
+        v11 = ("%* %*"):format(Board_3.First[v3 % #Board_3.First + 1], Board_3.Last[(math.floor(v3 / 97)) % #Board_3.Last + 1])
+    end
+
+    return {
+        Key = v6,
+        Role = v4,
+        Slot = v5,
+        Trait = v8,
+        Name = v11,
+        Look = (math.floor((roll(v7, 5)) / 13)) % math.max(#v1.Board.Looks, 1) + 1,
+        Fee = u10.Fee(v4, v8, v1, v9),
+        Taken = v10,
+        Grade = v9,
+    }
+end
+
+function u10.Applicants(a1, a2, a3, a4) -- Line: 682; upvalues: Staff (val), u10 (val), applicant (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v2 = {}
+
+    if type(a1) == "table" and not (a1.Board.At <= 0) then
+        local Slots
+        local Roles_2 = u10.Roles
+
+        for i, j in Roles_2(v1, if a3 == nil then a4 else true) do
+            if a3 == nil then
+                if v1.Roles[j] then
+                    Slots = v1.Board.Slots
+
+                    for k = 1, Slots do
+                        table.insert(v2, (applicant(a1, v1, j, k)))
+                    end
+                end
+            elseif a3 == j and v1.Roles[j] then
+                Slots = v1.Board.Slots
+
+                for n = 1, Slots do
+                    table.insert(v2, (applicant(a1, v1, j, n)))
+                end
+            end
+        end
+
+        return v2
+    end
+
+    return v2
+end
+
+local function findApplicant(a1, a2, a3) -- Line: 698; upvalues: applicant (val)
+    if type(a3) == "string" and type(a1) == "table" and not (a1.Board.At <= 0) then
+        local v1, v2 = string.match(a3, "^(%a+):(%d+)$")
+        local v3 = tonumber(v2)
+
+        if v1
+            and a2.Roles[v1]
+            and v3
+            and not (v3 < 1)
+            and not (a2.Board.Slots < v3) then
+            return (applicant(a1, a2, v1, v3))
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.CanHire(a1, a2, a3, a4) -- Line: 710; upvalues: Staff (val), findApplicant (val), u10 (val)
+    local v1
+    local v2 = findApplicant(a1, if type(a4) ~= "table" or type(a4.Roles) ~= "table" then Staff else if type(a4.Traits) ~= "table" then Staff else a4, a2)
+
+    if not v2 then
+        return false, "NoApplicant", nil, nil
+    end
+
+    if v2.Taken then
+        return false, "Taken", nil, nil
+    end
+
+    local v3 = v1.Roles[v2.Role]
+
+    if v3.Max <= (u10.Count(a1, v2.Role)) then
+        return false, "MaxRole", v3.Max, string.lower(v3.Plural)
+    end
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if math.abs(a3) == (1 / 0) then nil else a3)
+        or 0)
+        + 1e-06
+        < v2.Fee then
+        return false, "CantAfford", v2.Fee, nil
+    end
+
+    return true, nil, v2, nil
+end
+
+local function add(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 729
+    -- types: a2: string, a3: string, a4: string, a5: number, a7: string?
+    local v1 = {
+        Id = a1.NextPerson,
+        Role = a2,
+        Trait = a3,
+        Name = a4,
+        Look = a5,
+    }
+    v1.At = (if type(a6) ~= "number" then
+        nil
+    else
+        if a6 ~= a6 then nil else if math.abs(a6) == (1 / 0) then nil else a6)
+        or 0
+    v1.Grade = a7
+    a1.NextPerson = a1.NextPerson + 1
+
+    table.insert(a1.People, v1)
+
+    return v1
+end
+
+function u10.Hire(a1, a2, a3, a4) -- Line: 744; upvalues: Staff (val), u10 (val), add (val)
+    local v1, v2
+    v1, _, v2 = u10.CanHire(a1, a2, 1e+18, if type(a4) ~= "table" or type(a4.Roles) ~= "table" then Staff else if type(a4.Traits) ~= "table" then Staff else a4)
+
+    if not v1 then
+        return a1, nil
+    end
+
+    local v3 = add(a1, v2.Role, v2.Trait, v2.Name, v2.Look, a3, v2.Grade)
+
+    if v2.Slot ~= 1 then
+        a1.Board.Taken[v2.Key] = true
+    else
+        a1.Board.Bump[v2.Role] = (a1.Board.Bump[v2.Role] or 0) + 1
+    end
+
+    return a1, v3
+end
+
+function u10.LetGo(a1, a2, a3) -- Line: 759; upvalues: Staff (val), u10 (val), applicant (val)
+    local v1 = if type(a3) ~= "table" or type(a3.Roles) ~= "table" then
+        Staff
+    else
+        if type(a3.Traits) ~= "table" then Staff else a3
+    local v2, v3 = u10.Find(a1, a2)
+
+    if v2 and v3 then
+        local v4, v5
+        table.remove(a1.People, v3)
+
+        for i in table.clone(a1.Board.Taken) do
+            v4, v5 = string.match(i, "^(%a+):(%d+)$")
+            v3 = tonumber(v5)
+
+            if v4 == v2.Role and v3 and v1.Roles[v4] then
+                v5 = applicant(a1, v1, v4, v3)
+
+                if v5.Name == v2.Name
+                    and v5.Trait == v2.Trait
+                    and v5.Look == v2.Look
+                    and v5.Grade == v2.Grade then
+                    a1.Board.Taken[i] = nil
+                    break
+                end
+            end
+        end
+
+        return a1, v2
+    end
+
+    return a1, nil
+end
+
+function u10.AddPlain(a1, a2, a3, a4, a5) -- Line: 787; upvalues: Staff (val), u10 (val), roll (val), add (val)
+    local Board, v1, v2
+    local v3 = u10.Role(a2, if type(a5) ~= "table" or type(a5.Roles) ~= "table" then Staff else if type(a5.Traits) ~= "table" then Staff else a5)
+    local v4 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if math.abs(a3) == (1 / 0) then nil else a3
+    local v5 = (if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4) or 0
+    local v6 = 0
+
+    if not v3 then
+        return a1, 0
+    end
+
+    v4 = if v3.Graded ~= true then
+        nil
+    else
+        if type(v2.GradeOrder) ~= "table" then nil else v2.GradeOrder[1]
+
+    while v6 < v5 do
+        if not ((u10.Count(a1, a2)) < v3.Max) then
+            break
+        end
+
+        v1 = roll(a1.NextPerson, 7)
+        Board = v2.Board
+
+        add(a1, a2, "Plain", ("%* %*"):format(Board.First[v1 % #Board.First + 1], Board.Last[(math.floor(v1 / 97)) % #Board.Last + 1]), (math.floor((roll(a1.NextPerson, 9)) / 13)) % math.max(#v2.Board.Looks, 1) + 1, a4, v4)
+
+        v6 = v6 + 1
+    end
+
+    return a1, v6
+end
+
+function u10.Add(a1, a2, a3, a4, a5, a6, a7) -- Line: 804; upvalues: Staff (val), u10 (val), roll (val), add (val)
+    local v1 = u10.Role(a2, if type(a5) ~= "table" or type(a5.Roles) ~= "table" then Staff else if type(a5.Traits) ~= "table" then Staff else a5)
+    local v2 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if math.abs(a3) == (1 / 0) then nil else a3
+    local v3 = (if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2) or 0
+    local v4 = 0
+
+    if v1 and type(a1) == "table" then
+        local Board, v5, v6
+        v2 = if not u10.Trait(a7, v6) then "Plain" else a7
+        local v7 = nil
+
+        if v1.Graded == true then
+            if type(a6) ~= "string" then
+                v5 = nil
+            elseif type(v6.Grades) == "table" then
+                local v8 = v6.Grades[a6]
+                v5 = if type(v8) ~= "table" then nil else v8
+            else
+                v5 = nil
+            end
+
+            v7 = if not v5 then
+                if type(v6.GradeOrder) ~= "table" then nil else v6.GradeOrder[1]
+            else
+                a6
+        end
+
+        while v4 < v3 do
+            if not ((u10.Count(a1, a2)) < v1.Max) then
+                break
+            end
+
+            v5 = roll(a1.NextPerson, 7)
+            Board = v6.Board
+
+            add(a1, a2, v2, ("%* %*"):format(Board.First[v5 % #Board.First + 1], Board.Last[(math.floor(v5 / 97)) % #Board.Last + 1]), (math.floor((roll(a1.NextPerson, 9)) / 13)) % math.max(#v6.Board.Looks, 1) + 1, a4, v7)
+
+            v4 = v4 + 1
+        end
+
+        return a1, v4
+    end
+
+    return a1, 0
+end
+
+function u10.RemoveLast(a1, a2, a3) -- Line: 825
+    local v1 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if math.abs(a3) == (1 / 0) then nil else a3
+    local v2 = (if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1) or 0
+    local v3 = 0
+
+    for i = #a1.People, 1, -1 do
+        if v2 <= v3 then
+            break
+        end
+
+        if a1.People[i].Role == a2 then
+            table.remove(a1.People, i)
+
+            v3 = v3 + 1
+        end
+    end
+
+    return a1, v3
+end
+
+function u10.Rate(a1, a2) -- Line: 842; upvalues: Staff (val), u10 (val)
+    local v1 = if type(a2) ~= "table" or type(a2.Roles) ~= "table" then
+        Staff
+    else
+        if type(a2.Traits) ~= "table" then Staff else a2
+    local v2 = false
+
+    if type(a1) == "table" then
+        v2 = u10.Role(a1.Role, v1)
+    end
+
+    if not v2 then
+        return nil
+    end
+
+    local v3 = math.max((v1.Traits[a1.Trait] or v1.Traits.Plain).Speed, 0.1)
+
+    return {
+        Walk = (v2.Walk or 12) * v3,
+        Seconds = (v2.Seconds or 0) / v3,
+        Carry = v2.Carry or 1,
+        Gather = v2.Gather or 0,
+        Pick = (v2.Pick or 0) / v3,
+        Drop = (v2.Drop or 0) / v3,
+        Detour = v2.Detour or 1,
+        PerPiece = u10.Pay(a1, v1),
+    }
+end
+
+local function distance(a1, a2) -- Line: 862
+    local v1 = a1.X - a2.X
+    local v2 = a1.Y - a2.Y
+    local v3 = a1.Z - a2.Z
+
+    return (math.sqrt(v1 * v1 + v2 * v2 + v3 * v3))
+end
+
+function u10.Leg(a1, a2, a3) -- Line: 867
+    local v1 = a1.X - a2.X
+    local v2 = a1.Y - a2.Y
+    local v3 = a1.Z - a2.Z
+
+    return (math.max(math.sqrt(v1 * v1 + v2 * v2 + v3 * v3) * a3.Detour / math.max(a3.Walk, 0.1), 0.5))
+end
+
+function u10.Gather(a1, a2, a3) -- Line: 871
+    local Pos, Pos_2, Pos_3, v1, v2, v3, v4, v5
+    local v6 = nil
+    local v7 = (1 / 0)
+    local v8 = nil
+    local v9 = nil
+    local v10, v11, v12 = a2, a3, a1
+
+    for i, j in a2, v8, v9 do
+        Pos_3 = j.Pos
+        v2 = v12.X - Pos_3.X
+        v3 = v12.Y - Pos_3.Y
+        v4 = v12.Z - Pos_3.Z
+        v1 = math.sqrt(v2 * v2 + v3 * v3 + v4 * v4)
+
+        if v1 < v7 or v1 == v7 and v6 and (tostring(j.Uid)) < tostring(v6.Uid) then
+            v6 = j
+            v7 = v1
+        end
+    end
+
+    if not v6 then
+        return nil
+    end
+
+    v7 = {}
+
+    for k, n in v10 do
+        if n ~= v6 then
+            Pos = v6.Pos
+            Pos_2 = n.Pos
+            v3 = Pos.X - Pos_2.X
+            v4 = Pos.Y - Pos_2.Y
+            v5 = Pos.Z - Pos_2.Z
+            v1 = math.sqrt(v3 * v3 + v4 * v4 + v5 * v5)
+
+            if v1 <= v11.Gather then
+                table.insert(
+                    v7,
+                    {Box = n, D = v1}
+                )
+            end
+        end
+    end
+
+    table.sort(
+        v7,
+        function(a1, a2) -- Line: 891
+            if a1.D ~= a2.D then
+                return a1.D < a2.D
+            end
+
+            return (tostring(a1.Box.Uid)) < tostring(a2.Box.Uid)
+        end
+    )
+
+    local v13 = {v6.Uid}
+
+    for m, i5 in v7 do
+        if v11.Carry <= #v13 then
+            break
+        end
+
+        table.insert(v13, i5.Box.Uid)
+    end
+
+    return {Uids = v13, At = v6.Pos}
+end
+
+local u60 = {RackCord = "Power", CoolantHose = "Coolant", FiberLead = "Fiber", NetLead = "Network"}
+
+function u10.CablerReady(a1, a2) -- Line: 912; upvalues: u60 (val)
+    local From, Host, v1, v2
+
+    if type(a1) ~= "table" then
+        return true, nil
+    end
+
+    local v3 = if type(a2) ~= "table" then {} else a2
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1, v4, v5 do
+        From = false
+
+        if type(j) == "table" then
+            From = j.From
+        end
+
+        Host = false
+
+        if type(From) == "table" then
+            Host = From.Host
+        end
+
+        v1 = false
+
+        if type(Host) == "string" then
+            v1 = v3[Host]
+        end
+
+        if type(v1) == "table" then
+            v2 = true
+
+            if v1.Found == true then
+                v2 = true
+
+                if v1.Stowed ~= true then
+                    v2 = true
+
+                    if v1.Wired ~= false then
+                        v2 = v1.Lit == false
+                    end
+                end
+            end
+
+            if v2 then
+                return false, u60[j.Cable] or "Power"
+            end
+        end
+    end
+
+    return true, nil
+end
+
+return u10

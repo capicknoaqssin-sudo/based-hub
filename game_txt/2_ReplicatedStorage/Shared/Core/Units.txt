@@ -1,0 +1,15 @@
+local u0 = {METERS_PER_STUD = 0.28}
+
+function u0.ToKmh(a1) -- Line: 10; upvalues: u0 (val); types: a1: number
+    return a1 * u0.METERS_PER_STUD * 3.6
+end
+
+function u0.FromKmh(a1) -- Line: 15; upvalues: u0 (val); types: a1: number
+    return a1 / (u0.METERS_PER_STUD * 3.6)
+end
+
+function u0.ToMeters(a1) -- Line: 20; upvalues: u0 (val); types: a1: number
+    return a1 * u0.METERS_PER_STUD
+end
+
+return u0

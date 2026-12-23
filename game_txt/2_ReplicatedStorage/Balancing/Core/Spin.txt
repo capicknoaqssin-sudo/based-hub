@@ -1,0 +1,1 @@
+return {Tag = "Spin", RpmAttribute = "Rpm", Range = 140, NearStep = 0.5}

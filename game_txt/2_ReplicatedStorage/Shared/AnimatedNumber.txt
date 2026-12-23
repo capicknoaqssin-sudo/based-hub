@@ -1,0 +1,78 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local u10 = {}
+u10.__index = u10
+local Signal = require(ReplicatedStorage.Shared.RBXUtil.Signal)
+local Trove = require(ReplicatedStorage.Shared.RBXUtil.Trove)
+
+function u10.new(a1, a2)
+    -- Line: 18
+    -- upvalues: u10 (val), Trove (val), Signal (val)
+    -- types: a1: number?, a2: userdata?
+    if not a1 then
+        a1 = 0
+    end
+
+    local u6 = setmetatable(
+        {},
+        u10
+    )
+    u6._trove = Trove.new()
+    u6.FinalValue = a1
+    u6.Value = a1
+    u6.Changed = u6._trove:Add((Signal.new()))
+    u6.TweenInfo = if a2 == nil then TweenInfo.new(0.2) else a2
+    u6.Decimals = 0
+    u6._numberValue = u6._trove:Add((Instance.new("NumberValue")))
+    u6._numberValue.Value = u6.Value
+    u6._activeTween = nil
+
+    u6._trove:Connect(
+        u6._numberValue:GetPropertyChangedSignal("Value"),
+        function() -- Line: 36; upvalues: u6 (val)
+            u6._numberValue.Value = (math.floor(u6._numberValue.Value * (math.pow(10, u6.Decimals))))
+                / math.pow(10, u6.Decimals)
+            u6.Value = u6._numberValue.Value
+
+            u6.Changed:Fire(u6.Value)
+        end
+    )
+
+    return u6
+end
+
+function u10.SetValue(a1, a2) -- Line: 49; types: a1: table, a2: number
+    if a1._activeTween then
+        a1._activeTween:Cancel()
+
+        a1._activeTween = nil
+    end
+
+    a1.FinalValue = a2
+    a1._numberValue.Value = a2
+end
+
+function u10.Update(a1, a2) -- Line: 59; upvalues: TweenService (val); types: a1: table, a2: number
+    if a1._activeTween then
+        a1._activeTween:Cancel()
+
+        a1._activeTween = nil
+    end
+
+    a1.FinalValue = a2
+    a1._activeTween = TweenService:Create(
+        a1._numberValue,
+        a1.TweenInfo,
+        {Value = a1.FinalValue}
+    )
+
+    a1._activeTween:Play()
+end
+
+function u10.Destroy(a1) -- Line: 72
+    if a1._trove then
+        a1._trove:Clean()
+    end
+end
+
+return u10

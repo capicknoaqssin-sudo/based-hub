@@ -1,0 +1,141 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+function build(a1) -- Line: 47; upvalues: build (val)
+    local Hardware = a1.Hardware
+    local Shop = a1.Shop
+    local Data = a1.Data
+    local u4 = {Data = Data}
+    local u5 = {}
+
+    for i, j in if type(Hardware.Parts) ~= "table" then {} else Hardware.Parts do
+        if type(j) == "table" and type(j.Id) == "string" and j.Exclusive == true then
+            u5[j.Id] = true
+        end
+    end
+
+    local u21 = {}
+    local Items = not (type(Shop.Prebuilt) ~= "table") and Shop.Prebuilt.Items or nil
+
+    if type(Items) == "table" then
+        for k, n in Items do
+            if type(n) == "table" and n.Exclusive == true and type(n.Class) == "string" then
+                u21[n.Class] = true
+            end
+        end
+    end
+
+    function u4.Robux(a1, a2) -- Line: 74; upvalues: Data (val), u5 (val), u21 (val)
+        if type(a1) ~= "string" then
+            return false
+        end
+
+        if type(Data.RobuxIds) == "table" and Data.RobuxIds[a1] == true then
+            return true
+        end
+
+        if u5[a1] then
+            return true
+        end
+
+        local v1 = false
+
+        if type(a2) == "string" then
+            v1 = u21[a2] == true
+        end
+
+        return v1
+    end
+
+    function u4.Default(a1, a2) -- Line: 87; upvalues: u4 (val)
+        return u4.Robux(a1, a2)
+    end
+
+    function u4.Is(a1, a2, a3) -- Line: 91; upvalues: u4 (val)
+        if type(a1) == "boolean" then
+            return a1
+        end
+
+        return u4.Default(a2, a3)
+    end
+
+    function u4.Keep(a1, a2, a3) -- Line: 98; upvalues: u4 (val)
+        local v1
+
+        if a1 == true == u4.Default(a2, a3) then
+            return nil
+        end
+
+        return v1
+    end
+
+    function u4.CrateLocks(a1) -- Line: 106; upvalues: Data (val)
+        local v1 = false
+
+        if type(a1) == "string" then
+            v1 = false
+
+            if type(Data.CrateSources) == "table" then
+                v1 = Data.CrateSources[a1] == true
+            end
+        end
+
+        return v1
+    end
+
+    function u4.Uids(a1, a2) -- Line: 110; upvalues: Data (val); types: a2: number?
+        local MaxPerCall = a2 or Data.MaxPerCall or 400
+        local v1 = if type(a1) ~= "string" then if type(a1) ~= "table" then nil else a1 else {a1}
+
+        if not v1 then
+            return nil
+        end
+
+        local v2 = {}
+        local v3 = {}
+
+        for i, j in v1 do
+            if type(i) == "number" and type(j) == "string" and j ~= "" and not (#j > 64) then
+                if not v3[j] then
+                    v3[j] = true
+                    table.insert(v2, j)
+
+                    if MaxPerCall < #v2 then
+                        return nil
+                    end
+                end
+
+                continue
+            end
+
+            return nil
+        end
+
+        if #v2 > 0 then
+            return v2
+        end
+
+        return nil
+    end
+
+    function u4.With(a1) -- Line: 132; upvalues: build (upval), Hardware (val), Shop (val), Data (val)
+        local v1 = build
+        local v2 = {}
+        local Hardware_2 = a1.Hardware or Hardware
+        v2.Hardware = Hardware_2
+        local Shop_2 = a1.Shop or Shop
+        v2.Shop = Shop_2
+        local Data_2 = a1.Data or Data
+        v2.Data = Data_2
+
+        return v1(v2)
+    end
+
+    return u4
+end
+
+return (build({
+    Hardware = require(ReplicatedStorage.Balancing.Core.Hardware),
+    Shop = require(ReplicatedStorage.Balancing.Core.Shop),
+    Data = require(ReplicatedStorage.Balancing.Core.SellLock),
+}))

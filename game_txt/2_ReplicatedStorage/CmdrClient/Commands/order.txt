@@ -1,0 +1,20 @@
+return {
+    Name = "order",
+    Description = "Deliveries: order <player> <catalogueId> [count] [seconds], free.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "player", Name = "target", Description = "The player who gets the delivery"},
+        {
+            Type = "string",
+            Name = "catalogueId",
+            Description = "GpuBudget, Ram8, CaseMid, PowerLead, PowerStrip ...",
+        },
+        {Type = "integer", Name = "count", Description = "How many (default 1)", Optional = true},
+        {
+            Type = "number",
+            Name = "seconds",
+            Description = "Delivery time (default: the item's own)",
+            Optional = true,
+        },
+    },
+}

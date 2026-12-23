@@ -1,0 +1,20 @@
+return {
+    Name = "confetti",
+    Description = "Fires a UI confetti burst on your screen (for testing the effect).",
+    Group = "DefaultDebug",
+    Aliases = {},
+    Args = {
+        {
+            Type = "integer",
+            Name = "Count",
+            Description = "How many confetti pieces to emit.",
+            Optional = true,
+        },
+    },
+    ClientRun = function(a1, a2) -- Line: 17
+        local Client = game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Client")
+        require(Client.StateManager).require("ConfettiController"):Emit(a2 or 50)
+
+        return ("Emitted %d confetti!"):format(a2 or 50)
+    end,
+}

@@ -1,0 +1,369 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Tag = require(ReplicatedStorage.Balancing.Core.NpcLooks).Tag
+local v1 = {}
+local u17 = {}
+
+local function rgb(a1) -- Line: 34; types: a1: table
+    return Color3.fromRGB(a1[1], a1[2], a1[3])
+end
+
+local function font(a1) -- Line: 38; upvalues: Tag (val)
+    return Font.new(Tag.Font, a1, Enum.FontStyle.Normal)
+end
+
+function v1.New(a1, a2) -- Line: 42; upvalues: Tag (val); types: a1: userdata, a2: string
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "NpcTag"
+    BillboardGui.Size = UDim2.fromOffset(Tag.Width, Tag.Height)
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(Tag.Offset[1], Tag.Offset[2], Tag.Offset[3])
+    BillboardGui.LightInfluence = 0
+    BillboardGui.AlwaysOnTop = false
+    BillboardGui.MaxDistance = math.max(Tag.Out, Tag.Urgent.Out) + 4
+    BillboardGui.ResetOnSpawn = false
+    BillboardGui.Enabled = false
+    BillboardGui.Adornee = a1
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Tag"
+    Frame.AnchorPoint = Vector2.new(0.5, 1)
+    Frame.Position = UDim2.fromScale(0.5, 1)
+    Frame.Size = UDim2.fromOffset(0, 0)
+    Frame.AutomaticSize = Enum.AutomaticSize.XY
+    local Ground = Tag.Ground
+    Frame.BackgroundColor3 = Color3.fromRGB(Ground[1], Ground[2], Ground[3])
+    Frame.BackgroundTransparency = 1
+    Frame.BorderSizePixel = 0
+    Frame.Parent = BillboardGui
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, Tag.Corner)
+    UICorner.Parent = Frame
+    local UIPadding = Instance.new("UIPadding")
+    UIPadding.PaddingLeft = UDim.new(0, Tag.PadX)
+    UIPadding.PaddingRight = UDim.new(0, Tag.PadX)
+    UIPadding.PaddingTop = UDim.new(0, Tag.PadY)
+    UIPadding.PaddingBottom = UDim.new(0, Tag.PadY)
+    UIPadding.Parent = Frame
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.FillDirection = Enum.FillDirection.Vertical
+    UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Padding = UDim.new(0, Tag.Gap)
+    UIListLayout.Parent = Frame
+
+    local function text(a1, a2, a3, a4, a5)
+        -- Line: 78
+        -- upvalues: Tag (upval), Frame (val)
+        -- types: a1: string, a2: number, a3: number
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.Name = a1
+        TextLabel.LayoutOrder = a2
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = UDim2.fromOffset(0, 0)
+        TextLabel.AutomaticSize = Enum.AutomaticSize.XY
+        TextLabel.FontFace = Font.new(Tag.Font, a4, Enum.FontStyle.Normal)
+        TextLabel.TextSize = a3
+        TextLabel.TextColor3 = Color3.fromRGB(a5[1], a5[2], a5[3])
+        TextLabel.TextTransparency = 1
+        TextLabel.RichText = true
+        TextLabel.Text = ""
+        TextLabel.Parent = Frame
+
+        return TextLabel
+    end
+
+    local u113 = text("Title", 1, Tag.TitleSize, Enum.FontWeight.ExtraBold, Tag.Name)
+    u113.Text = a2
+    local u122 = text("Words", 2, Tag.WordsSize, Enum.FontWeight.Bold, Tag.Words)
+    u122.Visible = false
+    local u127 = Instance.new("Frame")
+    u127.Name = "Bar"
+    u127.LayoutOrder = 3
+    u127.BackgroundTransparency = 1
+    u127.Size = UDim2.fromOffset(Tag.Bar.MinWidth, Tag.Bar.Top + Tag.Bar.Height)
+    u127.Visible = false
+    u127.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Name = "Track"
+    Frame_2.AnchorPoint = Vector2.new(0, 1)
+    Frame_2.Position = UDim2.fromScale(0, 1)
+    Frame_2.Size = UDim2.new(1, 0, 0, Tag.Bar.Height)
+    local Words = Tag.Words
+    Frame_2.BackgroundColor3 = Color3.fromRGB(Words[1], Words[2], Words[3])
+    Frame_2.BackgroundTransparency = 1
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = u127
+    local Frame_3 = Instance.new("Frame")
+    Frame_3.Name = "Fill"
+    Frame_3.Size = UDim2.fromScale(0, 1)
+    local Busy = Tag.Tones.Busy
+    Frame_3.BackgroundColor3 = Color3.fromRGB(Busy[1], Busy[2], Busy[3])
+    Frame_3.BackgroundTransparency = 1
+    Frame_3.BorderSizePixel = 0
+    Frame_3.Parent = Frame_2
+    BillboardGui.Parent = a1
+
+    local function width() -- Line: 144; upvalues: u113 (val), u122 (val), Tag (upval), u127 (val)
+        u127.Size = UDim2.fromOffset(math.ceil((math.max(u113.TextBounds.X, if not u122.Visible then 0 else u122.TextBounds.X, Tag.Bar.MinWidth))), Tag.Bar.Top + Tag.Bar.Height)
+    end
+
+    ;(u113:GetPropertyChangedSignal("TextBounds")):Connect(width)
+    ;(u122:GetPropertyChangedSignal("TextBounds")):Connect(width)
+    ;(u122:GetPropertyChangedSignal("Visible")):Connect(width)
+
+    return {
+        Text = "",
+        Share = -1,
+        Tone = "Busy",
+        On = false,
+        At = 0,
+        Seen = 0,
+        Off = 180,
+        Urgent = false,
+        Gui = BillboardGui,
+        Head = a1,
+        Plate = Frame,
+        Name = u113,
+        Words = u122,
+        Row = u127,
+        Track = Frame_2,
+        Fill = Frame_3,
+        Title = a2,
+        Tweens = {},
+    }
+end
+
+function v1.Set(a1, a2) -- Line: 154; upvalues: Tag (val)
+    local Share_2
+    local Title = a2.Title
+
+    if type(Title) == "string" and Title ~= a1.Title then
+        a1.Title = Title
+        a1.Name.Text = Title
+    end
+
+    local Words = a2.Words
+
+    if type(Words) == "string" and Words ~= a1.Text then
+        a1.Text = Words
+        a1.Words.Text = Words
+        a1.Words.Visible = Words ~= ""
+    end
+
+    local Tone = a2.Tone
+
+    if type(Tone) == "string" and Tag.Tones[Tone] and Tone ~= a1.Tone then
+        local v1
+        a1.Tone = Tone
+        local Fill = a1.Fill
+        local v2 = Tag.Tones[Tone]
+        Fill.BackgroundColor3 = Color3.fromRGB(v2[1], v2[2], v2[3])
+        local Words_3 = a1.Words
+
+        if Tone ~= "Bad" then
+            local Words_4 = Tag.Words
+            v1 = Color3.fromRGB(Words_4[1], Words_4[2], Words_4[3])
+        else
+            local Bad = Tag.Tones.Bad
+            v1 = Color3.fromRGB(Bad[1], Bad[2], Bad[3])
+        end
+
+        Words_3.TextColor3 = v1
+    end
+
+    local v3 = 0 <= (if type(a2.Share) ~= "number" then -1 else a2.Share)
+
+    if a1.Row.Visible ~= v3 then
+        a1.Row.Visible = v3
+    end
+
+    if v3 and 0.002 < (math.abs(Share_2 - a1.Share)) then
+        a1.Share = Share_2
+        a1.Fill.Size = UDim2.fromScale(math.clamp(Share_2, 0, 1), 1)
+    end
+end
+
+local function setOn(a1, a2) -- Line: 183; upvalues: Tag (val), TweenService (val); types: a2: boolean
+    if a1.On == a2 then
+        return
+    end
+
+    a1.On = a2
+
+    for i, j in a1.Tweens do
+        j:Cancel()
+    end
+
+    table.clear(a1.Tweens)
+
+    if a2 then
+        a1.Gui.Enabled = true
+    end
+
+    local u25 = TweenInfo.new(Tag.Fade, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+    local function fade(a1_2, a2_2, a3)
+        -- Line: 197
+        -- upvalues: TweenService (upval), u25 (val), a2 (val), a1 (val)
+        -- types: a1_2: userdata, a2_2: string, a3: number
+        local v1 = TweenService:Create(
+            a1_2,
+            u25,
+            {[a2_2] = if not a2 then 1 else a3}
+        )
+        table.insert(a1.Tweens, v1)
+        v1:Play()
+    end
+
+    local Plate = a1.Plate
+    local v1 = TweenService:Create(
+        Plate,
+        u25,
+        {BackgroundTransparency = if not a2 then 1 else Tag.GroundAlpha}
+    )
+
+    table.insert(a1.Tweens, v1)
+    v1:Play()
+
+    local Name = a1.Name
+    local v2 = TweenService:Create(
+        Name,
+        u25,
+        {TextTransparency = if not a2 then 1 else 0}
+    )
+
+    table.insert(a1.Tweens, v2)
+    v2:Play()
+
+    local Words = a1.Words
+    v2 = TweenService:Create(
+        Words,
+        u25,
+        {TextTransparency = if not a2 then 1 else 0}
+    )
+
+    table.insert(a1.Tweens, v2)
+    v2:Play()
+
+    local Track = a1.Track
+    v1 = TweenService:Create(
+        Track,
+        u25,
+        {BackgroundTransparency = if not a2 then 1 else Tag.Bar.Track}
+    )
+
+    table.insert(a1.Tweens, v1)
+    v1:Play()
+
+    local Fill = a1.Fill
+    v2 = TweenService:Create(
+        Fill,
+        u25,
+        {BackgroundTransparency = if not a2 then 1 else 0}
+    )
+
+    table.insert(a1.Tweens, v2)
+    v2:Play()
+
+    if not a2 then
+        a1.Tweens[1].Completed:Connect(function(a1_2) -- Line: 208; upvalues: a1 (val)
+            if a1_2 == Enum.PlaybackState.Completed and not a1.On then
+                a1.Gui.Enabled = false
+            end
+        end)
+    end
+end
+
+function v1.Update(a1, a2, a3, a4)
+    -- Line: 216
+    -- upvalues: setOn (val), Tag (val), u17 (val)
+    -- types: a2: number, a3: boolean?, a4: boolean?
+    local CurrentCamera = workspace.CurrentCamera
+    local Head = a1.Head
+
+    if CurrentCamera and Head and Head.Parent then
+        local v1
+        local CFrame = CurrentCamera.CFrame
+        local v2 = Head.Position - CFrame.Position
+        local Magnitude = v2.Magnitude
+        local v3 = if not (Magnitude > 0.001) then
+            0
+        else
+            math.deg((math.acos((math.clamp(CFrame.LookVector:Dot(v2.Unit), -1, 1)))))
+        local On = a1.On
+        v2 = a1.Tone == "Bad"
+
+        if a4 == true then
+            v1 = false
+        elseif not v2 then
+            local Out_2 = if not On then Tag.Within else Tag.Out
+            v1 = Magnitude <= Out_2
+
+            if v1 then
+                if a3 == nil then
+                    local AngleOut = if not On then Tag.Angle else Tag.AngleOut
+                    v1 = v3 <= AngleOut
+                else
+                    v1 = a3
+                end
+            end
+        else
+            local Out = if not On then Tag.Urgent.Within else Tag.Urgent.Out
+            v1 = Magnitude <= Out
+        end
+
+        if not v1 then
+            if On and not v1 and a4 ~= true and a2 - a1.At < Tag.Hold then
+                v1 = true
+            end
+        elseif not On then
+            a1.At = a2
+        elseif On and not v1 and a4 ~= true and a2 - a1.At < Tag.Hold then
+            v1 = true
+        end
+
+        a1.Off = v3
+        a1.Seen = a2
+        a1.Urgent = v2
+        local Current = u17.Current
+
+        if not v1 then
+            if Current == a1 then
+                u17.Current = nil
+            end
+        elseif not Current
+            or Current == a1
+            or not Current.On
+            or not (a2 - Current.Seen < Tag.Stale) then
+            u17.Current = a1
+        elseif not (if v2 == Current.Urgent then v3 + Tag.Margin < Current.Off else v2) then
+            v1 = false
+        else
+            setOn(Current, false)
+
+            u17.Current = a1
+        end
+
+        setOn(a1, v1)
+
+        return v1
+    end
+
+    setOn(a1, false)
+
+    return false
+end
+
+function v1:Destroy() -- Line: 276; upvalues: u17 (val)
+    if u17.Current == self then
+        u17.Current = nil
+    end
+
+    for i, j in self.Tweens do
+        j:Cancel()
+    end
+
+    self.On = false
+    self.Gui:Destroy()
+end
+
+return v1

@@ -1,0 +1,59 @@
+local Util = require(script.Parent.Util)
+local u5 = {}
+
+setmetatable(
+    u5,
+    {__mode = "k"}
+)
+
+local u10 = {}
+
+function u10.__index(a1, a2) -- Line: 21; upvalues: u5 (val), Util (val)
+    local v1 = u5[a1]
+    local v2 = v1.Changes[a2]
+
+    if v2 == nil then
+        return v1.Tbl[a2]
+    end
+
+    if v2 == Util.None then
+        return nil
+    end
+
+    return v2
+end
+
+function u10.__newindex(a1, a2, a3) -- Line: 34; upvalues: u5 (val), Util (val)
+    local v1 = u5[a1]
+
+    if v1.Tbl[a2] == a3 then
+        return
+    end
+
+    if a3 == nil then
+        v1.Changes[a2] = Util.None
+        return
+    end
+
+    v1.Changes[a2] = a3
+end
+
+function u10.__call(a1) -- Line: 46; upvalues: u5 (val), Util (val)
+    local v1 = u5[a1]
+
+    if next(v1.Changes) == nil then
+        return v1.Tbl
+    end
+
+    return Util.Extend(v1.Tbl, v1.Changes)
+end
+
+return function(a1) -- Line: 54; upvalues: u10 (val), u5 (val); types: a1: table
+    local v1 = setmetatable(
+        {},
+        u10
+    )
+    u5[v1] = {Changes = {}, Tbl = a1}
+
+    return v1
+end

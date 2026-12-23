@@ -1,0 +1,76 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u10 = {}
+local BulkSell = require(ReplicatedStorage.Balancing.Core.Economy).BulkSell or {}
+u10.Factor = if type(BulkSell.Factor) ~= "number" then
+    0.75
+else
+    math.clamp(BulkSell.Factor, 0, 1)
+u10.Flash = if type(BulkSell.Flash) ~= "table" then nil else BulkSell.Flash
+
+function u10.Percent() -- Line: 45; upvalues: u10 (val)
+    return (math.floor((1 - u10.Factor) * 100 + 0.5))
+end
+
+function u10.Full(a1, a2) -- Line: 49; types: a1: table
+    if type(a1) == "table" and #a1 ~= 0 then
+        local v1 = a2.SellPriceOf(a1)
+
+        if type(v1) == "number" and v1 == v1 and v1 > 0 then
+            return v1
+        end
+
+        return 0
+    end
+
+    return 0
+end
+
+function u10.Price(a1, a2) -- Line: 57; upvalues: u10 (val); types: a1: table
+    local v1 = u10.Full(a1, a2)
+
+    if v1 <= 0 then
+        return 0
+    end
+
+    return (a2.Round or function(a1) -- Line: 62; types: a1: number
+        return math.floor(a1 * 100 + 0.5) / 100
+    end)(v1 * u10.Factor)
+end
+
+function u10.Contents(a1, a2) -- Line: 68; types: a1: table, a2: function
+    local v1
+    local v2 = {Gpus = 0, RamGB = 0, Nodes = 0, Parts = 0}
+
+    if type(a1) ~= "table" then
+        return v2
+    end
+
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in a1, v3, v4 do
+        v1 = if type(j) ~= "string" then nil else a2(j)
+
+        if i > 1 then
+            v2.Parts = v2.Parts + 1
+        end
+
+        if type(v1) == "table" then
+            if v1.Kind == "Gpu" then
+                v2.Gpus = v2.Gpus + 1
+            elseif v1.Kind ~= "Ram" then
+                if v1.Kind == "Case" then
+                    v2.Nodes = v2.Nodes + 1
+                end
+            elseif type(v1.RamGB) == "number" then
+                v2.RamGB = v2.RamGB + v1.RamGB
+            elseif v1.Kind == "Case" then
+                v2.Nodes = v2.Nodes + 1
+            end
+        end
+    end
+
+    return v2
+end
+
+return u10

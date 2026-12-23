@@ -1,0 +1,31 @@
+local Heartbeat = game:GetService("RunService").Heartbeat
+local clock = os.clock
+local u8 = clock()
+local wait = task.wait
+
+return function(a1) -- Line: 14; upvalues: clock (val), u8 (ref), Heartbeat (val), wait (val)
+    if a1 and a1 ~= 0 then
+        if not (a1 < 0.001) then
+            return wait(a1)
+        end
+
+        local v1 = clock()
+
+        while not (a1 <= clock() - v1) do
+            if 0.1 <= clock() - u8 then
+                u8 = clock()
+                Heartbeat:Wait()
+            end
+        end
+
+        return clock() - v1
+    end
+
+    if not (0.1 <= clock() - u8) then
+        return 0
+    end
+
+    u8 = clock()
+
+    return Heartbeat:Wait()
+end

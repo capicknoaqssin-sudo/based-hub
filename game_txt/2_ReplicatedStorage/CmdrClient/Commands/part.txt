@@ -1,0 +1,20 @@
+return {
+    Name = "part",
+    Description = "Parts: give <player> <partId> [boxed].",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give"},
+        {Type = "player", Name = "target", Description = "The player who gets the part"},
+        {
+            Type = "string",
+            Name = "partId",
+            Description = "A Hardware part id (GpuBudget, Ram8, CaseStarter ...)",
+        },
+        {
+            Type = "boolean",
+            Name = "boxed",
+            Description = "true: in a box on the delivery pad (default: loose on the bench)",
+            Optional = true,
+        },
+    },
+}

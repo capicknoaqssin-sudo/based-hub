@@ -1,0 +1,9 @@
+return {
+    Name = "coffee",
+    Description = "The coffee machine: brew | drink | reset | status <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "brew | drink | reset | status"},
+        {Type = "player", Name = "target", Description = "The player whose kitchen it is"},
+    },
+}

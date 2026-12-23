@@ -1,0 +1,26 @@
+return {
+    Name = "bulk",
+    Description = "Bulk delivery: give <player> <id> <count> | plan <id> <count> [tier] | dock <player> [leave].",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give | plan | dock"},
+        {
+            Type = "string",
+            Name = "first",
+            Description = "give, dock: the player; plan: the catalogue id",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "second",
+            Description = "give: the catalogue id; plan: the count; dock: leave",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "third",
+            Description = "give: the count; plan: the premises (Garage, Apartment, SmallWarehouse, BigWarehouse, DesertHall)",
+            Optional = true,
+        },
+    },
+}

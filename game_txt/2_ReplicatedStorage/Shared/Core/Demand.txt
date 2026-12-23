@@ -1,0 +1,45 @@
+local u0 = {Slack = 0.999}
+
+local function number(a1) -- Line: 26
+    if type(a1) == "number" and a1 == a1 then
+        return a1
+    end
+
+    return nil
+end
+
+function u0.Max(a1, a2, a3, a4) -- Line: 30
+    local v1 = if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else a1
+
+    if v1 and not (v1 <= 0) then
+        local v2 = if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else a2
+        local v3 = if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else a3
+
+        return v1
+            * math.max(if not v2 or not v3 or not (v2 > 0) or not (v3 > 0) then (if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else a4) or 0 else v3 / v2, 0)
+    end
+
+    return nil
+end
+
+function u0.Full(a1, a2) -- Line: 40; upvalues: u0 (val)
+    local v1 = if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else a1
+    local v2 = if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else a2
+    local v3 = false
+
+    if v1 ~= nil then
+        v3 = false
+
+        if v2 ~= nil then
+            v3 = false
+
+            if v2 > 0 then
+                v3 = v2 * u0.Slack <= v1
+            end
+        end
+    end
+
+    return v3
+end
+
+return u0

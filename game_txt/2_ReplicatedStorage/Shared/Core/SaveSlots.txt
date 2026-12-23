@@ -1,0 +1,605 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SaveSlots = require(ReplicatedStorage.Balancing.Core.SaveSlots)
+local Wipe = require(ReplicatedStorage.Shared.Core.Wipe)
+local u15 = {Attribute = "SaveSlotSwitching", Ops = {Switch = true, New = true, Delete = true}}
+
+local function whole(a1) -- Line: 55
+    if type(a1) == "number" and a1 == a1 and a1 % 1 == 0 then
+        return a1
+    end
+
+    return nil
+end
+
+local function slotNumber(a1) -- Line: 62; upvalues: SaveSlots (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if a1 % 1 == 0 then a1 else nil
+
+    if v1 ~= nil and not (v1 < 1) and not (SaveSlots.Max < v1) then
+        return v1
+    end
+
+    return nil
+end
+
+local function seconds(a1) -- Line: 70
+    if type(a1) == "number" and a1 == a1 and not (a1 < 0) and a1 ~= (1 / 0) then
+        return a1
+    end
+
+    return 0
+end
+
+function u15.Keys(a1) -- Line: 79; upvalues: Wipe (val); types: a1: table
+    local v1 = {}
+
+    for i in a1 do
+        if Wipe.Keep[i] == nil then
+            table.insert(v1, i)
+        end
+    end
+
+    table.sort(v1)
+
+    return v1
+end
+
+function u15.Take(a1, a2) -- Line: 90; upvalues: u15 (val), Wipe (val); types: a1: table, a2: table
+    local v1 = {}
+
+    for i, j in u15.Keys(a2) do
+        v1[j] = (Wipe.Copy(a1[j]))
+    end
+
+    return v1
+end
+
+function u15.Put(a1, a2, a3) -- Line: 98; upvalues: u15 (val), Wipe (val); types: a1: table, a2: table, a3: table
+    local v1
+    local v2, v3 = a2, a3
+
+    for i, j in u15.Keys(a3) do
+        v1 = v2[j]
+
+        if v1 == nil then
+            v1 = v3[j]
+        end
+
+        v4[j] = (Wipe.Copy(v1))
+    end
+end
+
+function u15.Fresh(a1) -- Line: 108; upvalues: Wipe (val); types: a1: table
+    return Wipe.Plan(a1)
+end
+
+function u15.Template(a1) -- Line: 114; upvalues: Wipe (val); types: a1: table
+    return Wipe.Plan(a1)
+end
+
+function u15.Entry(a1) -- Line: 120; types: a1: number?
+    return {ParkedAt = 0, Online = 0, Made = a1 or 0, Card = {}}
+end
+
+function u15.Normal(a1) -- Line: 126; upvalues: SaveSlots (val), u15 (val)
+    local Made, Online, ParkedAt, v1, v2, v3
+
+    if type(a1) ~= "table" then
+        a1 = {}
+    end
+
+    if type(a1.List) ~= "table" then
+        a1.List = {}
+    end
+
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1.List, v4, v5 do
+        v2 = tonumber(i)
+        v3 = if type(v2) ~= "number" then
+            nil
+        else
+            if v2 ~= v2 then nil else if v2 % 1 == 0 then v2 else nil
+        v1 = if v3 == nil then
+            nil
+        else
+            if v3 < 1 then nil else if not (SaveSlots.Max < v3) then v3 else nil
+
+        if v1 == nil or type(i) ~= "string" then
+            a1.List[i] = nil
+        elseif type(j) == "table" then
+            Made = j.Made
+            v1 = if type(Made) ~= "number" then
+                0
+            else
+                if Made ~= Made then 0 else if Made < 0 then 0 else if Made ~= (1 / 0) then Made else 0
+            j.Made = v1
+            ParkedAt = j.ParkedAt
+            v1 = if type(ParkedAt) ~= "number" then
+                0
+            else
+                if ParkedAt ~= ParkedAt then
+                    0
+                else
+                    if ParkedAt < 0 then 0 else if ParkedAt ~= (1 / 0) then ParkedAt else 0
+            j.ParkedAt = v1
+            Online = j.Online
+            v1 = if type(Online) ~= "number" then
+                0
+            else
+                if Online ~= Online then
+                    0
+                else
+                    if Online < 0 then 0 else if Online ~= (1 / 0) then Online else 0
+            j.Online = v1
+
+            if type(j.Card) ~= "table" then
+                j.Card = {}
+            end
+
+            if j.Shared ~= nil then
+                if type(j.Shared) ~= "string" or j.Shared == "" then
+                    j.Shared = nil
+                end
+            end
+        else
+            a1.List[i] = nil
+        end
+    end
+
+    local Active = a1.Active
+    v5 = if type(Active) ~= "number" then
+        nil
+    else
+        if Active ~= Active then nil else if Active % 1 == 0 then Active else nil
+    local v6 = if v5 == nil then
+        nil
+    else
+        if v5 < 1 then nil else if not (SaveSlots.Max < v5) then v5 else nil
+
+    if v6 == nil or a1.List[tostring(v6)] == nil then
+        if v6 == nil then
+            v6 = 1
+        end
+
+        local List_3 = a1.List
+        v5 = tostring(v6)
+        local v7 = a1.List[tostring(v6)] or u15.Entry(0)
+        List_3[v5] = v7
+    end
+
+    a1.Active = v6
+    v4 = a1.List[tostring(v6)]
+    v4.ParkedAt = 0
+    v4 = a1.List[tostring(v6)]
+    v4.Online = 0
+    local Last = a1.Last
+    a1.Last = if type(Last) ~= "number" then
+        0
+    else
+        if Last ~= Last then 0 else if Last < 0 then 0 else if Last ~= (1 / 0) then Last else 0
+
+    if a1.Pending ~= nil and type(a1.Pending) ~= "table" then
+        a1.Pending = nil
+    end
+
+    return a1
+end
+
+function u15.Exists(a1, a2) -- Line: 165; upvalues: SaveSlots (val)
+    local v1 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if a2 % 1 == 0 then a2 else nil
+    local v2 = if v1 == nil then
+        nil
+    else
+        if v1 < 1 then nil else if not (SaveSlots.Max < v1) then v1 else nil
+    v1 = false
+
+    if v2 ~= nil then
+        v1 = false
+
+        if type(a1) == "table" then
+            v1 = false
+
+            if type(a1.List) == "table" then
+                v1 = a1.List[tostring(v2)] ~= nil
+            end
+        end
+    end
+
+    return v1
+end
+
+function u15.Count(a1) -- Line: 170; upvalues: SaveSlots (val), u15 (val)
+    local v1 = 0
+
+    for i = 1, SaveSlots.Max do
+        if u15.Exists(a1, i) then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+function u15.FirstFree(a1) -- Line: 180; upvalues: SaveSlots (val), u15 (val)
+    local Max = SaveSlots.Max
+
+    for i = 1, Max do
+        if not u15.Exists(a1, i) then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u15.SharedKey(a1, a2) -- Line: 191
+    if type(a1) == "table" and type(a1.List) == "table" then
+        local List_2 = a1.List
+        local v1 = List_2[tostring(if a2 ~= nil then a2 else a1.Active)]
+        local Shared = false
+
+        if type(v1) == "table" then
+            Shared = v1.Shared
+        end
+
+        if type(Shared) == "string" and Shared ~= "" then
+            return Shared
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u15.SlotOf(a1, a2) -- Line: 200; upvalues: SaveSlots (val), u15 (val); types: a2: string
+    local Max = SaveSlots.Max
+
+    for i = 1, Max do
+        if u15.SharedKey(a1, i) == a2 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u15.Refuge(a1) -- Line: 212; upvalues: SaveSlots (val), u15 (val)
+    local ParkedAt, v1
+    local v2 = nil
+    local v3 = -1
+    local Max = SaveSlots.Max
+
+    for i = 1, Max do
+        if i ~= a1.Active and u15.Exists(a1, i) and u15.SharedKey(a1, i) == nil then
+            ParkedAt = a1.List[tostring(i)].ParkedAt
+            v1 = if type(ParkedAt) ~= "number" then
+                0
+            else
+                if ParkedAt ~= ParkedAt then
+                    0
+                else
+                    if ParkedAt < 0 then 0 else if ParkedAt ~= (1 / 0) then ParkedAt else 0
+
+            if v3 < v1 then
+                v2 = i
+                v3 = v1
+            end
+        end
+    end
+
+    if v2 then
+        return "Switch", v2
+    end
+
+    v3 = u15.FirstFree(a1)
+
+    if v3 then
+        return "New", v3
+    end
+
+    return nil, nil
+end
+
+function u15.Key(a1, a2) -- Line: 232; types: a2: number
+    return (("%*_%*"):format(a1, a2))
+end
+
+function u15.Split(a1, a2, a3, a4) -- Line: 241
+    local v1
+
+    if (if type(a1) ~= "number" then
+        0
+    else
+        if a1 ~= a1 then 0 else if a1 < 0 then 0 else if a1 ~= (1 / 0) then a1 else 0)
+        <= 0 then
+        return 0, 0
+    end
+
+    local v2 = math.max((if type(a3) ~= "number" then 0 else if a3 ~= a3 then 0 else if a3 < 0 then 0 else if a3 ~= (1 / 0) then a3 else 0) - v1, 0)
+    v1 = math.min(if type(a2) ~= "number" then 0 else if a2 ~= a2 then 0 else if a2 < 0 then 0 else if a2 ~= (1 / 0) then a2 else 0, v2)
+    local v3 = if type(a4) ~= "number" then
+        0
+    else
+        if a4 ~= a4 then 0 else if a4 < 0 then 0 else if a4 ~= (1 / 0) then a4 else 0
+
+    return v1, (math.min(v2 - v1, v3))
+end
+
+function u15.AddOnline(a1, a2) -- Line: 252
+    local v1 = if type(a2) ~= "number" then
+        0
+    else
+        if a2 ~= a2 then 0 else if a2 < 0 then 0 else if a2 ~= (1 / 0) then a2 else 0
+
+    if not (v1 <= 0) and type(a1) == "table" and type(a1.List) == "table" then
+        local Online, ParkedAt, v2
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in a1.List, v3, v4 do
+            if (tonumber(i)) ~= a1.Active then
+                ParkedAt = j.ParkedAt
+
+                if 0
+                    < (if type(ParkedAt) ~= "number" then
+                        0
+                    else
+                        if ParkedAt ~= ParkedAt then
+                            0
+                        else
+                            if ParkedAt < 0 then 0 else if ParkedAt ~= (1 / 0) then ParkedAt else 0) then
+                    Online = j.Online
+                    v2 = if type(Online) ~= "number" then
+                        0
+                    else
+                        if Online ~= Online then
+                            0
+                        else
+                            if Online < 0 then 0 else if Online ~= (1 / 0) then Online else 0
+                    j.Online = v2 + v1
+                end
+            end
+        end
+    end
+end
+
+function u15.Park(a1, a2, a3, a4) -- Line: 264; types: a2: number, a3: number
+    local v1 = a1.List[tostring(a2)]
+
+    if v1 then
+        v1.ParkedAt = a3
+        v1.Online = 0
+        v1.Card = if type(a4) ~= "table" then {} else a4
+    end
+end
+
+function u15.Wake(a1, a2, a3) -- Line: 273; upvalues: u15 (val); types: a2: number, a3: number?
+    local v1 = tostring(a2)
+
+    if a1.List[v1] == nil then
+        a1.List[v1] = (u15.Entry(a3))
+    end
+
+    local v2 = a1.List[v1]
+    v2.ParkedAt = 0
+    v2 = a1.List[v1]
+    v2.Online = 0
+    a1.Active = a2
+end
+
+function u15.Remove(a1, a2) -- Line: 283; types: a2: number
+    if a2 ~= a1.Active then
+        a1.List[(tostring(a2))] = nil
+    end
+end
+
+function u15.Ago(a1) -- Line: 294; upvalues: SaveSlots (val)
+    if type(a1) == "number" and a1 == a1 and a1 ~= (1 / 0) and a1 ~= (-1 / 0) then
+        local v1
+        local Ago = SaveSlots.Text.Ago
+        local v2 = math.max(math.floor(a1), 0)
+
+        if v2 < 60 then
+            return Ago.JustNow
+        end
+
+        local v3 = v2 // 60
+
+        if v3 < 60 then
+            return string.format(Ago.Minutes, v3)
+        end
+
+        v2 = v3 // 60
+
+        if v2 < 24 then
+            v1 = v3 % 60
+
+            if v1 == 0 then
+                return (string.format(Ago.Hours, v2))
+            end
+
+            return (string.format(Ago.HoursMinutes, v2, v1))
+        end
+
+        v1 = v2 // 24
+        local v4 = v2 % 24
+
+        if v4 == 0 then
+            return (string.format(Ago.Days, v1))
+        end
+
+        return (string.format(Ago.DaysHours, v1, v4))
+    end
+
+    return nil
+end
+
+function u15.Ask(a1, a2) -- Line: 330; upvalues: SaveSlots (val), u15 (val), Wipe (val); types: a2: table
+    if not SaveSlots.Enabled then
+        return false, "Disabled"
+    end
+
+    if u15.Ops[a1] ~= true then
+        return false, "Error"
+    end
+
+    local State = a2.State
+
+    if a2.Loaded ~= false and type(State) == "table" then
+        if State.Pending ~= nil then
+            return false, "Busy"
+        end
+
+        local RateOk = Wipe.RateOk
+        local Last = State.Last
+
+        if not RateOk(if not (0 < (if type(Last) ~= "number" then 0 else if Last ~= Last then 0 else if Last < 0 then 0 else if Last ~= (1 / 0) then Last else 0)) then nil else State.Last, a2.Now, SaveSlots.RateSeconds) then
+            return false, "Slow"
+        end
+
+        local Slot = a2.Slot
+        local v1 = if type(Slot) ~= "number" then
+            nil
+        else
+            if Slot ~= Slot then nil else if Slot % 1 == 0 then Slot else nil
+        local v2 = if v1 == nil then
+            nil
+        else
+            if v1 < 1 then nil else if not (SaveSlots.Max < v1) then v1 else nil
+
+        if a1 ~= "New" then
+            if v2 ~= nil and u15.Exists(State, v2) then
+                if v2 == State.Active then
+                    return false, "Active"
+                end
+
+                if a1 ~= "Delete" then
+                    if a2.Rebuilding then
+                        return false, "Rebuilding"
+                    end
+
+                    if a2.Moving then
+                        return false, "Moving"
+                    end
+                end
+
+                return true, nil
+            end
+
+            return false, "NoSlot"
+        end
+
+        if SaveSlots.Max <= (u15.Count(State)) then
+            return false, "Max"
+        end
+
+        if v2 == nil then
+            return false, "NoSlot"
+        end
+
+        if u15.Exists(State, v2) then
+            return false, "Taken"
+        end
+
+        if a1 ~= "Delete" then
+            if a2.Rebuilding then
+                return false, "Rebuilding"
+            end
+
+            if a2.Moving then
+                return false, "Moving"
+            end
+        end
+
+        return true, nil
+    end
+
+    return false, "NotLoaded"
+end
+
+function u15.Plan(a1) -- Line: 379; upvalues: SaveSlots (val), u15 (val)
+    local Pending = false
+
+    if type(a1) == "table" then
+        Pending = a1.Pending
+    end
+
+    if type(Pending) ~= "table" then
+        return nil, nil
+    end
+
+    local Slot = Pending.Slot
+    local v1 = if type(Slot) ~= "number" then
+        nil
+    else
+        if Slot ~= Slot then nil else if Slot % 1 == 0 then Slot else nil
+    local v2 = if v1 == nil then
+        nil
+    else
+        if v1 < 1 then nil else if not (SaveSlots.Max < v1) then v1 else nil
+
+    if v2 ~= nil and v2 ~= a1.Active then
+        if Pending.Op == "Switch" and u15.Exists(a1, v2) then
+            return "Switch", v2
+        end
+
+        if Pending.Op == "New"
+            and not u15.Exists(a1, v2)
+            and (u15.Count(a1)) < SaveSlots.Max then
+            return "New", v2
+        end
+
+        return nil, nil
+    end
+
+    return nil, nil
+end
+
+function u15.Card(a1, a2) -- Line: 399; types: a2: table?
+    local v1 = {Company = "", Tier = "Garage", Cash = 0, Gen = -1}
+
+    if type(a1) == "table" then
+        if type(a1.Company) == "table" and type(a1.Company.Name) == "string" then
+            v1.Company = a1.Company.Name
+        end
+
+        if type(a1.Premises) == "table" and type(a1.Premises.Tier) == "string" then
+            v1.Tier = a1.Premises.Tier
+        end
+
+        if type(a1.At) == "string" then
+            v1.Site = a1.At
+        end
+
+        if type(a1.Economy) == "table" then
+            local Cash = a1.Economy.Cash
+            v1.Cash = if type(Cash) ~= "number" then
+                0
+            else
+                if Cash ~= Cash then 0 else if Cash < 0 then 0 else if Cash ~= (1 / 0) then Cash else 0
+        end
+
+        if type(a1.Training) == "table" then
+            v1.Gen = tonumber(a1.Training.Gen) or -1
+        end
+    end
+
+    if a2 then
+        for i, j in a2 do
+            v1[i] = j
+        end
+    end
+
+    return v1
+end
+
+return u15

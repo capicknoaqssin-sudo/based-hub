@@ -1,0 +1,145 @@
+local RunService = game:GetService("RunService")
+local Trove = require(script.Parent.Trove)
+local u11 = Random.new()
+local u12 = 0
+local u13 = {}
+u13.__index = u13
+
+function u13.new() -- Line: 179; upvalues: u13 (val), RunService (val), u11 (val), Trove (val)
+    local v1 = setmetatable(
+        {},
+        u13
+    )
+    v1.Amplitude = 1
+    v1.Frequency = 1
+    v1.FadeInTime = 1
+    v1.FadeOutTime = 1
+    v1.SustainTime = 0
+    v1.Sustain = false
+    v1.PositionInfluence = Vector3.new(1, 1, 1)
+    v1.RotationInfluence = Vector3.new(1, 1, 1)
+    v1.TimeFunction = if not RunService:IsRunning() then os.clock else time
+    v1._timeOffset = u11:NextNumber(-1000000000, 1000000000)
+    v1._startTime = 0
+    v1._trove = Trove.new()
+    v1._running = false
+
+    return v1
+end
+
+function u13.InverseSquare(a1, a2) -- Line: 226; types: a1: vector, a2: number
+    if a2 < 1 then
+        a2 = 1
+    end
+
+    return a1 * (1 / (a2 * a2))
+end
+
+function u13.NextRenderName() -- Line: 242; upvalues: u12 (ref)
+    u12 = u12 + 1
+    return ("__shake_%.4i__"):format(u12)
+end
+
+function u13.Start(a1) -- Line: 255
+    a1._startTime = a1.TimeFunction()
+    a1._running = true
+
+    a1._trove:Add(function() -- Line: 258; upvalues: a1 (val)
+        a1._running = false
+    end)
+end
+
+function u13:Stop() -- Line: 270
+    self._trove:Clean()
+end
+
+function u13.IsShaking(a1) -- Line: 278
+    return a1._running
+end
+
+function u13.StopSustain(a1) -- Line: 287
+    local v1 = a1.TimeFunction()
+    a1.Sustain = false
+    a1.SustainTime = v1 - a1._startTime - a1.FadeInTime
+end
+
+function u13:Update() -- Line: 315
+    local v1 = false
+    local v2 = self.TimeFunction()
+    local v3 = v2 - self._startTime
+    local v4 = (v2 + self._timeOffset) / self.Frequency % 1000000
+    v2 = 1
+    local v5 = 1
+
+    if v3 < self.FadeInTime then
+        v2 = v3 / self.FadeInTime
+    end
+
+    if not self.Sustain and self.FadeInTime + self.SustainTime < v3 then
+        if self.FadeOutTime ~= 0 then
+            v5 = 1 - (v3 - self.FadeInTime - self.SustainTime) / self.FadeOutTime
+
+            if not self.Sustain
+                and self.FadeInTime + self.SustainTime + self.FadeOutTime <= v3 then
+                v1 = true
+            end
+        else
+            v1 = true
+        end
+    end
+
+    v3 = (Vector3.new(math.noise(v4, 0) / 2, math.noise(0, v4) / 2, (math.noise(v4, v4)) / 2))
+        * self.Amplitude
+        * math.min(v2, v5)
+
+    if v1 then
+        self:Stop()
+    end
+
+    return self.PositionInfluence * v3, self.RotationInfluence * v3, v1
+end
+
+function u13.OnSignal(a1, a2, a3) -- Line: 373; types: a1: table, a3: function
+    return a1._trove:Connect(
+        a2,
+        function() -- Line: 374; upvalues: a3 (val), a1 (val)
+            a3(a1:Update())
+        end
+    )
+end
+
+function u13:BindToRenderStep(a2, a3, a4) -- Line: 399; types: self: table, a2: string, a3: number, a4: function
+    self._trove:BindToRenderStep(
+        a2,
+        a3,
+        function() -- Line: 400; upvalues: a4 (val), self (val)
+            a4(self:Update())
+        end
+    )
+end
+
+function u13.Clone(a1) -- Line: 434; upvalues: u13 (val)
+    local v1 = u13.new()
+
+    for i, j in {
+        "Amplitude",
+        "Frequency",
+        "FadeInTime",
+        "FadeOutTime",
+        "SustainTime",
+        "Sustain",
+        "PositionInfluence",
+        "RotationInfluence",
+        "TimeFunction",
+    } do
+        v1[j] = a1[j]
+    end
+
+    return v1
+end
+
+function u13.Destroy(a1) -- Line: 456
+    a1:Stop()
+end
+
+return u13

@@ -1,0 +1,677 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local Stats = game:GetService("Stats")
+local u35 = {}
+u35.Changed = require(ReplicatedStorage.Shared.RBXUtil.Signal).new()
+u35.MIN_TAP = 44
+u35.PHONE_SHORT = 500
+u35.PHONE_BASIS = 440
+local u44 = Vector2.new(844, 390)
+local u47 = RunService:IsClient()
+local u50 = RunService:IsStudio()
+local LocalPlayer = Players.LocalPlayer
+
+local function forced() -- Line: 75; upvalues: u50 (val), LocalPlayer (val)
+    if u50 and LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+
+        if Attribute ~= "Phone" and Attribute ~= "Tablet" and Attribute ~= "Device" then
+            return nil
+        end
+
+        return Attribute
+    end
+
+    return nil
+end
+
+local function viewport() -- Line: 88
+    local CurrentCamera = workspace.CurrentCamera
+    return CurrentCamera and CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
+end
+
+local function simFactor() -- Line: 94; upvalues: u50 (val), LocalPlayer (val), u44 (val)
+    local v1
+
+    if not u50 then
+        v1 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v1 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v1 = nil
+    end
+
+    if v1 ~= "Phone" then
+        return 1
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    return (math.max((CurrentCamera and CurrentCamera.ViewportSize or Vector2.new(1920, 1080)).Y, 1))
+        / u44.Y
+end
+
+function u35.Kind() -- Line: 103; upvalues: u47 (val), u50 (val), LocalPlayer (val), UserInputService (val)
+    local v1
+
+    if not u47 then
+        return "Keyboard"
+    end
+
+    if not u50 then
+        v1 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v1 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v1 = nil
+    end
+
+    if v1 then
+        return "Touch"
+    end
+
+    local PreferredInput = UserInputService.PreferredInput
+
+    if PreferredInput == Enum.PreferredInput.Touch then
+        return "Touch"
+    end
+
+    if PreferredInput == Enum.PreferredInput.Gamepad then
+        return "Gamepad"
+    end
+
+    return "Keyboard"
+end
+
+function u35.IsTouch() -- Line: 119; upvalues: u35 (val)
+    return u35.Kind() == "Touch"
+end
+
+function u35.IsTouchOnly() -- Line: 123; upvalues: u47 (val), u50 (val), LocalPlayer (val), UserInputService (val)
+    local v1
+
+    if not u47 then
+        return false
+    end
+
+    if not u50 then
+        v1 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v1 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v1 = nil
+    end
+
+    if v1 then
+        return true
+    end
+
+    return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
+local function topbarHeight() -- Line: 135; upvalues: GuiService (val)
+    local success, err = pcall(function() -- Line: 136; upvalues: GuiService (upval)
+        return GuiService.TopbarInset
+    end)
+
+    if success and err then
+        return err.Height
+    end
+
+    return GuiService:GetGuiInset().Y
+end
+
+local function deviceUsable() -- Line: 147; upvalues: u50 (val), LocalPlayer (val), u44 (val), GuiService (val)
+    local v1
+
+    if not u50 then
+        v1 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v1 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v1 = nil
+    end
+
+    if v1 == "Phone" then
+        return Vector2.new(u44.X, u44.Y - 58)
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = CurrentCamera and CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
+    local new = Vector2.new
+    local X = ViewportSize.X
+    local Y = ViewportSize.Y
+    local success, err = pcall(function() -- Line: 136; upvalues: GuiService (upval)
+        return GuiService.TopbarInset
+    end)
+
+    return new(X, (math.max(Y - (if not success then GuiService:GetGuiInset().Y else if not err then GuiService:GetGuiInset().Y else err.Height), 1)))
+end
+
+function u35.UsableSize() -- Line: 155; upvalues: deviceUsable (val), u50 (val), LocalPlayer (val), u44 (val)
+    local v1, v2
+    local v3 = deviceUsable()
+
+    if not u50 then
+        v2 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v2 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v2 = nil
+    end
+
+    if v2 ~= "Phone" then
+        v1 = 1
+    else
+        local CurrentCamera = workspace.CurrentCamera
+        v1 = (math.max((CurrentCamera and CurrentCamera.ViewportSize or Vector2.new(1920, 1080)).Y, 1))
+            / u44.Y
+    end
+
+    return v3 * v1
+end
+
+function u35.IsPhone() -- Line: 159; upvalues: u50 (val), LocalPlayer (val), u35 (val)
+    local v1
+
+    if not u50 then
+        v1 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v1 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v1 = nil
+    end
+
+    if v1 ~= "Phone" and v1 ~= "Tablet" then
+        if not u35.IsTouchOnly() then
+            return false
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local ViewportSize = CurrentCamera and CurrentCamera.ViewportSize
+            or Vector2.new(1920, 1080)
+
+        return (math.min(ViewportSize.X, ViewportSize.Y)) < u35.PHONE_SHORT
+    end
+
+    return v1 == "Phone"
+end
+
+function u35.Pt(a1) -- Line: 171; upvalues: u50 (val), LocalPlayer (val), u44 (val); types: a1: number
+    local v1, v2
+
+    if not u50 then
+        v2 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v2 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v2 = nil
+    end
+
+    if v2 ~= "Phone" then
+        v1 = 1
+    else
+        local CurrentCamera = workspace.CurrentCamera
+        v1 = (math.max((CurrentCamera and CurrentCamera.ViewportSize or Vector2.new(1920, 1080)).Y, 1))
+            / u44.Y
+    end
+
+    return a1 * v1
+end
+
+function u35.UiScale(a1, a2)
+    -- Line: 175
+    -- upvalues: deviceUsable (val), u35 (val), u50 (val), LocalPlayer (val), u44 (val)
+    -- types: a1: number?, a2: number?
+    local v1, v2
+    local Y = deviceUsable().Y
+    local v3 = if u35.IsPhone() then
+        math.clamp(Y / (a2 or u35.PHONE_BASIS), 0.7, 1)
+    else
+        if not u35.IsTouchOnly() then
+            math.clamp(Y / (a1 or 1080), 0.5, 1.8)
+        else
+            math.clamp(Y / 720, 0.9, 1.8)
+
+    if not u50 then
+        v2 = nil
+    elseif LocalPlayer then
+        local v4 = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v2 = if v4 == "Phone" then
+            v4
+        else
+            if v4 == "Tablet" then v4 else if v4 ~= "Device" then nil else v4
+    else
+        v2 = nil
+    end
+
+    if v2 ~= "Phone" then
+        v1 = 1
+    else
+        local CurrentCamera = workspace.CurrentCamera
+        v1 = (math.max((CurrentCamera and CurrentCamera.ViewportSize or Vector2.new(1920, 1080)).Y, 1))
+            / u44.Y
+    end
+
+    return v3 * v1
+end
+
+local u64 = nil
+
+local function probe() -- Line: 192; upvalues: u64 (ref), LocalPlayer (val)
+    if u64 and u64.Parent and u64.Parent.Parent then
+        return u64
+    end
+
+    local PlayerGui = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+
+    if not PlayerGui then
+        return nil
+    end
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DeviceScreenProbe"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ScreenInsets = Enum.ScreenInsets.None
+    ScreenGui.DisplayOrder = -100
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Origin"
+    Frame.BackgroundTransparency = 1
+    Frame.Size = UDim2.fromScale(1, 1)
+    Frame.Active = false
+    Frame.Parent = ScreenGui
+    ScreenGui.Parent = PlayerGui
+    u64 = Frame
+
+    return Frame
+end
+
+function u35.RightGap(a1) -- Line: 223; upvalues: probe (val); types: a1: userdata
+    local v1 = probe()
+
+    if not v1 then
+        return 0
+    end
+
+    return (math.max(0, v1.AbsolutePosition.X + v1.AbsoluteSize.X - (a1.AbsolutePosition.X + a1.AbsoluteSize.X)))
+end
+
+local u67 = nil
+
+function u35.SafeRight() -- Line: 236; upvalues: u67 (ref), LocalPlayer (val), u35 (val)
+    if u67 and u67.Parent and u67.Parent.Parent then
+        return u35.RightGap(u67)
+    end
+
+    local PlayerGui = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+
+    if not PlayerGui then
+        return 0
+    end
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DeviceSafeProbe"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+    ScreenGui.DisplayOrder = -100
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Area"
+    Frame.BackgroundTransparency = 1
+    Frame.Size = UDim2.fromScale(1, 1)
+    Frame.Active = false
+    Frame.Parent = ScreenGui
+    ScreenGui.Parent = PlayerGui
+
+    return u35.RightGap(Frame)
+end
+
+function u35.Hit(a1, a2) -- Line: 262; upvalues: u35 (val); types: a1: number, a2: number
+    if not u35.IsTouch() then
+        return a1
+    end
+
+    return (math.max(a1, (math.ceil((u35.Pt(u35.MIN_TAP)) / (math.max(a2, 0.01)) - 1e-06))))
+end
+
+local u70 = 0
+
+local function savedQuality() -- Line: 284
+    local success, err = pcall(function() -- Line: 285
+        return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
+    end)
+    return success and not (type(err) ~= "number") and err or 0
+end
+
+local function baseTier() -- Line: 292; upvalues: u50 (val), LocalPlayer (val), u35 (val), GuiService (val)
+    local v1
+
+    if not u50 then
+        v1 = nil
+    elseif LocalPlayer then
+        local Attribute = LocalPlayer:GetAttribute("ForceTouch") or workspace:GetAttribute("ForceTouch")
+        v1 = if Attribute == "Phone" then
+            Attribute
+        else
+            if Attribute == "Tablet" then Attribute else if Attribute ~= "Device" then nil else Attribute
+    else
+        v1 = nil
+    end
+
+    if v1 == "Phone" then
+        return 1
+    end
+
+    if v1 == "Tablet" then
+        return 2
+    end
+
+    local success, err = pcall(function() -- Line: 285
+        return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
+    end)
+    v1 = success and not (type(err) ~= "number") and err or 0
+
+    if v1 >= 1 and v1 <= 3 then
+        return 1
+    end
+
+    if u35.IsPhone() then
+        if v1 >= 7 then
+            return 2
+        end
+
+        return 1
+    end
+
+    if u35.IsTouchOnly() then
+        if v1 >= 1 and v1 <= 5 then
+            return 1
+        end
+
+        return 2
+    end
+
+    if GuiService:IsTenFootInterface() then
+        return 2
+    end
+
+    if v1 >= 7 then
+        return 3
+    end
+
+    return 2
+end
+
+function u35.Tier() -- Line: 318; upvalues: baseTier (val), u70 (ref)
+    return (math.clamp(baseTier() - u70, 1, 3))
+end
+
+if u47 then
+    local u137 = false
+    local u77 = u35.Tier()
+
+    local function changed() -- Line: 327; upvalues: u137 (ref), u77 (ref), u35 (val)
+        if u137 then
+            return
+        end
+
+        u137 = true
+        task.defer(function() -- Line: 332; upvalues: u137 (upval), u77 (upval), u35 (upval)
+            u137 = false
+            u77 = u35.Tier()
+
+            u35.Changed:Fire()
+        end)
+    end
+
+    ;(UserInputService:GetPropertyChangedSignal("PreferredInput")):Connect(changed)
+    ;(UserInputService:GetPropertyChangedSignal("KeyboardEnabled")):Connect(changed)
+    ;(UserInputService:GetPropertyChangedSignal("TouchEnabled")):Connect(changed)
+
+    pcall(function() -- Line: 342; upvalues: GuiService (val), changed (val)
+        (GuiService:GetPropertyChangedSignal("TopbarInset")):Connect(changed)
+    end)
+
+    pcall(function() -- Line: 345; upvalues: changed (val)
+        (UserSettings():GetService("UserGameSettings"):GetPropertyChangedSignal("SavedQualityLevel")):Connect(changed)
+    end)
+
+    local u109 = nil
+    ;(workspace:GetPropertyChangedSignal("CurrentCamera")):Connect(function()
+        -- Line: 351
+        -- upvalues: u109 (ref), changed (val), u137 (ref), u77 (ref), u35 (val)
+        if u109 then
+            u109:Disconnect()
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+
+        if CurrentCamera then
+            u109 = (CurrentCamera:GetPropertyChangedSignal("ViewportSize")):Connect(changed)
+        end
+
+        if u137 then
+            return
+        end
+
+        u137 = true
+        task.defer(function() -- Line: 332; upvalues: u137 (upval), u77 (upval), u35 (upval)
+            u137 = false
+            u77 = u35.Tier()
+
+            u35.Changed:Fire()
+        end)
+    end)
+
+    if u109 then
+        u109:Disconnect()
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera then
+        u109 = ((CurrentCamera:GetPropertyChangedSignal("ViewportSize")):Connect(changed))
+    end
+
+    if not u137 then
+        u137 = true
+        task.defer(function() -- Line: 332; upvalues: u137 (ref), u77 (ref), u35 (val)
+            u137 = false
+            u77 = u35.Tier()
+
+            u35.Changed:Fire()
+        end)
+    end
+
+    if u50 and LocalPlayer then
+        (LocalPlayer:GetAttributeChangedSignal("ForceTouch")):Connect(changed)
+        ;(workspace:GetAttributeChangedSignal("ForceTouch")):Connect(changed)
+    end
+
+    task.spawn(function()
+        -- Line: 372
+        -- upvalues: UserInputService (val), RunService (val), Stats (val), u35 (val), u50 (val), baseTier (val)
+        -- upvalues: u70 (ref), u77 (ref), u137 (ref)
+        local v1, v2, v3, v4, v5
+        local v6 = {}
+        local v7 = 0
+        local u259 = true
+        local u32 = false
+
+        UserInputService.WindowFocused:Connect(function() -- Line: 378; upvalues: u259 (ref)
+            u259 = true
+        end)
+
+        UserInputService.WindowFocusReleased:Connect(function() -- Line: 381; upvalues: u259 (ref), u32 (ref)
+            u259 = false
+            u32 = true
+        end)
+
+        local u68 = 0
+        local u69 = 0
+        local u70_2 = 0
+        local v8 = {}
+
+        RunService.Heartbeat:Connect(function(a1) -- Line: 387; upvalues: u68 (ref), u69 (ref), u70_2 (ref)
+            u68 = u68 + a1
+            u69 = u69 + 1
+
+            if a1 > 0.05 then
+                u70_2 = u70_2 + 1
+            end
+        end)
+
+        while true do
+            task.wait(1)
+
+            if u32 or not u259 then
+                u32 = not u259
+                v6 = {}
+                v8 = {}
+                v7 = 0
+                u68 = 0
+                u69 = 0
+                u70_2 = 0
+            end
+
+            if u69 > 0 then
+                table.insert(v6, u68 / u69)
+                table.insert(v8, u70_2)
+
+                if #v6 > 5 then
+                    table.remove(v6, 1)
+                    table.remove(v8, 1)
+                end
+            end
+
+            u68 = 0
+            u69 = 0
+            u70_2 = 0
+            v4 = 0
+
+            for i, j in v8 do
+                v4 = v4 + j
+            end
+
+            v5 = 0
+
+            for k, n in v6 do
+                v5 = v5 + n
+            end
+
+            v5 = v5 / math.max(#v6, 1)
+            local u102 = 0
+
+            pcall(function() -- Line: 429; upvalues: u102 (ref), Stats (upval)
+                u102 = Stats:GetTotalMemoryUsageMb()
+            end)
+
+            v1 = u35.IsTouchOnly()
+            v2 = v1 and u102 > 1300
+            v3 = not v1 or u102 < 1040
+
+            if #v6 >= 5 and u259 and not u50 then
+                v1 = true
+
+                if not (v5 > 0.02) then
+                    v1 = v4 >= 8
+                end
+
+                if v1 then
+                    if 1 < baseTier() - u70 then
+                        u70 = u70 + 1
+                        v6 = {}
+                        v8 = {}
+                        v7 = 0
+                    elseif not (v5 < 0.015151515151515152) or v4 ~= 0 or not v3 or not (u70 > 0) then
+                        v7 = 0
+                    else
+                        v7 = v7 + 1
+
+                        if v7 >= 30 then
+                            u70 = u70 - 1
+                            v7 = 0
+                        end
+                    end
+                elseif not v2 then
+                    if not (v5 < 0.015151515151515152) or v4 ~= 0 or not v3 or not (u70 > 0) then
+                        v7 = 0
+                    else
+                        v7 = v7 + 1
+
+                        if v7 >= 30 then
+                            u70 = u70 - 1
+                            v7 = 0
+                        end
+                    end
+                elseif 1 < baseTier() - u70 then
+                    u70 = u70 + 1
+                    v6 = {}
+                    v8 = {}
+                    v7 = 0
+                elseif not (v5 < 0.015151515151515152) or v4 ~= 0 or not v3 or not (u70 > 0) then
+                    v7 = 0
+                else
+                    v7 = v7 + 1
+
+                    if v7 >= 30 then
+                        u70 = u70 - 1
+                        v7 = 0
+                    end
+                end
+            end
+
+            if u35.Tier() ~= u77 and not u137 then
+                u137 = true
+                task.defer(function() -- Line: 332; upvalues: u137 (upval), u77 (upval), u35 (upval)
+                    u137 = false
+                    u77 = u35.Tier()
+
+                    u35.Changed:Fire()
+                end)
+            end
+        end
+    end)
+end
+
+if u47 and LocalPlayer then
+    task.spawn(function() -- Line: 466; upvalues: LocalPlayer (val), probe (val), u35 (val)
+        LocalPlayer:WaitForChild("PlayerGui")
+        probe()
+        u35.SafeRight()
+    end)
+end
+
+return u35

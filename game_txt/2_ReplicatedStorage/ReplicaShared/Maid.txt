@@ -1,0 +1,138 @@
+local u0 = nil
+
+local function AcquireRunnerThreadAndCallEventHandler(a1, ...) -- Line: 43; upvalues: u0 (ref)
+    local v1 = u0
+    u0 = nil
+
+    a1(...)
+
+    u0 = v1
+end
+
+local function RunEventHandlerInFreeThread(...) -- Line: 51; upvalues: AcquireRunnerThreadAndCallEventHandler (val)
+    AcquireRunnerThreadAndCallEventHandler(...)
+
+    while true do
+        AcquireRunnerThreadAndCallEventHandler(coroutine.yield())
+    end
+end
+
+local function Cleanup(a1, ...) -- Line: 58
+    local v1 = typeof(a1)
+
+    if v1 == "function" then
+        a1(...)
+        return
+    end
+
+    if v1 == "RBXScriptConnection" then
+        a1:Disconnect()
+        return
+    end
+
+    if v1 == "Instance" then
+        a1:Destroy()
+        return
+    end
+
+    if v1 == "table" then
+        if type(a1.Destroy) == "function" then
+            a1:Destroy()
+            return
+        end
+
+        if type(a1.Disconnect) == "function" then
+            a1:Disconnect()
+        end
+    end
+end
+
+local function CleanupInThread(...) -- Line: 78; upvalues: u0 (ref), RunEventHandlerInFreeThread (val), Cleanup (val)
+    if not u0 then
+        u0 = coroutine.create(RunEventHandlerInFreeThread)
+    end
+
+    task.spawn(assert(u0), Cleanup, ...)
+end
+
+local u5 = {}
+u5.__index = u5
+
+function u5.New(a1, a2) -- Line: 103; upvalues: u5 (val)
+    local v1 = {maid = a1, object = a2}
+    setmetatable(v1, u5)
+
+    return v1
+end
+
+function u5:Destroy() -- Line: 116
+    self.maid.tokens[self] = nil
+end
+
+function u5:Cleanup(...) -- Line: 120; upvalues: CleanupInThread (val)
+    if self.object == nil then
+        return
+    end
+
+    self.maid.tokens[self] = nil
+    CleanupInThread(self.object, ...)
+
+    self.object = nil
+end
+
+local u9 = {}
+u9.__index = u9
+
+function u9.New(a1) -- Line: 135; upvalues: u9 (val)
+    local v1 = {is_cleaned = false, tokens = {}, key = a1}
+    setmetatable(v1, u9)
+
+    return v1
+end
+
+function u9.IsActive(a1) -- Line: 149
+    return not a1.is_cleaned
+end
+
+function u9.Add(a1, a2) -- Line: 153; upvalues: CleanupInThread (val), u5 (val)
+    if a1.is_cleaned == true then
+        CleanupInThread(a2)
+    end
+
+    local v1 = typeof(a2)
+
+    if v1 ~= "table" then
+        if v1 ~= "function" and v1 ~= "RBXScriptConnection" and v1 ~= "Instance" then
+            error((("[%*]: Cleanup of type \"%*\" not supported"):format(script.Name, v1)))
+        end
+    elseif type(a2.Destroy) ~= "function" and type(a2.Disconnect) ~= "function" then
+        error((("[%*]: Received table as cleanup object, but couldn't detect a :Destroy() or :Disconnect() method"):format(script.Name)))
+    end
+
+    v1 = u5.New(a1, a2)
+    a1.tokens[v1] = true
+
+    return v1
+end
+
+function u9:Cleanup(...) -- Line: 176
+    if self.key ~= nil then
+        error((("[%*]: \"Cleanup()\" is locked for this Maid"):format(script.Name)))
+    end
+
+    self.is_cleaned = true
+
+    for k in pairs(self.tokens) do
+        k:Cleanup(...)
+    end
+end
+
+function u9.Unlock(a1, a2) -- Line: 190
+    if a1.key ~= nil and a1.key ~= a2 then
+        error((("[%*]: Invalid lock key"):format(script.Name)))
+    end
+
+    a1.key = nil
+end
+
+return u9

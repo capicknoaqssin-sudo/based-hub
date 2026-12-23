@@ -1,0 +1,674 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RobuxShop = require(ReplicatedStorage.Balancing.Core.RobuxShop)
+local Shop = require(ReplicatedStorage.Balancing.Core.Shop)
+
+function build(a1, a2) -- Line: 87; upvalues: build (val), Shop (val)
+    local u2 = {}
+    local PremisesOrder = if type(a2) ~= "table" then
+        {}
+    else
+        if type(a2.PremisesOrder) ~= "table" then {} else a2.PremisesOrder
+    local u11 = {}
+
+    for i, j in PremisesOrder do
+        u11[j] = i
+    end
+
+    local DefaultPremises = if type(a2) ~= "table" then nil else a2.DefaultPremises
+    local u29 = {}
+
+    for k, n in a1.Crates or {} do
+        if type(n) == "table" and type(n.Id) == "string" then
+            u29[n.Id] = n
+        end
+    end
+
+    local function crateOf(a1) -- Line: 107; upvalues: u29 (val)
+        if type(a1) == "string" then
+            return u29[a1]
+        end
+
+        if type(a1) == "table" then
+            return a1
+        end
+
+        return nil
+    end
+
+    local function poolOf(a1) -- Line: 114; upvalues: u29 (val)
+        local v1 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+
+        if v1 and type(v1.Pool) == "table" then
+            return v1.Pool
+        end
+
+        return {}
+    end
+
+    local function weightOf(a1) -- Line: 119
+        local v1 = type(a1) == "table" and tonumber(a1.Weight) or 0
+
+        if v1 and v1 == v1 and v1 > 0 and v1 < (1 / 0) then
+            return v1
+        end
+
+        return 0
+    end
+
+    local function count(a1) -- Line: 124
+        local v1 = tonumber(a1)
+
+        if v1 and v1 == v1 and not (v1 < 0) and v1 ~= (1 / 0) then
+            return (math.floor(v1))
+        end
+
+        return 0
+    end
+
+    local function unit(a1) -- Line: 132
+        local v1 = tonumber(a1) or 0
+
+        if v1 == v1 and not (v1 < 0) then
+            if v1 >= 1 then
+                return 0.999999999
+            end
+
+            return v1
+        end
+
+        return 0
+    end
+
+    local function pick(a1, a2, a3) -- Line: 142; types: a1: table, a2: table, a3: number
+        local v1, v2, v3
+
+        if #a2 == 0 then
+            return nil
+        end
+
+        local v4 = 0
+        local v5 = nil
+        local v6 = nil
+        local v7, v8, v9 = a2, a3, a1
+
+        for i, j in a2, v5, v6 do
+            v1 = v9[j]
+            v2 = type(v1) == "table" and tonumber(v1.Weight) or 0
+            v4 = v4
+                + (if not v2 then
+                    0
+                else
+                    if v2 ~= v2 then
+                        0
+                    else
+                        if not (v2 > 0) then 0 else if not (v2 < (1 / 0)) then 0 else v2)
+        end
+
+        if v4 <= 0 then
+            return v7[math.clamp(math.floor(v8 * #v7) + 1, 1, #v7)]
+        end
+
+        local v10 = v8 * v4
+        v6 = nil
+        local v11 = nil
+
+        for k, n in v7, v6, v11 do
+            v1 = v9[n]
+            v2 = type(v1) == "table" and tonumber(v1.Weight) or 0
+            v4 = if not v2 then
+                0
+            else
+                if v2 ~= v2 then 0 else if not (v2 > 0) then 0 else if not (v2 < (1 / 0)) then 0 else v2
+
+            if v4 > 0 then
+                if v10 < v4 then
+                    return n
+                end
+
+                v10 = v10 - v4
+            end
+        end
+
+        for m = #v7, 1, -1 do
+            v3 = v9[v7[m]]
+            v10 = type(v3) == "table" and tonumber(v3.Weight) or 0
+
+            if 0
+                < (if not v10 then
+                    0
+                else
+                    if v10 ~= v10 then
+                        0
+                    else
+                        if not (v10 > 0) then 0 else if not (v10 < (1 / 0)) then 0 else v10) then
+                return v7[m]
+            end
+        end
+
+        return v7[#v7]
+    end
+
+    local function pityOf(a1) -- Line: 172; upvalues: u29 (val)
+        local v1 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local Pity = v1 and v1.Pity
+
+        if type(Pity) == "table"
+            and type(Pity.Rarity) == "string"
+            and type(Pity.By) == "number"
+            and 1 <= Pity.By then
+            return Pity
+        end
+
+        return nil
+    end
+
+    function u2.Get(a1) -- Line: 181; upvalues: u29 (val)
+        if type(a1) == "string" then
+            return u29[a1]
+        end
+
+        return nil
+    end
+
+    function u2.List() -- Line: 185; upvalues: a1 (val)
+        return a1.Crates or {}
+    end
+
+    function u2.Entry(a1, a2) -- Line: 189; upvalues: u29 (val)
+        local v1
+
+        if type(a2) ~= "number" then
+            v1 = nil
+        else
+            local v2 = if type(a1) ~= "string" then
+                if type(a1) ~= "table" then nil else a1
+            else
+                u29[a1]
+            v1 = (if not v2 then {} else if type(v2.Pool) ~= "table" then {} else v2.Pool)[a2]
+        end
+
+        if type(v1) == "table" then
+            return v1
+        end
+
+        return nil
+    end
+
+    function u2.State(a1) -- Line: 194
+        local v1
+        local v2 = {}
+        local v3 = tonumber(
+            (if type(a1) ~= "table" then {} else a1).Opened
+        )
+        v2.Opened = if not v3 then
+            0
+        else
+            if v3 ~= v3 then
+                0
+            else
+                if v3 < 0 then 0 else if v3 ~= (1 / 0) then math.floor(v3) else 0
+        v3 = tonumber(v1.Since)
+        v2.Since = if not v3 then
+            0
+        else
+            if v3 ~= v3 then
+                0
+            else
+                if v3 < 0 then 0 else if v3 ~= (1 / 0) then math.floor(v3) else 0
+
+        return v2
+    end
+
+    function u2.Odds(a1) -- Line: 199; upvalues: u29 (val)
+        local v1, v2
+        local v3 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local Pool_2 = if not v3 then {} else if type(v3.Pool) ~= "table" then {} else v3.Pool
+        v3 = 0
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in Pool_2, v4, v5 do
+            v2 = type(j) == "table" and tonumber(j.Weight) or 0
+            v3 = v3
+                + (if not v2 then
+                    0
+                else
+                    if v2 ~= v2 then
+                        0
+                    else
+                        if not (v2 > 0) then 0 else if not (v2 < (1 / 0)) then 0 else v2)
+        end
+
+        local v6 = {}
+        v5 = nil
+        local v7 = nil
+
+        for k, n in Pool_2, v5, v7 do
+            if not (v3 > 0) then
+                v2 = 0
+            else
+                v1 = type(n) == "table" and tonumber(n.Weight) or 0
+                v2 = (if not v1 then
+                    0
+                else
+                    if v1 ~= v1 then
+                        0
+                    else
+                        if not (v1 > 0) then 0 else if not (v1 < (1 / 0)) then 0 else v1)
+                    / v3
+                    * 100
+            end
+
+            v6[k] = v2
+        end
+
+        return v6
+    end
+
+    function u2.PityLeft(a1, a2) -- Line: 212; upvalues: u29 (val), u2 (val)
+        local v1
+        local v2 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local Pity = v2 and v2.Pity
+
+        if not (if type(Pity) ~= "table" or type(Pity.Rarity) ~= "string" then
+            nil
+        else
+            if type(Pity.By) ~= "number" then
+                nil
+            else
+                if not (1 <= Pity.By) then nil else Pity) then
+            return nil
+        end
+
+        return (math.max(1, (math.floor(v1.By)) - (u2.State(a2)).Since))
+    end
+
+    function u2.Roll(a1, a2, a3) -- Line: 221; upvalues: u29 (val), u2 (val), pick (val)
+        local v1, v2
+        local v3 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local Pool_2 = if not v3 then {} else if type(v3.Pool) ~= "table" then {} else v3.Pool
+        v3 = u2.State(a2)
+        local v4 = tonumber(a3) or 0
+        local v5 = if v4 ~= v4 then
+            0
+        else
+            if not (v4 < 0) then if not (v4 >= 1) then v4 else 0.999999999 else 0
+        local v6 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local Pity = v6 and v6.Pity
+        v4 = if type(Pity) ~= "table" or type(Pity.Rarity) ~= "string" then
+            nil
+        else
+            if type(Pity.By) ~= "number" then
+                nil
+            else
+                if not (1 <= Pity.By) then nil else Pity
+        v6 = nil
+
+        if v4 then
+            v2 = v3.Since + 1
+
+            if v4.By <= v2 then
+                v2 = {}
+
+                for i, j in Pool_2 do
+                    if type(j) == "table" and j.Rarity == v4.Rarity then
+                        table.insert(v2, i)
+                    end
+                end
+
+                v6 = pick(Pool_2, v2, v5)
+            end
+        end
+
+        if v6 then
+            v1 = a2
+        else
+            local v7
+            v2 = {}
+            local v8 = nil
+            local v9 = nil
+            v1 = a2
+
+            for k, n in Pool_2, v8, v9 do
+                v7 = type(n) == "table" and tonumber(n.Weight) or 0
+
+                if 0
+                    < (if not v7 then
+                        0
+                    else
+                        if v7 ~= v7 then
+                            0
+                        else
+                            if not (v7 > 0) then 0 else if not (v7 < (1 / 0)) then 0 else v7) then
+                    table.insert(v2, k)
+                end
+            end
+
+            v6 = pick(Pool_2, v2, v5)
+        end
+
+        if not v6 then
+            return nil, v1
+        end
+
+        local Rarity_2 = Pool_2[v6].Rarity
+        local v10 = {Opened = v3.Opened + 1}
+        v10.Since = if not v4 then
+            v3.Since + 1
+        else
+            if Rarity_2 ~= v4.Rarity then v3.Since + 1 else 0
+
+        return v6, v10
+    end
+
+    function u2.Reel(a1, a2, a3, a4)
+        -- Line: 258
+        -- upvalues: u29 (val), pick (val)
+        -- types: a2: number, a3: number, a4: function
+        local v1, v2, v3
+        local v4 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local Pool_2 = if not v4 then {} else if type(v4.Pool) ~= "table" then {} else v4.Pool
+        v4 = math.max(1, (math.floor((tonumber(a3)) or 1)))
+        local v5 = math.max(1, v4 - 4)
+        local v6 = {}
+        local v7 = nil
+        local v8 = nil
+        local v9, v10 = a2, a4
+
+        for i, j in Pool_2, v7, v8 do
+            v1 = type(j) == "table" and tonumber(j.Weight) or 0
+
+            if 0
+                < (if not v1 then
+                    0
+                else
+                    if v1 ~= v1 then
+                        0
+                    else
+                        if not (v1 > 0) then 0 else if not (v1 < (1 / 0)) then 0 else v1) then
+                table.insert(v6, i)
+            end
+        end
+
+        local v11 = {}
+
+        for k = 1, v4 do
+            if k ~= v5 then
+                v3 = tonumber((v10())) or 0
+                v2 = if v3 ~= v3 then
+                    0
+                else
+                    if not (v3 < 0) then if not (v3 >= 1) then v3 else 0.999999999 else 0
+                v11[k] = pick(Pool_2, v6, v2) or v9
+            else
+                v11[k] = v9
+            end
+        end
+
+        return v11
+    end
+
+    local u65 = setmetatable(
+        {},
+        {__mode = "k"}
+    )
+
+    local function poolName(a1, a2) -- Line: 286; upvalues: u11 (val), PremisesOrder (val)
+        local Pools = a1.Pools
+
+        if type(Pools) == "table" and type(a2) == "string" then
+            if type(Pools[a2]) == "table" then
+                return a2
+            end
+
+            local v1 = u11[a2]
+
+            if not v1 then
+                return nil
+            end
+
+            for i = v1 - 1, 1, -1 do
+                if type(Pools[PremisesOrder[i]]) == "table" then
+                    return PremisesOrder[i]
+                end
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    function u2.For(a1, a2) -- Line: 306; upvalues: u29 (val), poolName (val), u65 (val)
+        local v1
+
+        if not (if type(a1) ~= "string" then if type(a1) ~= "table" then nil else a1 else u29[a1]) then
+            return nil
+        end
+
+        local v2 = poolName(v1, a2)
+
+        if not v2 then
+            return v1
+        end
+
+        local v3 = u65[v1]
+
+        if not v3 then
+            u65[v1] = {}
+        end
+
+        local v4 = v3[v2]
+
+        if not v4 then
+            v4 = table.clone(v1)
+            v4.Pool = v1.Pools[v2]
+            v4.PoolName = v2
+            v3[v2] = v4
+        end
+
+        return v4
+    end
+
+    function u2.Unlocked(a1, a2) -- Line: 330; upvalues: u29 (val), u11 (val), DefaultPremises (val)
+        local v1 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+
+        if v1 and v1.Season ~= nil then
+            return false
+        end
+
+        local Unlock = v1 and v1.Unlock
+        local Premises = not (type(Unlock) ~= "table") and Unlock.Premises or nil
+
+        if type(Premises) ~= "string" then
+            return v1 ~= nil
+        end
+
+        local v2 = u11[Premises]
+
+        if not v2 then
+            return false
+        end
+
+        local v3 = u11[a2] or u11[DefaultPremises] or 1
+
+        return v2 <= v3
+    end
+
+    function u2.CountOf(a1) -- Line: 349
+        local v1 = if type(a1) ~= "table" then nil else tonumber(a1.Count)
+
+        if v1 and v1 == v1 and not (v1 < 1) and v1 ~= (1 / 0) and v1 % 1 == 0 then
+            return v1
+        end
+
+        return 1
+    end
+
+    function u2.Pools(a1) -- Line: 357; upvalues: u29 (val)
+        local v1 = if type(a1) ~= "string" then
+            if type(a1) ~= "table" then nil else a1
+        else
+            u29[a1]
+        local v2 = {}
+
+        if not v1 then
+            return v2
+        end
+
+        table.insert(
+            v2,
+            {Pool = if type(v1.Pool) ~= "table" then {} else v1.Pool}
+        )
+
+        if type(v1.Pools) == "table" then
+            local v3 = {}
+
+            for i, j in v1.Pools do
+                if type(i) == "string" and type(j) == "table" then
+                    table.insert(v3, i)
+                end
+            end
+
+            table.sort(v3)
+
+            for k, n in v3 do
+                table.insert(
+                    v2,
+                    {Name = n, Pool = v1.Pools[n]}
+                )
+            end
+        end
+
+        return v2
+    end
+
+    function u2.PoolOk(a1_2, a2) -- Line: 379; upvalues: u29 (val), a1 (val), u2 (val); types: a2: function?
+        local Part_2, Pool, v1, v2, v3, v4, v5, v6, v7, v8, v9
+
+        if not (if type(a1_2) ~= "string" then
+            if type(a1_2) ~= "table" then nil else a1_2
+        else
+            u29[a1_2]) then
+            return false, "no such crate"
+        end
+
+        local Rarities_2 = if type(a1.Rarities) ~= "table" then {} else a1.Rarities
+        local v10 = if type(v8) ~= "string" then
+            if type(v8) ~= "table" then nil else v8
+        else
+            u29[v8]
+        local Pity = v10 and v10.Pity
+        local v11 = if type(Pity) ~= "table" or type(Pity.Rarity) ~= "string" then
+            nil
+        else
+            if type(Pity.By) ~= "number" then
+                nil
+            else
+                if not (1 <= Pity.By) then nil else Pity
+
+        for i, j in u2.Pools(v8) do
+            v2 = if not j.Name then
+                tostring(v8.Id)
+            else
+                ("%* (%*)"):format(tostring(v8.Id), j.Name)
+            Pool = j.Pool
+
+            if #Pool ~= 0 and not (#Pool > 6) then
+                v3 = false
+                v4 = nil
+                v5 = nil
+
+                for k, n in Pool, v4, v5 do
+                    if type(n) == "table" and type(n.Part) == "string" then
+                        if Rarities_2[n.Rarity] == nil then
+                            v9 = tostring(n.Rarity)
+                            return false, (("%*[%*] has no known rarity (%*)"):format(v2, k, v9))
+                        end
+
+                        v7 = type(n) == "table" and tonumber(n.Weight) or 0
+
+                        if (if not v7 then
+                            0
+                        else
+                            if v7 ~= v7 then
+                                0
+                            else
+                                if not (v7 > 0) then 0 else if not (v7 < (1 / 0)) then 0 else v7)
+                            <= 0 then
+                            return false, (("%*[%*] has no weight"):format(v2, k))
+                        end
+
+                        if v1 and not v1(n.Part) then
+                            Part_2 = n.Part
+                            return false, (("%*[%*]: %* is not a catalogue part"):format(v2, k, Part_2))
+                        end
+
+                        if n.Count ~= nil and (u2.CountOf(n)) ~= n.Count then
+                            v9 = tostring(n.Count)
+                            return false, (("%*[%*] has a bad Count (%*)"):format(v2, k, v9))
+                        end
+
+                        v6 = v3
+
+                        if not v6 then
+                            v6 = false
+
+                            if v11 ~= nil then
+                                v6 = n.Rarity == v11.Rarity
+                            end
+                        end
+
+                        v3 = v6
+                        continue
+                    end
+
+                    return false, (("%*[%*] names no part"):format(v2, k))
+                end
+
+                if v11 and not v3 then
+                    return false, (("%* has no %* for its pity"):format(v2, v11.Rarity))
+                end
+
+                continue
+            end
+
+            return false, (("%* has %* items (1 to %*)"):format(v2, #Pool, 6))
+        end
+
+        return true, nil
+    end
+
+    function u2.With(a1, a2) -- Line: 418; upvalues: build (upval), Shop (upval)
+        return build(a1, a2 or Shop)
+    end
+
+    return u2
+end
+
+return (build(RobuxShop, Shop))

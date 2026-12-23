@@ -1,0 +1,160 @@
+local Mix
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DayNight = require(ReplicatedStorage.Balancing.Core.DayNight)
+local v1 = {Config = DayNight}
+
+local function Span(a1) -- Line: 24
+    return (a1.To - a1.From) % 24
+end
+
+local function Inside(a1, a2) -- Line: 29; types: a2: number
+    return (a2 - a1.From) % 24 < (a1.To - a1.From) % 24
+end
+
+function v1.ClockAt(a1) -- Line: 33; upvalues: DayNight (val); types: a1: number
+    local v1 = a1 % DayNight.CycleSeconds
+
+    for i, j in DayNight.Phases do
+        if v1 < j.Seconds then
+            return (j.From + (j.To - j.From) % 24 * (v1 / j.Seconds)) % 24
+        end
+
+        v1 = v1 - j.Seconds
+    end
+
+    return DayNight.Phases[1].From
+end
+
+function v1.CycleAt(a1) -- Line: 44; upvalues: DayNight (val); types: a1: number
+    local v1
+    local v2 = a1 % 24
+    local v3 = 0
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in DayNight.Phases, v4, v5 do
+        v1 = (v2 - j.From) % 24 < (j.To - j.From) % 24
+
+        if v1 then
+            v1 = (v2 - j.From) % 24
+            return v3 + j.Seconds * (v1 / ((j.To - j.From) % 24))
+        end
+
+        v3 = v3 + j.Seconds
+    end
+
+    return 0
+end
+
+function v1.PhaseAt(a1) -- Line: 57; upvalues: DayNight (val); types: a1: number
+    local v1 = a1 % 24
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in DayNight.Phases, v2, v3 do
+        if (v1 - j.From) % 24 < (j.To - j.From) % 24 then
+            return j.Id
+        end
+    end
+
+    return DayNight.Phases[1].Id
+end
+
+local function Smooth(a1) -- Line: 69; types: a1: number
+    return a1 * a1 * (3 - a1 * 2)
+end
+
+local function IsColour(a1) -- Line: 73
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if #a1 == 3 then
+            v1 = type(a1[1]) == "number"
+        end
+    end
+
+    return v1
+end
+
+function Mix(a1, a2, a3) -- Line: 77; upvalues: Mix (val); types: a3: number
+    if type(a1) == "number" and type(a2) == "number" then
+        return a1 + (a2 - a1) * a3
+    end
+
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if #a1 == 3 then
+            v1 = type(a1[1]) == "number"
+        end
+    end
+
+    if v1 then
+        v1 = false
+
+        if type(a2) == "table" then
+            v1 = false
+
+            if #a2 == 3 then
+                v1 = type(a2[1]) == "number"
+            end
+        end
+
+        if v1 then
+            return Color3.fromRGB(a1[1] + (a2[1] - a1[1]) * a3, a1[2] + (a2[2] - a1[2]) * a3, a1[3] + (a2[3] - a1[3]) * a3)
+        end
+    end
+
+    if type(a1) == "table" and type(a2) == "table" then
+        v1 = {}
+
+        for i, j in a1 do
+            if a2[i] ~= nil then
+                v1[i] = (Mix(j, a2[i], a3))
+            end
+        end
+
+        return v1
+    end
+
+    if a3 < 0.5 then
+        return a1
+    end
+
+    return a2
+end
+
+function v1.Blend(a1) -- Line: 94; upvalues: DayNight (val), Mix (val); types: a1: number
+    local v1, v2, v3, v4, v5
+    local v6 = a1 % 24
+    local Keys = DayNight.Keys
+    local v7 = #Keys - 1
+
+    for i = 1, v7 do
+        v2 = Keys[i]
+        v3 = Keys[i + 1]
+
+        if v2[1] <= v6 and v6 <= v3[1] then
+            v4 = v3[1] - v2[1]
+
+            if not (v4 > 0) then
+                v5 = 0
+            else
+                v1 = (v6 - v2[1]) / v4
+                v5 = v1 * v1 * (3 - v1 * 2)
+            end
+
+            return Mix(DayNight.Presets[v2[2]], DayNight.Presets[v3[2]], v5)
+        end
+    end
+
+    v6 = DayNight.Presets[Keys[#Keys][2]]
+
+    return Mix(v6, v6, 0)
+end
+
+return v1

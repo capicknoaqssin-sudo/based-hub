@@ -1,0 +1,91 @@
+local RunService = game:GetService("RunService")
+return {
+    UnreliableRemoteEvent = function(a1, a2) -- Line: 25; upvalues: RunService (val)
+        local v1
+        local v2 = "URE/" .. a2
+
+        if not RunService:IsServer() then
+            v1 = script:WaitForChild(v2, 10)
+
+            if not v1 then
+                error("Failed to find UnreliableRemoteEvent: " .. v2, 2)
+            end
+
+            return v1
+        end
+
+        v1 = script:FindFirstChild(v2)
+
+        if not v1 then
+            v1 = Instance.new("UnreliableRemoteEvent")
+            v1.Name = v2
+            v1.Parent = script
+        end
+
+        return v1
+    end,
+    RemoteEvent = function(a1, a2) -- Line: 44; upvalues: RunService (val); types: a1: table, a2: string
+        local v1
+        local v2 = "RE/" .. a2
+
+        if not RunService:IsServer() then
+            v1 = script:WaitForChild(v2, 10)
+
+            if not v1 then
+                error("Failed to find RemoteEvent: " .. v2, 2)
+            end
+
+            return v1
+        end
+
+        v1 = script:FindFirstChild(v2)
+
+        if not v1 then
+            v1 = Instance.new("RemoteEvent")
+            v1.Name = v2
+            v1.Parent = script
+        end
+
+        return v1
+    end,
+    Connect = function(self, a2, a3) -- Line: 76; upvalues: RunService (val); types: self: table, a2: string, a3: function
+        if RunService:IsServer() then
+            return self:RemoteEvent(a2).OnServerEvent:Connect(a3)
+        end
+
+        return self:RemoteEvent(a2).OnClientEvent:Connect(a3)
+    end,
+    RemoteFunction = function(a1, a2) -- Line: 99; upvalues: RunService (val); types: a1: table, a2: string
+        local v1
+        local v2 = "RF/" .. a2
+
+        if not RunService:IsServer() then
+            v1 = script:WaitForChild(v2, 10)
+
+            if not v1 then
+                error("Failed to find RemoteFunction: " .. v2, 2)
+            end
+
+            return v1
+        end
+
+        v1 = script:FindFirstChild(v2)
+
+        if not v1 then
+            v1 = Instance.new("RemoteFunction")
+            v1.Name = v2
+            v1.Parent = script
+        end
+
+        return v1
+    end,
+    Handle = function(a1, a2, a3) -- Line: 128; types: a1: table, a2: string, a3: function
+        a1:RemoteFunction(a2).OnServerInvoke = a3
+    end,
+    Invoke = function(a1, a2, ...) -- Line: 140; types: a1: table, a2: string
+        return (a1:RemoteFunction(a2)):InvokeServer(...)
+    end,
+    Clean = function(a1) -- Line: 150
+        script:ClearAllChildren()
+    end,
+}

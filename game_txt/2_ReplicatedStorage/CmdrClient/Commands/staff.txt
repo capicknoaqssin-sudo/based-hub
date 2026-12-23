@@ -1,0 +1,31 @@
+return {
+    Name = "staff",
+    Description = "Technicians and the crew: hire [n] | fire [n] | order <bay> [kind] [admin] | upgradeall <kind> [row] [admin] | cancel <id> | finish | unlock [family] | away <minutes> | reset | info | board | hirekey <key> [admin] | letgo <id> | crew | boxes [n] | rack <bay> [kind].",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "hire | fire | order | upgradeall | cancel | finish | unlock [family] | away | reset | info | board | hirekey | letgo | crew | boxes | rack",
+        },
+        {Type = "player", Name = "target", Description = "The player whose technicians they are"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "hire / fire: how many; order: the bay (D3); upgradeall: the kind (GenB); cancel: the order id; away: minutes; hirekey: Role:slot; letgo: the person id",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "kind",
+            Description = "order: Liquid | Datacenter | GenA | GenB (none: the best you can order there); upgradeall: a row letter or 'admin'; hirekey: 'admin'",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "flag",
+            Description = "order: 'admin' skips the unlock, the land and the hall, for the site you stand at",
+            Optional = true,
+        },
+    },
+}

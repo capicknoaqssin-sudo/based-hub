@@ -1,0 +1,665 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RangeBuild = require(ReplicatedStorage.Balancing.Core.RangeBuild)
+local Build = require(ReplicatedStorage.Shared.Core.Build)
+local Architect = require(ReplicatedStorage.Shared.Core.Architect)
+local u20 = {Data = RangeBuild}
+
+local function finite(a1) -- Line: 96
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function rulesOf(a1) -- Line: 103; upvalues: RangeBuild (val)
+    if type(a1) == "table"
+        and type(a1.Phases) == "table"
+        and type(a1.Crew) == "table" then
+        return a1
+    end
+
+    return RangeBuild
+end
+
+local function part(a1, a2) -- Line: 112; upvalues: RangeBuild (val); types: a2: string
+    local v1 = a1[a2]
+
+    if type(v1) == "table" then
+        return v1
+    end
+
+    return RangeBuild[a2]
+end
+
+function u20.Unlocked(a1, a2, a3) -- Line: 119; upvalues: RangeBuild (val)
+    local Unlock_2
+    local Unlock = (if type(a3) ~= "table" or type(a3.Phases) ~= "table" then RangeBuild else if type(a3.Crew) ~= "table" then RangeBuild else a3).Unlock
+
+    if (if type(Unlock) ~= "table" then RangeBuild.Unlock else Unlock).Hall ~= false
+        and a1 ~= true then
+        return false
+    end
+
+    local Gen = Unlock_2.Gen
+
+    return ((if type(Gen) ~= "number" then
+        nil
+    else
+        if Gen ~= Gen then
+            nil
+        else
+            if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen)
+        or 0)
+        <= ((if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+            or -1)
+end
+
+function u20.Open(a1) -- Line: 128
+    local v1 = false
+
+    if type(a1) == "table" then
+        local Opened = a1.Opened
+        v1 = 0
+            < ((if type(Opened) ~= "number" then
+                nil
+            else
+                if Opened ~= Opened then
+                    nil
+                else
+                    if not (Opened > (-1 / 0)) then nil else if not (Opened < (1 / 0)) then nil else Opened)
+                or 0)
+    end
+
+    return v1
+end
+
+function u20.Owned(a1) -- Line: 132; upvalues: Build (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = Build.Owned(a1.Owned)
+    end
+
+    return v1
+end
+
+function u20.CanBuyLand(a1, a2, a3, a4) -- Line: 136; upvalues: RangeBuild (val), Build (val)
+    local Land = (if type(a4) ~= "table" or type(a4.Phases) ~= "table" then RangeBuild else if type(a4.Crew) ~= "table" then RangeBuild else a4).Land
+    local Price = (if type(Land) ~= "table" then RangeBuild.Land else Land).Price
+    local v1 = (if type(Price) ~= "number" then
+        nil
+    else
+        if Price ~= Price then
+            nil
+        else
+            if not (Price > (-1 / 0)) then nil else if not (Price < (1 / 0)) then nil else Price)
+        or 0
+
+    if Build.Owned(a1) then
+        return false, "Owned", v1
+    end
+
+    if a2 ~= true then
+        return false, "NotOpen", v1
+    end
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < v1 then
+        return false, "CantAfford", v1
+    end
+
+    return true, nil, v1
+end
+
+function u20.PhaseIndex(a1, a2) -- Line: 150; upvalues: RangeBuild (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    for i, j in (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then RangeBuild else if type(a2.Crew) ~= "table" then RangeBuild else a2).Phases do
+        if type(j) == "table" and j.Id == a1 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u20.Has(a1, a2, a3) -- Line: 162; upvalues: RangeBuild (val), u20 (val), Build (val)
+    local v1 = if type(a3) ~= "table" or type(a3.Phases) ~= "table" then
+        RangeBuild
+    else
+        if type(a3.Crew) ~= "table" then RangeBuild else a3
+
+    if a2 == "Landing" and u20.PhaseIndex(a2, v1) == nil then
+        local Landing = v1.Landing
+        local Landing_2 = if type(Landing) ~= "table" then RangeBuild.Landing else Landing
+
+        if type(a1) == "table" and type(Landing_2) == "table" then
+            return Build.Open(a1.Landing, Landing_2)
+        end
+
+        return false
+    end
+
+    local v2 = u20.PhaseIndex(a2, v1)
+
+    if v2 ~= nil and type(a1) == "table" then
+        local v3 = Build.Read(a1.Build, v1)
+
+        if v2 < v3.Phase then
+            return true
+        end
+
+        local CrewMinutes = v1.Phases[v2].CrewMinutes
+        local v4 = (if type(CrewMinutes) ~= "number" then
+            nil
+        else
+            if CrewMinutes ~= CrewMinutes then
+                nil
+            else
+                if not (CrewMinutes > (-1 / 0)) then
+                    nil
+                else
+                    if not (CrewMinutes < (1 / 0)) then nil else CrewMinutes)
+            or 0
+        local v5 = false
+
+        if v2 == v3.Phase then
+            local Work = v3.Work
+            v5 = v4 - 1e-06 <= Work
+        end
+
+        return v5
+    end
+
+    return false
+end
+
+function u20.Built(a1, a2) -- Line: 184; upvalues: Build (val), RangeBuild (val)
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    return Build.Open(a1.Build, if type(a2) ~= "table" or type(a2.Phases) ~= "table" then RangeBuild else if type(a2.Crew) ~= "table" then RangeBuild else a2)
+end
+
+function u20.PlansDone(a1, a2, a3) -- Line: 191; upvalues: Architect (val), RangeBuild (val)
+    if type(a1) == "table" and type(a1.Plans) == "table" then
+        local Done = Architect.Done
+        local Plans_2 = a1.Plans
+        local Plans_3 = (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then RangeBuild else if type(a2.Crew) ~= "table" then RangeBuild else a2).Plans
+
+        return Done(Plans_2, if type(Plans_3) ~= "table" then RangeBuild.Plans else Plans_3, a3)
+    end
+
+    return false
+end
+
+local function decision(a1, a2) -- Line: 200; upvalues: RangeBuild (val)
+    local Choices = a1.Choices
+    local Choices_2 = if type(Choices) ~= "table" then RangeBuild.Choices else Choices
+    local Decisions_2 = false
+
+    if type(Choices_2.Decisions) == "table" then
+        Decisions_2 = Choices_2.Decisions
+    end
+
+    if type(a2) == "string" and Decisions_2 then
+        local v1 = Decisions_2[a2]
+
+        if type(v1) == "table" and type(v1.Options) == "table" then
+            return v1
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+local function optionOf(a1, a2) -- Line: 210
+    if type(a2) ~= "string" then
+        return nil
+    end
+
+    for i, j in a1.Options do
+        if type(j) == "table" and j.Id == a2 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u20.ChoiceOption(a1, a2, a3) -- Line: 222; upvalues: decision (val), RangeBuild (val), optionOf (val)
+    local v1 = decision(if type(a3) ~= "table" or type(a3.Phases) ~= "table" then RangeBuild else if type(a3.Crew) ~= "table" then RangeBuild else a3, a1)
+
+    if v1 then
+        return (optionOf(v1, a2))
+    end
+
+    return nil
+end
+
+function u20.ChoiceValid(a1, a2, a3) -- Line: 227; upvalues: u20 (val)
+    return u20.ChoiceOption(a1, a2, a3) ~= nil
+end
+
+function u20.Picks(a1) -- Line: 231; upvalues: RangeBuild (val), decision (val), optionOf (val)
+    local v1, v2, v3
+    local Choices = (if type(a1) ~= "table" or type(a1.Phases) ~= "table" then RangeBuild else if type(a1.Crew) ~= "table" then RangeBuild else a1).Choices
+    local Choices_2 = if type(Choices) ~= "table" then RangeBuild.Choices else Choices
+    local v4 = {}
+    local Order_2 = not (type(Choices_2.Order) ~= "table") and Choices_2.Order or {}
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in Order_2, v5, v6 do
+        v3 = decision(v1, j)
+
+        if v3 then
+            v2 = optionOf(v3, v3.Arlo) or v3.Options[1]
+
+            if v2 then
+                v4[j] = v2.Id
+            end
+        end
+    end
+
+    return v4
+end
+
+local function chosen(a1, a2, a3) -- Line: 249; upvalues: decision (val), optionOf (val); types: a2: string
+    local v1 = decision(a1, a2)
+
+    if not v1 then
+        return nil
+    end
+
+    return optionOf(v1, if type(a3) ~= "table" then nil else a3[a2])
+        or optionOf(v1, v1.Arlo) or v1.Options[1]
+end
+
+local function colour(a1) -- Line: 258
+    if type(a1) ~= "table" then
+        return {0, 0, 0}
+    end
+
+    local v1 = {}
+    local v2 = a1[1]
+    local v3 = (if type(v2) ~= "number" then
+        nil
+    else
+        if v2 ~= v2 then nil else if not (v2 > (-1 / 0)) then nil else if not (v2 < (1 / 0)) then nil else v2)
+        or 0
+    local v4 = a1[2]
+    local v5 = (if type(v4) ~= "number" then
+        nil
+    else
+        if v4 ~= v4 then nil else if not (v4 > (-1 / 0)) then nil else if not (v4 < (1 / 0)) then nil else v4)
+        or 0
+    local v6 = a1[3]
+    v4 = if type(v6) ~= "number" then
+        nil
+    else
+        if v6 ~= v6 then nil else if not (v6 > (-1 / 0)) then nil else if not (v6 < (1 / 0)) then nil else v6
+    v1[1] = v3
+    v1[2] = v5
+    v1[3] = v4 or 0
+
+    return v1
+end
+
+function u20.Livery(a1, a2) -- Line: 265; upvalues: RangeBuild (val), optionOf (val), colour (val)
+    local v1
+    local Choices = (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then RangeBuild else if type(a2.Crew) ~= "table" then RangeBuild else a2).Choices
+    local Choices_2 = if type(Choices) ~= "table" then RangeBuild.Choices else Choices
+    local Decisions_2 = false
+
+    if type(Choices_2.Decisions) == "table" then
+        Decisions_2 = Choices_2.Decisions
+    end
+
+    if Decisions_2 then
+        local Livery = Decisions_2.Livery
+        v1 = if type(Livery) ~= "table" then
+            nil
+        else
+            if type(Livery.Options) ~= "table" then nil else Livery
+    else
+        v1 = nil
+    end
+
+    local v2 = if v1 then
+        optionOf(v1, if type(a1) ~= "table" then nil else a1.Livery)
+            or optionOf(v1, v1.Arlo) or v1.Options[1]
+    else
+        nil
+    local Look_2 = if not v2 then {} else if type(v2.Look) ~= "table" then {} else v2.Look
+
+    return {
+        Id = if not v2 then nil else v2.Id,
+        Name = if not v2 then nil else v2.Name,
+        Body = colour(Look_2.Body),
+        Accent = colour(Look_2.Accent),
+        Trim = colour(Look_2.Trim),
+    }
+end
+
+function u20.RocketName(a1, a2) -- Line: 277; upvalues: RangeBuild (val), optionOf (val)
+    local v1
+    local Choices = (if type(a2) ~= "table" or type(a2.Phases) ~= "table" then RangeBuild else if type(a2.Crew) ~= "table" then RangeBuild else a2).Choices
+    local Choices_2 = if type(Choices) ~= "table" then RangeBuild.Choices else Choices
+    local Decisions_2 = false
+
+    if type(Choices_2.Decisions) == "table" then
+        Decisions_2 = Choices_2.Decisions
+    end
+
+    if Decisions_2 then
+        local Name = Decisions_2.Name
+        v1 = if type(Name) ~= "table" then
+            nil
+        else
+            if type(Name.Options) ~= "table" then nil else Name
+    else
+        v1 = nil
+    end
+
+    local v2 = if v1 then
+        optionOf(v1, if type(a1) ~= "table" then nil else a1.Name)
+            or optionOf(v1, v1.Arlo) or v1.Options[1]
+    else
+        nil
+
+    if v2 and type(v2.Name) == "string" then
+        return v2.Name
+    end
+
+    return ""
+end
+
+function u20.ChiefHired(a1) -- Line: 284
+    local v1 = false
+
+    if type(a1) == "table" then
+        local Chief = a1.Chief
+        v1 = 0
+            < ((if type(Chief) ~= "number" then
+                nil
+            else
+                if Chief ~= Chief then
+                    nil
+                else
+                    if not (Chief > (-1 / 0)) then nil else if not (Chief < (1 / 0)) then nil else Chief)
+                or 0)
+    end
+
+    return v1
+end
+
+function u20.CanHireChief(a1, a2, a3, a4) -- Line: 288; upvalues: RangeBuild (val), u20 (val)
+    local Chief = (if type(a4) ~= "table" or type(a4.Phases) ~= "table" then RangeBuild else if type(a4.Crew) ~= "table" then RangeBuild else a4).Chief
+    local Fee = (if type(Chief) ~= "table" then RangeBuild.Chief else Chief).Fee
+    local v1 = (if type(Fee) ~= "number" then
+        nil
+    else
+        if Fee ~= Fee then
+            nil
+        else
+            if not (Fee > (-1 / 0)) then nil else if not (Fee < (1 / 0)) then nil else Fee)
+        or 0
+
+    if not u20.Open(a1) then
+        return false, "NotOpen", v1
+    end
+
+    if not u20.Owned(a2) then
+        return false, "NoLand", v1
+    end
+
+    if u20.ChiefHired(a1) then
+        return false, "Hired", v1
+    end
+
+    if ((if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0)
+        < v1 then
+        return false, "CantAfford", v1
+    end
+
+    return true, nil, v1
+end
+
+local function goodKey(a1) -- Line: 307
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = false
+
+        if #a1 >= 1 then
+            v1 = false
+
+            if #a1 <= 16 then
+                v1 = string.match(a1, "^%w+$") ~= nil
+            end
+        end
+    end
+
+    return v1
+end
+
+function u20.PayRead(a1) -- Line: 311
+    local v1 = if type(a1) ~= "table" then {} else a1
+    local v2 = {}
+    local At = v1.At
+    v2.At = math.max((if type(At) ~= "number" then nil else if At ~= At then nil else if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At) or 0, 0)
+    local Seconds = v1.Seconds
+    v2.Seconds = math.max((if type(Seconds) ~= "number" then nil else if Seconds ~= Seconds then nil else if not (Seconds > (-1 / 0)) then nil else if not (Seconds < (1 / 0)) then nil else Seconds) or 0, 0)
+    v2.Paused = if v1.Paused ~= "Cash" then nil else "Cash"
+    v2.Until = {}
+
+    if type(v1.Until) == "table" then
+        local v3
+        local v4 = {}
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in v1.Until, v5, v6 do
+            v3 = false
+
+            if type(i) == "string" then
+                v3 = false
+
+                if #i >= 1 then
+                    v3 = false
+
+                    if #i <= 16 then
+                        v3 = string.match(i, "^%w+$") ~= nil
+                    end
+                end
+            end
+
+            if v3
+                and (if type(j) ~= "number" then
+                    nil
+                else
+                    if j ~= j then
+                        nil
+                    else
+                        if not (j > (-1 / 0)) then nil else if not (j < (1 / 0)) then nil else j) then
+                table.insert(v4, i)
+            end
+        end
+
+        table.sort(v4)
+
+        for k = 1, (math.min(#v4, 8)) do
+            v2.Until[v4[k]] = v1.Until[v4[k]]
+        end
+    end
+
+    return v2
+end
+
+function u20.PayWanted(a1) -- Line: 334; upvalues: u20 (val)
+    local v1 = u20.PayRead(a1)
+    local v2 = nil
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v1.Until, v3, v4 do
+        if v2 == nil or v2 < j then
+            v2 = j
+        end
+    end
+
+    if v2 == nil then
+        return 0
+    end
+
+    return (math.max(0, v2 - v1.Seconds))
+end
+
+function u20.PayWant(a1, a2, a3) -- Line: 348; upvalues: u20 (val)
+    local v1 = u20.PayRead(a1)
+    local v2 = false
+
+    if type(a2) == "string" then
+        v2 = false
+
+        if #a2 >= 1 then
+            v2 = false
+
+            if #a2 <= 16 then
+                v2 = string.match(a2, "^%w+$") ~= nil
+            end
+        end
+    end
+
+    if not v2 then
+        return v1, false
+    end
+
+    v2 = if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+    if v2 ~= nil and not (v2 <= 0) then
+        if v1.Until[a2] == nil then
+            local v3 = 0
+
+            for i in v1.Until do
+                v3 = v3 + 1
+            end
+
+            if v3 >= 8 then
+                return v1, false
+            end
+        end
+
+        v1.Until[a2] = v1.Seconds + v2
+
+        return v1, true
+    end
+
+    v1.Until[a2] = nil
+
+    return v1, true
+end
+
+function u20.PayAdvance(a1, a2, a3, a4, a5, a6)
+    -- Line: 371
+    -- upvalues: u20 (val), Build (val)
+    -- types: a5: boolean?, a6: boolean?
+    local v1 = u20.PayRead(a1)
+    local v2 = math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4) or 0, 0)
+    local v3 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or 0
+    local v4 = if a6 ~= true then u20.PayWanted(v1) else 1000000000
+
+    if not (v4 <= 0) and not (v3 <= 0) then
+        local v5, v6 = Build.Advance(
+            {
+                Phase = 1,
+                Work = 0,
+                Crew = 1,
+                Paused = v1.Paused,
+                At = v1.At,
+            },
+            {
+                Phases = {{Id = "Pay", Materials = 0, CrewMinutes = v4 / 60}},
+                Crew = {
+                    Min = 1,
+                    Max = 1,
+                    Default = 1,
+                    Reference = 1,
+                    Exponent = 1,
+                    WagePerWorkerPerMin = v3,
+                },
+                PauseReasons = {"Cash"},
+                Text = {},
+            },
+            a3,
+            v2,
+            a5
+        )
+        v4 = v5.Work * 60
+        v1.Seconds = v1.Seconds + v4
+        v1.At = v5.At
+        v1.Paused = v5.Paused
+
+        return v1, v6, v4
+    end
+
+    v1.Paused = nil
+    v1.At = v1.At + v2
+
+    return v1, 0, 0
+end
+
+function u20.Text(a1, a2, ...) -- Line: 411; upvalues: RangeBuild (val)
+    local v1 = if type(a1) ~= "table" then {} else a1
+    local BadRequest = if type(a2) ~= "string" then nil else v1[a2]
+
+    if type(BadRequest) ~= "string" then
+        BadRequest = v1.BadRequest
+    end
+
+    if type(BadRequest) ~= "string" then
+        BadRequest = RangeBuild.Text.BadRequest
+    end
+
+    if select("#", ...) == 0 then
+        return BadRequest
+    end
+
+    local success, err = pcall(string.format, BadRequest, ...)
+
+    if success then
+        return err
+    end
+
+    return BadRequest
+end
+
+return u20

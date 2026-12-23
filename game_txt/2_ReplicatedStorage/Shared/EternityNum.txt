@@ -1,0 +1,1371 @@
+local u0 = {
+    0.9999999999998099,
+    676.5203681218851,
+    -1259.1392167224028,
+    771.3234287776531,
+    -176.6150291621406,
+    12.507343278686905,
+    -0.13857109526572012,
+    9.984369578019572e-06,
+    1.5056327351493116e-07,
+}
+
+function F_Gamma(a1) -- Line: 88; upvalues: u0 (val)
+    if a1 > 171.6236 then
+        return (1 / 0)
+    end
+
+    if not (a1 > 0.5) then
+        return 3.141592653589793 / ((math.sin(3.141592653589793 * a1)) * F_Gamma(1 - a1))
+    end
+
+    local v1 = a1 - 1
+    local v2 = u0[1] + u0[2] / (v1 + 1) + u0[3] / (v1 + 2) + u0[4] / (v1 + 3)
+        + u0[5] / (v1 + 4)
+        + u0[6] / (v1 + 5)
+        + u0[7] / (v1 + 6)
+        + u0[8] / (v1 + 7)
+    local v3 = v1 + 7.5
+
+    return v2 * v3 ^ (v1 + 0.5 - 36) * math.exp(-v3) * v3 ^ 36 * 2.5066282746310007
+end
+
+function f_Lambertw(a1) -- Line: 114
+    local v1
+
+    if a1 > 1.79e+308 or a1 == 0 then
+        return a1
+    end
+
+    if a1 == 1 then
+        return 0.5671432904097838
+    end
+
+    local v2 = if not (a1 < 10) then (math.log(a1)) - math.log((math.log(a1))) else 0
+
+    for i = 1, 100 do
+        v1 = (a1 * math.exp(-v2) + v2 * v2) / (v2 + 1)
+
+        if (math.abs(v1 - v2)) < math.abs(v1) * 1e-10 then
+            return v1
+        end
+
+        v2 = v1
+    end
+
+    error("Failed to itterate z.... at function: f_lambertw")
+end
+
+local u12 = {}
+
+function Cnew(a1, a2, a3) -- Line: 155; types: a1: number, a2: number, a3: number
+    return {Sign = a1, Layer = a2, Exp = a3}
+end
+
+local u18 = Cnew(0, 0, 0)
+local u23 = Cnew(1, 0, 1)
+local u28 = Cnew(1, -1, 1)
+local u33 = Cnew(1, (1 / 0), 1)
+
+function u12.IsNaN(a1) -- Line: 166; upvalues: u28 (val); types: a1: table
+    local v1 = false
+
+    if a1.Sign == u28.Sign then
+        v1 = false
+
+        if a1.Layer == u28.Layer then
+            v1 = a1.Exp == u28.Exp
+        end
+    end
+
+    return v1
+end
+
+function u12.IsInf(a1) -- Line: 170; types: a1: table
+    local v1 = true
+
+    if a1.Layer ~= (1 / 0) then
+        v1 = a1.Exp == (1 / 0)
+    end
+
+    return v1
+end
+
+function u12.IsZero(a1) -- Line: 174; types: a1: table
+    local v1 = true
+
+    if a1.Sign ~= 0 then
+        v1 = false
+
+        if a1.Exp == 0 then
+            v1 = a1.Layer == 0
+        end
+    end
+
+    return v1
+end
+
+function u12.correct(a1) -- Line: 178; upvalues: u12 (val), u28 (val), u33 (val), u18 (val); types: a1: table
+    if u12.IsNaN(a1) then
+        return u28
+    end
+
+    if u12.IsInf(a1) then
+        return u33
+    end
+
+    if u12.IsZero(a1) then
+        return u18
+    end
+
+    local Sign = a1.Sign
+    local Layer = a1.Layer
+    local Exp = a1.Exp
+
+    if Layer == 0 and Exp < 0 then
+        Exp = -Exp
+        Sign = -Sign
+    end
+
+    if Layer == 0 and Exp < 1e-10 then
+        return Cnew(Sign, Layer + 1, (math.log10(Exp)))
+    end
+
+    local v1 = math.abs(Exp)
+    local v2 = math.sign(Exp)
+
+    if v1 >= 10000000000 then
+        return Cnew(Sign, Layer + 1, v2 * math.log10(v1))
+    end
+
+    while v1 < 10 do
+        if not (Layer > 0) then
+            break
+        end
+
+        Layer = Layer - 1
+
+        if Layer ~= 0 then
+            Exp = v2 * math.pow(10, v1)
+            v1 = math.abs(Exp)
+            v2 = math.sign(Exp)
+        else
+            Exp = math.pow(10, Exp)
+        end
+    end
+
+    if Layer ~= 0 then
+        if Exp == 0 then
+            Sign = 0
+        end
+    elseif Exp < 0 then
+        Exp = -Exp
+        Sign = -Sign
+    end
+
+    return Cnew(Sign, Layer, Exp)
+end
+
+function u12.new(a1, a2, a3) -- Line: 235; upvalues: u12 (val); types: a1: number, a2: number, a3: number
+    return u12.correct({Sign = a1, Layer = a2, Exp = a3})
+end
+
+function u12.fromNumber(a1) -- Line: 240; upvalues: u12 (val); types: a1: number
+    return u12.correct({Sign = math.sign(a1), Layer = 0, Exp = math.abs(a1)})
+end
+
+function u12.fromScientific(a1) -- Line: 248; upvalues: u12 (val), u18 (val); types: a1: string
+    local v1 = a1:split("e")
+    local v2 = tonumber(v1[1])
+    local v3 = tonumber(v1[2])
+    v1 = math.sign(v2)
+    local v4 = math.floor((math.log10(v2)))
+
+    if v4 > 0 then
+        v2 = v2 / 10 ^ v4
+        v3 = v3 + v4
+    end
+
+    if v3 == 0 then
+        return u12.new(math.sign(v2), 0, v2)
+    end
+
+    if v2 == 0 then
+        return u18
+    end
+
+    if v2 < 0 then
+        v2 = -v2
+    end
+
+    if v3 < 0 then
+        if v3 < -100 then
+            return u18
+        end
+
+        return u12.correct(u12.new(v1, 1, math.log10(v2) + v3))
+    end
+
+    local v5 = math.log10(v2) + v3
+    v3 = 1
+
+    if v5 > 10000000000 then
+        v5 = math.log10(v5)
+        v3 = v3 + 1
+    end
+
+    return u12.correct(u12.new(v1, v3, v5))
+end
+
+function u12.fromDefaultStringFormat(a1) -- Line: 285; upvalues: u12 (val); types: a1: string
+    local v1 = a1:split(";")
+    local v2 = math.sign((tonumber(v1[1])))
+
+    if v2 == 0 then
+        v2 = 1
+    end
+
+    return u12.correct(u12.new(v2, math.abs((tonumber(v1[1]))), (tonumber(v1[2]))))
+end
+
+function u12.fromString(a1) -- Line: 295; upvalues: u12 (val), u28 (val), u33 (val), u18 (val); types: a1: string
+    if a1:find("e") and not a1:find(";") then
+        return u12.fromScientific(a1)
+    end
+
+    if a1:find(";") then
+        return u12.fromDefaultStringFormat(a1)
+    end
+
+    if a1 == "NaN" then
+        return u28
+    end
+
+    if a1 == "Inf" then
+        return u33
+    end
+
+    if a1 == "" then
+        return u18
+    end
+
+    return u12.fromNumber((tonumber(a1)))
+end
+
+function u12.toString(a1) -- Line: 309; upvalues: u12 (val); types: a1: table
+    if u12.IsNaN(a1) then
+        return "NaN"
+    end
+
+    if u12.IsInf(a1) then
+        return "Inf"
+    end
+
+    return a1.Layer .. ";" .. a1.Exp
+end
+
+function u12.convert(a1) -- Line: 315; upvalues: u12 (val), u18 (val)
+    if typeof(a1) == "number" then
+        return u12.fromNumber(a1)
+    end
+
+    if typeof(a1) == "string" then
+        return u12.fromString(a1)
+    end
+
+    if typeof(a1) == "table" then
+        if #a1 == 2 then
+            return u12.fromScientific(a1[1] .. "e" .. a1[2])
+        end
+
+        if #a1 == 3 then
+            return u12.correct(u12.new(a1[1], a1[2], a1[3]))
+        end
+
+        if a1.Sign then
+            return u12.correct(u12.new(a1.Sign, a1.Layer, a1.Exp))
+        end
+    end
+
+    warn("Returning DefaultReturn at EN.Convert(): Invalid input!")
+
+    return u18
+end
+
+function u12.toNumber(a1) -- Line: 335; types: a1: table
+    if 1 < a1.Layer then
+        if math.sign(a1.Exp) == -1 then
+            return a1.Sign * 0
+        end
+
+        return a1.Sign * (1 / 0)
+    end
+
+    if a1.Layer == 0 then
+        return a1.Sign * a1.Exp
+    end
+
+    if a1.Layer == 1 then
+        return a1.Sign * 10 ^ a1.Exp
+    end
+
+    return (0 / 0)
+end
+
+function u12.abs(a1) -- Line: 353; upvalues: u12 (val), u18 (val)
+    local v1 = u12.convert(a1)
+
+    if v1.Sign == 0 then
+        return u18
+    end
+
+    return u12.new(1, v1.Layer, v1.Exp)
+end
+
+function u12.maxAbs(a1, a2) -- Line: 362; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+
+    if (u12.cmpAbs(v1, v2)) < 0 then
+        return v2
+    end
+
+    return v1
+end
+
+function u12.neg(a1) -- Line: 369; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+    return u12.new(-v1.Sign, v1.Layer, v1.Exp)
+end
+
+function u12.cmpAbs(a1, a2) -- Line: 375; types: a1: table, a2: table
+    local Layer = if not (0 < a1.Exp) then -a1.Layer else a1.Layer
+    local Layer_2 = if not (0 < a2.Exp) then -a2.Layer else a2.Layer
+
+    if Layer_2 < Layer then
+        return 1
+    end
+
+    if Layer < Layer_2 then
+        return -1
+    end
+
+    if a2.Exp < a1.Exp then
+        return 1
+    end
+
+    if a1.Exp < a2.Exp then
+        return -1
+    end
+
+    return 0
+end
+
+function u12.cmp(a1, a2) -- Line: 398; upvalues: u12 (val); types: a1: table, a2: table
+    if a2.Sign < a1.Sign then
+        return 1
+    end
+
+    if a1.Sign < a2.Sign then
+        return -1
+    end
+
+    return a1.Sign * u12.cmpAbs(a1, a2)
+end
+
+function u12.le(a1, a2) -- Line: 404; upvalues: u12 (val)
+    return u12.cmp(u12.convert(a1), (u12.convert(a2))) == -1
+end
+
+function u12.me(a1, a2) -- Line: 410; upvalues: u12 (val)
+    return u12.cmp(u12.convert(a1), (u12.convert(a2))) == 1
+end
+
+function u12.eq(a1, a2) -- Line: 416; upvalues: u12 (val)
+    return u12.cmp(u12.convert(a1), (u12.convert(a2))) == 0
+end
+
+function u12.leeq(a1, a2) -- Line: 422; upvalues: u12 (val)
+    return not (u12.cmp(u12.convert(a1), (u12.convert(a2))) == 1)
+end
+
+function u12.meeq(a1, a2) -- Line: 428; upvalues: u12 (val)
+    return not (u12.cmp(u12.convert(a1), (u12.convert(a2))) == -1)
+end
+
+function u12.recip(a1) -- Line: 434; upvalues: u12 (val), u28 (val)
+    local v1 = u12.convert(a1)
+
+    if v1.Exp == 0 then
+        return u28
+    end
+
+    if v1.Layer == 0 then
+        return u12.new(v1.Sign, 0, 1 / v1.Exp)
+    end
+
+    return u12.new(v1.Sign, v1.Layer, -v1.Exp)
+end
+
+function baseLog(a1, a2) -- Line: 446; upvalues: u12 (val), u28 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+
+    if not (v1.Sign <= 0) and not (v2.Sign <= 0) then
+        if not u12.IsNaN(v2) and not u12.IsNaN(v1) then
+            if v1.Layer == 0 and v2.Layer == 0 then
+                return u12.new(v1.Sign, 0, (math.log(v1.Exp)) / math.log(v2.Exp))
+            end
+
+            return u12.div(u12.log10(v1), u12.log10(v2))
+        end
+
+        return u28
+    end
+
+    return u28
+end
+
+function u12.log(a1, a2) -- Line: 463; upvalues: u12 (val), u28 (val)
+    if a2 then
+        return baseLog(a1, a2)
+    end
+
+    local v1 = u12.convert(a1)
+
+    if v1.Sign <= 0 then
+        return u28
+    end
+
+    if v1.Layer == 0 then
+        return u12.new(v1.Sign, 0, (math.log10(v1.Exp)))
+    end
+
+    if v1.Layer == 1 then
+        return u12.new(math.sign(v1.Exp), 0, math.abs(v1.Exp) * 2.302585092994046)
+    end
+
+    if v1.Layer == 2 then
+        return u12.new(math.sign(v1.Exp), 1, math.abs(v1.Exp) + 0.36221568869946325)
+    end
+
+    return u12.new(math.sign(v1.Exp), v1.Layer - 1, (math.abs(v1.Exp)))
+end
+
+function u12.log10(a1) -- Line: 487; upvalues: u12 (val), u28 (val)
+    local v1 = u12.convert(a1)
+
+    if v1.Sign <= 0 then
+        return u28
+    end
+
+    if 0 < v1.Layer then
+        return u12.new(math.sign(v1.Exp), v1.Layer - 1, (math.abs(v1.Exp)))
+    end
+
+    return u12.new(v1.Sign, 0, (math.log10(v1.Exp)))
+end
+
+function u12.exp(a1) -- Line: 499; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+
+    if v1.Layer == 0 and v1.Exp <= 709.7 then
+        return u12.fromNumber((math.exp(v1.Sign * v1.Exp)))
+    end
+
+    if v1.Layer == 0 then
+        return u12.new(1, 1, v1.Sign * 0.4342944819032518 * v1.Exp)
+    end
+
+    if v1.Layer == 1 then
+        return u12.new(1, 2, v1.Sign * (-0.36221568869946325 + v1.Exp))
+    end
+
+    return u12.new(1, v1.Layer + 1, v1.Sign * v1.Exp)
+end
+
+function u12.add(a1, a2) -- Line: 513; upvalues: u12 (val), u33 (val), u18 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+
+    if not u12.IsInf(v1) and not u12.IsInf(v2) then
+        if u12.IsZero(v1) then
+            return v2
+        end
+
+        if u12.IsZero(v2) then
+            return v1
+        end
+
+        if v1.Sign == -v2.Sign
+            and v1.Layer == v2.Layer
+            and v1.Exp == v2.Exp then
+            return u18
+        end
+
+        if not (2 <= v1.Layer) and not (2 <= v2.Layer) then
+            local v3, v4, v5
+
+            if not (0 < (u12.cmpAbs(v1, v2))) then
+                v3 = v2
+                v4 = v1
+            else
+                v3 = v1
+                v4 = v2
+            end
+
+            if v3.Layer == 0 and v4.Layer == 0 then
+                return u12.fromNumber(v3.Sign * v3.Exp + v4.Sign * v4.Exp)
+            end
+
+            local v6 = v3.Layer * math.sign(v3.Exp)
+            local v7 = v4.Layer * math.sign(v4.Exp)
+
+            if 2 <= v6 - v7 then
+                return v3
+            end
+
+            if v6 == 0 and v7 == -1 then
+                if 100 < (math.abs(v4.Exp - (math.log10(v3.Exp)))) then
+                    return v3
+                end
+
+                v5 = v4.Sign + v3.Sign * (10 ^ v3.Exp - math.log10(v4.Exp))
+
+                return u12.new(math.sign(v5), 1, (math.log10(v4.Exp)) + math.log10((math.abs(v5))))
+            end
+
+            if v6 == 1 and v7 == 0 then
+                if 100 < (math.abs(v3.Exp - (math.log10(v4.Exp)))) then
+                    return v3
+                end
+
+                v5 = v4.Sign + v3.Sign * 10 ^ (v3.Exp - math.log10(v4.Exp))
+
+                return u12.new(math.sign(v5), 1, (math.log10(v4.Exp)) + math.log10((math.abs(v5))))
+            end
+
+            if 100 < (math.abs(v3.Exp - v4.Exp)) then
+                return v3
+            end
+
+            v6 = v4.Sign + v3.Sign * 10 ^ (v3.Exp - v4.Exp)
+
+            return u12.new(math.sign(v6), 1, v4.Exp + math.log10((math.abs(v6))))
+        end
+
+        return u12.maxAbs(v1, v2)
+    end
+
+    return u33
+end
+
+function u12.sub(a1, a2) -- Line: 571; upvalues: u12 (val)
+    return u12.add(u12.convert(a1), u12.neg((u12.convert(a2))))
+end
+
+function u12.toScientific(a1) -- Line: 577; upvalues: u12 (val); types: a1: table
+    if 2 < a1.Layer then
+        return ""
+    end
+
+    if a1.Layer == 2 and 308 < a1.Exp then
+        return "Inf"
+    end
+
+    if u12.IsZero(a1) then
+        return "0e0"
+    end
+
+    if a1.Layer == 0 then
+        return a1.Exp / 10 ^ math.floor((math.log10(a1.Exp))) * a1.Sign
+            .. "e" .. math.floor((math.log10(a1.Exp)))
+    end
+
+    if a1.Layer == 1 then
+        return 10 ^ (a1.Exp - math.floor(a1.Exp)) * a1.Sign
+            .. "e" .. math.floor(a1.Exp)
+    end
+
+    local v1 = 10 ^ a1.Exp
+
+    return 10 ^ (v1 - math.floor(v1)) * a1.Sign .. "e" .. math.floor(v1)
+end
+
+function u12.mul(a1, a2) -- Line: 597; upvalues: u12 (val), u33 (val), u18 (val), u28 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+
+    if not u12.IsInf(v1) and not u12.IsInf(v2) then
+        if not u12.IsZero(v1) and not u12.IsZero(v2) then
+            local v3, v4, v5
+
+            if v1.Layer == v2.Layer and v1.Exp == -v2.Exp then
+                return u12.new(v1.Sign * v2.Sign, 0, 1)
+            end
+
+            if v2.Layer < v1.Layer then
+                v3 = v1
+                v4 = v2
+            elseif v1.Layer ~= v2.Layer then
+                v3 = v2
+                v4 = v1
+            else
+                v5 = math.abs(v1.Exp)
+
+                if not (math.abs(v2.Exp) < v5) then
+                    v3 = v2
+                    v4 = v1
+                else
+                    v3 = v1
+                    v4 = v2
+                end
+            end
+
+            if v3.Layer == 0 and v4.Layer == 0 then
+                return u12.fromNumber(v3.Sign * v4.Sign * v3.Exp * v4.Exp)
+            end
+
+            if not (3 <= v3.Layer) then
+                v5 = v3.Layer - v4.Layer
+
+                if not (v5 >= 2) then
+                    local v6
+
+                    if v3.Layer == 1 and v4.Layer == 0 then
+                        return u12.new(v3.Sign * v4.Sign, 1, v3.Exp + math.log10(v4.Exp))
+                    end
+
+                    if v3.Layer == 1 and v4.Layer == 1 then
+                        return u12.new(v3.Sign * v4.Sign, 1, v3.Exp + v4.Exp)
+                    end
+
+                    if v3.Layer == 2 and v4.Layer == 1 then
+                        v5 = u12.new(math.sign(v4.Exp), v4.Layer - 1, (math.abs(v4.Exp)))
+                        v6 = u12.add(u12.new(math.sign(v3.Exp), v3.Layer - 1, (math.abs(v3.Exp))), v5)
+
+                        return u12.new(v3.Sign * v4.Sign, v6.Layer + 1, v6.Sign * v6.Exp)
+                    end
+
+                    if v3.Layer == 2 and v4.Layer == 2 then
+                        v5 = u12.new(math.sign(v4.Exp), v4.Layer - 1, (math.abs(v4.Exp)))
+                        v6 = u12.add(u12.new(math.sign(v3.Exp), v3.Layer - 1, (math.abs(v3.Exp))), v5)
+
+                        return u12.new(v3.Sign * v4.Sign, v6.Layer + 1, v6.Sign * v6.Exp)
+                    end
+
+                    return u28
+                end
+            end
+
+            return u12.new(v3.Sign * v4.Sign, v3.Layer, v3.Exp)
+        end
+
+        return u18
+    end
+
+    return u33
+end
+
+function u12.div(a1, a2) -- Line: 645; upvalues: u12 (val)
+    return u12.mul(u12.convert(a1), u12.recip((u12.convert(a2))))
+end
+
+function u12.abslog10(a1) -- Line: 651; upvalues: u12 (val), u28 (val)
+    local v1 = u12.convert(a1)
+
+    if u12.IsZero(v1) then
+        return u28
+    end
+
+    if 0 < v1.Layer then
+        return u12.new(math.sign(v1.Exp), v1.Layer - 1, (math.abs(v1.Exp)))
+    end
+
+    return u12.new(1, 0, (math.log10((math.abs(v1.Exp)))))
+end
+
+function u12.pow10(a1) -- Line: 662; upvalues: u12 (val), u33 (val), u23 (val)
+    local v1 = u12.convert(a1)
+
+    if u12.IsInf(v1) then
+        return u33
+    end
+
+    if v1.Layer == 0 then
+        local v2 = 10 ^ (v1.Sign * v1.Exp)
+
+        if v2 < (1 / 0) and 0.1 < (math.abs(v2)) then
+            return u12.new(1, 0, v2)
+        end
+
+        if v1.Sign == 0 then
+            return u23
+        end
+
+        v1 = u12.new(v1.Sign, v1.Layer + 1, (math.log10(v1.Exp)))
+    end
+
+    if 0 < v1.Sign and 0 < v1.Exp then
+        return u12.new(v1.Sign, v1.Layer + 1, v1.Exp)
+    end
+
+    if v1.Sign < 0 and 0 < v1.Exp then
+        return u12.new(-v1.Sign, v1.Layer + 1, -v1.Exp)
+    end
+
+    return u23
+end
+
+function u12.pow(a1, a2) -- Line: 689; upvalues: u12 (val), u18 (val), u23 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+
+    if u12.IsZero(v1) then
+        return u18
+    end
+
+    if v1.Sign == 1 and v1.Layer == 0 and v1.Exp == 1 then
+        return u23
+    end
+
+    if u12.IsZero(v2) then
+        return u23
+    end
+
+    if v2.Sign == 1 and v2.Layer == 0 and v2.Exp == 1 then
+        return v1
+    end
+
+    local v3 = u12.pow10(u12.mul(u12.abslog10(v1), v2))
+
+    if v1.Sign == -1 and u12.toNumber(v2) % 2 == 1 then
+        return u12.neg(v3)
+    end
+
+    if v1.Sign == -1 and (u12.toNumber(v2)) < 1e+20 then
+        return u12.mul(v3, (u12.fromNumber((math.cos((u12.toNumber(v2)) * 3.141592653589793)))))
+    end
+
+    return v3
+end
+
+local u69 = {"k", "M", "B"}
+local u73 = {"", "U", "D", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No"}
+local u84 = {"", "De", "Vg", "Tg", "qg", "Qg", "sg", "Sg", "Og", "Ng"}
+local u95 = {"", "Ce", "Du", "Tr", "Qa", "Qi", "Se", "Si", "Ot", "Ni"}
+local u106 = {
+    "",
+    "Mi",
+    "Mc",
+    "Na",
+    "Pi",
+    "Fm",
+    "At",
+    "Zp",
+    "Yc",
+    "Xo",
+    "Ve",
+    "Me",
+    "Due",
+    "Tre",
+    "Te",
+    "Pt",
+    "He",
+    "Hp",
+    "Oct",
+    "En",
+    "Ic",
+    "Mei",
+    "Dui",
+    "Tri",
+    "Teti",
+    "Pti",
+    "Hei",
+    "Hp",
+    "Oci",
+    "Eni",
+    "Tra",
+    "TeC",
+    "MTc",
+    "DTc",
+    "TrTc",
+    "TeTc",
+    "PeTc",
+    "HTc",
+    "HpT",
+    "OcT",
+    "EnT",
+    "TetC",
+    "MTetc",
+    "DTetc",
+    "TrTetc",
+    "TeTetc",
+    "PeTetc",
+    "HTetc",
+    "HpTetc",
+    "OcTetc",
+    "EnTetc",
+    "PcT",
+    "MPcT",
+    "DPcT",
+    "TPCt",
+    "TePCt",
+    "PePCt",
+    "HePCt",
+    "HpPct",
+    "OcPct",
+    "EnPct",
+    "HCt",
+    "MHcT",
+    "DHcT",
+    "THCt",
+    "TeHCt",
+    "PeHCt",
+    "HeHCt",
+    "HpHct",
+    "OcHct",
+    "EnHct",
+    "HpCt",
+    "MHpcT",
+    "DHpcT",
+    "THpCt",
+    "TeHpCt",
+    "PeHpCt",
+    "HeHpCt",
+    "HpHpct",
+    "OcHpct",
+    "EnHpct",
+    "OCt",
+    "MOcT",
+    "DOcT",
+    "TOCt",
+    "TeOCt",
+    "PeOCt",
+    "HeOCt",
+    "HpOct",
+    "OcOct",
+    "EnOct",
+    "Ent",
+    "MEnT",
+    "DEnT",
+    "TEnt",
+    "TeEnt",
+    "PeEnt",
+    "HeEnt",
+    "HpEnt",
+    "OcEnt",
+    "EnEnt",
+    "Hect",
+    "MeHect",
+}
+
+function CutDigits(a1, a2) -- Line: 735
+    if a2 < 0 then
+        return a1
+    end
+
+    return (math.floor(a1 * 10 ^ a2)) / 10 ^ a2
+end
+
+function u12.toSuffix(a1, a2)
+    -- Line: 740
+    -- upvalues: u12 (val), u69 (val), u73 (val), u84 (val), u95 (val), u106 (val)
+    -- types: a1: table, a2: number
+    local v1, v2, v3, v4, v5, v6
+    local v7 = a2 or 2
+    local v8 = u12.toScientific(a1):split("e")
+    local v9 = v8[1]
+    local v10 = v8[2]
+    local v11 = math.fmod(v10, 3)
+    v10 = math.floor(v10 / 3) - 1
+
+    if v10 <= -1 then
+        return CutDigits(v8[1] * 10 ^ v8[2], v7)
+    end
+
+    if v10 < 3 then
+        return (CutDigits(v9 * 10 ^ v11, v7)) .. u69[v10 + 1]
+    end
+
+    local u164 = ""
+
+    local function SuffixPartOne(a1) -- Line: 757; upvalues: u164 (ref), u73 (upval), u84 (upval), u95 (upval)
+        local v1 = math.floor(a1 / 100)
+        local v2 = math.fmod(a1, 100)
+        local v3 = math.floor(v2 / 10)
+        local v4 = math.floor((math.fmod(v2, 10)) / 1)
+        u164 = u164 .. u73[v4 + 1]
+        u164 = u164 .. u84[v3 + 1]
+        u164 = u164 .. u95[v1 + 1]
+    end
+
+    local function SuffixPartTwo(a1) -- Line: 771; upvalues: u164 (ref), u73 (upval), u84 (upval), u95 (upval)
+        if a1 > 0 then
+            a1 = a1 + 1
+        end
+
+        if a1 > 1000 then
+            a1 = math.fmod(a1, 1000)
+        end
+
+        local v1 = a1
+        local v2 = math.floor(v1 / 100)
+        v1 = math.fmod(v1, 100)
+        local v3 = math.floor(v1 / 10)
+        local v4 = math.floor((math.fmod(v1, 10)) / 1)
+        u164 = u164 .. u73[v4 + 1]
+        u164 = u164 .. u84[v3 + 1]
+        u164 = u164 .. u95[v2 + 1]
+    end
+
+    if v10 < 1000 then
+        local v12 = v10
+        local v13 = math.floor(v12 / 100)
+        v12 = math.fmod(v12, 100)
+        v1 = math.floor(v12 / 10)
+        v2 = math.floor((math.fmod(v12, 10)) / 1)
+        u164 = u164 .. u73[v2 + 1]
+        u164 = u164 .. u84[v1 + 1]
+        u164 = u164 .. u95[v13 + 1]
+        local _CutDigits_3 = CutDigits
+        v1 = u164
+
+        return (_CutDigits_3(v9 * 10 ^ v11, v7)) .. v1
+    end
+
+    v2 = (math.log10(v10)) / 3
+
+    for i = math.floor(v2), 0, -1 do
+        if 10 ^ (i * 3) <= v10 then
+            v2 = math.floor(v10 / 10 ^ (i * 3)) - 1
+
+            if v2 > 0 then
+                v2 = v2 + 1
+            end
+
+            if v2 > 1000 then
+                v2 = math.fmod(v2, 1000)
+            end
+
+            v3 = v2
+            v4 = math.floor(v3 / 100)
+            v3 = math.fmod(v3, 100)
+            v5 = math.floor(v3 / 10)
+            v6 = math.floor((math.fmod(v3, 10)) / 1)
+            u164 = u164 .. u73[v6 + 1]
+            u164 = u164 .. u84[v5 + 1]
+            u164 = u164 .. u95[v4 + 1]
+            u164 = u164 .. u106[i + 1]
+            v10 = math.fmod(v10, 10 ^ (i * 3))
+        end
+    end
+
+    local _CutDigits_4 = CutDigits
+    v1 = u164
+
+    return (_CutDigits_4(v9 * 10 ^ v11, v7)) .. v1
+end
+
+function u12.between(a1, a2, a3) -- Line: 793; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+    local v3 = u12.convert(a3)
+
+    return u12.me(v1, v2) and u12.le(v1, v3)
+end
+
+function u12.toLayerNotation(a1, a2) -- Line: 800; upvalues: u12 (val), u18 (val), u23 (val); types: a2: number
+    local v1 = u12.convert(a1)
+    local v2 = a2 or 2
+
+    if u12.between(v1, u18, u23) then
+        return "1 / " .. u12.short(u12.div(u23, v1))
+    end
+
+    if v1.Sign == 1 then
+        if v1.Exp < 0 then
+            return "E("
+                .. v1.Layer .. "-" .. ")" .. CutDigits(math.abs(v1.Exp), v2)
+        end
+
+        return "E(" .. v1.Layer .. ")" .. CutDigits(v1.Exp, v2)
+    end
+
+    if v1.Sign == 0 then
+        return "E(0)0"
+    end
+
+    return u12.toLayerNotation(u12.abs(v1), v2)
+end
+
+function u12.short(a1, a2) -- Line: 824; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+
+    if u12.le(v1, "9e1E14") then
+        return u12.toSuffix(v1, a2)
+    end
+
+    return u12.toLayerNotation(v1, a2)
+end
+
+function u12.root(a1, a2) -- Line: 832; upvalues: u12 (val)
+    return u12.pow(u12.convert(a1), u12.recip((u12.convert(a2))))
+end
+
+function u12.sqrt(a1) -- Line: 838; upvalues: u12 (val)
+    return u12.root(u12.convert(a1), 2)
+end
+
+function u12.gamma(a1) -- Line: 843; upvalues: u12 (val), u18 (val), u28 (val)
+    local v1 = u12.convert(a1)
+
+    if u12.leeq(v1, u18) then
+        return u28
+    end
+
+    if v1.Exp < 0 then
+        return u12.recip(v1)
+    end
+
+    if v1.Layer ~= 0 then
+        if v1.Layer == 1 then
+            return u12.exp(u12.mul(v1, u12.sub(u12.log(v1), 1)))
+        end
+
+        return u12.exp(v1)
+    end
+
+    if u12.le(
+        v1,
+        {1, 0, 24}
+    ) then
+        return u12.fromNumber(F_Gamma(v1.Sign * v1.Exp))
+    end
+
+    local v2 = v1.Exp - 1
+    local v3 = 0.9189385332046727 + (v2 + 0.5) * math.log(v2) - v2
+    local v4 = v2 * v2
+    local v5 = v2
+    local v6 = v3 + 1 / (12 * v5)
+
+    if v6 == v3 then
+        return u12.exp(v3)
+    end
+
+    v3 = v6
+    v5 = v5 * v4
+    v6 = v3 - 1 / (360 * v5)
+
+    if v6 == v3 then
+        return u12.exp(v3)
+    end
+
+    v5 = v5 * v4
+    v3 = v6 + 1 / (1260 * v5)
+    v5 = v5 * v4
+    v3 = v3 - 1 / (1680 * v5)
+
+    return u12.exp(v3)
+end
+
+function u12.fact(a1) -- Line: 893; upvalues: u12 (val)
+    return u12.gamma(u12.add(u12.convert(a1), 1))
+end
+
+function u12.rand(a1, a2) -- Line: 899; upvalues: u12 (val)
+    return u12.add(u12.mul(u12.sub(a2, a1), (math.random())), a1)
+end
+
+function u12.exporand(a1, a2) -- Line: 906; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+    local v2 = u12.convert(a2)
+
+    return u12.exp(u12.rand(u12.mul(u12.exp(u12.abs(v1)), v1.Sign), (u12.mul(u12.exp(u12.abs(v2)), v2.Sign))))
+end
+
+function u12.lbencode(a1) -- Line: 915; upvalues: u12 (val)
+    local v1, v2, v3
+    local dispatch = 0
+
+    while true do
+        if dispatch < 26 then
+            if dispatch < 13 then
+                if dispatch < 6 then
+                    if dispatch < 3 then
+                        if dispatch < 1 then
+                            v1 = u12.convert(a1)
+                            dispatch = if not u12.eq(v1, 1) then 2 else 1
+                        elseif dispatch < 2 then
+                            return 1
+                        else
+                            v2 = 0
+                            dispatch = if v1.Sign ~= -1 then 6 else 3
+                        end
+                    elseif dispatch < 4 then
+                        dispatch = if not (9999 < v1.Layer) then 6 else 4
+                    elseif dispatch < 5 then
+                        dispatch = if math.sign(v1.Exp) ~= 1 then 6 else 5
+                    else
+                        v2 = 0
+                        dispatch = 36
+                    end
+                elseif dispatch < 9 then
+                    dispatch = if dispatch < 7 then
+                        if v1.Sign ~= -1 then 10 else 7
+                    else
+                        if dispatch < 8 then
+                            if not (v1.Layer < 9999) then 10 else 8
+                        else
+                            if math.sign(v1.Exp) ~= 1 then 10 else 9
+                elseif dispatch < 11 then
+                    if dispatch < 10 then
+                        v2 = 1
+                        dispatch = 36
+                    else
+                        dispatch = if v1.Sign ~= -1 then 14 else 11
+                    end
+                else
+                    dispatch = if dispatch < 12 then
+                        if not (9999 < v1.Layer) then 14 else 12
+                    else
+                        if math.sign(v1.Exp) ~= -1 then 14 else 13
+                end
+            elseif dispatch < 19 then
+                if dispatch < 16 then
+                    if dispatch < 14 then
+                        v2 = 2
+                        dispatch = 36
+                    else
+                        dispatch = if dispatch < 15 then
+                            if v1.Sign ~= -1 then 18 else 15
+                        else
+                            if not (v1.Layer < 9999) then 18 else 16
+                    end
+                elseif dispatch < 17 then
+                    dispatch = if math.sign(v1.Exp) ~= -1 then 18 else 17
+                elseif dispatch < 18 then
+                    v2 = 3
+                    dispatch = 36
+                else
+                    dispatch = if v1.Sign ~= 0 then 20 else 19
+                end
+            elseif dispatch < 22 then
+                if dispatch < 20 then
+                    return 4e+18
+                else
+                    dispatch = if dispatch < 21 then
+                        if v1.Sign ~= 1 then 24 else 21
+                    else
+                        if not (v1.Layer < 9999) then 24 else 22
+                end
+            elseif not (dispatch < 24) then
+                dispatch = if dispatch < 25 then
+                    if v1.Sign ~= 1 then 28 else 25
+                else
+                    if not (9999 < v1.Layer) then 28 else 26
+            elseif dispatch < 23 then
+                dispatch = if math.sign(v1.Exp) ~= -1 then 24 else 23
+            else
+                v2 = 5
+                dispatch = 36
+            end
+        elseif dispatch < 39 then
+            if dispatch < 32 then
+                if dispatch < 29 then
+                    if dispatch < 27 then
+                        dispatch = if math.sign(v1.Exp) ~= -1 then 28 else 27
+                    elseif dispatch < 28 then
+                        v2 = 6
+                        dispatch = 36
+                    else
+                        dispatch = if v1.Sign ~= 1 then 32 else 29
+                    end
+                elseif dispatch < 30 then
+                    dispatch = if not (v1.Layer < 9999) then 32 else 30
+                elseif dispatch < 31 then
+                    dispatch = if math.sign(v1.Exp) ~= 1 then 32 else 31
+                else
+                    v2 = 7
+                    dispatch = 36
+                end
+            elseif dispatch < 35 then
+                dispatch = if dispatch < 33 then
+                    if v1.Sign ~= 1 then 36 else 33
+                else
+                    if dispatch < 34 then
+                        if not (9999 < v1.Layer) then 36 else 34
+                    else
+                        if math.sign(v1.Exp) ~= 1 then 36 else 35
+            elseif dispatch < 37 then
+                if dispatch < 36 then
+                    v2 = 8
+                    dispatch = 36
+                else
+                    v3 = v2 * 1e+18
+                    dispatch = if v2 ~= 8 then 38 else 37
+                end
+            elseif dispatch < 38 then
+                return v3
+                    + math.log10(v1.Layer + (math.log10(v1.Exp)) / 10)
+                        * 3.2440674117208e+15
+            else
+                dispatch = if v2 ~= 7 then 40 else 39
+            end
+        elseif dispatch < 46 then
+            if dispatch < 42 then
+                if dispatch < 40 then
+                    v3 = v3 + v1.Layer * 100000000000000
+                    return v3 + math.log10(v1.Exp) * 10000000000000
+                else
+                    if not (dispatch < 41) then
+                        v3 = v3 + 1e+18
+                        return v3
+                            - math.log10(v1.Layer + (math.log10((math.abs(v1.Exp)))) / 10)
+                                * 3.2440674117208e+15
+                    end
+
+                    dispatch = if v2 ~= 6 then 42 else 41
+                end
+            elseif dispatch < 44 then
+                if not (dispatch < 43) then
+                    v3 = v3 + (v1.Layer * 100000000000000 + 100000000000000)
+                    return v3 - math.log10((math.abs(v1.Exp))) * 10000000000000
+                end
+
+                dispatch = if v2 ~= 5 then 44 else 43
+            else
+                if not (dispatch < 45) then
+                    v3 = v3 + (v1.Layer * 100000000000000 + 100000000000000)
+                    return v3 - math.log10((math.abs(v1.Exp))) * 10000000000000 + 1e+18
+                end
+
+                dispatch = if v2 ~= 3 then 46 else 45
+            end
+        elseif dispatch < 49 then
+            if dispatch < 47 then
+                dispatch = if v2 ~= 2 then 48 else 47
+            elseif dispatch < 48 then
+                v3 = v3 + 1e+18
+                return v3
+                    - math.log10(v1.Layer + (math.log10((math.abs(v1.Exp)))) / 10)
+                        * 3.2440674117208e+15
+                    + 1e+18
+            else
+                dispatch = if v2 ~= 1 then 50 else 49
+            end
+        elseif not (dispatch < 51) then
+            if not (dispatch < 52) then
+                return v3
+            end
+
+            v3 = v3
+                + (1e+18
+                    - math.log10(v1.Layer + (math.log10(v1.Exp)) / 10)
+                        * 3.2440674117208e+15)
+            dispatch = 52
+        elseif dispatch < 50 then
+            v3 = v3 + v1.Layer * 100000000000000
+            return v3 + math.log10(v1.Exp) * 10000000000000 + 1e+18
+        else
+            dispatch = if v2 ~= 0 then 52 else 51
+        end
+    end
+end
+
+function u12.lbdecode(a1) -- Line: 979; upvalues: u12 (val), u23 (val), u18 (val), u28 (val); types: a1: number
+    local v1
+
+    if a1 == 2e+18 then
+        return u12.new(-1, 0, 1)
+    end
+
+    if a1 == 3e+18 then
+        return u12.new(-1, 10000, -1)
+    end
+
+    if a1 == 1e+18 then
+        return u12.new(-1, 0, -1)
+    end
+
+    if a1 == 6e+18 then
+        return u23
+    end
+
+    if a1 == 7e+18 then
+        return u12.new(1, 10000, 1)
+    end
+
+    if a1 == 5e+18 then
+        return u12.new(1, 10000, -1)
+    end
+
+    if a1 == 1 then
+        return u23
+    end
+
+    local v2 = math.floor(a1 / 1e+18)
+
+    if v2 == 4 then
+        return u18
+    end
+
+    if v2 == 0 then
+        v1 = 10 ^ ((1e+18 - a1) / 3.2440674117208e+15)
+        return u12.new(-1, math.floor(v1), 10 ^ (math.fmod(v1, 1) * 10))
+    end
+
+    if v2 == 8 then
+        v1 = 10 ^ ((a1 - 8e+18) / 3.2440674117208e+15)
+        return u12.new(1, math.floor(v1), 10 ^ (math.fmod(v1, 1) * 10))
+    end
+
+    if v2 == 1 then
+        v1 = 1e+18 - (a1 - 1e+18)
+        return u12.new(-1, math.floor(v1 / 100000000000000), 10 ^ (math.fmod(v1, 100000000000000) / 10000000000000))
+    end
+
+    if v2 == 7 then
+        v1 = a1 - 7e+18
+        return u12.new(1, math.floor(v1 / 100000000000000), 10 ^ (math.fmod(v1, 100000000000000) / 10000000000000))
+    end
+
+    if v2 == 2 then
+        v1 = 10 ^ ((a1 - 2e+18) / 3.2440674117208e+15)
+        return u12.new(-1, math.floor(v1), -10 ^ (math.fmod(v1, 1) * 10))
+    end
+
+    if v2 == 6 then
+        v1 = 10 ^ ((1e+18 - (a1 - 6e+18)) / 3.2440674117208e+15)
+        return u12.new(1, math.floor(v1), -10 ^ (math.fmod(v1, 1) * 10))
+    end
+
+    if v2 == 5 then
+        v1 = a1 - 5e+18
+        return u12.new(1, math.floor(v1 / 100000000000000), -10 ^ ((100000000000000 - math.fmod(v1, 100000000000000)) / 10000000000000))
+    end
+
+    if v2 ~= 3 then
+        return u28
+    end
+
+    v1 = 1e+18 - (a1 - 3e+18)
+
+    return u12.new(-1, math.floor(v1 / 100000000000000), -10 ^ ((100000000000000 - math.fmod(v1, 100000000000000)) / 10000000000000))
+end
+
+function u12.shift(a1, a2) -- Line: 1066; upvalues: u12 (val)
+    local v1 = u12.convert(a1)
+
+    if 1 < v1.Layer or a2 > 20 then
+        return v1
+    end
+
+    local v2 = 10 ^ (v1.Exp - math.floor(v1.Exp))
+    v2 = (math.floor(a2 * 10 ^ a2)) / 10 ^ a2
+    v1.Exp = (math.floor(v1.Exp)) + math.log10(v2)
+
+    return v1
+end
+
+return u12

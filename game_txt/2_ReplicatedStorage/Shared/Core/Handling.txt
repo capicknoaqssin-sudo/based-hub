@@ -1,0 +1,1151 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Handling = require(ReplicatedStorage.Balancing.Core.Handling)
+local Hardware = require(ReplicatedStorage.Balancing.Core.Hardware)
+local u15 = {Config = Handling, Reach = Handling.Reach}
+local PutDown = Handling.PutDown
+local Names = Handling.Names
+local u23 = math.cos((math.rad(PutDown.MaxSlope)))
+local u24 = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}
+
+function u15.Text(a1) -- Line: 183; upvalues: Handling (val); types: a1: string
+    return Handling.Text[a1] or a1
+end
+
+function u15.Extent(a1, a2, a3) -- Line: 188; types: a1: number, a2: number, a3: number
+    local v1 = math.abs((math.cos(a3)))
+    local v2 = math.abs((math.sin(a3)))
+
+    return v1 * a1 + v2 * a2, v2 * a1 + v1 * a2
+end
+
+function u15.Layout(a1, a2, a3, a4, a5) -- Line: 193; types: a1: number, a2: number, a3: table, a4: number, a5: number
+    local Depth, X, v1, v2, v3, v4, v5, v6, v7
+    local v8 = math.max(a1 - a5 * 2, 0)
+    local v9 = math.max(a2 - a5 * 2, 0)
+    local v10 = {}
+    local v11 = nil
+    local v12 = nil
+    local v13 = nil
+    local v14, v15 = a3, a4
+
+    for i, j in a3, v12, v13 do
+        X = if not v11 then j.X else v11.Width + v15 + j.X
+
+        if not v11 or v8 + 1e-06 < X then
+            table.insert(
+                v10,
+                {Width = 0, Depth = 0, Items = {}}
+            )
+
+            X = j.X
+        end
+
+        table.insert(v11.Items, i)
+
+        v11.Width = X
+        v11.Depth = math.max(v11.Depth, j.Z)
+    end
+
+    v11 = 0
+    v12 = nil
+    v13 = nil
+
+    for k, n in v10, v12, v13 do
+        Depth = n.Depth
+        v11 = v11 + (Depth + (if not (k > 1) then 0 else v15))
+    end
+
+    local v16 = table.create(#v14)
+    v12 = -v11 / 2
+    local v17 = nil
+    local v18 = nil
+
+    for m, i5 in v10, v17, v18 do
+        v11 = -i5.Width / 2
+        v1 = v12 + i5.Depth / 2
+        v2 = nil
+        v3 = nil
+
+        for i6, i7 in i5.Items, v2, v3 do
+            v4 = v14[i7]
+            v5 = v11 + v4.X / 2
+            v6 = {X = v5, Z = v1, Row = m}
+            v7 = false
+
+            if (math.abs(v5)) + v4.X / 2 <= v8 / 2 + 1e-06 then
+                v7 = (math.abs(v1)) + v4.Z / 2 <= v9 / 2 + 1e-06
+            end
+
+            v6.Fits = v7
+            v16[i7] = v6
+            v11 = v11 + (v4.X + v15)
+        end
+
+        v12 = v12 + (i5.Depth + v15)
+    end
+
+    return v16
+end
+
+function u15.Slot(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 245
+    -- types: a1: number, a2: number, a3: table, a4: number, a5: number, a6: number, a7: number
+    local v1 = a1 / 2 - a7
+    local v2 = a2 / 2 - a7
+
+    if not (v1 * 2 + 1e-06 < a4) and not (v2 * 2 + 1e-06 < a5) then
+        local X, Z, v3, v4, v5
+        local v6 = {-v1 + a4 / 2}
+        local v7 = {v2 - a5 / 2}
+
+        for i, j in a3 do
+            table.insert(v6, j.X + j.W / 2 + a6 + a4 / 2)
+            table.insert(v7, j.Z - j.D / 2 - a6 - a5 / 2)
+            table.insert(v7, j.Z + j.D / 2 - a5 / 2)
+        end
+
+        table.sort(v6)
+
+        table.sort(
+            v7,
+            function(a1, a2) -- Line: 269
+                return a2 < a1
+            end
+        )
+
+        local v8 = nil
+        local v9 = nil
+        local v10, v11, v12, v13 = a5, a3, a4, a6
+
+        for k, n in v7, v8, v9 do
+            if (math.abs(n)) + v10 / 2 <= v2 + 1e-06 then
+                v3 = nil
+                v4 = nil
+
+                for m, i5 in v6, v3, v4 do
+                    v5 = (math.abs(i5)) + v12 / 2
+
+                    if v5 <= v1 + 1e-06 then
+                        v5 = true
+
+                        for i6, i7 in v11 do
+                            X = i7.X
+
+                            if (math.abs(i5 - X)) < (v12 + i7.W) / 2 + v13 - 1e-06 then
+                                Z = i7.Z
+
+                                if (math.abs(n - Z)) < (v10 + i7.D) / 2 + v13 - 1e-06 then
+                                    v5 = false
+                                    break
+                                end
+                            end
+                        end
+
+                        if v5 then
+                            return i5, n
+                        end
+                    end
+                end
+            end
+        end
+
+        return nil, nil
+    end
+
+    return nil, nil
+end
+
+function u15.Nudges(a1) -- Line: 296; upvalues: PutDown (val); types: a1: number
+    local Nudge = PutDown.Nudge
+    local v1 = if not Nudge or type(Nudge.Steps) ~= "number" then
+        0
+    else
+        math.floor(Nudge.Steps)
+    local Share_2 = if not Nudge then
+        0
+    else
+        if type(Nudge.Share) ~= "number" then 0 else Nudge.Share
+    local v2 = {}
+
+    if not (v1 < 1)
+        and not (Share_2 <= 0)
+        and type(a1) == "number"
+        and a1 == a1
+        and not (a1 <= 0) then
+        local v3 = a1 * Share_2 / v1
+
+        for i = 1, v1 do
+            table.insert(v2, -i * v3)
+            table.insert(v2, i * v3)
+        end
+
+        return v2
+    end
+
+    return v2
+end
+
+local u42 = nil
+
+local function rowOf(a1) -- Line: 314; upvalues: u42 (ref), Hardware (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    if not u42 then
+        local v1 = {}
+
+        for i, j in Hardware.Parts or {} do
+            if type(j) == "table" and type(j.Id) == "string" then
+                v1[j.Id] = j
+            end
+        end
+
+        u42 = v1
+    end
+
+    return u42[a1]
+end
+
+function u15.SeatedAimable(a1, a2) -- Line: 330; upvalues: rowOf (val), Handling (val); types: a2: boolean?
+    if a2 then
+        return true
+    end
+
+    local v1 = rowOf(a1)
+    local SeatedAim = Handling.SeatedAim
+
+    if v1 and SeatedAim then
+        for i, j in SeatedAim.CaseFlags or {} do
+            if v1[j] == true then
+                return false
+            end
+        end
+
+        return true
+    end
+
+    return true
+end
+
+function u15.BigCarry(a1, a2, a3, a4) -- Line: 347; upvalues: Handling (val)
+    local BigCarry = Handling.BigCarry
+
+    if BigCarry and type(a3) == "number" and type(a4) == "number" then
+        local v1 = false
+
+        if a2 == BigCarry.Hands then
+            v1 = false
+
+            if type(a1) == "string" then
+                v1 = false
+
+                if BigCarry.Kinds ~= nil then
+                    v1 = false
+
+                    if BigCarry.Kinds[a1] == true then
+                        v1 = BigCarry.Area <= a3 * a4
+                    end
+                end
+            end
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function u15.BoxSize(a1) -- Line: 361; upvalues: Names (val), Hardware (val)
+    if type(a1) ~= "string" then
+        return nil, false
+    end
+
+    local v1 = string.match(a1, "^" .. Names.Box .. "(%a+)" .. Names.Flat .. "$")
+
+    if v1 and Hardware.Boxes[v1] then
+        return v1, true
+    end
+
+    v1 = string.match(a1, "^" .. Names.Box .. "(%a+)$")
+
+    if v1 and Hardware.Boxes[v1] then
+        return v1, false
+    end
+
+    return nil, false
+end
+
+function u15.FlatOf(a1) -- Line: 376; upvalues: Names (val); types: a1: string
+    return Names.Box .. a1 .. Names.Flat
+end
+
+function u15.StackRule(a1) -- Line: 380; upvalues: u15 (val), Hardware (val)
+    local v1, v2 = u15.BoxSize(a1)
+
+    if not v1 then
+        return nil, 0
+    end
+
+    if not v2 then
+        v2 = Hardware.Boxes[v1]
+
+        if v2.Stacks then
+            return "Box", v2.Hands or 1
+        end
+
+        return nil, v2.Hands or 1
+    end
+
+    local Flats = Hardware.Flats and Hardware.Flats[v1]
+    local v3 = "Flat"
+
+    if Flats and Flats.Hands then
+        return v3, Flats.Hands
+    end
+
+    return v3, 1
+end
+
+function u15.StackMax(a1) -- Line: 396; upvalues: Hardware (val); types: a1: string?
+    if a1 == "Box" then
+        return Hardware.BoxStackMax or 1
+    end
+
+    if a1 == "Flat" then
+        return Hardware.FlatStackMax or 1
+    end
+
+    return 1
+end
+
+function u15.CanStack(a1, a2) -- Line: 405; upvalues: u15 (val); types: a1: table, a2: string
+    if type(a1) == "table" and #a1 ~= 0 then
+        local v1, v2 = u15.StackRule(a1[1])
+        local v3, v4 = u15.StackRule(a2)
+
+        if v1 and v3 then
+            if v1 ~= v3 then
+                return false, "StackMixed"
+            end
+
+            local v5 = #a1
+
+            if u15.StackMax(v1) <= v5 then
+                return false, "StackFull"
+            end
+
+            if v2 < v4 then
+                return false, "StackHands"
+            end
+
+            return true, nil
+        end
+
+        return false, "NoStack"
+    end
+
+    return false, "NotHeld"
+end
+
+function u15.StackBox(a1) -- Line: 426; types: a1: table
+    local v1 = 0
+    local v2 = 0
+    local v3 = 0
+
+    for i, j in a1 do
+        v1 = math.max(v1, j[1])
+        v2 = v2 + j[2]
+        v3 = math.max(v3, j[3])
+    end
+
+    local v4 = table.create(#a1)
+    local v5 = -v2 / 2
+
+    for k, n in a1 do
+        v4[k] = v5 + n[2] / 2
+        v5 = v5 + n[2]
+    end
+
+    return {v1, v2, v3}, v4
+end
+
+function u15.Recyclable(a1, a2, a3, a4) -- Line: 442; upvalues: u15 (val)
+    local v1, v2 = u15.BoxSize(a1)
+
+    if not v1 then
+        return false
+    end
+
+    if v2 then
+        return true
+    end
+
+    v2 = true
+
+    if a3 ~= nil then
+        v2 = a3 == ""
+    end
+
+    if u15.Holder(a1) and type(a4) == "number" then
+        return v2 and a4 <= 0
+    end
+
+    local v3 = false
+
+    if a2 == true then
+        v3 = v2
+    end
+
+    return v3
+end
+
+function u15.NeverBinned(a1, a2) -- Line: 457; upvalues: Handling (val)
+    local BinNever = Handling.BinNever
+
+    if not BinNever then
+        return false
+    end
+
+    for i, j in BinNever.Ids or {} do
+        if a1 == j then
+            return true
+        end
+    end
+
+    for k, n in BinNever.Kinds or {} do
+        if a2 == n then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u15.Binnable(a1) -- Line: 475; upvalues: u15 (val), Hardware (val)
+    if type(a1) == "table" and #a1 ~= 0 then
+        local v1, v2
+        local v3 = 0
+        local v4 = nil
+        local v5 = nil
+        local v6 = a1
+
+        for i, j in a1, v4, v5 do
+            if type(j) ~= "table" then
+                return false, "NotRecyclable", false, false
+            end
+
+            if not u15.NeverBinned(j.PartId, j.Kind)
+                and not u15.NoCarry(j.PartId) then
+                if j.Intent ~= nil then
+                    return false, "BinSellIt", false, false
+                end
+
+                if u15.BoxSize(j.PartId) then
+                    if u15.Holder(j.PartId)
+                        and type(j.Count) == "number"
+                        and 0 < j.Count then
+                        v1 = u15.BoxSize(j.PartId)
+                        v2 = v1 and Hardware.Boxes[v1]
+
+                        return false,
+                            if not v2 then
+                                "BinPackFull"
+                            else
+                                if not v2.Open then "BinPackFull" else "BinSellIt", false, false
+                    end
+
+                    if not u15.Recyclable(j.PartId, j.Open, j.Content, j.Count) then
+                        v1 = u15.BoxSize(j.PartId)
+                        v2 = v1 and Hardware.Boxes[v1]
+
+                        if v2 and v2.Sealed and j.Open ~= true then
+                            return false, "BinSellIt", false, false
+                        end
+
+                        return false, if j.Open ~= true then "BinSealed" else "BoxFull", false, false
+                    end
+
+                    v3 = v3 + 1
+                end
+
+                continue
+            end
+
+            return false, "BinTooBig", false, false
+        end
+
+        if v3 == #v6 then
+            return true, nil, false, false
+        end
+
+        v3 = v6[1]
+
+        if not (#v6 > 1) and v3.Known == true then
+            return true, nil, true, v3.Filled == true
+        end
+
+        return false, "NotRecyclable", false, false
+    end
+
+    return false, "NotHeld", false, false
+end
+
+local function rowsOf(a1) -- Line: 527; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1, v2 = u15.BoxSize(a1)
+
+    if v1 then
+        return if not v2 then Hardware.Boxes[v1] else nil, nil
+    end
+
+    v2 = rowOf(a1)
+
+    return nil, v2 and Hardware.Mass and Hardware.Mass[v2.Mass]
+end
+
+function u15.Rolls(a1) -- Line: 538; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1, v2
+    local v3, v4 = u15.BoxSize(a1)
+
+    if not v3 then
+        v4 = rowOf(a1)
+        local Mass = v4 and Hardware.Mass and Hardware.Mass[v4.Mass]
+        v1 = nil
+        v2 = Mass
+    else
+        v1 = if not v4 then Hardware.Boxes[v3] else nil
+        v2 = nil
+    end
+
+    if v1 == nil then
+        v3 = false
+
+        if v2 ~= nil then
+            v3 = v2.Rolls == true
+        end
+    else
+        v3 = true
+
+        if v1.Rolls ~= true then
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = v2.Rolls == true
+            end
+        end
+    end
+
+    return v3
+end
+
+function u15.FloorOnly(a1) -- Line: 543; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1, v2
+    local v3, v4 = u15.BoxSize(a1)
+
+    if not v3 then
+        v4 = rowOf(a1)
+        local Mass = v4 and Hardware.Mass and Hardware.Mass[v4.Mass]
+        v1 = nil
+        v2 = Mass
+    else
+        v1 = if not v4 then Hardware.Boxes[v3] else nil
+        v2 = nil
+    end
+
+    if v1 then
+        v3 = true
+
+        if v1.Rolls ~= true then
+            v3 = v1.Floor == true
+        end
+
+        return v3
+    end
+
+    v3 = false
+
+    if v2 ~= nil then
+        v3 = true
+
+        if v2.Rolls ~= true then
+            v3 = v2.Floor == true
+        end
+    end
+
+    return v3
+end
+
+local function boxFlag(a1, a2) -- Line: 552; upvalues: u15 (val), Hardware (val), rowOf (val); types: a2: string
+    local v1
+    local v2, v3 = u15.BoxSize(a1)
+
+    if not v2 then
+        v3 = rowOf(a1)
+
+        if v3 and Hardware.Mass then
+            v2 = Hardware.Mass[v3.Mass]
+        end
+
+        v1 = nil
+    else
+        v1 = if not v3 then Hardware.Boxes[v2] else nil
+    end
+
+    v2 = false
+
+    if v1 ~= nil then
+        v2 = v1[a2] == true
+    end
+
+    return v2
+end
+
+function u15.Holder(a1) -- Line: 557; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1
+    local v2, v3 = u15.BoxSize(a1)
+
+    if not v2 then
+        v3 = rowOf(a1)
+
+        if v3 and Hardware.Mass then
+            v2 = Hardware.Mass[v3.Mass]
+        end
+
+        v1 = nil
+    else
+        v1 = if not v3 then Hardware.Boxes[v2] else nil
+    end
+
+    local v4 = false
+
+    if v1 ~= nil then
+        v4 = v1.Holder == true
+    end
+
+    return v4
+end
+
+function u15.NoCarry(a1) -- Line: 561; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1
+    local v2, v3 = u15.BoxSize(a1)
+
+    if not v2 then
+        v3 = rowOf(a1)
+
+        if v3 and Hardware.Mass then
+            v2 = Hardware.Mass[v3.Mass]
+        end
+
+        v1 = nil
+    else
+        v1 = if not v3 then Hardware.Boxes[v2] else nil
+    end
+
+    local v4 = false
+
+    if v1 ~= nil then
+        v4 = v1.NoCarry == true
+    end
+
+    return v4
+end
+
+function u15.Fixed(a1) -- Line: 565; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1
+    local v2, v3 = u15.BoxSize(a1)
+
+    if not v2 then
+        v3 = rowOf(a1)
+
+        if v3 and Hardware.Mass then
+            v2 = Hardware.Mass[v3.Mass]
+        end
+
+        v1 = nil
+    else
+        v1 = if not v3 then Hardware.Boxes[v2] else nil
+    end
+
+    local v4 = false
+
+    if v1 ~= nil then
+        v4 = v1.Fixed == true
+    end
+
+    return v4
+end
+
+function u15.Deck(a1) -- Line: 569; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1
+    local v2, v3 = u15.BoxSize(a1)
+
+    if not v2 then
+        v3 = rowOf(a1)
+
+        if v3 and Hardware.Mass then
+            v2 = Hardware.Mass[v3.Mass]
+        end
+
+        v1 = nil
+    else
+        v1 = if not v3 then Hardware.Boxes[v2] else nil
+    end
+
+    local v4 = false
+
+    if v1 ~= nil then
+        v4 = v1.Deck == true
+    end
+
+    return v4
+end
+
+function u15.Ground(a1) -- Line: 573; upvalues: u15 (val), Hardware (val), rowOf (val)
+    local v1
+    local v2, v3 = u15.BoxSize(a1)
+
+    if not v2 then
+        v3 = rowOf(a1)
+
+        if v3 and Hardware.Mass then
+            v2 = Hardware.Mass[v3.Mass]
+        end
+
+        v1 = nil
+    else
+        v1 = if not v3 then Hardware.Boxes[v2] else nil
+    end
+
+    local v4 = false
+
+    if v1 ~= nil then
+        v4 = v1.Ground == true
+    end
+
+    return v4
+end
+
+function u15.CanPile(a1, a2, a3, a4) -- Line: 577; upvalues: u15 (val)
+    if u15.Ground(a1) then
+        return true
+    end
+
+    if a2 == "Box_Pallet"
+        and type(a3) == "number"
+        and type(a4) == "number"
+        and a3 >= 1
+        and a3 < a4 then
+        local v1 = true
+
+        if a1 ~= "Box_Pallet" then
+            v1 = not u15.FloorOnly(a1) or u15.Deck(a1)
+        end
+
+        return v1
+    end
+
+    if u15.FloorOnly(a2) then
+        return false
+    end
+
+    return not u15.FloorOnly(a1) or u15.Deck(a1)
+end
+
+function u15.Reseat(a1, a2, a3, a4) -- Line: 597; upvalues: Handling (val); types: a3: number?, a4: number?
+    if type(a1) == "number" and type(a2) == "number" then
+        local Rolling = Handling.Rolling and Handling.Rolling.Reseat
+        local Tolerance = a3 or (if not Rolling then nil else Rolling.Tolerance) or 0.1
+        local Max = a4 or (if not Rolling then nil else Rolling.Max) or (1 / 0)
+        local v1 = a2 - a1
+
+        if not (math.abs(v1) <= Tolerance) and not (Max < math.abs(v1)) then
+            return v1
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u15.FloorRest(a1, a2, a3) -- Line: 611; upvalues: u15 (val), Handling (val); types: a2: number, a3: number
+    if not u15.FloorOnly(a1) then
+        return true, nil
+    end
+
+    local Rolling = Handling.Rolling
+    local FloorAboveFeet_2 = if not Rolling then
+        0
+    else
+        if type(Rolling.FloorAboveFeet) ~= "number" then 0 else Rolling.FloorAboveFeet
+
+    if type(a2) == "number" and type(a3) == "number" and not (a2 + FloorAboveFeet_2 < a3) then
+        return true, nil
+    end
+
+    return false, "FloorOnly"
+end
+
+local function excluded(a1) -- Line: 626; types: a1: table?
+    local v1 = if not a1 then {} else table.clone(a1)
+
+    for i, j in game:GetService("Players"):GetPlayers() do
+        if j.Character then
+            table.insert(v1, j.Character)
+        end
+    end
+
+    return v1
+end
+
+local function rayParams(a1) -- Line: 636; upvalues: excluded (val); types: a1: table?
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    v1.FilterDescendantsInstances = excluded(a1)
+    v1.RespectCanCollide = true
+    v1.IgnoreWater = true
+
+    return v1
+end
+
+local function boxParams(a1) -- Line: 645; upvalues: excluded (val); types: a1: table?
+    local v1 = OverlapParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    v1.FilterDescendantsInstances = excluded(a1)
+    v1.RespectCanCollide = true
+
+    return v1
+end
+
+local function finite(a1) -- Line: 653; types: a1: userdata
+    local Position = a1.Position
+    local UpVector = a1.UpVector
+    local LookVector = a1.LookVector
+    local v1 = false
+
+    if Position == Position then
+        v1 = false
+
+        if UpVector == UpVector then
+            v1 = false
+
+            if LookVector == LookVector then
+                v1 = Position.Magnitude < 1000000
+            end
+        end
+    end
+
+    return v1
+end
+
+local function shaved(a1) -- Line: 662; upvalues: PutDown (val); types: a1: number
+    return (math.max(a1 - 2 * PutDown.Skin, a1 / 2))
+end
+
+function u15.RootOf(a1) -- Line: 666; upvalues: Names (val); types: a1: userdata
+    local v1 = a1:FindFirstChild(Names.Root)
+
+    if v1 and v1:IsA("BasePart") then
+        return v1
+    end
+
+    if a1:IsA("Model") then
+        return a1.PrimaryPart
+    end
+
+    return nil
+end
+
+function u15.Upright(a1) -- Line: 677; types: a1: userdata
+    local v1
+    _, v1 = a1:ToOrientation()
+
+    return (CFrame.new(a1.Position)) * CFrame.Angles(0, v1, 0)
+end
+
+function u15.Drop(a1, a2, a3) -- Line: 682; upvalues: excluded (val); types: a1: vector, a2: number, a3: table?
+    local _workspace = workspace
+    local v1 = Vector3.new(0, -a2, 0)
+    local v2 = RaycastParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Exclude
+    v2.FilterDescendantsInstances = excluded(a3)
+    v2.RespectCanCollide = true
+    v2.IgnoreWater = true
+
+    return _workspace:Raycast(a1, v1, v2)
+end
+
+function u15.Clear(a1, a2, a3)
+    -- Line: 686
+    -- upvalues: PutDown (val), excluded (val)
+    -- types: a1: userdata, a2: vector, a3: table?
+    local X = a2.X
+    local v1 = math.max(X - 2 * PutDown.Skin, X / 2)
+    local Y = a2.Y
+    local v2 = math.max(Y - 2 * PutDown.Skin, Y / 2)
+    local Z = a2.Z
+    local v3 = Vector3.new(v1, v2, (math.max(Z - 2 * PutDown.Skin, Z / 2)))
+    local _workspace = workspace
+    local v4 = OverlapParams.new()
+    v4.FilterType = Enum.RaycastFilterType.Exclude
+    v4.FilterDescendantsInstances = excluded(a3)
+    v4.RespectCanCollide = true
+
+    for i, j in _workspace:GetPartBoundsInBox(a1, v3, v4) do
+        if not j:IsA("Terrain") then
+            return false, j
+        end
+    end
+
+    return true, nil
+end
+
+function u15.Settle(a1, a2, a3)
+    -- Line: 696
+    -- upvalues: excluded (val), PutDown (val), u23 (val), u24 (val), u15 (val)
+    -- types: a1: userdata, a2: vector, a3: table?
+    local v1, v2
+    local v3 = RaycastParams.new()
+    v3.FilterType = Enum.RaycastFilterType.Exclude
+    v3.FilterDescendantsInstances = excluded(a3)
+    v3.RespectCanCollide = true
+    v3.IgnoreWater = true
+    local v4 = a2.Y / 2
+    local Position = a1.Position
+    local v5 = Vector3.new(0, -(v4 + PutDown.SurfaceGap), 0)
+    local v6 = workspace:Raycast(Position, v5, v3)
+
+    if not v6 then
+        return nil, "NoSurface"
+    end
+
+    if v6.Distance < v4 - PutDown.SurfaceGap then
+        return nil, "Obstructed"
+    end
+
+    if v6.Normal.Y < u23 then
+        return nil, "TooSteep"
+    end
+
+    local Y = v6.Position.Y
+    local v7 = PutDown.Support / 2
+
+    for i, j in u24 do
+        v1 = a1:VectorToWorldSpace((Vector3.new(j[1] * a2.X * v7, 0, j[2] * a2.Z * v7)))
+        v2 = workspace:Raycast(Position + v1, v5, v3)
+
+        if v2 and not (PutDown.Level < (math.abs(v2.Position.Y - Y))) then
+            continue
+        end
+
+        return nil, "Unsteady"
+    end
+
+    v7 = (CFrame.new(Position.X, Y + v4, Position.Z)) * a1.Rotation
+
+    if not u15.Clear(v7, a2, a3) then
+        return nil, "Obstructed"
+    end
+
+    return v7, nil, v6.Instance
+end
+
+local function settleNear(a1, a2, a3, a4)
+    -- Line: 736
+    -- upvalues: u15 (val)
+    -- types: a1: userdata, a2: vector, a3: vector, a4: table?
+    local v1, v2
+    local v3, v4, v5 = u15.Settle(a1, a2, a4)
+
+    if v3 then
+        return v3, v4, v5
+    end
+
+    v5 = Vector3.new(a3.X, 0, a3.Z)
+
+    if v5.Magnitude < 0.05 then
+        return nil, v4
+    end
+
+    local Unit = v5.Unit
+
+    for i, j in u15.Nudges((math.abs((Unit:Dot(a1.RightVector)))) * a2.X + (math.abs((Unit:Dot(a1.LookVector)))) * a2.Z) do
+        v1, _, v2 = u15.Settle(a1 + Unit * j, a2, a4)
+
+        if v1 then
+            return v1, nil, v2
+        end
+    end
+
+    return nil, v4
+end
+
+function u15.FindRest(a1, a2, a3, a4)
+    -- Line: 762
+    -- upvalues: excluded (val), Handling (val), u23 (val), settleNear (val), PutDown (val), u15 (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: table?
+    local v1, v2
+    local v3 = RaycastParams.new()
+    v3.FilterType = Enum.RaycastFilterType.Exclude
+    v3.FilterDescendantsInstances = excluded(a4)
+    v3.RespectCanCollide = true
+    v3.IgnoreWater = true
+    local Position = a1.Position
+    local v4 = CFrame.Angles(0, a3, 0)
+    local v5 = a2.Y / 2
+    local LookVector = a1.LookVector
+    local v6 = workspace:Raycast(Position, a1.LookVector * Handling.Reach, v3)
+
+    if v6 and u23 <= v6.Normal.Y then
+        return settleNear(CFrame.new(v6.Position + Vector3.new(0, v5, 0)) * v4, a2, LookVector, a4)
+    end
+
+    if not v6 then
+        v2 = Position + a1.LookVector * Handling.Reach
+        v6 = v2.Y - (Position.Y - PutDown.MaxDrop)
+
+        if v6 <= 0 then
+            return nil, "NoSurface"
+        end
+
+        v1 = workspace:Raycast(v2, Vector3.new(0, -v6, 0), v3)
+
+        if not v1 then
+            return nil, "NoSurface"
+        end
+
+        if v1.Normal.Y < u23 then
+            return nil, "TooSteep"
+        end
+
+        return settleNear(CFrame.new(v2.X, v1.Position.Y + v5, v2.Z) * v4, a2, LookVector, a4)
+    end
+
+    local Normal = v6.Normal
+    local v7 = Vector3.new(Normal.X, 0, Normal.Z)
+
+    if 0.7 < v7.Magnitude then
+        local Unit = v7.Unit
+        local v8 = v6.Position
+            - Unit
+                * (((math.abs((Unit:Dot(v4.RightVector)))) * a2.X
+                    + (math.abs((Unit:Dot(v4.LookVector)))) * a2.Z)
+                    / 2
+                    + PutDown.Skin)
+        local v9 = workspace:Raycast(v8 + Vector3.new(0, PutDown.Ledge, 0), Vector3.new(0, -(PutDown.Ledge + PutDown.SurfaceGap), 0), v3)
+
+        if v9 and u23 <= v9.Normal.Y then
+            local v10, v11
+            v10, _, v11 = u15.Settle(CFrame.new(v8.X, v9.Position.Y + v5, v8.Z) * v4, a2, a4)
+
+            if v10 then
+                return v10, nil, v11
+            end
+        end
+    end
+
+    v2 = v6.Position
+        + Normal
+            * (((math.abs((Normal:Dot(v4.RightVector)))) * a2.X
+                + (math.abs(Normal.Y)) * a2.Y
+                + (math.abs((Normal:Dot(v4.LookVector)))) * a2.Z)
+                / 2
+                + 2 * PutDown.Skin)
+    v6 = v2.Y - (Position.Y - PutDown.MaxDrop)
+
+    if v6 <= 0 then
+        return nil, "NoSurface"
+    end
+
+    v1 = workspace:Raycast(v2, Vector3.new(0, -v6, 0), v3)
+
+    if not v1 then
+        return nil, "NoSurface"
+    end
+
+    if v1.Normal.Y < u23 then
+        return nil, "TooSteep"
+    end
+
+    return settleNear(CFrame.new(v2.X, v1.Position.Y + v5, v2.Z) * v4, a2, LookVector, a4)
+end
+
+function u15.CheckRest(a1, a2, a3, a4)
+    -- Line: 833
+    -- upvalues: Handling (val), PutDown (val), u15 (val)
+    -- types: a1: vector, a2: userdata, a3: vector, a4: table?
+    if typeof(a2) == "CFrame" then
+        local Position = a2.Position
+        local UpVector = a2.UpVector
+        local LookVector = a2.LookVector
+        local v1 = false
+
+        if Position == Position then
+            v1 = false
+
+            if UpVector == UpVector then
+                v1 = false
+
+                if LookVector == LookVector then
+                    v1 = Position.Magnitude < 1000000
+                end
+            end
+        end
+
+        if v1 and not (a2.UpVector.Y < 0.999) then
+            local Position_2 = a2.Position
+            local v2 = Position_2.Y - a3.Y / 2
+            local v3 = Handling.Reach + Handling.ServerMargin
+            local v4 = Position_2.X - a1.X
+            local v5 = Position_2.Z - a1.Z
+
+            if not (v3 < Vector3.new(v4, 0, v5).Magnitude) and not (a1.Y + v3 < v2) then
+                local v6 = a1.Y - PutDown.MaxDrop
+
+                if not (v2 < v6 - Handling.ServerMargin) then
+                    v4, v6, v5 = u15.Settle(u15.Upright(a2), a3, a4)
+
+                    if not v4 then
+                        return false, v6
+                    end
+
+                    return true, nil, v5, v4
+                end
+            end
+
+            return false, "TooFar"
+        end
+    end
+
+    return false, "BadSpot"
+end
+
+function u15.SocketCFrame(a1, a2) -- Line: 856; upvalues: u15 (val), Names (val); types: a1: userdata, a2: string
+    local v1 = u15.RootOf(a1)
+    local v2 = v1 and v1:FindFirstChild(Names.Socket .. a2)
+
+    if v2 and v2:IsA("Attachment") then
+        return v2.WorldCFrame
+    end
+
+    return nil
+end
+
+function u15.InReach(a1, a2, a3)
+    -- Line: 865
+    -- upvalues: u15 (val), Handling (val)
+    -- types: a1: vector, a2: userdata, a3: number?
+    local v1 = u15.RootOf(a2)
+
+    if not v1 then
+        return false
+    end
+
+    local v2 = v1.CFrame:PointToObjectSpace(a1)
+    local v3 = v1.Size / 2
+
+    return Vector3.new(math.max((math.abs(v2.X)) - v3.X, 0), math.max((math.abs(v2.Y)) - v3.Y, 0), (math.max((math.abs(v2.Z)) - v3.Z, 0))).Magnitude
+        <= Handling.Reach + (a3 or 0)
+end
+
+return u15

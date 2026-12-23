@@ -1,0 +1,66 @@
+local Settings
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SaveStructure = require(ReplicatedStorage.Shared.SaveStructure)
+
+if not SaveStructure.NotIncludingData then
+    Settings = {}
+else
+    Settings = SaveStructure.NotIncludingData.Settings
+
+    if not Settings then
+        Settings = {}
+    end
+end
+
+local u18 = {}
+
+local function valueOf(a1) -- Line: 22; upvalues: Players (val); types: a1: string
+    local LocalPlayer = Players.LocalPlayer
+    local Settings = LocalPlayer and LocalPlayer:FindFirstChild("Settings")
+    local v1 = Settings and Settings:FindFirstChild(a1)
+
+    if v1 and v1:IsA("ValueBase") then
+        return v1
+    end
+
+    return nil
+end
+
+function u18.Get(a1) -- Line: 29; upvalues: Players (val), Settings (val); types: a1: string
+    local LocalPlayer = Players.LocalPlayer
+    local Settings_2 = LocalPlayer and LocalPlayer:FindFirstChild("Settings")
+    local v1 = Settings_2 and Settings_2:FindFirstChild(a1)
+    local v2 = if not v1 then nil else if not v1:IsA("ValueBase") then nil else v1
+
+    if v2 then
+        return v2.Value
+    end
+
+    return Settings[a1]
+end
+
+function u18.Watch(a1, a2) -- Line: 37; upvalues: u18 (val), Players (val); types: a1: string, a2: function
+    a2(u18.Get(a1))
+
+    task.spawn(function() -- Line: 39; upvalues: Players (upval), a1 (val), a2 (val)
+        local LocalPlayer = Players.LocalPlayer
+
+        if not LocalPlayer then
+            return
+        end
+
+        local Settings = LocalPlayer:WaitForChild("Settings", 120)
+        local v1 = Settings and Settings:WaitForChild(a1, 60)
+
+        if v1 and v1:IsA("ValueBase") then
+            a2(v1.Value)
+
+            v1.Changed:Connect(function(a1) -- Line: 50; upvalues: a2 (upval)
+                a2(a1)
+            end)
+        end
+    end)
+end
+
+return u18

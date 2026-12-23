@@ -1,0 +1,53 @@
+local v1 = {}
+local fromRGB = Color3.fromRGB
+v1.Folder = "Festive"
+v1.Bulb = "Bulb"
+v1.HueAttribute = "Hue"
+v1.SwitchAttribute = "FestiveLights"
+v1.Hues = {
+    {Name = "Red", Lit = fromRGB(255, 46, 34), Unlit = fromRGB(122, 44, 40)},
+    {Name = "Green", Lit = fromRGB(56, 232, 92), Unlit = fromRGB(48, 104, 60)},
+    {Name = "Gold", Lit = fromRGB(255, 178, 44), Unlit = fromRGB(150, 122, 54)},
+    {Name = "Blue", Lit = fromRGB(60, 116, 255), Unlit = fromRGB(50, 78, 128)},
+    {Name = "Warm white", Lit = fromRGB(255, 214, 160), Unlit = fromRGB(168, 160, 138)},
+}
+v1.Dark = {
+    Indoor = 0.55,
+    Ease = 1.5,
+    Hook = "FestiveNight",
+    Dusk = {EveningFrom = 16.2, EveningFull = 18.4, MorningFull = 6, MorningGone = 7.8},
+    Weather = {SnowIntensity = 0.55, RainIntensity = 0.5},
+    Fog = {From = 0.4, Full = 0.64, Share = 0.7},
+}
+v1.Look = {Steps = 4, Low = {0.9, 0.44}, Top = {1, 0.8}, Hot = {0.14, 0}}
+v1.Halo = {
+    Every = 1,
+    Texture = "rbxassetid://105788732866822",
+    Rate = 2,
+    Life = 1.3,
+    ZOffset = 0.1,
+    Range = 60,
+    MaxVehicles = 3,
+    Size = {0.12, 0.28},
+    Transparency = {1, 0.6},
+    Brightness = {0, 1.2},
+}
+v1.Pattern = {
+    Hz = 10,
+    Chase = {Waves = 2, Width = 5, Speed = 2.2, Peak = 0.8},
+    Twinkle = {Every = 0.45, Jitter = 0.5, Rise = 0.5, Fall = 1.1},
+}
+v1.Range = {Animate = 150, Glow = 60, Rescan = 2}
+v1.Glow = {
+    Count = 2,
+    MaxVehicles = 3,
+    Range = 5,
+    Cycle = 5,
+    Shadows = false,
+    Brightness = {0, 0.45},
+}
+v1.Scenes = {}
+v1.DisplayTag = "FestiveDisplay"
+v1.Debug = "FestiveLightsDebug"
+
+return v1

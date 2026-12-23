@@ -1,0 +1,55 @@
+local u0 = {Names = {"Grab", "Hold", "Use", "Focus"}}
+local u6 = {"Use", "Focus", "Hold", "Grab"}
+local u11 = {Grab = true, Use = true, Focus = true}
+
+function u0.Of(a1) -- Line: 36; upvalues: u11 (val)
+    if type(a1) == "table" and type(a1.Key) == "string" then
+        if a1.Long == true then
+            return "Hold"
+        end
+
+        if a1.Key == "Grab" and a1.Hold == true then
+            return "Hold"
+        end
+
+        if u11[a1.Key] then
+            return a1.Key
+        end
+
+        return "Use"
+    end
+
+    return nil
+end
+
+function u0.Assign(a1, a2) -- Line: 49; upvalues: u0 (val), u6 (val); types: a1: table, a2: number
+    local v1
+    local v2 = {}
+    local v3 = {}
+
+    for i = 1, a2 do
+        v1 = u0.Of(a1[i])
+
+        if v1 then
+            if v3[v1] then
+                v1 = nil
+
+                for j, k in u6 do
+                    if not v3[k] then
+                        v1 = k
+                        break
+                    end
+                end
+            end
+
+            if v1 then
+                v3[v1] = true
+                v2[i] = v1
+            end
+        end
+    end
+
+    return v2
+end
+
+return u0

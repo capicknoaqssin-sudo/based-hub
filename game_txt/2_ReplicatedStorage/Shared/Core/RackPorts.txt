@@ -1,0 +1,116 @@
+local u0 = {}
+
+function u0.RailOf(a1) -- Line: 54
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1 = string.match(a1, "(%d+)$")
+
+    if v1 then
+        return (tonumber(v1))
+    end
+
+    return nil
+end
+
+function u0.Own(a1, a2) -- Line: 62
+    return (if type(a1) ~= "string" then "" else a1) .. tostring(a2)
+end
+
+local function rank(a1, a2, a3) -- Line: 68; upvalues: u0 (val); types: a1: string, a2: table, a3: number
+    local v1 = u0.RailOf(a1)
+
+    if v1 and not (v1 < 1) and not (a3 < v1) then
+        if a2[v1] then
+            return 2
+        end
+
+        return 1
+    end
+
+    return 0
+end
+
+function u0.Pick(a1) -- Line: 76; upvalues: u0 (val)
+    if type(a1) == "table" and type(a1.Own) == "string" and type(a1.Ports) == "table" then
+        local v1
+        local Own_2 = a1.Own
+        local Ports_2 = a1.Ports
+        local Used_2 = if type(a1.Used) ~= "table" then {} else a1.Used
+        local Claimed_2 = if type(a1.Claimed) ~= "table" then {} else a1.Claimed
+        local Nodes = if type(a1.Nodes) ~= "table" then {} else a1.Nodes
+        local Count = if type(a1.Count) ~= "number" then (1 / 0) else a1.Count
+        local v2 = a1.Reuse == true
+        local v3 = Ports_2[Own_2]
+
+        if not Used_2[Own_2] then
+            if v3 == "Loose" and v2 then
+                return Own_2, true
+            end
+
+            if v3 == "Free" then
+                return Own_2, false
+            end
+        end
+
+        v3 = u0.RailOf(Own_2)
+        v2 = {}
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in Ports_2, v4, v5 do
+            if j == "Free" and not Used_2[i] and i ~= Own_2 then
+                v1 = u0.RailOf(i)
+
+                if not v1 or v1 == v3 or not Claimed_2[v1] then
+                    table.insert(v2, i)
+                end
+            end
+        end
+
+        table.sort(
+            v2,
+            function(a1, a2)
+                -- Line: 113
+                -- upvalues: Nodes (val), Count (val), u0 (upval)
+                -- types: a1: string, a2: string
+                local v1 = u0.RailOf(a1)
+                local v2 = if not v1 then
+                    0
+                else
+                    if v1 < 1 then
+                        0
+                    else
+                        if not (Count < v1) then if not Nodes[v1] then 1 else 2 else 0
+                v1 = u0.RailOf(a2)
+                local v3 = if not v1 then
+                    0
+                else
+                    if v1 < 1 then
+                        0
+                    else
+                        if not (Count < v1) then if not Nodes[v1] then 1 else 2 else 0
+
+                if v2 ~= v3 then
+                    return v2 < v3
+                end
+
+                local v4 = u0.RailOf(a1) or (1 / 0)
+                local v5 = u0.RailOf(a2) or (1 / 0)
+
+                if v4 ~= v5 then
+                    return v4 < v5
+                end
+
+                return a1 < a2
+            end
+        )
+
+        return v2[1], false
+    end
+
+    return nil, false
+end
+
+return u0

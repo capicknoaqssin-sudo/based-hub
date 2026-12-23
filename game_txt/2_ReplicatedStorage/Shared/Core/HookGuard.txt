@@ -1,0 +1,43 @@
+local v1 = {}
+local u1 = {}
+
+local function WarnOnce(a1, a2) -- Line: 22; upvalues: u1 (val); types: a1: string, a2: string
+    if not u1[a1] then
+        u1[a1] = true
+        warn(a2)
+    end
+end
+
+function v1.Call(a1, a2, a3, ...) -- Line: 29; upvalues: u1 (val); types: a1: string, a2: string, a3: function
+    local v1, v2
+    local v3 = coroutine.create(a3)
+    local v4, v5 = coroutine.resume(v3, ...)
+
+    if not v4 then
+        v1 = ("%*/%*/error"):format(a1, a2)
+        v2 = ("[%*] hook %* failed (ignored): %*"):format(a1, a2, v5)
+
+        if not u1[v1] then
+            u1[v1] = true
+            warn(v2)
+        end
+
+        return nil
+    end
+
+    if coroutine.status(v3) == "dead" then
+        return v5
+    end
+
+    v1 = ("%*/%*/yield"):format(a1, a2)
+    v2 = ("[%*] hook %* yielded, its answer is ignored: hooks must not yield"):format(a1, a2)
+
+    if not u1[v1] then
+        u1[v1] = true
+        warn(v2)
+    end
+
+    return nil
+end
+
+return v1

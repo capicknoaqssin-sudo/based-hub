@@ -1,0 +1,2084 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Decor = require(ReplicatedStorage.Balancing.Core.Decor)
+local u10 = {}
+
+local function vec(a1, a2, a3) -- Line: 164; types: a1: number, a2: number, a3: number
+    return {X = a1, Y = a2, Z = a3}
+end
+
+local function add(a1, a2) -- Line: 168
+    return {X = a1.X + a2.X, Y = a1.Y + a2.Y, Z = a1.Z + a2.Z}
+end
+
+local function sub(a1, a2) -- Line: 172
+    return {X = a1.X - a2.X, Y = a1.Y - a2.Y, Z = a1.Z - a2.Z}
+end
+
+local function mul(a1, a2) -- Line: 176; types: a2: number
+    return {X = a1.X * a2, Y = a1.Y * a2, Z = a1.Z * a2}
+end
+
+local function dot(a1, a2) -- Line: 180
+    return a1.X * a2.X + a1.Y * a2.Y + a1.Z * a2.Z
+end
+
+local function cross(a1, a2) -- Line: 184
+    return {
+        X = a1.Y * a2.Z - a1.Z * a2.Y,
+        Y = a1.Z * a2.X - a1.X * a2.Z,
+        Z = a1.X * a2.Y - a1.Y * a2.X,
+    }
+end
+
+local function len(a1) -- Line: 188
+    return (math.sqrt(a1.X * a1.X + a1.Y * a1.Y + a1.Z * a1.Z))
+end
+
+local function unit(a1, a2) -- Line: 192
+    local v1 = math.sqrt(a1.X * a1.X + a1.Y * a1.Y + a1.Z * a1.Z)
+
+    if v1 < 1e-06 then
+        return a2
+    end
+
+    return {X = a1.X / v1, Y = a1.Y / v1, Z = a1.Z / v1}
+end
+
+local function lerp(a1, a2, a3) -- Line: 200; types: a3: number
+    return {
+        X = a1.X + (a2.X - a1.X) * a3,
+        Y = a1.Y + (a2.Y - a1.Y) * a3,
+        Z = a1.Z + (a2.Z - a1.Z) * a3,
+    }
+end
+
+local function finite(a1) -- Line: 204
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function isPoint(a1) -- Line: 208
+    if a1 ~= nil
+        and type(a1) ~= "number"
+        and type(a1) ~= "string"
+        and type(a1) ~= "boolean" then
+        local success, err = pcall(function() -- Line: 212; upvalues: a1 (val)
+            local X = a1.X
+            local v1 = false
+
+            if type(X) == "number" then
+                v1 = false
+
+                if X == X then
+                    v1 = false
+
+                    if X ~= (1 / 0) then
+                        v1 = X ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if v1 then
+                local Y = a1.Y
+                v1 = false
+
+                if type(Y) == "number" then
+                    v1 = false
+
+                    if Y == Y then
+                        v1 = false
+
+                        if Y ~= (1 / 0) then
+                            v1 = Y ~= (-1 / 0)
+                        end
+                    end
+                end
+
+                if v1 then
+                    local Z = a1.Z
+                    v1 = false
+
+                    if type(Z) == "number" then
+                        v1 = false
+
+                        if Z == Z then
+                            v1 = false
+
+                            if Z ~= (1 / 0) then
+                                v1 = Z ~= (-1 / 0)
+                            end
+                        end
+                    end
+                end
+            end
+
+            return v1
+        end)
+        return success and err == true
+    end
+
+    return false
+end
+
+local u22 = {X = 0, Y = 1, Z = 0}
+local u23 = {X = 1, Y = 0, Z = 0}
+local u24 = {X = 0, Y = 0, Z = 1}
+
+function u10.Item(a1) -- Line: 224; upvalues: Decor (val)
+    if type(a1) == "string" then
+        return Decor.Items[a1]
+    end
+
+    return nil
+end
+
+function u10.Is(a1) -- Line: 228; upvalues: u10 (val)
+    return u10.Item(a1) ~= nil
+end
+
+local function fill(a1, a2, a3) -- Line: 232; types: a1: string, a2: string
+    return (string.gsub(
+        a1,
+        "{" .. a2 .. "}",
+        function() -- Line: 233; upvalues: a3 (val)
+            return (tostring(a3))
+        end
+    ))
+end
+
+function u10.Max(a1) -- Line: 238; upvalues: Decor (val)
+    local Rules = Decor.Rules
+    local MaxByTier = Rules.MaxByTier
+    local v1 = if type(a1) ~= "string" then
+        nil
+    else
+        if type(MaxByTier) ~= "table" then nil else MaxByTier[a1]
+
+    if type(v1) == "number" and v1 >= 1 then
+        return v1
+    end
+
+    return Rules.MaxPerLot
+end
+
+function u10.Words(a1, a2, a3) -- Line: 245; upvalues: Decor (val), u10 (val)
+    local Failed = if type(a1) ~= "string" then nil else Decor.Text[a1]
+
+    if type(Failed) ~= "string" then
+        Failed = Decor.Text.Failed
+    end
+
+    local v1 = u10.Item(a2)
+    local Min = if not v1 then "" else v1.Min
+    local v2 = string.gsub(
+        Failed,
+        "{MIN}",
+        function() -- Line: 233; upvalues: Min (val)
+            return (tostring(Min))
+        end
+    )
+    local Max = if not v1 then "" else v1.Max
+    v2 = string.gsub(
+        v2,
+        "{MAX}",
+        function() -- Line: 233; upvalues: Max (val)
+            return (tostring(Max))
+        end
+    )
+    local MaxPerLot = if type(a3) ~= "number" then Decor.Rules.MaxPerLot else a3
+
+    return (string.gsub(
+        v2,
+        "{COUNT}",
+        function() -- Line: 233; upvalues: MaxPerLot (val)
+            return (tostring(MaxPerLot))
+        end
+    ))
+end
+
+function u10.Length(a1, a2) -- Line: 259
+    local v1 = {X = a2.X - a1.X, Y = a2.Y - a1.Y, Z = a2.Z - a1.Z}
+    return (math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z))
+end
+
+function u10.CheckLength(a1, a2, a3) -- Line: 263; upvalues: u10 (val)
+    local v1 = u10.Item(a1)
+
+    if not v1 then
+        return false, "UnknownItem"
+    end
+
+    local v2 = u10.Length(a2, a3)
+
+    if v2 < v1.Min then
+        return false, "TooShort"
+    end
+
+    if v1.Max < v2 then
+        return false, "TooLong"
+    end
+
+    return true, nil
+end
+
+function u10.SurfaceCode(a1) -- Line: 277
+    if a1 == "Building" then
+        return nil
+    end
+
+    if a1 == "Object" then
+        return "NotOnObject"
+    end
+
+    if a1 == "Moving" then
+        return "NotOnMoving"
+    end
+
+    return "NoSurface"
+end
+
+function u10.CanPin(a1) -- Line: 288; upvalues: u10 (val), Decor (val)
+    if type(a1) == "table" and u10.Is(a1.Item) then
+        local v1 = u10.SurfaceCode(a1.Kind)
+
+        if v1 then
+            return false, v1
+        end
+
+        if a1.Inside ~= true then
+            return false, "OutsideLot"
+        end
+
+        local Slack = a1.Slack
+        local v2 = false
+
+        if type(Slack) == "number" then
+            v2 = false
+
+            if Slack == Slack then
+                v2 = false
+
+                if Slack ~= (1 / 0) then
+                    v2 = Slack ~= (-1 / 0)
+                end
+            end
+        end
+
+        local Slack_2 = if not v2 then 0 else a1.Slack
+        local Distance = a1.Distance
+        v2 = false
+
+        if type(Distance) == "number" then
+            v2 = false
+
+            if Distance == Distance then
+                v2 = false
+
+                if Distance ~= (1 / 0) then
+                    v2 = Distance ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v2 then
+            local Distance_2 = a1.Distance
+
+            if Decor.Rules.AimRange + Slack_2 < Distance_2 then
+                return false, "TooFar"
+            end
+        end
+
+        local Count = a1.Count
+        v2 = false
+
+        if type(Count) == "number" then
+            v2 = false
+
+            if Count == Count then
+                v2 = false
+
+                if Count ~= (1 / 0) then
+                    v2 = Count ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v2 then
+            local Count_2 = a1.Count
+            local Max = a1.Max
+            local v3 = false
+
+            if type(Max) == "number" then
+                v3 = false
+
+                if Max == Max then
+                    v3 = false
+
+                    if Max ~= (1 / 0) then
+                        v3 = Max ~= (-1 / 0)
+                    end
+                end
+            end
+
+            local Max_2 = if not v3 then Decor.Rules.MaxPerLot else a1.Max
+
+            if Max_2 <= Count_2 then
+                return false, "Max"
+            end
+        end
+
+        return true, nil
+    end
+
+    return false, "UnknownItem"
+end
+
+function u10.CanHang(a1) -- Line: 309; upvalues: u10 (val), isPoint (val), Decor (val), u22 (val)
+    if not (if type(a1) ~= "table" then nil else u10.Item(a1.Item)) then
+        return false, "UnknownItem"
+    end
+
+    if isPoint(a1.A)
+        and isPoint(a1.B)
+        and isPoint(a1.NA)
+        and isPoint(a1.NB) then
+        local v1 = u10.SurfaceCode(a1.KindB) or u10.SurfaceCode(a1.KindA)
+
+        if v1 then
+            return false, v1
+        end
+
+        if a1.InsideA == true and a1.InsideB == true then
+            local Count, Count_2, Max, Max_2, v2, v3, v4, v5
+            local v6, v7 = u10.CheckLength(a1.Item, a1.A, a1.B)
+
+            if not v6 then
+                return false, v7
+            end
+
+            local Rules = Decor.Rules
+            local Slack = a1.Slack
+            local v8 = false
+
+            if type(Slack) == "number" then
+                v8 = false
+
+                if Slack == Slack then
+                    v8 = false
+
+                    if Slack ~= (1 / 0) then
+                        v8 = Slack ~= (-1 / 0)
+                    end
+                end
+            end
+
+            local Slack_2 = if not v8 then 0 else a1.Slack
+            local DistanceB = a1.DistanceB
+            v8 = false
+
+            if type(DistanceB) == "number" then
+                v8 = false
+
+                if DistanceB == DistanceB then
+                    v8 = false
+
+                    if DistanceB ~= (1 / 0) then
+                        v8 = DistanceB ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if v8 then
+                local DistanceB_2 = a1.DistanceB
+
+                if Rules.AimRange + Slack_2 < DistanceB_2 then
+                    return false, "TooFar"
+                end
+            end
+
+            local DistanceA = a1.DistanceA
+            v8 = false
+
+            if type(DistanceA) == "number" then
+                v8 = false
+
+                if DistanceA == DistanceA then
+                    v8 = false
+
+                    if DistanceA ~= (1 / 0) then
+                        v8 = DistanceA ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if v8 then
+                local DistanceA_2 = a1.DistanceA
+
+                if Rules.AimRange + v2.Max + Slack_2 < DistanceA_2 then
+                    return false, "TooFar"
+                end
+            end
+
+            if v2.Shape ~= "Strip" then
+                v8, v3 = u10.CheckLevel(a1.A, a1.NA, a1.B, a1.NB, if not isPoint(a1.Axis) then nil else a1.Axis)
+
+                if not v8 then
+                    return false, v3
+                end
+
+                if a1.Blocked == true then
+                    return false, "Blocked"
+                end
+
+                Count = a1.Count
+                v4 = false
+
+                if type(Count) == "number" then
+                    v4 = false
+
+                    if Count == Count then
+                        v4 = false
+
+                        if Count ~= (1 / 0) then
+                            v4 = Count ~= (-1 / 0)
+                        end
+                    end
+                end
+
+                if v4 then
+                    Count_2 = a1.Count
+                    Max = a1.Max
+                    v5 = false
+
+                    if type(Max) == "number" then
+                        v5 = false
+
+                        if Max == Max then
+                            v5 = false
+
+                            if Max ~= (1 / 0) then
+                                v5 = Max ~= (-1 / 0)
+                            end
+                        end
+                    end
+
+                    Max_2 = if not v5 then Rules.MaxPerLot else a1.Max
+
+                    if Max_2 <= Count_2 then
+                        return false, "Max"
+                    end
+                end
+
+                return true, nil
+            end
+
+            local NA = a1.NA
+            v1 = math.sqrt(NA.X * NA.X + NA.Y * NA.Y + NA.Z * NA.Z)
+
+            if not (v1 < 1e-06) then
+                v6 = {X = NA.X / v1, Y = NA.Y / v1, Z = NA.Z / v1}
+            else
+                v6 = u22
+            end
+
+            local B = a1.B
+            local A = a1.A
+            v4 = {
+                X = B.X - A.X,
+                Y = B.Y - A.Y,
+                Z = B.Z - A.Z,
+            }
+            v8 = math.abs(v4.X * v6.X + v4.Y * v6.Y + v4.Z * v6.Z)
+
+            if not (Decor.Strip.Plane < v8) then
+                local NB = a1.NB
+                local v9 = math.sqrt(NB.X * NB.X + NB.Y * NB.Y + NB.Z * NB.Z)
+
+                if not (v9 < 1e-06) then
+                    v4 = {X = NB.X / v9, Y = NB.Y / v9, Z = NB.Z / v9}
+                else
+                    v4 = u22
+                end
+
+                if not (v6.X * v4.X + v6.Y * v4.Y + v6.Z * v4.Z
+                    < Decor.Strip.NormalDot) then
+                    v8, v3 = u10.CheckLevel(a1.A, a1.NA, a1.B, a1.NB, if not isPoint(a1.Axis) then nil else a1.Axis)
+
+                    if not v8 then
+                        return false, v3
+                    end
+
+                    if a1.Blocked == true then
+                        return false, "Blocked"
+                    end
+
+                    Count = a1.Count
+                    v4 = false
+
+                    if type(Count) == "number" then
+                        v4 = false
+
+                        if Count == Count then
+                            v4 = false
+
+                            if Count ~= (1 / 0) then
+                                v4 = Count ~= (-1 / 0)
+                            end
+                        end
+                    end
+
+                    if v4 then
+                        Count_2 = a1.Count
+                        Max = a1.Max
+                        v5 = false
+
+                        if type(Max) == "number" then
+                            v5 = false
+
+                            if Max == Max then
+                                v5 = false
+
+                                if Max ~= (1 / 0) then
+                                    v5 = Max ~= (-1 / 0)
+                                end
+                            end
+                        end
+
+                        Max_2 = if not v5 then Rules.MaxPerLot else a1.Max
+
+                        if Max_2 <= Count_2 then
+                            return false, "Max"
+                        end
+                    end
+
+                    return true, nil
+                end
+            end
+
+            return false, "OffSurface"
+        end
+
+        return false, "OutsideLot"
+    end
+
+    return false, "NoSurface"
+end
+
+function u10.SnapEnd(a1, a2, a3) -- Line: 356; upvalues: isPoint (val), Decor (val); types: a3: number?
+    if isPoint(a1) and type(a2) == "table" then
+        local v1, v2, v3
+        local v4 = nil
+        local v5 = nil
+        local Snap = a3 or Decor.Rules.Snap
+        local v6 = nil
+        local v7 = nil
+        local v8 = a1
+
+        for i, j in a2, v6, v7 do
+            if type(j) == "table" and isPoint(j.A) and isPoint(j.B) then
+                for k, n in {{j.A, j.NA}, {j.B, j.NB}} do
+                    v3 = n[1]
+                    v2 = {
+                        X = v3.X - v8.X,
+                        Y = v3.Y - v8.Y,
+                        Z = v3.Z - v8.Z,
+                    }
+                    v1 = math.sqrt(v2.X * v2.X + v2.Y * v2.Y + v2.Z * v2.Z)
+
+                    if v1 <= Snap then
+                        v4 = n[1]
+                        v5 = n[2]
+                        Snap = v1
+                    end
+                end
+            end
+        end
+
+        return v4, v5
+    end
+
+    return nil, nil
+end
+
+local Level = Decor.Level
+
+local function flatUnit(a1) -- Line: 379; upvalues: u24 (val)
+    local v1 = {Y = 0, X = a1.X, Z = a1.Z}
+
+    if (math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z))
+        < 1e-06 then
+        return nil
+    end
+
+    local v2 = math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z)
+
+    if v2 < 1e-06 then
+        return u24
+    end
+
+    return {X = v1.X / v2, Y = v1.Y / v2, Z = v1.Z / v2}
+end
+
+function u10.Axis(a1) -- Line: 384; upvalues: Level (val)
+    local DefaultAxis = if type(a1) ~= "string" then nil else Level.Axis[a1]
+
+    if DefaultAxis ~= "X" and DefaultAxis ~= "Z" then
+        DefaultAxis = Level.DefaultAxis
+    end
+
+    if DefaultAxis == "X" then
+        return {X = 1, Y = 0, Z = 0}
+    end
+
+    return {X = 0, Y = 0, Z = 1}
+end
+
+function u10.Overhead(a1) -- Line: 392; upvalues: isPoint (val), u22 (val), Level (val)
+    local v1 = isPoint(a1)
+
+    if v1 then
+        local v2
+        local v3 = math.sqrt(a1.X * a1.X + a1.Y * a1.Y + a1.Z * a1.Z)
+
+        if not (v3 < 1e-06) then
+            v2 = {X = a1.X / v3, Y = a1.Y / v3, Z = a1.Z / v3}
+        else
+            v2 = u22
+        end
+
+        v1 = v2.Y < -Level.WallY
+    end
+
+    return v1
+end
+
+local function slackOf(a1) -- Line: 400
+    if type(a1) == "number" and a1 == a1 and a1 > 0 then
+        return a1
+    end
+
+    return 0
+end
+
+function u10.NeedsAxis(a1, a2, a3, a4, a5)
+    -- Line: 404
+    -- upvalues: isPoint (val), u22 (val), Level (val)
+    -- types: a5: number?
+    local v1
+    local v2 = if not (0
+        < (if type(a5) ~= "number" then
+            0
+        else
+            if a5 ~= a5 then 0 else if not (a5 > 0) then 0 else a5)) then
+        0
+    else
+        0.002
+    local v3 = if not isPoint(a2) then u22 else a2
+    local v4 = math.sqrt(v3.X * v3.X + v3.Y * v3.Y + v3.Z * v3.Z)
+
+    if not (v4 < 1e-06) then
+        v1 = {X = v3.X / v4, Y = v3.Y / v4, Z = v3.Z / v4}
+    else
+        v1 = u22
+    end
+
+    local v5 = if not isPoint(a4) then v1 else a4
+    v4 = math.sqrt(v5.X * v5.X + v5.Y * v5.Y + v5.Z * v5.Z)
+
+    if not (v4 < 1e-06) then
+        v3 = {X = v5.X / v4, Y = v5.Y / v4, Z = v5.Z / v4}
+    else
+        v3 = v1
+    end
+
+    if not (v1.Y < -Level.WallY) and not (v3.Y < -Level.WallY) then
+        if Level.Spans ~= true then
+            return false
+        end
+
+        v5 = math.abs(v1.Y)
+
+        if not (Level.WallY + v2 < v5) then
+            v5 = math.abs(v3.Y)
+
+            if not (Level.WallY + v2 < v5) then
+                if not (v1.X * v3.X + v1.Y * v3.Y + v1.Z * v3.Z
+                    < Level.SameWall - v2) then
+                    local v6
+                    v3 = {
+                        X = a3.X - a1.X,
+                        Y = a3.Y - a1.Y,
+                        Z = a3.Z - a1.Z,
+                    }
+                    v4 = math.abs(v3.X * v1.X + v3.Y * v1.Y + v3.Z * v1.Z)
+
+                    return Level.WallPlane + v6 * 2
+                        + v2
+                            * math.sqrt(v3.X * v3.X + v3.Y * v3.Y + v3.Z * v3.Z)
+                        < v4
+                end
+            end
+        end
+
+        return true
+    end
+
+    return true
+end
+
+function u10.CheckLevel(a1, a2, a3, a4, a5, a6)
+    -- Line: 423
+    -- upvalues: isPoint (val), Level (val), u10 (val), u24 (val)
+    -- types: a6: number?
+    if isPoint(a1) and isPoint(a3) then
+        local v1 = if type(a6) ~= "number" then
+            0
+        else
+            if a6 ~= a6 then 0 else if not (a6 > 0) then 0 else a6
+        local v2 = math.abs(a3.Y - a1.Y)
+
+        if Level.Tolerance + v1 * 2 < v2 then
+            return false, "NotLevel"
+        end
+
+        if isPoint(a5) and u10.NeedsAxis(a1, a2, a3, a4, v1) then
+            local v3
+            local v4 = {Y = 0, X = a5.X, Z = a5.Z}
+
+            if not ((math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z))
+                < 1e-06) then
+                v3 = math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z)
+
+                if not (v3 < 1e-06) then
+                    v2 = {X = v4.X / v3, Y = v4.Y / v3, Z = v4.Z / v3}
+                else
+                    v2 = u24
+                end
+            else
+                v2 = nil
+            end
+
+            v4 = {Y = 0, X = a3.X - a1.X, Z = a3.Z - a1.Z}
+            local v5 = math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z)
+
+            if v2 and not (v5 < 1e-06) then
+                if not (v1 > 0) then
+                    if math.abs(v4.X * v2.X + v4.Y * v2.Y + v4.Z * v2.Z)
+                        / v5
+                        < math.cos((math.rad(Level.AxisDegrees))) then
+                        return false, "WrongWay"
+                    end
+
+                    return true, nil
+                end
+
+                v3 = v4.X * v2.X + v4.Y * v2.Y + v4.Z * v2.Z
+                local v6 = math.sqrt((math.max(v5 * v5 - v3 * v3, 0)))
+
+                if v5 * math.sin((math.rad(Level.AxisDegrees))) + v1 * 2 < v6 then
+                    return false, "WrongWay"
+                end
+
+                return true, nil
+            end
+
+            return true, nil
+        end
+
+        return true, nil
+    end
+
+    return false, "NoSurface"
+end
+
+function u10.Align(a1, a2, a3, a4, a5)
+    -- Line: 456
+    -- upvalues: isPoint (val), u22 (val), Level (val), u24 (val), u10 (val)
+    if isPoint(a1) and isPoint(a3) then
+        local v1, v2, v3
+        local v4 = if not isPoint(a4) then u22 else a4
+        local v5 = math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z)
+
+        if not (v5 < 1e-06) then
+            v2 = {X = v4.X / v5, Y = v4.Y / v5, Z = v4.Z / v5}
+        else
+            v2 = u22
+        end
+
+        v4 = {X = a3.X, Y = a3.Y, Z = a3.Z}
+
+        if (math.abs(v2.Y)) <= Level.WallY then
+            v4.Y = a1.Y
+        end
+
+        if not isPoint(a5) then
+            v3 = nil
+        else
+            v5 = {Y = 0, X = a5.X, Z = a5.Z}
+
+            if not ((math.sqrt(v5.X * v5.X + v5.Y * v5.Y + v5.Z * v5.Z))
+                < 1e-06) then
+                v1 = math.sqrt(v5.X * v5.X + v5.Y * v5.Y + v5.Z * v5.Z)
+
+                if not (v1 < 1e-06) then
+                    v3 = {X = v5.X / v1, Y = v5.Y / v1, Z = v5.Z / v1}
+                else
+                    v3 = u24
+                end
+            else
+                v3 = nil
+            end
+        end
+
+        if v3 and u10.NeedsAxis(a1, a2, v4, v2) then
+            local v6
+            v5 = {X = a1.X, Y = v4.Y, Z = a1.Z}
+            local v7 = v3.X * v2.X + v3.Y * v2.Y + v3.Z * v2.Z
+            local v8 = math.abs(v7)
+
+            if not (Level.Meet < v8) then
+                v8 = {
+                    X = v4.X - v5.X,
+                    Y = v4.Y - v5.Y,
+                    Z = v4.Z - v5.Z,
+                }
+                v1 = v8.X * v3.X + v8.Y * v3.Y + v8.Z * v3.Z
+            else
+                v6 = {
+                    X = v4.X - v5.X,
+                    Y = v4.Y - v5.Y,
+                    Z = v4.Z - v5.Z,
+                }
+                v1 = (v6.X * v2.X + v6.Y * v2.Y + v6.Z * v2.Z)
+                    / v7
+            end
+
+            v6 = {X = v3.X * v1, Y = v3.Y * v1, Z = v3.Z * v1}
+
+            return {
+                X = v5.X + v6.X,
+                Y = v5.Y + v6.Y,
+                Z = v5.Z + v6.Z,
+            }
+        end
+
+        return v4
+    end
+
+    return a3
+end
+
+function u10.Breaks(a1, a2) -- Line: 478; upvalues: u10 (val), Level (val)
+    local v1 = u10.Decode(a1)
+
+    if not v1 then
+        return nil
+    end
+
+    local v2, v3 = u10.CheckLevel(v1.A, v1.NA, v1.B, v1.NB, a2, Level.SaveSlack or 0)
+
+    if v2 then
+        return nil
+    end
+
+    return v3
+end
+
+function u10.Ends(a1) -- Line: 489; upvalues: u10 (val), Decor (val), u22 (val)
+    local v1
+    local v2 = u10.Item(a1.Id)
+    local Out = if not v2 then
+        0
+    else
+        if v2.Shape ~= "String" then 0 else Decor.String.Hook.Out
+    local NA = a1.NA or u22
+    local v3 = math.sqrt(NA.X * NA.X + NA.Y * NA.Y + NA.Z * NA.Z)
+
+    if not (v3 < 1e-06) then
+        v2 = {X = NA.X / v3, Y = NA.Y / v3, Z = NA.Z / v3}
+    else
+        v2 = u22
+    end
+
+    local NB = a1.NB or a1.NA or u22
+    local v4 = math.sqrt(NB.X * NB.X + NB.Y * NB.Y + NB.Z * NB.Z)
+
+    if not (v4 < 1e-06) then
+        v1 = {X = NB.X / v4, Y = NB.Y / v4, Z = NB.Z / v4}
+    else
+        v1 = u22
+    end
+
+    local A = a1.A
+    v4 = {X = v2.X * Out, Y = v2.Y * Out, Z = v2.Z * Out}
+    local v5 = {X = A.X + v4.X, Y = A.Y + v4.Y, Z = A.Z + v4.Z}
+    local B = a1.B
+    local v6 = {X = v1.X * Out, Y = v1.Y * Out, Z = v1.Z * Out}
+
+    return v5, {X = B.X + v6.X, Y = B.Y + v6.Y, Z = B.Z + v6.Z}
+end
+
+function u10.Sag(a1, a2, a3, a4) -- Line: 497; upvalues: u10 (val), Decor (val); types: a4: number?
+    local v1 = u10.Item(a1)
+
+    if v1 and v1.Shape == "String" then
+        local Sag = Decor.String.Sag
+        local v2 = math.min(math.sqrt((a3.X - a2.X) ^ 2 + (a3.Z - a2.Z) ^ 2) * Sag.Share, Sag.Max)
+        local v3 = false
+
+        if type(a4) == "number" then
+            v3 = false
+
+            if a4 == a4 then
+                v3 = false
+
+                if a4 ~= (1 / 0) then
+                    v3 = a4 ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v3 then
+            v2 = math.min(v2, (math.max(0, math.min(a2.Y, a3.Y) - a4 - Sag.FloorClearance)))
+        end
+
+        return (math.max(v2, 0))
+    end
+
+    return 0
+end
+
+function u10.Segments(a1, a2) -- Line: 511; upvalues: u10 (val), Decor (val)
+    return (math.max(2, (math.floor((u10.Length(a1, a2)) / Decor.String.Spacing + 0.5))))
+end
+
+function u10.Joints(a1, a2, a3, a4) -- Line: 515; types: a3: number, a4: number
+    local v1, v2
+    local v3 = table.create(a4 + 1)
+
+    for i = 0, a4 do
+        v1 = i / a4
+        v2 = {
+            X = a1.X + (a2.X - a1.X) * v1,
+            Y = a1.Y + (a2.Y - a1.Y) * v1,
+            Z = a1.Z + (a2.Z - a1.Z) * v1,
+        }
+        v2.Y = v2.Y - a3 * 4 * v1 * (1 - v1)
+        v3[i + 1] = v2
+    end
+
+    return v3
+end
+
+function u10.Curve(a1) -- Line: 526; upvalues: u10 (val)
+    local v1, v2 = u10.Ends(a1)
+    local Sag = a1.Sag
+    local v3 = false
+
+    if type(Sag) == "number" then
+        v3 = false
+
+        if Sag == Sag then
+            v3 = false
+
+            if Sag ~= (1 / 0) then
+                v3 = Sag ~= (-1 / 0)
+            end
+        end
+    end
+
+    return u10.Joints(v1, v2, if not v3 then u10.Sag(a1.Id, v1, v2, nil) else a1.Sag, u10.Segments(v1, v2))
+end
+
+function u10.StripFrame(a1, a2, a3) -- Line: 532; upvalues: u22 (val), u23 (val), u24 (val)
+    local v1
+    local v2 = a3 or u22
+    local v3 = math.sqrt(v2.X * v2.X + v2.Y * v2.Y + v2.Z * v2.Z)
+
+    if not (v3 < 1e-06) then
+        v1 = {X = v2.X / v3, Y = v2.Y / v3, Z = v2.Z / v3}
+    else
+        v1 = u22
+    end
+
+    v2 = {X = a2.X - a1.X, Y = a2.Y - a1.Y, Z = a2.Z - a1.Z}
+    local v4 = v2.X * v1.X + v2.Y * v1.Y + v2.Z * v1.Z
+    v3 = {X = v1.X * v4, Y = v1.Y * v4, Z = v1.Z * v4}
+    local v5 = {X = v2.X - v3.X, Y = v2.Y - v3.Y, Z = v2.Z - v3.Z}
+    v3 = math.abs(v1.Y)
+
+    if not (v3 > 0.9) then
+        v3 = {
+            X = u22.Y * v1.Z - u22.Z * v1.Y,
+            Y = u22.Z * v1.X - u22.X * v1.Z,
+            Z = u22.X * v1.Y - u22.Y * v1.X,
+        }
+        local v6 = math.sqrt(v3.X * v3.X + v3.Y * v3.Y + v3.Z * v3.Z)
+
+        if not (v6 < 1e-06) then
+            v2 = {X = v3.X / v6, Y = v3.Y / v6, Z = v3.Z / v6}
+        else
+            v2 = u23
+        end
+    else
+        v2 = u23
+    end
+
+    v4 = math.sqrt(v5.X * v5.X + v5.Y * v5.Y + v5.Z * v5.Z)
+
+    if not (v4 < 1e-06) then
+        v3 = {X = v5.X / v4, Y = v5.Y / v4, Z = v5.Z / v4}
+    else
+        v3 = v2
+    end
+
+    v4 = {
+        X = v3.Y * v1.Z - v3.Z * v1.Y,
+        Y = v3.Z * v1.X - v3.X * v1.Z,
+        Z = v3.X * v1.Y - v3.Y * v1.X,
+    }
+    local v7 = math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z)
+
+    if not (v7 < 1e-06) then
+        v2 = {X = v4.X / v7, Y = v4.Y / v7, Z = v4.Z / v7}
+    else
+        v2 = u24
+    end
+
+    return {
+        Origin = {X = a1.X, Y = a1.Y, Z = a1.Z},
+        Along = v3,
+        Up = v1,
+        Side = v2,
+        Length = math.sqrt(v5.X * v5.X + v5.Y * v5.Y + v5.Z * v5.Z),
+    }
+end
+
+function u10.Bounds(a1) -- Line: 543; upvalues: u10 (val), Decor (val), u24 (val), u22 (val), u23 (val)
+    local u116, u319, v1, v2, v3, v4, v5
+    local v6 = u10.Item(a1.Id)
+    local Pad = Decor.Aim.Pad
+
+    if v6 and v6.Shape == "Strip" then
+        local v7 = u10.StripFrame(a1.A, a1.B, a1.NA)
+        local Strip = Decor.Strip
+        local Height = Strip.Cap.Height
+        local Origin = v7.Origin
+        local Along = v7.Along
+        local v8 = v7.Length / 2
+        v5 = {X = Along.X * v8, Y = Along.Y * v8, Z = Along.Z * v8}
+        v3 = {
+            X = Origin.X + v5.X,
+            Y = Origin.Y + v5.Y,
+            Z = Origin.Z + v5.Z,
+        }
+        local Up = v7.Up
+        v1 = Height / 2
+        v4 = {X = Up.X * v1, Y = Up.Y * v1, Z = Up.Z * v1}
+
+        return {
+            Center = {
+                X = v3.X + v4.X,
+                Y = v3.Y + v4.Y,
+                Z = v3.Z + v4.Z,
+            },
+            X = v7.Side,
+            Y = v7.Up,
+            Z = v7.Along,
+            Size = {
+                Strip.Width + Strip.Cap.Extra + Pad * 2,
+                Height + Pad * 2,
+                v7.Length + Pad * 2,
+            },
+        }
+    end
+
+    v6 = u10.Curve(a1)
+    local u81 = v6[1]
+    local v9 = v6[#v6]
+    local v10 = {
+        X = v9.X - u81.X,
+        Y = v9.Y - u81.Y,
+        Z = v9.Z - u81.Z,
+    }
+    v4 = math.sqrt(v10.X * v10.X + v10.Y * v10.Y + v10.Z * v10.Z)
+
+    if not (v4 < 1e-06) then
+        u116 = {X = v10.X / v4, Y = v10.Y / v4, Z = v10.Z / v4}
+    else
+        u116 = u24
+    end
+
+    v5 = u22.X * u116.X + u22.Y * u116.Y + u22.Z * u116.Z
+    v4 = {X = u116.X * v5, Y = u116.Y * v5, Z = u116.Z * v5}
+    v4 = {
+        X = u22.X - v4.X,
+        Y = u22.Y - v4.Y,
+        Z = u22.Z - v4.Z,
+    }
+    v1 = math.abs(u116.X)
+
+    if not (v1 < 0.9) then
+        v1 = {
+            X = u116.Y * u24.Z - u116.Z * u24.Y,
+            Y = u116.Z * u24.X - u116.X * u24.Z,
+            Z = u116.X * u24.Y - u116.Y * u24.X,
+        }
+        v2 = math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z)
+
+        if not (v2 < 1e-06) then
+            v5 = {X = v1.X / v2, Y = v1.Y / v2, Z = v1.Z / v2}
+        else
+            v5 = u23
+        end
+    else
+        v1 = {
+            X = u116.Y * u23.Z - u116.Z * u23.Y,
+            Y = u116.Z * u23.X - u116.X * u23.Z,
+            Z = u116.X * u23.Y - u116.Y * u23.X,
+        }
+        v9 = math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z)
+
+        if not (v9 < 1e-06) then
+            v5 = {X = v1.X / v9, Y = v1.Y / v9, Z = v1.Z / v9}
+        else
+            v5 = u24
+        end
+    end
+
+    v1 = math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z)
+
+    if not (v1 < 1e-06) then
+        v3 = {X = v4.X / v1, Y = v4.Y / v1, Z = v4.Z / v1}
+    else
+        v3 = v5
+    end
+
+    local u271 = v3
+    v5 = u271
+    v4 = {
+        X = v5.Y * u116.Z - v5.Z * u116.Y,
+        Y = v5.Z * u116.X - v5.X * u116.Z,
+        Z = v5.X * u116.Y - v5.Y * u116.X,
+    }
+    v1 = math.sqrt(v4.X * v4.X + v4.Y * v4.Y + v4.Z * v4.Z)
+
+    if not (v1 < 1e-06) then
+        u319 = {X = v4.X / v1, Y = v4.Y / v1, Z = v4.Z / v1}
+    else
+        u319 = u23
+    end
+
+    local String = Decor.String
+    v5 = String.Socket.Height + String.Bulb.Size
+    local u327 = {(1 / 0), (1 / 0), (1 / 0)}
+    local u331 = {(-1 / 0), (-1 / 0), (-1 / 0)}
+
+    local function take(a1)
+        -- Line: 569
+        -- upvalues: u81 (val), u319 (val), u271 (ref), u116 (val), u327 (val), u331 (val)
+        local v1, v2
+        local v3 = {
+            X = a1.X - u81.X,
+            Y = a1.Y - u81.Y,
+            Z = a1.Z - u81.Z,
+        }
+        local v4 = {}
+        local v5 = v3.X * u319.X + v3.Y * u319.Y + v3.Z * u319.Z
+        local v6 = u271
+        local v7 = v3.X * v6.X + v3.Y * v6.Y + v3.Z * v6.Z
+        local v8 = v3.X * u116.X + v3.Y * u116.Y
+        v4[1] = v5
+        v4[2] = v7
+        v4[3] = v8 + v3.Z * u116.Z
+
+        for i = 1, 3 do
+            v1 = u327[i]
+            v2 = v4[i]
+            u327[i] = (math.min(v1, v2))
+            v1 = u331[i]
+            v2 = v4[i]
+            u331[i] = (math.max(v1, v2))
+        end
+    end
+
+    for i, j in v6 do
+        take(j)
+        take({X = j.X, Y = j.Y - v5, Z = j.Z})
+    end
+
+    v2 = {
+        (u327[1] + u331[1]) / 2,
+        (u327[2] + u331[2]) / 2,
+        (u327[3] + u331[3]) / 2,
+    }
+    local v11 = v2[1]
+    local v12 = {X = u319.X * v11, Y = u319.Y * v11, Z = u319.Z * v11}
+    local v13 = {
+        X = u81.X + v12.X,
+        Y = u81.Y + v12.Y,
+        Z = u81.Z + v12.Z,
+    }
+    v11 = u271
+    local v14 = v2[2]
+    v12 = {X = v11.X * v14, Y = v11.Y * v14, Z = v11.Z * v14}
+    local v15 = {
+        X = v13.X + v12.X,
+        Y = v13.Y + v12.Y,
+        Z = v13.Z + v12.Z,
+    }
+    v12 = v2[3]
+    v13 = {X = u116.X * v12, Y = u116.Y * v12, Z = u116.Z * v12}
+    v15 = {
+        Center = {
+            X = v15.X + v13.X,
+            Y = v15.Y + v13.Y,
+            Z = v15.Z + v13.Z,
+        },
+        X = u319,
+        Y = u271,
+        Z = u116,
+        Size = {
+            (math.max(u331[1] - u327[1], String.Bulb.Size)) + Pad * 2,
+            u331[2] - u327[2] + Pad * 2,
+            u331[3] - u327[3] + Pad * 2,
+        },
+    }
+
+    return v15
+end
+
+local function rayToSegment(a1, a2, a3, a4) -- Line: 599
+    local v1
+    local v2 = {X = a4.X - a3.X, Y = a4.Y - a3.Y, Z = a4.Z - a3.Z}
+    local v3 = {X = a1.X - a3.X, Y = a1.Y - a3.Y, Z = a1.Z - a3.Z}
+    local v4 = a2.X * v2.X + a2.Y * v2.Y + a2.Z * v2.Z
+    local v5 = v2.X * v2.X + v2.Y * v2.Y + v2.Z * v2.Z
+    local v6 = a2.X * v3.X + a2.Y * v3.Y + a2.Z * v3.Z
+    local v7 = v2.X * v3.X + v2.Y * v3.Y + v2.Z * v3.Z
+    v3 = v5 - v4 * v4
+    v3 = math.max(0, (if v5 < 1e-09 then 0 else if not (v3 > 1e-09) then 0.5 else math.clamp((v7 - v4 * v6) / v3, 0, 1)) * v4 - v6)
+
+    if v5 >= 1e-09 then
+        v3 = math.max(0, (math.clamp((v7 + v3 * v4) / v5, 0, 1)) * v4 - v6)
+    end
+
+    local v8 = {X = a2.X * v3, Y = a2.Y * v3, Z = a2.Z * v3}
+    local v9 = {X = a1.X + v8.X, Y = a1.Y + v8.Y, Z = a1.Z + v8.Z}
+    local v10 = {X = v2.X * v1, Y = v2.Y * v1, Z = v2.Z * v1}
+    v8 = {
+        X = a3.X + v10.X,
+        Y = a3.Y + v10.Y,
+        Z = a3.Z + v10.Z,
+    }
+    local v11 = {X = v9.X - v8.X, Y = v9.Y - v8.Y, Z = v9.Z - v8.Z}
+
+    return math.sqrt(v11.X * v11.X + v11.Y * v11.Y + v11.Z * v11.Z), v3
+end
+
+function u10.RayDistance(a1, a2, a3)
+    -- Line: 623
+    -- upvalues: isPoint (val), u24 (val), u10 (val), Decor (val), rayToSegment (val)
+    if isPoint(a1) and isPoint(a2) then
+        local v1 = math.sqrt(a2.X * a2.X + a2.Y * a2.Y + a2.Z * a2.Z)
+
+        if not (v1 < 1e-06) then
+            local X, v2, v3, v4, v5, v6
+            local v7 = math.sqrt(a2.X * a2.X + a2.Y * a2.Y + a2.Z * a2.Z)
+
+            if not (v7 < 1e-06) then
+                v1 = {X = a2.X / v7, Y = a2.Y / v7, Z = a2.Z / v7}
+            else
+                v1 = u24
+            end
+
+            local v8 = u10.Item(a3.Id)
+
+            if not v8 then
+                v7 = u10.Curve(a3)
+
+                for i, j in v7 do
+                    X = j.X
+                    v4 = j.Y - Decor.Aim.Drop
+                    v7[i] = {X = X, Y = v4, Z = j.Z}
+                end
+            elseif v8.Shape ~= "Strip" then
+                v7 = u10.Curve(a3)
+
+                for k, n in v7 do
+                    X = n.X
+                    v4 = n.Y - Decor.Aim.Drop
+                    v7[k] = {X = X, Y = v4, Z = n.Z}
+                end
+            else
+                v5 = u10.StripFrame(a3.A, a3.B, a3.NA)
+                v6 = {}
+                local Origin = v5.Origin
+                local Origin_2 = v5.Origin
+                local Along = v5.Along
+                local Length = v5.Length
+                v2 = {
+                    X = Along.X * Length,
+                    Y = Along.Y * Length,
+                    Z = Along.Z * Length,
+                }
+                v3 = Origin_2.X + v2.X
+                local v9 = Origin_2.Y + v2.Y
+                v4 = Origin_2.Z + v2.Z
+                v6[1] = Origin
+                v6[2] = {X = v3, Y = v9, Z = v4}
+                v7 = v6
+            end
+
+            v5 = (1 / 0)
+            v6 = 0
+            local v10 = #v7 - 1
+
+            for m = 1, v10 do
+                v2, v3 = rayToSegment(a1, v1, v7[m], v7[m + 1])
+
+                if v2 < v5 then
+                    v5 = v2
+                    v6 = v3
+                end
+            end
+
+            return v5, v6
+        end
+    end
+
+    return (1 / 0), 0
+end
+
+local function round(a1) -- Line: 652; types: a1: number
+    return (math.floor(a1 + 0.5))
+end
+
+local function pack(a1, a2) -- Line: 656; types: a2: number
+    return {
+        math.floor(a1.X * a2 + 0.5),
+        math.floor(a1.Y * a2 + 0.5),
+        (math.floor(a1.Z * a2 + 0.5)),
+    }
+end
+
+local function unpack3(a1, a2) -- Line: 660; types: a2: number
+    if type(a1) == "table" then
+        local v1 = a1[1]
+        local v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = false
+
+                if v1 ~= (1 / 0) then
+                    v2 = v1 ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v2 then
+            v1 = a1[2]
+            v2 = false
+
+            if type(v1) == "number" then
+                v2 = false
+
+                if v1 == v1 then
+                    v2 = false
+
+                    if v1 ~= (1 / 0) then
+                        v2 = v1 ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if v2 then
+                v1 = a1[3]
+                v2 = false
+
+                if type(v1) == "number" then
+                    v2 = false
+
+                    if v1 == v1 then
+                        v2 = false
+
+                        if v1 ~= (1 / 0) then
+                            v2 = v1 ~= (-1 / 0)
+                        end
+                    end
+                end
+
+                if v2 then
+                    return {X = a1[1] / a2, Y = a1[2] / a2, Z = a1[3] / a2}
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+function u10.Encode(a1) -- Line: 667; upvalues: isPoint (val), u22 (val), u10 (val), pack (val)
+    if type(a1) == "table"
+        and type(a1.Id) == "string"
+        and isPoint(a1.A)
+        and isPoint(a1.B) then
+        local v1, v2, v3
+
+        local function normal(a1, a2) -- Line: 673; upvalues: isPoint (upval)
+            if not isPoint(a1) then
+                return a2
+            end
+
+            if (math.abs((math.sqrt(a1.X * a1.X + a1.Y * a1.Y + a1.Z * a1.Z)) - 1))
+                <= 0.01 then
+                return a1
+            end
+
+            local v1 = math.sqrt(a1.X * a1.X + a1.Y * a1.Y + a1.Z * a1.Z)
+
+            if v1 < 1e-06 then
+                return a2
+            end
+
+            return {X = a1.X / v1, Y = a1.Y / v1, Z = a1.Z / v1}
+        end
+
+        local NA = a1.NA
+
+        if isPoint(NA) then
+            v3 = math.abs((math.sqrt(NA.X * NA.X + NA.Y * NA.Y + NA.Z * NA.Z)) - 1)
+
+            if not (v3 <= 0.01) then
+                v3 = math.sqrt(NA.X * NA.X + NA.Y * NA.Y + NA.Z * NA.Z)
+
+                if not (v3 < 1e-06) then
+                    v1 = {X = NA.X / v3, Y = NA.Y / v3, Z = NA.Z / v3}
+                else
+                    v1 = u22
+                end
+            else
+                v1 = NA
+            end
+        else
+            v1 = u22
+        end
+
+        local NB = a1.NB
+
+        if isPoint(NB) then
+            v3 = math.abs((math.sqrt(NB.X * NB.X + NB.Y * NB.Y + NB.Z * NB.Z)) - 1)
+
+            if not (v3 <= 0.01) then
+                v3 = math.sqrt(NB.X * NB.X + NB.Y * NB.Y + NB.Z * NB.Z)
+
+                if not (v3 < 1e-06) then
+                    v2 = {X = NB.X / v3, Y = NB.Y / v3, Z = NB.Z / v3}
+                else
+                    v2 = v1
+                end
+            else
+                v2 = NB
+            end
+        else
+            v2 = v1
+        end
+
+        local v4 = u10.Item(a1.Id)
+        local v5 = nil
+        local Sag = a1.Sag
+        v3 = false
+
+        if type(Sag) == "number" then
+            v3 = false
+
+            if Sag == Sag then
+                v3 = false
+
+                if Sag ~= (1 / 0) then
+                    v3 = Sag ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v3 then
+            if not v4 or v4.Shape == "String" then
+                v5 = math.floor(a1.Sag * 100 + 0.5)
+            end
+        end
+
+        return {
+            Id = a1.Id,
+            A = pack(a1.A, 100),
+            B = pack(a1.B, 100),
+            N = pack(v1, 1000),
+            M = pack(v2, 1000),
+            S = v5,
+        }
+    end
+
+    return nil
+end
+
+function u10.Decode(a1) -- Line: 696; upvalues: unpack3 (val), u22 (val), u10 (val)
+    if type(a1) == "table" and type(a1.Id) == "string" then
+        local v1 = unpack3(a1.A, 100)
+        local v2 = unpack3(a1.B, 100)
+
+        if v1 and v2 then
+            local v3, v4, v5
+
+            local function normal(a1, a2) -- Line: 705; upvalues: unpack3 (upval)
+                local v1 = unpack3(a1, 1000)
+
+                if not v1 then
+                    return a2
+                end
+
+                if (math.abs((math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z)) - 1))
+                    <= 0.01 then
+                    return v1
+                end
+
+                local v2 = math.sqrt(v1.X * v1.X + v1.Y * v1.Y + v1.Z * v1.Z)
+
+                if v2 < 1e-06 then
+                    return a2
+                end
+
+                return {X = v1.X / v2, Y = v1.Y / v2, Z = v1.Z / v2}
+            end
+
+            local N = a1.N
+            local v6 = unpack3(N, 1000)
+
+            if v6 then
+                v5 = math.abs((math.sqrt(v6.X * v6.X + v6.Y * v6.Y + v6.Z * v6.Z)) - 1)
+
+                if not (v5 <= 0.01) then
+                    v5 = math.sqrt(v6.X * v6.X + v6.Y * v6.Y + v6.Z * v6.Z)
+
+                    if not (v5 < 1e-06) then
+                        v3 = {X = v6.X / v5, Y = v6.Y / v5, Z = v6.Z / v5}
+                    else
+                        v3 = u22
+                    end
+                else
+                    v3 = v6
+                end
+            else
+                v3 = u22
+            end
+
+            local M = a1.M
+            v6 = unpack3(M, 1000)
+
+            if v6 then
+                v5 = math.abs((math.sqrt(v6.X * v6.X + v6.Y * v6.Y + v6.Z * v6.Z)) - 1)
+
+                if not (v5 <= 0.01) then
+                    v5 = math.sqrt(v6.X * v6.X + v6.Y * v6.Y + v6.Z * v6.Z)
+
+                    if not (v5 < 1e-06) then
+                        v4 = {X = v6.X / v5, Y = v6.Y / v5, Z = v6.Z / v5}
+                    else
+                        v4 = v3
+                    end
+                else
+                    v4 = v6
+                end
+            else
+                v4 = v3
+            end
+
+            local v7 = {
+                Id = a1.Id,
+                A = v1,
+                B = v2,
+                NA = v3,
+                NB = v4,
+            }
+            local S = a1.S
+            v5 = false
+
+            if type(S) == "number" then
+                v5 = false
+
+                if S == S then
+                    v5 = false
+
+                    if S ~= (1 / 0) then
+                        v5 = S ~= (-1 / 0)
+                    end
+                end
+            end
+
+            v7.Sag = if not v5 then nil else math.max(a1.S / 100, 0)
+            v7.Known = u10.Is(a1.Id)
+
+            return v7
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.Lit(a1) -- Line: 727
+    if type(a1) == "table" and next(a1) ~= nil then
+        local v1 = false
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a1, v2, v3 do
+            if type(j) == "table" then
+                if j.Main and not j.Live then
+                    return false
+                end
+
+                if j.Live then
+                    v1 = true
+                end
+            end
+        end
+
+        return v1
+    end
+
+    return true
+end
+
+function u10.Dim(a1) -- Line: 745; upvalues: Decor (val)
+    local v1 = math.clamp(Decor.Dark.Dim, 0, 1)
+    return {
+        math.floor(a1[1] * v1 + 0.5),
+        math.floor(a1[2] * v1 + 0.5),
+        (math.floor(a1[3] * v1 + 0.5)),
+    }
+end
+
+function u10.Bulbs(a1) -- Line: 750; types: a1: number
+    return (math.max(a1 - 1, 0))
+end
+
+function u10.HasLight(a1, a2) -- Line: 754; upvalues: Decor (val); types: a1: number, a2: number
+    local Every = Decor.String.Light.Every
+
+    if type(Every) == "number" and not (Every <= 0) and not (a2 <= 0) then
+        return (a1 - math.ceil((math.min(Every, a2)) / 2)) % Every == 0
+    end
+
+    return false
+end
+
+local function mix(a1, a2, a3) -- Line: 763; types: a3: number
+    return {
+        math.floor(a1[1] + (a2[1] - a1[1]) * a3 + 0.5),
+        math.floor(a1[2] + (a2[2] - a1[2]) * a3 + 0.5),
+        (math.floor(a1[3] + (a2[3] - a1[3]) * a3 + 0.5)),
+    }
+end
+
+local u64 = {255, 255, 255}
+
+function u10.BulbColor(a1, a2, a3)
+    -- Line: 773
+    -- upvalues: u10 (val), u64 (val), mix (val)
+    -- types: a2: number, a3: number?
+    local v1 = u10.Item(a1)
+    local Palette = v1 and v1.Palette
+
+    if type(Palette) == "table" and #Palette ~= 0 then
+        local v2 = #Palette
+        local Cycle = v1.Cycle
+
+        if Cycle then
+            local v3 = false
+
+            if type(a3) == "number" then
+                v3 = false
+
+                if a3 == a3 then
+                    v3 = false
+
+                    if a3 ~= (1 / 0) then
+                        v3 = a3 ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if v3 and not (v2 < 2) then
+                v1 = a3 / Cycle.Period
+                v3 = math.floor(v1)
+                local v4 = v1 - v3
+                v1 = math.clamp(Cycle.Hold or 0.5, 0, 1)
+                local v5 = Palette[(a2 - 1 - v3) % v2 + 1]
+
+                if not (v4 <= v1) and not (v1 >= 1) then
+                    return (mix(v5, Palette[(a2 - 2 - v3) % v2 + 1], (v4 - v1) / (1 - v1)))
+                end
+
+                return v5
+            end
+        end
+
+        return Palette[(a2 - 1) % v2 + 1]
+    end
+
+    return u64
+end
+
+local function hsv(a1, a2, a3) -- Line: 799; types: a1: number, a2: number, a3: number
+    local v1, v2, v3
+    local v4 = math.floor(a1 * 6)
+    local v5 = a1 * 6 - v4
+    local v6 = a3 * (1 - a2)
+    local v7 = a3 * (1 - v5 * a2)
+    local v8 = a3 * (1 - (1 - v5) * a2)
+    v5 = v4 % 6
+
+    if v5 == 0 then
+        v2 = a3
+        v3 = v8
+        v1 = v6
+    elseif v5 == 1 then
+        v2 = v7
+        v3 = a3
+        v1 = v6
+    elseif v5 == 2 then
+        v2 = v6
+        v3 = a3
+        v1 = v8
+    elseif v5 == 3 then
+        v2 = v6
+        v3 = v7
+        v1 = a3
+    elseif v5 ~= 4 then
+        v2 = a3
+        v3 = v6
+        v1 = v7
+    else
+        v2 = v8
+        v3 = v6
+        v1 = a3
+    end
+
+    return {
+        math.floor(v2 * 255 + 0.5),
+        math.floor(v3 * 255 + 0.5),
+        (math.floor(v1 * 255 + 0.5)),
+    }
+end
+
+function u10.StripColor(a1, a2) -- Line: 821; upvalues: u10 (val), u64 (val), hsv (val); types: a2: number?
+    local v1 = u10.Item(a1)
+
+    if not v1 then
+        return u64
+    end
+
+    local Hue = v1.Hue
+
+    if Hue then
+        local v2 = false
+
+        if type(a2) == "number" then
+            v2 = false
+
+            if a2 == a2 then
+                v2 = false
+
+                if a2 ~= (1 / 0) then
+                    v2 = a2 ~= (-1 / 0)
+                end
+            end
+        end
+
+        if v2 then
+            return (hsv(a2 / Hue.Period % 1, math.clamp(Hue.Saturation or 1, 0, 1), (math.clamp(Hue.Value or 1, 0, 1))))
+        end
+    end
+
+    return v1.Color or u64
+end
+
+function u10.Strung(a1, a2, a3, a4)
+    -- Line: 836
+    -- upvalues: u10 (val), Decor (val)
+    -- types: a2: number, a3: number, a4: number
+    local v1, v2
+    local v3 = u10.Item(a1)
+    local Animation = Decor.Animation
+    local v4 = math.max(a4, 0)
+
+    if v3 and v3.Shape == "Strip" then
+        v1 = math.min(a2, v4 * Animation.StripSpeed)
+        return v1, if not (a2 <= v1) then 0 else 1, v2
+    end
+
+    v3 = math.min(a3, (math.floor(v4 / Animation.StringStep)) + 1)
+    v1 = u10.Bulbs(a3)
+    v2 = v4 - a3 * Animation.StringStep
+    v4 = if not (v2 < 0) then
+        math.min(v1, (math.floor(v2 / Animation.LightStep)) + 1)
+    else
+        0
+    local v5 = false
+
+    if a3 <= v3 then
+        v5 = v1 <= v4
+    end
+
+    return v3, v4, v5
+end
+
+function u10.Reeled(a1, a2, a3, a4)
+    -- Line: 852
+    -- upvalues: u10 (val), Decor (val)
+    -- types: a2: number, a3: number, a4: number
+    local v1 = u10.Item(a1)
+    local Animation = Decor.Animation
+    local v2 = math.max(a4, 0)
+
+    if v1 and v1.Shape == "Strip" then
+        local v3 = math.max(a2 - v2 * Animation.StripSpeed, 0)
+        return v3, v3 <= 0
+    end
+
+    v1 = math.max(a3 - math.floor(v2 / Animation.ReelStep), 0)
+
+    return v1, v1 <= 0
+end
+
+function u10.Fresh(a1, a2) -- Line: 864; upvalues: Decor (val); types: a2: number
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    if v1 then
+        v1 = false
+
+        if a1 > 0 then
+            v1 = false
+
+            if 0 <= a2 - a1 then
+                v1 = a2 - a1 < Decor.Animation.FreshWithin
+            end
+        end
+    end
+
+    return v1
+end
+
+u10.PerReel = Decor.Uses
+
+function u10.Uses(a1) -- Line: 872; upvalues: Decor (val)
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    if not v1 then
+        return 1
+    end
+
+    return (math.clamp(math.floor(a1), 1, Decor.Uses))
+end
+
+function u10.Reel(a1) -- Line: 879; upvalues: u10 (val), Decor (val)
+    local v1 = u10.Item(a1)
+    local v2 = if not v1 then nil else Decor.Reels[v1.Shape]
+
+    if type(v2) == "string" then
+        return "Box_" .. v2
+    end
+
+    return nil
+end
+
+function u10.IsReel(a1) -- Line: 885; upvalues: Decor (val)
+    if type(a1) ~= "string" then
+        return false
+    end
+
+    for i, j in Decor.Reels do
+        if a1 == "Box_" .. j then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u10.Spend(a1) -- Line: 897; upvalues: u10 (val)
+    local v1 = u10.Uses(a1) - 1
+    return v1, v1 <= 0
+end
+
+function u10.Room(a1, a2) -- Line: 902; upvalues: u10 (val), Decor (val)
+    if type(a1) == "table"
+        and a1.Open ~= true
+        and u10.Is(a2)
+        and a1.Contains == a2 then
+        if Decor.Uses <= (u10.Uses(a1.Count)) then
+            return false, "ReelFull"
+        end
+
+        return true, nil
+    end
+
+    return false, "WrongReel"
+end
+
+function u10.Split(a1) -- Line: 912; upvalues: Decor (val)
+    local v1 = {}
+    local v2 = false
+
+    if type(a1) == "number" then
+        v2 = false
+
+        if a1 == a1 then
+            v2 = false
+
+            if a1 ~= (1 / 0) then
+                v2 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    local v3 = if not v2 then 0 else math.max(math.floor(a1), 0)
+
+    while v3 > 0 do
+        v2 = math.min(v3, Decor.Uses)
+        table.insert(v1, v2)
+
+        v3 = v3 - v2
+    end
+
+    return v1
+end
+
+function u10.Take(a1) -- Line: 923; upvalues: Decor (val)
+    local v1
+    local v2 = false
+
+    if type(a1) == "number" then
+        v2 = false
+
+        if a1 == a1 then
+            v2 = false
+
+            if a1 ~= (1 / 0) then
+                v2 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    v2 = math.clamp(if not v2 then 0 else math.max(math.floor(a1), 0), 1, Decor.Uses)
+
+    return v2, (math.max(v1 - v2, 0))
+end
+
+function u10.SellIds(a1, a2) -- Line: 929; upvalues: u10 (val)
+    local v1 = {}
+
+    if u10.Is(a1) then
+        for i = 1, (u10.Uses(a2)) do
+            table.insert(v1, a1)
+        end
+    end
+
+    return v1
+end
+
+function u10.ReelTitle(a1, a2) -- Line: 939; upvalues: u10 (val), Decor (val)
+    local v1 = u10.Item(a1)
+    return string.format(Decor.ReelTitle, if not v1 then tostring(a1) else v1.Title, u10.Uses(a2))
+end
+
+function u10.Upgrade(a1) -- Line: 944; upvalues: u10 (val)
+    local Parts_2, v1, v2, v3
+
+    if not (if type(a1) ~= "table" then
+        nil
+    else
+        if type(a1.Parts) ~= "table" then nil else a1.Parts) then
+        return 0
+    end
+
+    local v4 = {}
+
+    for i, j in Parts_2 do
+        if type(j) == "table"
+            and j.State == "Packed"
+            and u10.Is(j.Id)
+            and j.Box ~= nil then
+            v4[j.Box] = j.Id
+        end
+    end
+
+    local v5 = 0
+    local v6 = nil
+    local v7 = nil
+
+    for k, n in Parts_2, v6, v7 do
+        v3 = if type(n) ~= "table" then nil else if n.Uid == nil then nil else v4[n.Uid]
+
+        if v3
+            and n.Open ~= true
+            and type(n.Id) == "string"
+            and string.sub(n.Id, 1, 4) == "Box_" then
+            v1 = u10.Reel(v3)
+            v2 = u10.Uses(n.Count)
+
+            if v1 then
+                if n.Id ~= v1 or n.Count ~= v2 or n.Holds ~= v3 then
+                    n.Id = v1
+                    n.Count = v2
+                    n.Holds = v3
+                    v5 = v5 + 1
+                end
+            end
+        end
+    end
+
+    return v5
+end
+
+return u10

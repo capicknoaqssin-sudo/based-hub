@@ -1,0 +1,10 @@
+return {
+    Name = "arm",
+    Description = "Balance arms (the A/B test): show | set <arm> | list.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "show | set | list"},
+        {Type = "player", Name = "target", Description = "The player whose arm it is"},
+        {Type = "string", Name = "arm", Description = "set: Classic | Rebalance", Optional = true},
+    },
+}

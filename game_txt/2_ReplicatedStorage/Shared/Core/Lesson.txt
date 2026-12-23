@@ -1,0 +1,265 @@
+local u0 = {Beats = {"Walk", "Look", "Tap"}}
+
+function u0.Returning(a1) -- Line: 48
+    local v1 = false
+
+    if type(a1.Sessions) == "number" then
+        v1 = 1 < a1.Sessions
+    end
+
+    return v1
+end
+
+function u0.Who(a1, a2) -- Line: 52; upvalues: u0 (val)
+    if not u0.Returning(a1) and a1.GuideDone ~= true and a1.GuideOn ~= false then
+        for i, j in if type(a1.Milestones) ~= "table" then {} else a1.Milestones do
+            if j and not a2.Marked[i] then
+                return "No"
+            end
+        end
+
+        local FirstJoinedAt = a1.FirstJoinedAt
+
+        if type(FirstJoinedAt) == "number"
+            and not (FirstJoinedAt <= 0)
+            and type(a1.Sessions) == "number"
+            and not (a1.Sessions < 1) then
+            if a2.NewFor < a1.Now - FirstJoinedAt then
+                return "No"
+            end
+
+            if type(a1.Step) == "string" and a1.Step ~= "" then
+                if a1.Step == a2.Step
+                    and a1.Kind == a2.Kind
+                    and a1.Stage == a2.Stage then
+                    return "New"
+                end
+
+                return "No"
+            end
+
+            return "Wait"
+        end
+
+        return "Wait"
+    end
+
+    return "No"
+end
+
+function u0.New(a1) -- Line: 77
+    return {
+        Beat = 1,
+        Clock = 0,
+        Walked = 0,
+        Turned = 0,
+        Seen = false,
+        Rest = a1.Settle,
+    }
+end
+
+local function acted(a1, a2) -- Line: 90; upvalues: u0 (val); types: a1: table
+    local v1 = u0.Beats[a1.Beat]
+
+    if v1 == "Walk" then
+        return a2.Need.Walk <= a1.Walked
+    end
+
+    if v1 == "Look" then
+        return a2.Need.Look <= a1.Turned
+    end
+
+    return false
+end
+
+function u0.Step(a1, a2, a3, a4) -- Line: 100; upvalues: u0 (val); types: a1: table, a2: number
+    local v1
+
+    if a1.Over then
+        return a1.Over
+    end
+
+    a1.Clock = a1.Clock + a2
+    a1.Walked = a1.Walked + (a3.Walked or 0)
+    a1.Turned = a1.Turned + (a3.Turned or 0)
+
+    if a3.Taken == true then
+        a1.Over = "Done"
+        return a1.Over
+    end
+
+    if a4.Life <= a1.Clock then
+        a1.Over = "Timeout"
+        return a1.Over
+    end
+
+    a1.Rest = math.max(a1.Rest - a2, 0)
+    local v2, v3 = a1, a4
+
+    while true do
+        v1 = u0.Beats[v2.Beat]
+
+        if not (if v1 == "Walk" then
+            v3.Need.Walk <= v2.Walked
+        else
+            if v1 ~= "Look" then false else v3.Need.Look <= v2.Turned) then
+            break
+        end
+
+        if v2.Seen then
+            v2.Praise = u0.Beats[v2.Beat]
+            v2.Rest = v3.Rest
+        end
+
+        v2.Seen = false
+        v2.Beat = v2.Beat + 1
+    end
+
+    if v2.Rest <= 0 then
+        v2.Praise = nil
+        v2.Seen = true
+    end
+
+    return nil
+end
+
+function u0.Shown(a1) -- Line: 131; upvalues: u0 (val); types: a1: table
+    if a1.Over then
+        return nil, false
+    end
+
+    if not (0 < a1.Rest) then
+        return u0.Beats[a1.Beat], false
+    end
+
+    local Praise = a1.Praise
+
+    return Praise, a1.Praise ~= nil
+end
+
+function u0.Where(a1, a2, a3, a4, a5) -- Line: 140; types: a1: string?, a2: number, a3: boolean, a4: number
+    local v1 = true
+
+    if a1 ~= "Near" then
+        v1 = a1 == "Turn"
+    end
+
+    local Out = if not v1 then a5.In else a5.Out
+
+    if a4 + Out < a2 then
+        return "Far"
+    end
+
+    if a3 then
+        return "Near"
+    end
+
+    return "Turn"
+end
+
+function u0.Ease(a1) -- Line: 148; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+function u0.Aim(a1, a2, a3) -- Line: 154; types: a1: number, a2: number, a3: number
+    return (math.atan2(-a1, -a3)), (math.atan2(a2, (math.sqrt(a1 * a1 + a3 * a3))))
+end
+
+function u0.Round(a1) -- Line: 159; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+function u0.Untouched(a1, a2, a3, a4) -- Line: 165; upvalues: u0 (val); types: a1: number, a2: number, a3: number?
+    local v1 = math.rad(a4.Still)
+    local v2 = true
+
+    if not (math.abs((u0.Round(a1 - (math.rad(a4.RestYaw))))) <= v1) then
+        v2 = false
+
+        if a3 ~= nil then
+            v2 = math.abs((u0.Round(a1 - a3))) <= v1
+        end
+    end
+
+    local v3 = v2
+
+    if v3 then
+        v3 = true
+
+        if not (math.abs(a2) <= v1) then
+            v3 = math.abs(a2 - (math.rad(a4.RestPitch))) <= v1
+        end
+    end
+
+    return v3
+end
+
+function u0.Motion(a1, a2, a3) -- Line: 172; upvalues: u0 (val); types: a1: string, a2: number, a3: number
+    local v1
+    local v2 = a3 / math.max(a2, 0.01) % 1
+
+    if a1 == "Push" then
+        v1 = math.min(u0.Ease(v2 / 0.12), 1 - (u0.Ease((v2 - 0.86) / 0.14)))
+        return (u0.Ease((v2 - 0.16) / 0.4)), v1, v1
+    end
+
+    if a1 == "Sweep" then
+        return (math.sin(v2 * 2 * 3.141592653589793)), 1, 1
+    end
+
+    v1 = math.min(u0.Ease((v2 - 0.15) / 0.2), 1 - (u0.Ease((v2 - 0.5) / 0.2)))
+
+    return 1 - v1, v1, 1
+end
+
+function u0.Spot(a1, a2, a3, a4, a5, a6) -- Line: 186; types: a1: table, a2: number, a3: number, a5: table, a6: number
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = a4.Max.X - a4.Min.X
+    local v10 = a4.Max.Y - a4.Min.Y
+    local v11 = nil
+    local v12 = nil
+    local v13, v14, v15, v16 = a4, a2, a6, a3
+
+    for i, j in a1, v11, v12 do
+        v1 = v13.Min.X + v9 * j[1]
+        v2 = v13.Min.Y + v10 * j[2]
+        v3 = v1 - v14 / 2 - v15
+        v4 = v2 - v16 / 2 - v15
+        v5 = v1 + v14 / 2 + v15
+        v6 = v2 + v16 / 2 + v15
+        v7 = false
+
+        if v13.Min.X <= v3 then
+            v7 = false
+
+            if v13.Min.Y <= v4 then
+                v7 = false
+
+                if v5 <= v13.Max.X then
+                    v7 = v6 <= v13.Max.Y
+                end
+            end
+        end
+
+        if v7 then
+            for k, n in v8 do
+                if v3 < n.Max.X
+                    and n.Min.X < v5
+                    and v4 < n.Max.Y
+                    and n.Min.Y < v6 then
+                    v7 = false
+                    break
+                end
+            end
+        end
+
+        if v7 then
+            return v1, v2
+        end
+    end
+
+    return nil, nil
+end
+
+return u0

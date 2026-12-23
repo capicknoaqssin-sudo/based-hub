@@ -1,0 +1,309 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Bulk = require(ReplicatedStorage.Shared.Core.Bulk)
+local u10 = {}
+
+local function whole(a1) -- Line: 57
+    local v1 = tonumber(a1)
+
+    if v1 and v1 == v1 and not (v1 < 0) and v1 ~= (1 / 0) then
+        return (math.floor(v1))
+    end
+
+    return 0
+end
+
+function u10.Holds(a1, a2) -- Line: 65; upvalues: Bulk (val)
+    if Bulk.Role(a1) == "Pack" and type(a2) == "string" then
+        local v1 = Bulk.Data.Packs[a2]
+
+        if type(v1) == "table" and "Box_" .. tostring(v1.Box) == a1 then
+            local v2 = tonumber(v1.Holds)
+
+            if v2 and v2 == v2 and not (v2 < 0) and v2 ~= (1 / 0) then
+                return (math.floor(v2))
+            end
+
+            return 0
+        end
+
+        return 0
+    end
+
+    return 0
+end
+
+function u10.Left(a1) -- Line: 76
+    if type(a1) ~= "table" then
+        return 0
+    end
+
+    local v1 = if type(a1.Content) ~= "string" then 0 else if a1.Content == "" then 0 else 1
+    local v2 = tonumber(a1.Count)
+
+    return (if not v2 then
+        0
+    else
+        if v2 ~= v2 then
+            0
+        else
+            if v2 < 0 then 0 else if v2 ~= (1 / 0) then math.floor(v2) else 0)
+        + v1
+end
+
+function u10.CanPut(a1, a2, a3) -- Line: 84; upvalues: Bulk (val), u10 (val)
+    if type(a1) == "table" and Bulk.Role(a1.PartId) == "Pack" then
+        if a1.Open ~= true then
+            return false, "NotOpen"
+        end
+
+        local v1 = u10.Holds(a1.PartId, a3)
+
+        if not (v1 <= 0) and type(a2) == "string" then
+            if 0 < (u10.Left(a1)) and a1.Contains ~= a2 then
+                return false, "WrongPack"
+            end
+
+            if v1 <= u10.Left(a1) then
+                return false, "PackFull"
+            end
+
+            return true, nil
+        end
+
+        return false, "WrongPack"
+    end
+
+    return false, "NotABox"
+end
+
+function u10.CanTake(a1) -- Line: 105; upvalues: Bulk (val), u10 (val)
+    if type(a1) == "table" and Bulk.IsHolder(a1.PartId) then
+        if not ((u10.Left(a1)) <= 0)
+            and type(a1.Contains) == "string"
+            and a1.Contains ~= "" then
+            return true, nil
+        end
+
+        return false, "PackNone"
+    end
+
+    return false, "NotABox"
+end
+
+function u10.Pops(a1) -- Line: 115; upvalues: Bulk (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if Bulk.Role(a1.PartId) == "Pack" then
+            v1 = false
+
+            if a1.Open == true then
+                v1 = false
+
+                if a1.State == "Loose" then
+                    local v2 = false
+
+                    if type(a1.Content) == "string" then
+                        v2 = a1.Content ~= ""
+                    end
+
+                    v1 = not v2
+
+                    if v1 then
+                        v1 = false
+                        local v3 = tonumber(a1.Count)
+
+                        if 0
+                            < (if not v3 then
+                                0
+                            else
+                                if v3 ~= v3 then
+                                    0
+                                else
+                                    if v3 < 0 then 0 else if v3 ~= (1 / 0) then math.floor(v3) else 0) then
+                            v1 = false
+
+                            if type(a1.Contains) == "string" then
+                                v1 = a1.Contains ~= ""
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+local function wrapped(a1) -- Line: 126; upvalues: Bulk (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if a1.Flat ~= true then
+            v1 = false
+
+            if a1.Open ~= true then
+                v1 = Bulk.Role(a1.PartId) == "Pallet"
+            end
+        end
+    end
+
+    return v1
+end
+
+local function shut(a1) -- Line: 133; upvalues: Bulk (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if a1.Open ~= true then
+            v1 = Bulk.Role(a1.PartId) == "Container"
+        end
+    end
+
+    return v1
+end
+
+function u10.Enclosure(a1, a2) -- Line: 137; upvalues: Bulk (val)
+    if type(a1) == "table" and type(a2) == "string" then
+        local v1, v2
+        local v3 = a1[a2]
+        local v4 = false
+
+        if type(v3) == "table" then
+            v4 = Bulk.Role(v3.PartId) == "Pallet"
+        end
+
+        for i = 1, 64 do
+            if type(v3) == "table"
+                and v3.State == "Loose"
+                and type(v3.On) == "string"
+                and v3.On ~= v3.Uid then
+                v1 = a1[v3.On]
+                v2 = false
+
+                if type(v1) == "table" then
+                    v2 = false
+
+                    if v1.Open ~= true then
+                        v2 = Bulk.Role(v1.PartId) == "Container"
+                    end
+                end
+
+                if v2 then
+                    return "Shut", v1.Uid
+                end
+
+                if type(v1) == "table"
+                    and v1.Flat ~= true
+                    and Bulk.Role(v1.PartId) == "Pallet" then
+                    if not v4 then
+                        v2 = false
+
+                        if type(v1) == "table" then
+                            v2 = false
+
+                            if v1.Flat ~= true then
+                                v2 = false
+
+                                if v1.Open ~= true then
+                                    v2 = Bulk.Role(v1.PartId) == "Pallet"
+                                end
+                            end
+                        end
+
+                        if v2 then
+                            return "Wrapped", v1.Uid
+                        end
+                    end
+
+                    v4 = true
+                end
+
+                continue
+            end
+
+            return nil, nil
+        end
+
+        return nil, nil
+    end
+
+    return nil, nil
+end
+
+function u10.Countdown(a1, a2, a3, a4, a5) -- Line: 162
+    local v1 = if type(a1) ~= "number" then
+        0
+    else
+        if a1 ~= a1 then 0 else if not (a1 >= 0) then 0 else a1
+    local v2 = if type(a5) ~= "number" then
+        0
+    else
+        if a5 ~= a5 then 0 else if not (a5 >= 0) then 0 else a5
+    local v3 = tonumber(a3)
+
+    if 0
+        < (if not v3 then
+            0
+        else
+            if v3 ~= v3 then
+                0
+            else
+                if v3 < 0 then 0 else if v3 ~= (1 / 0) then math.floor(v3) else 0) then
+        v1 = 0
+    elseif a4 ~= true then
+        v1 = math.min(v1 + (if type(a2) ~= "number" then 0 else if a2 ~= a2 then 0 else if not (a2 > 0) then 0 else a2), v2)
+    end
+
+    local v4 = math.max(v2 - v1, 0)
+    local v5 = false
+
+    if v4 <= 0 then
+        v5 = false
+        v2 = tonumber(a3)
+
+        if (if not v2 then
+            0
+        else
+            if v2 ~= v2 then
+                0
+            else
+                if v2 < 0 then 0 else if v2 ~= (1 / 0) then math.floor(v2) else 0)
+            == 0 then
+            v5 = a4 ~= true
+        end
+    end
+
+    return v1, v4, v5
+end
+
+function u10.Flattens(a1) -- Line: 175; upvalues: Bulk (val), u10 (val)
+    if type(a1) ~= "table" then
+        return false, "NotABox"
+    end
+
+    local v1 = Bulk.Role(a1.PartId)
+
+    if v1 == "Container" then
+        return false, "Fixed"
+    end
+
+    if v1 ~= "Pack" and v1 ~= "LeadBox" then
+        return true, nil
+    end
+
+    if 0 < (u10.Left(a1)) then
+        return false, "PackEmpty"
+    end
+
+    return true, nil
+end
+
+return u10

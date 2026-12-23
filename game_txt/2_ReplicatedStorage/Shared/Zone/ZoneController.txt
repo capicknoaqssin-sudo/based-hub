@@ -1,0 +1,645 @@
+local Janitor = require(script.Parent.Janitor)
+local Enum_2 = require(script.Parent.Enum)
+
+require(script.Parent.Signal)
+
+local Tracker = require(script.Tracker)
+local CollectiveWorldModel = require(script.CollectiveWorldModel)
+local enums = Enum_2.enums
+local u29 = game:GetService("Players")
+local u30 = {}
+local u31 = 0
+local u32 = {}
+local u33 = {}
+local u34 = {}
+local u35 = {}
+local u36 = {}
+local u37 = {}
+local u38 = 0
+local RunService = game:GetService("RunService")
+local Heartbeat = RunService.Heartbeat
+local u45 = {}
+local LocalPlayer = RunService:IsClient()
+
+if LocalPlayer then
+    LocalPlayer = u29.LocalPlayer
+end
+
+local u50 = {}
+local u51 = {}
+u51.player = Tracker.new("player")
+u51.item = Tracker.new("item")
+u50.trackers = u51
+
+local function dictLength(a1) -- Line: 40
+    local v1 = 0
+
+    for k, v in pairs(a1) do
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+local function fillOccupants(a1, a2, a3) -- Line: 48
+    local v1 = a1[a2]
+
+    if not v1 then
+        a1[a2] = {}
+    end
+
+    local Character = a3:IsA("Player") and a3.Character
+    v1[a3] = Character or true
+end
+
+local u61 = {}
+
+function u61.player(a1) -- Line: 59; upvalues: u50 (val), u30 (val), u31 (ref)
+    return u50._getZonesAndItems("player", u30, u31, true, a1)
+end
+
+function u61.localPlayer(a1) -- Line: 62; upvalues: LocalPlayer (val), u50 (val), u51 (val)
+    local Character_2, v1, v2
+    local v3 = {}
+    local Character = LocalPlayer.Character
+
+    if not Character then
+        return v3
+    end
+
+    for k, v in pairs((u50.getTouchingZones(Character, true, a1, u51.player))) do
+        if v.activeTriggers.localPlayer then
+            v2 = LocalPlayer
+            v1 = v3[v]
+
+            if not v1 then
+                v3[v] = {}
+            end
+
+            Character_2 = v2:IsA("Player") and v2.Character
+            v1[v2] = Character_2 or true
+        end
+    end
+
+    return v3
+end
+
+function u61.item(a1) -- Line: 76; upvalues: u50 (val), u30 (val), u31 (ref)
+    return u50._getZonesAndItems("item", u30, u31, true, a1)
+end
+
+function u50._registerZone(a1) -- Line: 84; upvalues: u33 (val), Janitor (val), u50 (val)
+    u33[a1] = true
+    local v1 = a1.janitor:add(Janitor.new(), "destroy")
+    a1._registeredJanitor = v1
+
+    v1:add(
+        a1.updated:Connect(function() -- Line: 88; upvalues: u50 (upval)
+            u50._updateZoneDetails()
+        end),
+        "Disconnect"
+    )
+
+    u50._updateZoneDetails()
+end
+
+function u50._deregisterZone(a1) -- Line: 94; upvalues: u33 (val), u50 (val)
+    u33[a1] = nil
+    a1._registeredJanitor:destroy()
+
+    a1._registeredJanitor = nil
+    u50._updateZoneDetails()
+end
+
+function u50._registerConnection(a1, a2) -- Line: 101; upvalues: u38 (ref), u30 (val), u50 (val), u32 (val), u61 (val)
+    local v1 = 0
+
+    for k, v in pairs(a1.activeTriggers) do
+        v1 = v1 + 1
+    end
+
+    u38 = u38 + 1
+
+    if v1 == 0 then
+        u30[a1] = true
+        u50._updateZoneDetails()
+    end
+
+    v1 = u32[a2]
+    u32[a2] = v1 and v1 + 1 or 1
+    a1.activeTriggers[a2] = true
+
+    if a1.touchedConnectionActions[a2] then
+        a1:_formTouchedConnection(a2)
+    end
+
+    if u61[a2] then
+        u50._formHeartbeat(a2)
+    end
+end
+
+function u50.updateDetection(a1) -- Line: 121; upvalues: Tracker (val), enums (val)
+    local Centre, v1
+    local v2 = a1
+
+    for k, v in pairs({enterDetection = "_currentEnterDetection", exitDetection = "_currentExitDetection"}) do
+        Centre = v2[k]
+        v1 = Tracker.getCombinedTotalVolumes()
+
+        if Centre == enums.Detection.Automatic then
+            Centre = if not (v1 > 729000) then
+                enums.Detection.WholeBody
+            else
+                enums.Detection.Centre
+        end
+
+        v2[v] = Centre
+    end
+end
+
+function u50._formHeartbeat(a1)
+    -- Line: 140
+    -- upvalues: u45 (val), Heartbeat (val), u30 (val), u50 (val), u61 (val), enums (val)
+    if u45[a1] then
+        return
+    end
+
+    local u3 = 0
+    u45[a1] = (Heartbeat:Connect(function()
+        -- Line: 150
+        -- upvalues: u3 (ref), u30 (upval), a1 (val), u50 (upval), u61 (upval), enums (upval)
+        local v1 = os.clock()
+
+        if u3 <= v1 then
+            local _currentEnterDetection, accuracy, accuracy_2, settingsGroupName, v2, v3, v4
+            local v5 = nil
+            local v6 = nil
+
+            for k, v in pairs(u30) do
+                if k.activeTriggers[a1] then
+                    accuracy_2 = k.accuracy
+
+                    if v5 == nil or accuracy_2 < v5 then
+                        v5 = accuracy_2
+                    end
+
+                    u50.updateDetection(k)
+
+                    _currentEnterDetection = k._currentEnterDetection
+
+                    if v6 == nil or _currentEnterDetection < v6 then
+                        v6 = _currentEnterDetection
+                    end
+                end
+            end
+
+            local v7 = v5
+            v5 = u61[a1](v6)
+            v6 = {}
+            local v8 = {}
+
+            for k2, i in pairs(v5) do
+                settingsGroupName = k2.settingsGroupName and u50.getGroup(k2.settingsGroupName)
+
+                if settingsGroupName and settingsGroupName.onlyEnterOnceExitedAll == true then
+                    for k3, j in pairs(i) do
+                        v4 = v6[k2.settingsGroupName]
+
+                        if not v4 then
+                            v6[k2.settingsGroupName] = {}
+                        end
+
+                        v4[k3] = k2
+                    end
+
+                    v8[k2] = i
+                end
+            end
+
+            for k4, k5 in pairs(v8) do
+                v2 = v6[k4.settingsGroupName]
+
+                if v2 then
+                    for k6, n in pairs(k5) do
+                        v4 = v2[k6]
+
+                        if v4 and v4 ~= k4 then
+                            k5[k6] = nil
+                        end
+                    end
+                end
+            end
+
+            v8 = {{}, {}}
+
+            for k7, m in pairs(u30) do
+                if k7.activeTriggers[a1] then
+                    accuracy = k7.accuracy
+                    v2 = v5[k7] or {}
+                    v3 = false
+
+                    for k8, i5 in pairs(v2) do
+                        v3 = true
+                        break
+                    end
+
+                    if v3 and v7 < accuracy then
+                        v7 = accuracy
+                    end
+
+                    v3 = k7:_updateOccupants(a1, v2)
+                    v8[1][k7] = v3.exited
+                    v8[2][k7] = v3.entered
+                end
+            end
+
+            v5 = {"Exited", "Entered"}
+
+            for k9, i6 in pairs(v8) do
+                v3 = a1 .. v5[k9]
+
+                for k10, i7 in pairs(i6) do
+                    v2 = k10[v3]
+
+                    if v2 then
+                        for k11, i8 in pairs(i7) do
+                            v2:Fire(i8)
+                        end
+                    end
+                end
+            end
+
+            u3 = v1 + enums.Accuracy.getProperty(v7)
+        end
+    end))
+end
+
+function u50._deregisterConnection(a1, a2)
+    -- Line: 249
+    -- upvalues: u38 (ref), u32 (val), u45 (val), u30 (val), u50 (val)
+    local v1
+    u38 = u38 - 1
+
+    if u32[a2] ~= 1 then
+        u32[a2] = u32[a2] - 1
+    else
+        u32[a2] = nil
+        v1 = u45[a2]
+
+        if v1 then
+            u45[a2] = nil
+            v1:Disconnect()
+        end
+    end
+
+    a1.activeTriggers[a2] = nil
+    v1 = 0
+
+    for k, v in pairs(a1.activeTriggers) do
+        v1 = v1 + 1
+    end
+
+    if v1 == 0 then
+        u30[a1] = nil
+        u50._updateZoneDetails()
+    end
+
+    if a1.touchedConnectionActions[a2] then
+        a1:_disconnectTouchedConnection(a2)
+    end
+end
+
+function u50._updateZoneDetails()
+    -- Line: 271
+    -- upvalues: u34 (ref), u35 (ref), u36 (ref), u37 (ref), u31 (ref), u33 (val), u30 (val)
+    local v1
+    u34 = {}
+    u35 = {}
+    u36 = {}
+    u37 = {}
+    u31 = 0
+
+    for k, v in pairs(u33) do
+        v1 = u30[k]
+
+        if v1 then
+            u31 = u31 + k.volume
+        end
+
+        for k2, i in pairs(k.zoneParts) do
+            if v1 then
+                table.insert(u34, i)
+
+                u35[i] = k
+            end
+
+            table.insert(u36, i)
+
+            u37[i] = k
+        end
+    end
+end
+
+function u50._getZonesAndItems(a1, a2, a3, a4, a5)
+    -- Line: 293
+    -- upvalues: u51 (val), u50 (val), u29 (val), CollectiveWorldModel (val)
+    local Character_2, Character_3, v1, v2, v3
+    local v4 = a3
+
+    if not v4 then
+        for k, v in pairs(a2) do
+            v4 = v4 + k.volume
+        end
+    end
+
+    local v5 = {}
+    local v6 = u51[a1]
+
+    if v6.totalVolume < v4 then
+        local Character, v7, v8
+
+        for k8, i5 in pairs(v6.items) do
+            for k9, i6 in pairs((u50.getTouchingZones(i5, a4, a5, v6))) do
+                if not a4 or i6.activeTriggers[a1] then
+                    v7 = i5
+
+                    if a1 == "player" then
+                        v7 = u29:GetPlayerFromCharacter(i5)
+                    end
+
+                    if v7 then
+                        v8 = v5[i6]
+
+                        if not v8 then
+                            v5[i6] = {}
+                        end
+
+                        Character = v7:IsA("Player") and v7.Character
+                        v8[v7] = Character or true
+                    end
+                end
+            end
+        end
+
+        return v5
+    end
+
+    for k2, i in pairs(a2) do
+        if not a4 then
+            v2 = {}
+
+            for k3, j in pairs((CollectiveWorldModel:GetPartBoundsInBox(k2.region.CFrame, k2.region.Size, v6.whitelistParams))) do
+                v3 = v6.partToItem[j]
+
+                if not v2[v3] then
+                    v2[v3] = true
+                end
+            end
+
+            for k4, k5 in pairs(v2) do
+                if a1 == "player" then
+                    v1 = u29:GetPlayerFromCharacter(k4)
+
+                    if k2:findPlayer(v1) then
+                        v3 = v5[k2]
+
+                        if not v3 then
+                            v5[k2] = {}
+                        end
+
+                        Character_2 = v1:IsA("Player") and v1.Character
+                        v3[v1] = Character_2 or true
+                    end
+                elseif k2:findItem(k4) then
+                    v3 = v5[k2]
+
+                    if not v3 then
+                        v5[k2] = {}
+                    end
+
+                    Character_3 = k4:IsA("Player") and k4.Character
+                    v3[k4] = Character_3 or true
+                end
+            end
+        elseif k2.activeTriggers[a1] then
+            v2 = {}
+
+            for k6, n in pairs((CollectiveWorldModel:GetPartBoundsInBox(k2.region.CFrame, k2.region.Size, v6.whitelistParams))) do
+                v3 = v6.partToItem[n]
+
+                if not v2[v3] then
+                    v2[v3] = true
+                end
+            end
+
+            for k7, m in pairs(v2) do
+                if a1 == "player" then
+                    v1 = u29:GetPlayerFromCharacter(k7)
+
+                    if k2:findPlayer(v1) then
+                        v3 = v5[k2]
+
+                        if not v3 then
+                            v5[k2] = {}
+                        end
+
+                        Character_2 = v1:IsA("Player") and v1.Character
+                        v3[v1] = Character_2 or true
+                    end
+                elseif k2:findItem(k7) then
+                    v3 = v5[k2]
+
+                    if not v3 then
+                        v5[k2] = {}
+                    end
+
+                    Character_3 = k7:IsA("Player") and k7.Character
+                    v3[k7] = Character_3 or true
+                end
+            end
+        end
+    end
+
+    return v5
+end
+
+function u50.getZones() -- Line: 354; upvalues: u33 (val)
+    local v1 = {}
+
+    for k, v in pairs(u33) do
+        table.insert(v1, k)
+    end
+
+    return v1
+end
+
+function u50.getTouchingZones(a1, a2, a3, a4)
+    -- Line: 374
+    -- upvalues: enums (val), Tracker (val), u34 (ref), u36 (ref), u35 (ref), u37 (ref), CollectiveWorldModel (val)
+    local v1, v2
+    local v3 = nil
+
+    if a4 then
+        v3 = a4.exitDetections[a1]
+        a4.exitDetections[a1] = nil
+    end
+
+    local v4 = v3 or a3
+    local Size = nil
+    local CFrame = nil
+    v3 = a1:IsA("BasePart")
+    local v5 = not v3
+    local v6 = {}
+
+    if v3 then
+        Size = a1.Size
+        CFrame = a1.CFrame
+
+        table.insert(v6, a1)
+    elseif v4 ~= enums.Detection.WholeBody then
+        local HumanoidRootPart = a1:FindFirstChild("HumanoidRootPart")
+
+        if HumanoidRootPart then
+            Size = HumanoidRootPart.Size
+            CFrame = HumanoidRootPart.CFrame
+
+            table.insert(v6, HumanoidRootPart)
+        end
+    else
+        v1, v2 = Tracker.getCharacterSize(a1)
+        Size = v1
+        CFrame = v2
+        v6 = a1:GetChildren()
+    end
+
+    if Size and CFrame then
+        local v7
+        v4 = a2 and u34 or u36
+        v3 = a2 and u35 or u37
+        v1 = OverlapParams.new()
+        v1.FilterType = Enum.RaycastFilterType.Whitelist
+        v1.MaxParts = #v4
+        v1.FilterDescendantsInstances = v4
+        v4 = {}
+        v2 = {}
+        local PartBoundsInBox = CollectiveWorldModel:GetPartBoundsInBox(CFrame, Size, v1)
+        v1 = {}
+        local v8, v9 = a1, a4
+
+        for k, v in pairs(PartBoundsInBox) do
+            v7 = v3[v]
+
+            if not v7 or not v7.allZonePartsAreBlocks then
+                table.insert(v1, v)
+            else
+                v2[v7] = true
+                v4[v] = v7
+            end
+        end
+
+        local v10 = #v1
+        local v11 = 0
+
+        if v10 > 0 then
+            local v12, v13
+            local v14 = OverlapParams.new()
+            v14.FilterType = Enum.RaycastFilterType.Whitelist
+            v14.MaxParts = v10
+            v14.FilterDescendantsInstances = v1
+
+            for k2, i in pairs(v6) do
+                v12 = false
+
+                if i:IsA("BasePart") then
+                    if v5 and Tracker.bodyPartsToIgnore[i.Name] then
+                        continue
+                    end
+
+                    for k3, j in pairs((CollectiveWorldModel:GetPartsInPart(i, v14))) do
+                        if not v4[j] then
+                            v13 = v3[j]
+
+                            if v13 then
+                                v2[v13] = true
+                                v4[j] = v13
+                                v11 = v11 + 1
+                            end
+
+                            if v11 == v10 then
+                                v12 = true
+                                break
+                            end
+                        end
+                    end
+
+                    if v12 then
+                        break
+                    end
+                end
+            end
+        end
+
+        v10 = {}
+        local _currentExitDetection = nil
+
+        for k4, k5 in pairs(v2) do
+            if _currentExitDetection == nil or k4._currentExitDetection < _currentExitDetection then
+                _currentExitDetection = k4._currentExitDetection
+            end
+
+            table.insert(v10, k4)
+        end
+
+        if _currentExitDetection and v9 then
+            v9.exitDetections[v8] = _currentExitDetection
+        end
+
+        return v10, v4
+    end
+
+    return {}
+end
+
+local u91 = {}
+
+function u50.setGroup(a1, a2) -- Line: 491; upvalues: u91 (val)
+    local v1 = u91[a1]
+
+    if not v1 then
+        u91[a1] = {}
+    end
+
+    v1.onlyEnterOnceExitedAll = true
+    v1._name = a1
+    v1._memberZones = {}
+
+    if typeof(a2) == "table" then
+        for k, v in pairs(a2) do
+            v1[k] = v
+        end
+    end
+
+    return v1
+end
+
+function u50.getGroup(a1) -- Line: 515; upvalues: u91 (val)
+    return u91[a1]
+end
+
+local u94 = nil
+local u106 = string.format("ZonePlus%sContainer", if not RunService:IsClient() then "Server" else "Client")
+
+function u50.getWorkspaceContainer() -- Line: 521; upvalues: u94 (ref), u106 (val)
+    local v1 = u94 or workspace:FindFirstChild(u106)
+
+    if not v1 then
+        v1 = Instance.new("Folder")
+        v1.Name = u106
+        v1.Parent = workspace
+        u94 = v1
+    end
+
+    return v1
+end
+
+return u50

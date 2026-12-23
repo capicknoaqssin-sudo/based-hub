@@ -1,0 +1,116 @@
+local build
+
+function build(a1) -- Line: 39; upvalues: build (val)
+    local u1 = {Heat = a1}
+    local Throttle = a1.Throttle
+
+    local function roomRow(a1_2) -- Line: 46; upvalues: a1 (val); types: a1_2: string
+        local v1 = a1.Rooms[a1_2]
+        assert(v1, "Thermal: no room " .. (tostring(a1_2)))
+
+        return v1
+    end
+
+    function u1.New(a1_2, a2) -- Line: 52; upvalues: a1 (val); types: a1_2: string, a2: number?
+        assert(a1.Rooms[a1_2], "Thermal: no room " .. (tostring(a1_2)))
+        return {Room = a1_2, Temp = a2 or a1.Ambient}
+    end
+
+    function u1.Net(a1_2, a2, a3) -- Line: 57; upvalues: a1 (val); types: a1_2: string, a2: number, a3: number
+        local v1 = math.max(a2, 0)
+        local v2 = a1.Rooms[a1_2]
+
+        assert(v2, "Thermal: no room " .. (tostring(a1_2)))
+
+        return v1 - v2.Shed - math.max(a3, 0)
+    end
+
+    function u1.Step(a1_2, a2, a3, a4)
+        -- Line: 61
+        -- upvalues: a1 (val), u1 (val)
+        -- types: a1_2: table, a2: number, a3: number, a4: number
+        local Room = a1_2.Room
+        local v1 = a1.Rooms[Room]
+
+        assert(v1, "Thermal: no room " .. (tostring(Room)))
+
+        local v2 = math.clamp(a1_2.Temp + (u1.Net(a1_2.Room, a2, a3)) / v1.ThermalMass * (math.max(a4, 0)), a1.Ambient, a1.MaxTemp)
+        local v3 = table.clone(a1_2)
+        v3.Temp = v2
+
+        return v3, v2
+    end
+
+    function u1.Throttle(a1, a2) -- Line: 71; upvalues: Throttle (val); types: a1: number, a2: boolean?
+        if Throttle.ShutdownAt <= a1 then
+            return 0, "Shutdown"
+        end
+
+        if a2 and Throttle.RestartAt < a1 then
+            return 0, "Shutdown"
+        end
+
+        if a1 <= Throttle.FullTo then
+            return 1, "Ok"
+        end
+
+        if Throttle.HalfAt <= a1 then
+            return Throttle.HalfFactor, "Throttled"
+        end
+
+        local v1 = (a1 - Throttle.FullTo) / (Throttle.HalfAt - Throttle.FullTo)
+
+        return 1 - (1 - Throttle.HalfFactor) * v1, "Throttled"
+    end
+
+    function u1.Cooling(a1_2) -- Line: 83; upvalues: a1 (val); types: a1_2: table
+        local v1
+        local v2 = 0
+        local v3 = 0
+
+        for i, j in a1_2 do
+            v1 = a1.Cooling[j]
+            assert(v1, "Thermal.Cooling: no cooling " .. (tostring(j)))
+
+            v2 = v2 + v1.Removes
+            v3 = v3 + v1.Draws
+        end
+
+        return v2, v3
+    end
+
+    function u1.SecondsTo(a1_2, a2, a3, a4)
+        -- Line: 94
+        -- upvalues: u1 (val), a1 (val)
+        -- types: a1_2: table, a2: number, a3: number, a4: number
+        local v1 = u1.Net(a1_2.Room, a2, a3)
+        local v2 = a4 - a1_2.Temp
+
+        if v2 == 0 then
+            return 0
+        end
+
+        if v1 ~= 0 and v2 > 0 == (v1 > 0) then
+            if not (a4 < a1.Ambient) and not (a1.MaxTemp < a4) then
+                local Room = a1_2.Room
+                local v3 = a1.Rooms[Room]
+
+                assert(v3, "Thermal: no room " .. (tostring(Room)))
+
+                return v2 * v3.ThermalMass / v1
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    function u1.With(a1) -- Line: 109; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u1
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Heat))))

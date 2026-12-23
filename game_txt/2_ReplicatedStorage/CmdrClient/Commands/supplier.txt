@@ -1,0 +1,31 @@
+return {
+    Name = "supplier",
+    Description = "The rocket's suppliers: info | truth [material] | seed <n> | draw <material> <GFS> [habit] | request <material> | here | meet <company> | ask <company> <question> | sign <company> | order <section> <material> [free] | deliver [lot|all] | lot <n> <sound|bad|fake> [mark] | inspect <material> on|off | audit <company> [now] | away <min> | reset.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "info | truth | seed | draw | request | here | meet | ask | sign | order | deliver | lot | inspect | audit | away | reset",
+        },
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "a",
+            Description = "a material, a company, a section, a lot number, a seed or minutes",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "b",
+            Description = "draw: three letters (G, F, S); ask: the question; order: the material; lot: sound | bad | fake; inspect: on | off; audit: now",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "c",
+            Description = "draw: the habit; order: free; lot: the mark (or none)",
+            Optional = true,
+        },
+    },
+}

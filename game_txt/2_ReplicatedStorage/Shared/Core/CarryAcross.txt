@@ -1,0 +1,283 @@
+local u0 = {Format = 3}
+
+local function isPlace(a1) -- Line: 58
+    local v1
+
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    for i = 1, 3 do
+        v1 = a1[i]
+
+        if type(v1) == "number" and v1 == v1 and not (10000000 < (math.abs(v1))) then
+            continue
+        end
+
+        return false
+    end
+
+    return true
+end
+
+local u3 = {"Id", "Class", "Holds", "Open", "Count", "Lock", "Letter"}
+
+local function copyOf(a1, a2) -- Line: 74; upvalues: u3 (val); types: a2: string
+    local v1 = {Uid = a2}
+
+    for i, j in u3 do
+        v1[j] = a1[j]
+    end
+
+    return v1
+end
+
+function u0.Pick(a1, a2, a3) -- Line: 82; upvalues: u3 (val), isPlace (val); types: a3: boolean?
+    local Socket, Uid, v1, v2, v3, v4, v5, v6
+    local v7 = {Count = 0, Hand = {}, Rides = {}, Ids = {}}
+    local Parts_2 = if type(a1) ~= "table" then
+        {}
+    else
+        if type(a1.Parts) ~= "table" then {} else a1.Parts
+    local v8 = {}
+    local v9 = nil
+
+    for i, j in Parts_2, nil, v9 do
+        if type(j) == "table" and j.Uid ~= nil and type(j.Id) == "string" then
+            v8[j.Uid] = j
+        end
+    end
+
+    local u427 = {}
+    local u429 = {}
+
+    local function take(a1) -- Line: 95; upvalues: u427 (val), u429 (val)
+        u427[#u427 + 1] = a1
+        u429[a1] = "c" .. #u427
+    end
+
+    for k, n in if type(a2) ~= "table" then {} else a2 do
+        v3 = v8[n]
+
+        if v3 and v3.State == "Held" and not u429[n] then
+            u427[#u427 + 1] = n
+            u429[n] = "c" .. #u427
+        end
+    end
+
+    local v10 = #u427
+
+    if v10 == 0 then
+        return a1, nil, v7
+    end
+
+    local v11 = true
+
+    while v11 do
+        v11 = false
+        v1 = nil
+        v2 = nil
+
+        for m, i5 in Parts_2, v1, v2 do
+            Uid = false
+
+            if type(i5) == "table" then
+                Uid = i5.Uid
+            end
+
+            if Uid ~= nil and Uid ~= false and v8[Uid] == i5 and not u429[Uid] then
+                if i5.State ~= "Packed" or i5.Box == nil then
+                    v5 = false
+
+                    if i5.State == "Seated" then
+                        v5 = false
+
+                        if i5.Machine ~= nil then
+                            v5 = u429[i5.Machine] ~= nil
+                        end
+                    end
+                else
+                    v5 = true
+
+                    if u429[i5.Box] == nil then
+                        v5 = false
+
+                        if i5.State == "Seated" then
+                            v5 = false
+
+                            if i5.Machine ~= nil then
+                                v5 = u429[i5.Machine] ~= nil
+                            end
+                        end
+                    end
+                end
+
+                if v5 then
+                    u427[#u427 + 1] = Uid
+                    u429[Uid] = "c" .. #u427
+                    v11 = true
+                end
+            end
+        end
+    end
+
+    v11 = table.create(#u427)
+    local v12 = u427
+    v1 = nil
+    v2 = nil
+
+    for i6, i7 in v12, v1, v2 do
+        v9 = v8[i7]
+        v4 = {Uid = u429[i7]}
+        v6 = u3
+
+        for i8, i9 in v6 do
+            v4[i9] = v9[i9]
+        end
+
+        if i6 <= v10 then
+            v4.State = "Loose"
+
+            if v4.Class ~= nil then
+                v4.Running = false
+            end
+
+            v7.Hand[i6] = i6
+            v7.Ids[i6] = v9.Id
+        elseif v9.State ~= "Packed" then
+            v6 = u429[v9.Machine]
+            Socket = v9.Socket
+            v4.State = "Seated"
+            v4.Machine = v6
+            v4.Socket = Socket
+
+            if v4.Class ~= nil then
+                v4.Running = false
+            end
+        else
+            v6 = u429[v9.Box]
+            v4.State = "Packed"
+            v4.Box = v6
+        end
+
+        v11[i6] = v4
+    end
+
+    if a3 then
+        local Back_2, Back_4, Rides, v13, v14
+        v12 = {}
+
+        for i10 = 1, v10 do
+            v12[u427[i10]] = i10
+        end
+
+        for i11 = 2, v10 do
+            v13 = v8[u427[i11]]
+            v13 = if type(v13.Back) ~= "table" then nil else v13.Back
+
+            if v13 then
+                v13 = false
+
+                if Back_2.On ~= nil then
+                    v13 = v12[Back_2.On]
+                end
+            end
+
+            v5 = v13 and v8[Back_2.On]
+            Back_4 = v5
+
+            if Back_4 then
+                Back_4 = false
+
+                if type(v5.Back) == "table" then
+                    Back_4 = v5.Back
+                end
+            end
+
+            if v13
+                and v13 < i11
+                and Back_4
+                and isPlace(Back_2.At)
+                and isPlace(Back_4.At) then
+                Rides = v7.Rides
+                v14 = {On = v13, Base = Back_4.At, At = Back_2.At}
+                Rides[i11] = v14
+            end
+        end
+    end
+
+    v10 = table.clone(a1)
+    v12 = {}
+    v2 = nil
+    v3 = nil
+
+    for i12, i13 in Parts_2, v2, v3 do
+        if type(i13) ~= "table"
+            or i13.Uid == nil
+            or not u429[i13.Uid]
+            or v8[i13.Uid] ~= i13 then
+            table.insert(v12, i13)
+        end
+    end
+
+    v10.Parts = v12
+    v7.Count = #v11
+
+    return v10, {Parts = v11}, v7
+end
+
+local function shift(a1, a2) -- Line: 179; types: a2: number
+    if type(a1) == "number" then
+        return a1 + a2
+    end
+
+    return a1
+end
+
+function u0.Append(a1, a2, a3) -- Line: 183; upvalues: u0 (val); types: a3: string?
+    local Box, In, On, v1
+    local Parts_2 = if type(a2) ~= "table" then
+        {}
+    else
+        if type(a2.Parts) ~= "table" then {} else a2.Parts
+    local v2 = true
+
+    if type(a1) == "table" then
+        v2 = a1.V == nil
+    end
+
+    local v3 = 0
+
+    if not v2 then
+        v1 = table.clone(a1)
+        v1.Parts = if type(a1.Parts) ~= "table" then {} else table.clone(a1.Parts)
+        v3 = #v1.Parts
+    else
+        v1 = {
+            V = u0.Format,
+            Tier = a3,
+            Parts = {},
+            Leads = {},
+            Devices = {},
+        }
+    end
+
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in Parts_2, v4, v5 do
+        v2 = table.clone(j)
+        On = j.On
+        v2.On = if type(On) ~= "number" then On else On + v3
+        Box = j.Box
+        v2.Box = if type(Box) ~= "number" then Box else Box + v3
+        In = j.In
+        v2.In = if type(In) ~= "number" then In else In + v3
+
+        table.insert(v1.Parts, v2)
+    end
+
+    return v1, v3
+end
+
+return u0

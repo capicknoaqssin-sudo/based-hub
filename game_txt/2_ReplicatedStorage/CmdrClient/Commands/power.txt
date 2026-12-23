@@ -1,0 +1,15 @@
+return {
+    Name = "power",
+    Description = "Power: report <player> | give <player> <id> | reset <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "report | give | reset"},
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "id",
+            Description = "give: a Cables id (PowerLead, NetLead, PowerStrip, BoxFan, WattMeter ...)",
+            Optional = true,
+        },
+    },
+}

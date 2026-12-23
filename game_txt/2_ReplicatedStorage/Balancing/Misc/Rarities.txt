@@ -1,0 +1,59 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Observe = require(ReplicatedStorage.Shared.RBXUtil.Observe)
+local u20 = {
+    Common = {Name = "Common", LayoutOrder = 1},
+    Uncommon = {Name = "Uncommon", LayoutOrder = 2},
+    Rare = {Name = "Rare", LayoutOrder = 3},
+    Epic = {Name = "Epic", LayoutOrder = 4},
+    Legendary = {Name = "Legendary", LayoutOrder = 5},
+    Mythical = {Name = "Mythical", LayoutOrder = 6},
+    Secret = {Name = "Secret", LayoutOrder = 7},
+    Celestial = {Name = "Celestial", LayoutOrder = 8},
+}
+
+if RunService:IsClient() and RunService:IsRunning() then
+    local Rarities = ReplicatedStorage.Assets.Gradients.Rarities
+    local v1 = {Players.LocalPlayer.PlayerGui}
+
+    Observe:ObserveTag(
+        "Rarity",
+        function(a1) -- Line: 50; upvalues: u20 (val), Rarities (val); types: a1: userdata
+            local Attribute = a1:GetAttribute("Rarity")
+
+            if not Attribute then
+                warn((("%* has no rarity attribute!"):format((a1:GetFullName()))))
+                return
+            end
+
+            if not u20[Attribute] then
+                warn(Attribute .. " could not be found in rarities table!")
+                return
+            end
+
+            local v1 = Rarities:FindFirstChild(Attribute)
+
+            if not v1 then
+                warn(Attribute .. " gradient not found in Assets.Gradients.Rarities!")
+                return
+            end
+
+            if a1:IsA("TextLabel") then
+                a1.TextColor3 = Color3.new(1, 1, 1)
+            elseif a1:IsA("Frame") then
+                a1.BackgroundColor3 = Color3.new(1, 1, 1)
+            end
+
+            local u53 = v1:Clone()
+            u53.Parent = a1
+
+            return function() -- Line: 82; upvalues: u53 (val)
+                u53:Destroy()
+            end
+        end,
+        v1
+    )
+end
+
+return u20

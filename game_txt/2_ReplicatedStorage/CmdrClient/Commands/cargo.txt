@@ -1,0 +1,21 @@
+return {
+    Name = "cargo",
+    Description = "The rocket's cargo: info | fill [kind] [n] | give <kind> <n> | letters [refill|expire] | station <kind> <n> | buy <kind> <n> | sign <offer> | decline <offer> | forkload | load <kind> <n> [letter] | unload [index] | tick.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "info | fill | give | letters | station | buy | sign | decline | forkload | load | unload | tick",
+        },
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "a",
+            Description = "a kind (Truss, Solar, Radiator, ServerModule, Client), an offer, an index, refill | expire",
+            Optional = true,
+        },
+        {Type = "string", Name = "b", Description = "a count", Optional = true},
+        {Type = "string", Name = "c", Description = "load: the letter", Optional = true},
+    },
+}

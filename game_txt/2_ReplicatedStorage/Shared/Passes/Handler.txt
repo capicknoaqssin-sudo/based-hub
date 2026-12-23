@@ -1,0 +1,16 @@
+local u0 = {}
+game:GetService("ReplicatedStorage")
+require(script.Parent)
+require(game.ServerStorage.ServerModules.PlayerDataHolder)
+require(game.ServerScriptService.ProfileCacher)
+
+local MarketplaceService = game:GetService("MarketplaceService")
+
+function u0.HandleGamePasses(a1) -- Line: 10
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(a1) -- Line: 14; upvalues: u0 (val)
+    u0.HandleGamePasses(a1)
+end)
+
+return u0

@@ -1,0 +1,277 @@
+local v1 = {}
+local Parent = script.Parent.Parent
+local u9 = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+game:GetService("RunService")
+game:GetService("UserInputService")
+require(Parent.StateManager)
+require(ReplicatedStorage.Shared.RBXUtil.Net)
+
+local Trove = require(ReplicatedStorage.Shared.RBXUtil.Trove)
+require(ReplicatedStorage.Shared.Spring)
+require(ReplicatedStorage.Shared.UiService)
+require(ReplicatedStorage.Shared.RBXUtil.SimpleBinder)
+require(ReplicatedStorage.Shared.RBXUtil.Observe)
+
+local LocalPlayer = Players.LocalPlayer
+local CurrentCamera = workspace.CurrentCamera
+local PlayerGui = LocalPlayer.PlayerGui
+local v2 = require(ReplicatedStorage.Shared.RBXUtil.Observe)
+local u85 = {
+    [Enum.KeyCode.ButtonX] = "rbxasset://textures/ui/Controls/xboxX.png",
+    [Enum.KeyCode.ButtonY] = "rbxasset://textures/ui/Controls/xboxY.png",
+    [Enum.KeyCode.ButtonA] = "rbxasset://textures/ui/Controls/xboxA.png",
+    [Enum.KeyCode.ButtonB] = "rbxasset://textures/ui/Controls/xboxB.png",
+    [Enum.KeyCode.DPadLeft] = "rbxasset://textures/ui/Controls/dpadLeft.png",
+    [Enum.KeyCode.DPadRight] = "rbxasset://textures/ui/Controls/dpadRight.png",
+    [Enum.KeyCode.DPadUp] = "rbxasset://textures/ui/Controls/dpadUp.png",
+    [Enum.KeyCode.DPadDown] = "rbxasset://textures/ui/Controls/dpadDown.png",
+    [Enum.KeyCode.ButtonSelect] = "rbxasset://textures/ui/Controls/xboxView.png",
+    [Enum.KeyCode.ButtonStart] = "rbxasset://textures/ui/Controls/xboxmenu.png",
+    [Enum.KeyCode.ButtonL1] = "rbxasset://textures/ui/Controls/xboxLB.png",
+    [Enum.KeyCode.ButtonR1] = "rbxasset://textures/ui/Controls/xboxRB.png",
+    [Enum.KeyCode.ButtonL2] = "rbxasset://textures/ui/Controls/xboxLT.png",
+    [Enum.KeyCode.ButtonR2] = "rbxasset://textures/ui/Controls/xboxRT.png",
+    [Enum.KeyCode.ButtonL3] = "rbxasset://textures/ui/Controls/xboxLS.png",
+    [Enum.KeyCode.ButtonR3] = "rbxasset://textures/ui/Controls/xboxRS.png",
+    [Enum.KeyCode.Thumbstick1] = "rbxasset://textures/ui/Controls/xboxLSDirectional.png",
+    [Enum.KeyCode.Thumbstick2] = "rbxasset://textures/ui/Controls/xboxRSDirectional.png",
+}
+local v3 = {workspace}
+
+v2:ObserveTag(
+    "Grabbable",
+    function() -- Line: 56
+        return function() -- Line: 59
+        end
+    end,
+    v3
+)
+
+local function GetScreenGUI() -- Line: 64; upvalues: LocalPlayer (val)
+    local ProximityPrompts = LocalPlayer.PlayerGui:FindFirstChild("ProximityPrompts")
+
+    if ProximityPrompts == nil then
+        ProximityPrompts = Instance.new("ScreenGui")
+        ProximityPrompts.Name = "ProximityPrompts"
+        ProximityPrompts.ResetOnSpawn = false
+        ProximityPrompts.DisplayOrder = 0
+        ProximityPrompts.ZIndexBehavior = Enum.ZIndexBehavior.Global
+        ProximityPrompts.Parent = LocalPlayer.PlayerGui
+    end
+
+    return ProximityPrompts
+end
+
+local function GetPromptsInParent(a1) -- Line: 77
+    local v1 = {}
+
+    for i, j in a1:GetChildren() do
+        if j:IsA("ProximityPrompt") then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+local u131 = {}
+
+local function CreateBillboard() -- Line: 91
+end
+
+local function CreatePrompt(a1, a2, a3)
+    -- Line: 95
+    -- upvalues: Trove (val), u131 (val), u85 (val), TweenService (val), u9 (val)
+    -- types: a1: table, a3: userdata
+    local v1 = Trove.new()
+    local Parent = a1[1].Parent
+
+    if u131[Parent] ~= nil then
+        return
+    end
+
+    local v2 = script.CustomPrompt:Clone()
+
+    for i, j in v2:GetChildren() do
+        if j:IsA("TextButton") then
+            j:Destroy()
+        end
+    end
+
+    v2.Parent = a3
+    v2.Adornee = Parent
+    v2.Size = UDim2.fromScale(script.CustomPrompt.Size.X.Scale, script.CustomPrompt.Size.Y.Scale * #a1)
+    u131[Parent] = v2
+    local u221 = u131[Parent]
+    local v3 = nil
+    local v4 = nil
+    local v5, v6 = a1, a2
+
+    for k, n in a1, v3, v4 do
+        local u64 = script.CustomPrompt.Holder:Clone()
+        u64.Parent = u221
+        u64.Size = UDim2.fromScale(script.CustomPrompt.Holder.Size.X.Scale, script.CustomPrompt.Holder.Size.Y.Scale / #v5)
+
+        if v6 == Enum.ProximityPromptInputType.Touch then
+            u64.Key.KeyCode.Visible = false
+            u64.Key.ImageLabel.Visible = true
+            u64.Key.ImageLabel.Image = "rbxasset://textures/ui/Controls/TouchTapIcon.png"
+            local Name = "tap"
+        elseif v6 ~= Enum.ProximityPromptInputType.Gamepad then
+            u64.Key.KeyCode.Visible = true
+            u64.Key.ImageLabel.Visible = false
+            u64.Key.KeyCode.Text = n.KeyboardKeyCode.Name
+            Name = n.KeyboardKeyCode.Name
+        else
+            if not u85[n.GamepadKeyCode] then
+                u64.Key.KeyCode.Visible = true
+                u64.Key.ImageLabel.Visible = false
+                u64.Key.KeyCode.Text = n.GamepadKeyCode.Name
+            else
+                u64.Key.KeyCode.Visible = false
+                u64.Key.ImageLabel.Visible = true
+                u64.Key.ImageLabel = u85[n.GamepadKeyCode]
+            end
+
+            Name = n.GamepadKeyCode.Name
+        end
+
+        local BackgroundColor3 = u64.Key.BackgroundColor3
+        local UIScale = u64.UIScale
+        UIScale.Scale = 0.2
+
+        TweenService:Create(
+            UIScale,
+            TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out),
+            {Scale = 1}
+        ):Play()
+
+        u64.Info.Action.Text = string.upper(n.ActionText .. " [" .. Name .. "]")
+        u64.Info.Object.Text = string.upper(n.ObjectText)
+
+        v1:Connect(
+            n:GetPropertyChangedSignal("ActionText"),
+            function() -- Line: 170; upvalues: u64 (val), n (val), Name (ref)
+                u64.Info.Action.Text = string.upper(n.ActionText .. " [" .. Name .. "]")
+            end
+        )
+
+        v1:Connect(
+            n:GetPropertyChangedSignal("ObjectText"),
+            function() -- Line: 166; upvalues: u64 (val), n (val)
+                u64.Info.Object.Text = string.upper(n.ObjectText)
+            end
+        )
+
+        v1:Connect(
+            n.Triggered,
+            function() -- Line: 180; upvalues: TweenService (upval), UIScale (val), u64 (val)
+                TweenService:Create(
+                    UIScale,
+                    TweenInfo.new(0.05),
+                    {Scale = 0.65}
+                ):Play()
+
+                u64.Key.BackgroundColor3 = Color3.fromRGB(155, 155, 155)
+            end
+        )
+
+        v1:Connect(
+            n.TriggerEnded,
+            function() -- Line: 188; upvalues: TweenService (upval), UIScale (val), u64 (val), BackgroundColor3 (val)
+                TweenService:Create(
+                    UIScale,
+                    TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out),
+                    {Scale = 1}
+                ):Play()
+
+                u64.Key.BackgroundColor3 = BackgroundColor3
+            end
+        )
+
+        if v6 == Enum.ProximityPromptInputType.Touch or n.ClickablePrompt then
+            v1:Connect(
+                u64.InputBegan,
+                function(a1) -- Line: 197; upvalues: n (val); types: a1: userdata
+                    if a1.UserInputType == Enum.UserInputType.Touch then
+                        if a1.UserInputState ~= Enum.UserInputState.Change then
+                            n:InputHoldBegin()
+                        end
+                    elseif a1.UserInputType == Enum.UserInputType.MouseButton1
+                        and a1.UserInputState ~= Enum.UserInputState.Change then
+                        n:InputHoldBegin()
+                    end
+                end
+            )
+
+            v1:Connect(
+                u64.InputEnded,
+                function(a1) -- Line: 203; upvalues: n (val); types: a1: userdata
+                    if a1.UserInputType == Enum.UserInputType.Touch
+                        or a1.UserInputType == Enum.UserInputType.MouseButton1 then
+                        n:InputHoldEnd()
+                    end
+                end
+            )
+        end
+
+        v1:Add(function()
+            -- Line: 210
+            -- upvalues: u9 (upval), u221 (ref), u131 (upval), Parent (val), TweenService (upval), UIScale (val)
+            u9:AddItem(u221, 0.07)
+
+            u131[Parent] = nil
+            TweenService:Create(
+                UIScale,
+                TweenInfo.new(0.07),
+                {Scale = 0.1}
+            ):Play()
+        end)
+    end
+
+    return v1
+end
+
+function v1._initialize()
+    -- Line: 224
+    -- upvalues: ProximityPromptService (val), LocalPlayer (val), GetPromptsInParent (val), CreatePrompt (val)
+    ProximityPromptService.PromptShown:Connect(function(a1, a2)
+        -- Line: 225
+        -- upvalues: LocalPlayer (upval), GetPromptsInParent (upval), CreatePrompt (upval)
+        -- types: a1: userdata
+        if a1.Style == Enum.ProximityPromptStyle.Default then
+            return
+        end
+
+        local ProximityPrompts = LocalPlayer.PlayerGui:FindFirstChild("ProximityPrompts")
+
+        if ProximityPrompts == nil then
+            ProximityPrompts = Instance.new("ScreenGui")
+            ProximityPrompts.Name = "ProximityPrompts"
+            ProximityPrompts.ResetOnSpawn = false
+            ProximityPrompts.DisplayOrder = 0
+            ProximityPrompts.ZIndexBehavior = Enum.ZIndexBehavior.Global
+            ProximityPrompts.Parent = LocalPlayer.PlayerGui
+        end
+
+        local v1 = GetPromptsInParent(a1.Parent)
+        local u30 = CreatePrompt(v1, a2, ProximityPrompts)
+
+        print(a1)
+
+        a1.PromptHidden:Once(function() -- Line: 236; upvalues: u30 (val)
+            if u30 then
+                u30:Clean()
+            end
+        end)
+    end)
+end
+
+v1._initialize()
+
+return v1

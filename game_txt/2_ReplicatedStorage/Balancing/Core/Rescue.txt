@@ -1,0 +1,17 @@
+return {
+    Hold = 30,
+    Gap = 60,
+    Tick = 1,
+    Leads = nil,
+    LeadTypes = {"Power", "Net"},
+    Attributes = {Owed = "RescueOwed", Waiting = "RescueWaiting"},
+    Text = {
+        Sent = "You had no way to earn, so Rigstock sent a free starter kit",
+        SentParts = "You had no way to earn, so Rigstock sent the parts you were missing, free",
+        Repaid = "Repaid the free kit: %s (%s left)",
+        RepaidAll = "Repaid the free kit: %s. The kit is yours now",
+        SellLine = "Sales repay the free kit first: %s left",
+    },
+    Presets = {Sent = "Success", Repaid = "Info"},
+    Money = "$%s",
+}

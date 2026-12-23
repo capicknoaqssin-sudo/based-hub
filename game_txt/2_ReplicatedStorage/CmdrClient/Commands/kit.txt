@@ -1,0 +1,9 @@
+return {
+    Name = "kit",
+    Description = "Starter kit: reset <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "reset"},
+        {Type = "player", Name = "target", Description = "The player whose lot is reset"},
+    },
+}

@@ -1,0 +1,57 @@
+local merge
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cars = require(ReplicatedStorage.Balancing.Vehicles.Cars)
+local CarBuild = require(ReplicatedStorage.Shared.Core.Vehicles.CarBuild)
+local v1 = {Modes = {"Sim", "Arcade"}}
+local u20 = {}
+
+function merge(a1, a2) -- Line: 28; upvalues: merge (val)
+    local v1 = table.clone(a1)
+    local v2 = nil
+    local v3 = nil
+    local v4 = a1
+
+    for i, j in a2, v2, v3 do
+        if type(j) ~= "table" or type(v4[i]) ~= "table" or #j ~= 0 then
+            v1[i] = j
+        else
+            v1[i] = (merge(v4[i], j))
+        end
+    end
+
+    return v1
+end
+
+function v1.Get(a1, a2, a3)
+    -- Line: 43
+    -- upvalues: Cars (val), CarBuild (val), u20 (val), merge (val)
+    -- types: a1: string?, a2: string?, a3: userdata?
+    local v1 = CarBuild.Resolve(if not a1 then Cars.Default else if not Cars[a1] then Cars.Default else a1, a3)
+
+    if a2 == "Arcade" and type(v1.Arcade) == "table" then
+        local Default
+        local v2 = (CarBuild.Key(Default, a3)) .. "/" .. a2
+        local v3 = u20[v2]
+
+        if not v3 then
+            v3 = merge(v1, v1.Arcade)
+            v3.Arcade = nil
+            v3.Mode = a2
+            u20[v2] = v3
+        end
+
+        return v3
+    end
+
+    return v1
+end
+
+function v1.ModeOf(a1) -- Line: 60; types: a1: userdata
+    if a1:GetAttribute("ArcadeHandling") == false then
+        return "Sim"
+    end
+
+    return "Arcade"
+end
+
+return v1

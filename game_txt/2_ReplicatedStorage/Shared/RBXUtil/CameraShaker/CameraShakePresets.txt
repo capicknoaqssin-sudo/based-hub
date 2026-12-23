@@ -1,0 +1,73 @@
+local CameraShakeInstance = require(script.Parent.CameraShakeInstance)
+local u5 = {}
+
+function u5.Bump() -- Line: 26; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(2.5, 4, 0.1, 0.45)
+    v1.PositionInfluence = Vector3.new(0.05000000074505806, 0.05000000074505806, 0.05000000074505806)
+    v1.RotationInfluence = Vector3.new(1, 1, 1)
+
+    return v1
+end
+
+function u5.Explosion() -- Line: 36; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(4, 7, 0, 1)
+    v1.PositionInfluence = Vector3.new(0.10000000149011612, 0.10000000149011612, 0.10000000149011612)
+    v1.RotationInfluence = Vector3.new(1, 1, 1)
+
+    return v1
+end
+
+function u5.Earthquake() -- Line: 46; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(0.6, 3.5, 2, 10)
+    v1.PositionInfluence = Vector3.new(0.25, 0.25, 0.25)
+    v1.RotationInfluence = Vector3.new(1, 1, 4)
+
+    return v1
+end
+
+function u5.BadTrip() -- Line: 56; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(10, 0.15, 5, 10)
+    v1.PositionInfluence = Vector3.new(0, 0, 0.15000000596046448)
+    v1.RotationInfluence = Vector3.new(2, 1, 4)
+
+    return v1
+end
+
+function u5.HandheldCamera() -- Line: 66; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(1, 0.25, 5, 10)
+    v1.PositionInfluence = Vector3.new(0, 0, 0)
+    v1.RotationInfluence = Vector3.new(1, 0.5, 0.5)
+
+    return v1
+end
+
+function u5.Vibration() -- Line: 76; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(0.4, 20, 2, 2)
+    v1.PositionInfluence = Vector3.new(0, 0.15000000596046448, 0)
+    v1.RotationInfluence = Vector3.new(1.25, 0, 4)
+
+    return v1
+end
+
+function u5.RoughDriving() -- Line: 86; upvalues: CameraShakeInstance (val)
+    local v1 = CameraShakeInstance.new(1, 2, 1, 1)
+    v1.PositionInfluence = Vector3.new(0, 0, 0)
+    v1.RotationInfluence = Vector3.new(1, 1, 1)
+
+    return v1
+end
+
+return (setmetatable(
+    {},
+    {
+        __index = function(a1, a2) -- Line: 98; upvalues: u5 (val)
+            local v1 = u5[a2]
+
+            if type(v1) == "function" then
+                return v1()
+            end
+
+            error("No preset found with index \"" .. a2 .. "\"")
+        end,
+    }
+))

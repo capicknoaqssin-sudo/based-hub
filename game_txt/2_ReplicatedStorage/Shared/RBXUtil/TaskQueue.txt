@@ -1,0 +1,51 @@
+local u0 = {}
+u0.__index = u0
+
+function u0.new(a1) -- Line: 39; upvalues: u0 (val); types: a1: function
+    local v1 = setmetatable(
+        {},
+        u0
+    )
+    v1._queue = {}
+    v1._flushing = false
+    v1._flushingScheduled = false
+    v1._onFlush = a1
+
+    return v1
+end
+
+function u0.Add(a1, a2) -- Line: 52
+    table.insert(a1._queue, a2)
+
+    if not a1._flushingScheduled then
+        a1._flushingScheduled = true
+        task.defer(function() -- Line: 56; upvalues: a1 (val)
+            if not a1._flushingScheduled then
+                return
+            end
+
+            a1._flushing = true
+            a1._onFlush(a1._queue)
+            table.clear(a1._queue)
+
+            a1._flushing = false
+            a1._flushingScheduled = false
+        end)
+    end
+end
+
+function u0:Clear() -- Line: 80
+    if self._flushing then
+        return
+    end
+
+    table.clear(self._queue)
+
+    self._flushingScheduled = false
+end
+
+function u0.Destroy(a1) -- Line: 91
+    a1:Clear()
+end
+
+return u0

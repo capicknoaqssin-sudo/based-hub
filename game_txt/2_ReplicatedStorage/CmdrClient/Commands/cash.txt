@@ -1,0 +1,10 @@
+return {
+    Name = "cash",
+    Description = "Cash: give <player> <amount> (negative takes).",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give"},
+        {Type = "player", Name = "target", Description = "The player whose cash changes"},
+        {Type = "number", Name = "amount", Description = "Dollars to add; negative to take"},
+    },
+}

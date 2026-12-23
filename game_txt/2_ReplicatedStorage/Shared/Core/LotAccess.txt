@@ -1,0 +1,737 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Access = require(ReplicatedStorage.Balancing.Core.Access)
+local u10 = {}
+
+local function set(a1) -- Line: 71; types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[j] = j
+    end
+
+    return v1
+end
+
+local v2 = {}
+
+for i, j in Access.Actions do
+    v2[j] = j
+end
+
+u10.Actions = v2
+v2 = {}
+
+for k, n in Access.Modes do
+    v2[n] = n
+end
+
+u10.Modes = v2
+v2 = {}
+
+for m, i5 in Access.Toggles do
+    v2[i5] = i5
+end
+
+u10.Toggles = v2
+v2 = {}
+
+for i6, i7 in Access.Lists do
+    v2[i7] = i7
+end
+
+u10.Lists = v2
+
+function u10.Default() -- Line: 86; upvalues: Access (val)
+    local v1 = {}
+
+    for i, j in Access.Toggles do
+        v1[j] = false
+    end
+
+    return {Mode = Access.DefaultMode, Allow = {}, Block = {}, Perms = v1}
+end
+
+local u75 = table.freeze({})
+
+function u10.Normalize(a1) -- Line: 103; upvalues: u10 (val), Access (val), u75 (val)
+    if type(a1) ~= "table" then
+        return u10.Default()
+    end
+
+    local Mode = if not u10.Modes[a1.Mode] then Access.DefaultMode else a1.Mode
+
+    return {
+        Mode = Mode,
+        Allow = if type(a1.Allow) ~= "table" then u75 else a1.Allow,
+        Block = if type(a1.Block) ~= "table" then u75 else a1.Block,
+        Perms = if type(a1.Perms) ~= "table" then u75 else a1.Perms,
+    }
+end
+
+function u10.Key(a1) -- Line: 118
+    if type(a1) == "number" and a1 == a1 and a1 % 1 == 0 then
+        return string.format("%d", a1)
+    end
+
+    return nil
+end
+
+function u10.Listed(a1, a2, a3) -- Line: 125; upvalues: u10 (val); types: a2: string, a3: number
+    local v1 = u10.Key(a3)
+    local v2 = false
+
+    if type(a1) == "table" then
+        v2 = a1[a2]
+    end
+
+    if v1 and type(v2) == "table" then
+        return v2[v1]
+    end
+
+    return nil
+end
+
+function u10.Count(a1) -- Line: 134
+    local v1 = 0
+
+    if type(a1) == "table" then
+        for i in a1 do
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+function u10.IsHelper(a1, a2, a3) -- Line: 149; upvalues: u10 (val); types: a2: number, a3: boolean?
+    local v1 = u10.Normalize(a1)
+
+    if u10.Listed(v1, "Block", a2) then
+        return false, "Blocked"
+    end
+
+    local Mode = v1.Mode
+
+    if Mode == "Nobody" then
+        return false, "Closed"
+    end
+
+    if Mode == "Everyone" then
+        return true, nil
+    end
+
+    local v2 = u10.Listed(v1, "Allow", a2) ~= nil
+
+    if Mode ~= "Friends" then
+        if Mode == "List" and v2 then
+            return true, nil
+        end
+
+        return false, "NotHelper"
+    end
+
+    if a3 ~= true and not v2 then
+        if Mode == "List" and v2 then
+            return true, nil
+        end
+
+        return false, "NotHelper"
+    end
+
+    return true, nil
+end
+
+local function past(a1, a2) -- Line: 171; upvalues: u10 (val); types: a2: string
+    if a2 == "Build" then
+        return true, nil
+    end
+
+    if a2 == "Access" then
+        return false, "OwnerOnly"
+    end
+
+    if not u10.Toggles[a2] then
+        return false, "Unknown"
+    end
+
+    if type(a1) == "table" and a1[a2] == true then
+        return true, nil
+    end
+
+    return false, "Off:" .. a2
+end
+
+function u10.Can(a1, a2, a3, a4, a5)
+    -- Line: 186
+    -- upvalues: u10 (val), past (val)
+    -- types: a3: number, a4: boolean?, a5: string
+    if type(a2) == "number" and a2 ~= 0 then
+        if a3 == a2 then
+            if u10.Actions[a5] then
+                return true, nil
+            end
+
+            return false, "Unknown"
+        end
+
+        local v1, v2 = u10.IsHelper(a1, a3, a4)
+
+        if not v1 then
+            return false, v2
+        end
+
+        return past(u10.Normalize(a1).Perms, a5)
+    end
+
+    return false, "Vacant"
+end
+
+function u10.PermsList(a1) -- Line: 210; upvalues: u10 (val), Access (val)
+    local v1 = u10.Normalize(a1)
+    local v2 = {}
+
+    for i, j in Access.Toggles do
+        if v1.Perms[j] == true then
+            table.insert(v2, j)
+        end
+    end
+
+    return v2
+end
+
+function u10.Csv(a1) -- Line: 223; types: a1: table
+    local v1 = table.create(#a1)
+
+    for i, j in a1 do
+        v1[i] = (tostring(j))
+    end
+
+    return table.concat(v1, ",")
+end
+
+function u10.ParseCsv(a1) -- Line: 231
+    local v1 = {}
+
+    if type(a1) == "string" then
+        for i in string.gmatch(a1, "[^,]+") do
+            v1[i] = true
+        end
+    end
+
+    return v1
+end
+
+function u10.FromAttributes(a1, a2, a3, a4, a5, a6)
+    -- Line: 245
+    -- upvalues: u10 (val), past (val)
+    -- types: a5: number, a6: string
+    if type(a1) == "number" and a1 ~= 0 then
+        if a5 == a1 then
+            if u10.Actions[a6] then
+                return true, nil
+            end
+
+            return false, "Unknown"
+        end
+
+        local v1 = u10.Key(a5)
+
+        if v1 and u10.ParseCsv(a2)[v1] then
+            return past(u10.ParseCsv(a3), a6)
+        end
+
+        local v2 = false
+
+        if a4 == "Nobody" then
+            return v2, "Closed"
+        end
+
+        return v2, "NotHelper"
+    end
+
+    return false, "Vacant"
+end
+
+function u10.IsHome(a1) -- Line: 270; upvalues: u10 (val)
+    local v1 = false
+
+    if a1 ~= nil then
+        v1 = true
+
+        if a1 ~= game:GetService("Players").LocalPlayer then
+            v1 = a1.UserId == u10.HomeId()
+        end
+    end
+
+    return v1
+end
+
+function u10.PartnerOf(a1, a2) -- Line: 275; types: a2: number
+    if type(a1) == "number" and a1 ~= 0 and a1 ~= a2 then
+        local success, err = pcall(function() -- Line: 279; upvalues: a2 (val)
+            local PlayerByUserId = (game:GetService("Players")):GetPlayerByUserId(a2)
+            return PlayerByUserId and PlayerByUserId:GetAttribute("TeamHost")
+        end)
+        return success and err == a1
+    end
+
+    return false
+end
+
+function u10.CanLocal(a1, a2, a3)
+    -- Line: 287
+    -- upvalues: Access (val), u10 (val)
+    -- types: a1: userdata?, a2: number, a3: string
+    if not a1 then
+        return false, "Vacant"
+    end
+
+    local Attributes = Access.Attributes
+
+    if a3 ~= "Access"
+        and u10.Actions[a3]
+        and u10.PartnerOf(a1:GetAttribute(Attributes.Owner), a2) then
+        return true, nil
+    end
+
+    return u10.FromAttributes(a1:GetAttribute(Attributes.Owner), a1:GetAttribute(Attributes.Helpers), a1:GetAttribute(Attributes.Perms), a1:GetAttribute(Attributes.Mode), a2, a3)
+end
+
+function u10.Words(a1, a2) -- Line: 309; upvalues: Access (val); types: a1: string?, a2: string?
+    local u10 = a2 or ""
+    return (string.gsub(
+        a1 and Access.Text[a1] or Access.Text.Unknown,
+        "{NAME}",
+        function() -- Line: 312; upvalues: u10 (val)
+            return u10
+        end
+    ))
+end
+
+u10.Client = Access.Client
+local u92 = nil
+
+local function lots() -- Line: 333; upvalues: u92 (ref), ReplicatedStorage (val)
+    if not u92 then
+        u92 = require(ReplicatedStorage.Balancing.Core.Lots)
+    end
+
+    return u92
+end
+
+local function localUserId() -- Line: 340
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+
+    if LocalPlayer then
+        return LocalPlayer.UserId
+    end
+
+    return nil
+end
+
+function u10.IsPartner(a1) -- Line: 350
+    local v1 = false
+
+    if a1 ~= nil then
+        v1 = a1:GetAttribute("TeamHost") ~= nil
+    end
+
+    return v1
+end
+
+function u10.HomeId() -- Line: 357
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+
+    if not LocalPlayer then
+        return 0
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("TeamHost")
+
+    if type(Attribute) == "number" then
+        return Attribute
+    end
+
+    return LocalPlayer.UserId
+end
+
+function u10.LotOf(a1) -- Line: 368; upvalues: u92 (ref), ReplicatedStorage (val); types: a1: userdata?
+    if not u92 then
+        u92 = require(ReplicatedStorage.Balancing.Core.Lots)
+    end
+
+    local Parent = a1
+
+    while Parent do
+        if Parent == workspace then
+            break
+        end
+
+        if Parent:GetAttribute(u92.IndexAttribute) ~= nil then
+            return Parent
+        end
+
+        Parent = Parent.Parent
+    end
+
+    return nil
+end
+
+local u99 = nil
+
+local function sites() -- Line: 382; upvalues: u99 (ref), ReplicatedStorage (val)
+    if not u99 then
+        u99 = require(ReplicatedStorage.Balancing.Core.Sites)
+    end
+
+    return u99
+end
+
+function u10.FolderPaths() -- Line: 393; upvalues: u99 (ref), ReplicatedStorage (val)
+    local v1
+
+    if not u99 then
+        u99 = require(ReplicatedStorage.Balancing.Core.Sites)
+    end
+
+    local v2 = u99
+    local v3 = {}
+
+    for i, j in v2.Order do
+        v1 = v2.Sites[j]
+
+        if type(v1) == "table"
+            and type(v1.Folder) == "string"
+            and type(v1.Lots) == "string" then
+            table.insert(
+                v3,
+                {v1.Folder, v1.Lots}
+            )
+        end
+    end
+
+    return v3
+end
+
+function u10.Folders(a1) -- Line: 407; upvalues: u10 (val)
+    local v1, v2
+    local _workspace = a1 or workspace
+    local v3 = {}
+
+    for i, j in u10.FolderPaths() do
+        v1 = _workspace and _workspace:FindFirstChild(j[1])
+        v2 = v1 and v1:FindFirstChild(j[2])
+
+        if v2 then
+            table.insert(v3, v2)
+        end
+    end
+
+    return v3
+end
+
+function u10.Lots(a1) -- Line: 423; upvalues: u10 (val)
+    local v1 = {}
+
+    for i, j in u10.Folders(a1) do
+        for k, n in j:GetChildren() do
+            table.insert(v1, n)
+        end
+    end
+
+    return v1
+end
+
+function u10.LotOfOwner(a1, a2) -- Line: 435; upvalues: Access (val), u10 (val)
+    if type(a1) == "number" and a1 ~= 0 then
+        local Owner = Access.Attributes.Owner
+
+        for i, j in u10.Lots(a2) do
+            if j:IsA("Model") and j:GetAttribute(Owner) == a1 then
+                return j
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.LotFor(a1) -- Line: 451; upvalues: u10 (val); types: a1: userdata?
+    if not a1 then
+        return nil
+    end
+
+    return u10.LotOf(a1) or u10.LotOfOwner(a1:GetAttribute("Owner"))
+end
+
+function u10.LotAt(a1) -- Line: 463; upvalues: u92 (ref), ReplicatedStorage (val), u10 (val); types: a1: vector
+    local IndexAttribute, Pad, v1, v2, v3
+
+    if not u92 then
+        u92 = require(ReplicatedStorage.Balancing.Core.Lots)
+    end
+
+    local v4 = u92
+    local Margin = v4.Bounds and v4.Bounds.Margin or 0
+    local v5 = nil
+    local v6 = (1 / 0)
+
+    for i, j in u10.Lots() do
+        v1 = j:IsA("Model")
+
+        if v1 then
+            Pad = v4.Parts.Pad
+            v1 = j:FindFirstChild(Pad)
+        end
+
+        if v1 and v1:IsA("BasePart") then
+            v2 = v1.CFrame:PointToObjectSpace(v7)
+            IndexAttribute = v4.IndexAttribute
+            v3 = tonumber((j:GetAttribute(IndexAttribute))) or (1 / 0)
+
+            if v3 < v6
+                and (math.abs(v2.X)) <= v1.Size.X * 0.5 + Margin
+                and (math.abs(v2.Z)) <= v1.Size.Z * 0.5 + Margin then
+                v5 = j
+                v6 = v3
+            end
+        end
+    end
+
+    return v5
+end
+
+function u10.OwnerName(a1) -- Line: 486; upvalues: Access (val)
+    local PlayerByUserId = if type(a1) ~= "number" then
+        nil
+    else
+        (game:GetService("Players")):GetPlayerByUserId(a1)
+
+    if PlayerByUserId then
+        return PlayerByUserId.DisplayName, true
+    end
+
+    return Access.Client.OwnerFallback, false
+end
+
+function u10.WordsFor(a1, a2, a3) -- Line: 496; upvalues: u10 (val); types: a1: string?, a3: string?
+    local u6, v1 = u10.OwnerName(a2)
+    local v2 = if not a3 then
+        u10.Words(a1, u6)
+    else
+        string.gsub(
+            a3,
+            "{NAME}",
+            function() -- Line: 500; upvalues: u6 (val)
+                return u6
+            end
+        )
+
+    if not v1 then
+        v2 = (string.upper((string.sub(v2, 1, 1)))) .. string.sub(v2, 2)
+    end
+
+    return v2
+end
+
+local u112 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function verdict(a1, a2, a3)
+    -- Line: 516
+    -- upvalues: Access (val), u112 (val), u10 (val)
+    -- types: a1: userdata, a2: number, a3: string
+    local Attributes = Access.Attributes
+    local Attribute = a1:GetAttribute(Attributes.Owner)
+    local v1 = a1:GetAttribute(Attributes.Helpers)
+    local v2 = a1:GetAttribute(Attributes.Perms)
+    local Attribute_2 = a1:GetAttribute(Attributes.Mode)
+    local v3 = u112[a1]
+
+    if not v3
+        or v3.Owner ~= Attribute
+        or v3.Helpers ~= v1
+        or v3.Perms ~= v2
+        or v3.Mode ~= Attribute_2
+        or v3.Me ~= a2 then
+        u112[a1] = {
+            Owner = Attribute,
+            Helpers = v1,
+            Perms = v2,
+            Mode = Attribute_2,
+            Me = a2,
+            Answers = {},
+        }
+    end
+
+    local v4 = v3.Answers[a3]
+
+    if not v4 then
+        local v5, v6 = u10.FromAttributes(Attribute, v1, v2, Attribute_2, a2, a3)
+        local v7 = {}
+        local v8 = if not v5 then u10.WordsFor(v6, Attribute) else nil
+        v7[1] = v5
+        v7[2] = v8
+        v3.Answers[a3] = v7
+    end
+
+    return v4[1], v4[2]
+end
+
+function u10.Mine(a1, a2) -- Line: 549; upvalues: u10 (val), Access (val), verdict (val); types: a2: string?
+    local Attribute_2, UserId, v1, v2
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+
+    if not (if not LocalPlayer then nil else LocalPlayer.UserId) then
+        return false, nil, nil
+    end
+
+    local v3 = u10.HomeId()
+    local v4 = nil
+
+    if typeof(a1) ~= "Instance" then
+        if type(a1) == "number" then
+            if a1 == v3 then
+                return true, nil, u10.LotOfOwner(v3)
+            end
+
+            v4 = u10.LotOfOwner(a1)
+        end
+
+        if not v4 then
+            return false, nil, nil
+        end
+
+        Attribute_2 = v4:GetAttribute(Access.Attributes.Owner)
+
+        if type(Attribute_2) == "number" and Attribute_2 ~= 0 then
+            if Attribute_2 == v3 then
+                return true, nil, v4
+            end
+
+            v1, v2 = verdict(v4, UserId, a2 or "Build")
+
+            return v1, v2, v4
+        end
+
+        return false, nil, v4
+    end
+
+    v4 = u10.LotOf(a1)
+
+    if not v4 then
+        local Attribute = a1:GetAttribute("Owner")
+
+        if Attribute == v3 then
+            return true, nil, nil
+        end
+
+        v4 = u10.LotOfOwner(Attribute)
+    end
+
+    if not v4 then
+        return false, nil, nil
+    end
+
+    Attribute_2 = v4:GetAttribute(Access.Attributes.Owner)
+
+    if type(Attribute_2) == "number" and Attribute_2 ~= 0 then
+        if Attribute_2 == v3 then
+            return true, nil, v4
+        end
+
+        v1, v2 = verdict(v4, UserId, a2 or "Build")
+
+        return v1, v2, v4
+    end
+
+    return false, nil, v4
+end
+
+function u10.Helping(a1) -- Line: 591; upvalues: u10 (val), Access (val); types: a1: vector?
+    local Attribute, UserId, v1
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+
+    if not (if not LocalPlayer then nil else LocalPlayer.UserId) then
+        return nil, nil
+    end
+
+    if a1 then
+        v1 = u10.LotAt(a1)
+        Attribute = v1 and v1:GetAttribute(Access.Attributes.Owner)
+
+        if type(Attribute) == "number" and Attribute ~= 0 and Attribute ~= u10.HomeId() then
+            if not u10.CanLocal(v1, UserId, "Build") then
+                return nil, nil
+            end
+
+            return v1, Attribute
+        end
+
+        return nil, nil
+    end
+
+    local LocalPlayer_2 = game:GetService("Players").LocalPlayer
+    local Character = LocalPlayer_2 and LocalPlayer_2.Character
+    v1 = Character and Character:FindFirstChild("HumanoidRootPart")
+
+    if v1 and v1:IsA("BasePart") then
+        v1 = u10.LotAt(v1.Position)
+        Attribute = v1 and v1:GetAttribute(Access.Attributes.Owner)
+
+        if type(Attribute) == "number" and Attribute ~= 0 and Attribute ~= u10.HomeId() then
+            if not u10.CanLocal(v1, UserId, "Build") then
+                return nil, nil
+            end
+
+            return v1, Attribute
+        end
+
+        return nil, nil
+    end
+
+    return nil, nil
+end
+
+local function noop() -- Line: 622
+end
+
+function u10.Grey(a1, a2) -- Line: 623; upvalues: noop (val); types: a2: string
+    local v1
+
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    if a1.Key ~= nil then
+        a1 = {a1}
+    end
+
+    local v2 = {}
+    local v3 = false
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1, v4, v5 do
+        if type(j) ~= "table" or j.Info then
+            table.insert(v2, j)
+        elseif not v3 then
+            v3 = true
+            v1 = table.clone(j)
+            v1.Blocked = a2
+            v1.Long = nil
+            v1.Run = noop
+
+            table.insert(v2, v1)
+        end
+    end
+
+    return v2
+end
+
+return u10

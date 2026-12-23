@@ -1,0 +1,211 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+
+local function FindTemplate() -- Line: 25; upvalues: ReplicatedStorage (val)
+    local Assets = ReplicatedStorage:FindFirstChild("Assets")
+    local Billboards = Assets and Assets:FindFirstChild("Billboards")
+    local v1 = Billboards and Billboards:FindFirstChild("Nametag")
+
+    if v1 and v1:IsA("BillboardGui") then
+        return v1
+    end
+
+    return nil
+end
+
+local function BuildDefault() -- Line: 35
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Size = UDim2.fromScale(5, 2)
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 2.5, 0)
+    BillboardGui.MaxDistance = 60
+    BillboardGui.LightInfluence = 0
+    BillboardGui.ResetOnSpawn = false
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.FillDirection = Enum.FillDirection.Vertical
+    UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+    UIListLayout.Padding = UDim.new(0, 0)
+    UIListLayout.Parent = BillboardGui
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = "Name"
+    TextLabel.Size = UDim2.fromScale(1, 0.62)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Enum.Font.FredokaOne
+    TextLabel.TextScaled = true
+    TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextLabel.LayoutOrder = 1
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Thickness = 2.5
+    UIStroke.Color = Color3.fromRGB(0, 0, 0)
+    UIStroke.Parent = TextLabel
+    TextLabel.Parent = BillboardGui
+    local TextLabel_2 = Instance.new("TextLabel")
+    TextLabel_2.Name = "Occupation"
+    TextLabel_2.Size = UDim2.fromScale(0.9, 0.34)
+    TextLabel_2.BackgroundTransparency = 1
+    TextLabel_2.Font = Enum.Font.GothamBold
+    TextLabel_2.TextScaled = true
+    TextLabel_2.TextColor3 = Color3.fromRGB(210, 214, 220)
+    TextLabel_2.LayoutOrder = 2
+    local v1 = Instance.new("UIStroke")
+    v1.Thickness = 1.8
+    v1.Color = Color3.fromRGB(0, 0, 0)
+    v1.Parent = TextLabel_2
+    TextLabel_2.Parent = BillboardGui
+
+    return BillboardGui
+end
+
+function v1.Apply(a1, a2, a3, a4)
+    -- Line: 86
+    -- upvalues: ReplicatedStorage (val), BuildDefault (val)
+    -- types: a1: userdata, a2: string?, a3: string?, a4: userdata?
+    if not a1 then
+        return nil
+    end
+
+    local Nametag = a1:FindFirstChild("Nametag")
+
+    if not Nametag then
+        local Assets = ReplicatedStorage:FindFirstChild("Assets")
+        local Billboards = Assets and Assets:FindFirstChild("Billboards")
+        local v1 = Billboards and Billboards:FindFirstChild("Nametag")
+        local v2 = if not v1 then nil else if not v1:IsA("BillboardGui") then nil else v1
+        Nametag = if not v2 then BuildDefault() else v2:Clone()
+        Nametag.Name = "Nametag"
+        Nametag.Adornee = a1
+        Nametag.Parent = a1
+    end
+
+    local Name = Nametag:FindFirstChild("Name", true)
+
+    if Name and Name:IsA("TextLabel") then
+        Name.Text = a2 or ""
+    end
+
+    local Occupation = Nametag:FindFirstChild("Occupation", true) or Nametag:FindFirstChild("Role", true)
+
+    if Occupation and Occupation:IsA("TextLabel") then
+        Occupation.Text = a3 or ""
+
+        if a4 then
+            Occupation.TextColor3 = a4
+        end
+    end
+
+    return Nametag
+end
+
+function v1.ApplyChampion(a1, a2, a3) -- Line: 126; types: a1: userdata, a2: string?, a3: string?
+    if not a1 then
+        return nil
+    end
+
+    local Nametag = a1:FindFirstChild("Nametag")
+
+    if Nametag and not Nametag:GetAttribute("Champion") then
+        Nametag:Destroy()
+
+        Nametag = nil
+    end
+
+    if not Nametag then
+        Nametag = Instance.new("BillboardGui")
+        Nametag.Name = "Nametag"
+
+        Nametag:SetAttribute("Champion", true)
+
+        Nametag.Size = UDim2.fromScale(9, 3.6)
+        Nametag.MaxDistance = 120
+        Nametag.LightInfluence = 0
+        Nametag.ResetOnSpawn = false
+        local UIListLayout = Instance.new("UIListLayout")
+        UIListLayout.FillDirection = Enum.FillDirection.Vertical
+        UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        UIListLayout.Parent = Nametag
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.Name = "Crown"
+        TextLabel.Size = UDim2.fromScale(1, 0.3)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Text = "👑"
+        TextLabel.TextScaled = true
+        TextLabel.LayoutOrder = 1
+        TextLabel.Parent = Nametag
+        local TextLabel_2 = Instance.new("TextLabel")
+        TextLabel_2.Name = "Name"
+        TextLabel_2.Size = UDim2.fromScale(1, 0.44)
+        TextLabel_2.BackgroundTransparency = 1
+        TextLabel_2.Font = Enum.Font.FredokaOne
+        TextLabel_2.TextScaled = true
+        TextLabel_2.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TextLabel_2.LayoutOrder = 2
+        local UIGradient = Instance.new("UIGradient")
+        UIGradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 196, 32)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 246, 178)),
+            (ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 170, 0))),
+        })
+        UIGradient.Rotation = 90
+        UIGradient.Parent = TextLabel_2
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Thickness = 3
+        UIStroke.Color = Color3.fromRGB(66, 40, 0)
+        UIStroke.Parent = TextLabel_2
+        TextLabel_2.Parent = Nametag
+        local TextLabel_3 = Instance.new("TextLabel")
+        TextLabel_3.Name = "Occupation"
+        TextLabel_3.Size = UDim2.fromScale(0.9, 0.26)
+        TextLabel_3.BackgroundTransparency = 1
+        TextLabel_3.Font = Enum.Font.GothamBold
+        TextLabel_3.TextScaled = true
+        TextLabel_3.TextColor3 = Color3.fromRGB(255, 224, 130)
+        TextLabel_3.LayoutOrder = 3
+        local v1 = Instance.new("UIStroke")
+        v1.Thickness = 2
+        v1.Color = Color3.fromRGB(66, 40, 0)
+        v1.Parent = TextLabel_3
+        TextLabel_3.Parent = Nametag
+        Nametag.Parent = a1
+    end
+
+    local Head = if not a1:IsA("Model") then nil else a1:FindFirstChild("Head")
+
+    if not Head or not Head:IsA("BasePart") then
+        Nametag.Adornee = a1
+        Nametag.StudsOffsetWorldSpace = Vector3.new(0, 0, 0)
+        Nametag.AlwaysOnTop = true
+    else
+        Nametag.Adornee = Head
+        Nametag.StudsOffsetWorldSpace = Vector3.new(0, 3.200000047683716, 0)
+        Nametag.AlwaysOnTop = false
+    end
+
+    local Name = Nametag:FindFirstChild("Name", true)
+
+    if Name and Name:IsA("TextLabel") then
+        Name.Text = a2 or ""
+    end
+
+    local Occupation = Nametag:FindFirstChild("Occupation", true)
+
+    if Occupation and Occupation:IsA("TextLabel") then
+        Occupation.Text = a3 or ""
+    end
+
+    return Nametag
+end
+
+function v1.SetVisible(a1, a2) -- Line: 231; types: a1: userdata, a2: boolean
+    if not a1 then
+        return
+    end
+
+    local Nametag = a1:FindFirstChild("Nametag")
+
+    if Nametag and Nametag:IsA("BillboardGui") then
+        Nametag.Enabled = a2
+    end
+end
+
+return v1

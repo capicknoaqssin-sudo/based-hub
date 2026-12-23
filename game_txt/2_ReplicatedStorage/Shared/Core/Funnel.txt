@@ -1,0 +1,487 @@
+local v1 = {}
+local u1 = {
+    PickedUp = {"Kind"},
+    Fitted = {"Kind"},
+    Unboxed = {"Kind"},
+    LeadHeld = {"Lead"},
+    LeadIn = {"Lead", "In"},
+    Running = {},
+    RunStarted = {"Gen"},
+    Shipped = {"Gen"},
+}
+
+local function gen(a1) -- Line: 45
+    if type(a1.Gen) == "number" then
+        return a1.Gen
+    end
+
+    return -1
+end
+
+local function run(a1) -- Line: 49
+    if type(a1.Run) == "table" then
+        return a1.Run
+    end
+
+    return {}
+end
+
+local function booted(a1) -- Line: 56
+    local v1
+    local Machine = a1.Machine
+
+    if type(Machine) ~= "table" then
+        v1 = true
+
+        if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+            v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+        end
+    else
+        v1 = true
+
+        if Machine.Running ~= true then
+            v1 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function fitted(a1, a2) -- Line: 62; types: a2: string
+    local Machine = a1.Machine
+
+    if type(Machine) ~= "table"
+        or not table.find(
+            if type(Machine.Required) ~= "table" then {} else Machine.Required,
+            a2
+        ) then
+        return false
+    end
+
+    return table.find(
+        if type(Machine.Missing) ~= "table" then {} else Machine.Missing,
+        a2
+    )
+        == nil
+end
+
+local function held(a1, a2) -- Line: 75; types: a2: string
+    local v1 = false
+
+    if type(a1.Held) == "table" then
+        v1 = a1.Held.Kind == a2
+    end
+
+    return v1
+end
+
+local function source(a1, a2) -- Line: 79; types: a2: string
+    local Parts = a1.Parts
+
+    if type(Parts) == "table" and type(Parts[a2]) == "table" then
+        return Parts[a2]
+    end
+
+    return {}
+end
+
+local function ends(a1, a2) -- Line: 84; types: a2: string
+    local Leads = a1.Leads
+    local v1 = if type(Leads) ~= "table" then nil else Leads[a2]
+
+    if type(v1) == "table" and type(v1.Ends) == "table" then
+        return v1.Ends
+    end
+
+    return {}
+end
+
+local function leadHeld(a1, a2) -- Line: 90; upvalues: ends (val); types: a2: string
+    for i, j in ends(a1, a2) do
+        if type(j) == "table" then
+            if j.State == "Held" then
+                return true
+            end
+
+            if type(j.In) == "string" and j.In ~= "" then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+local function leadIn(a1, a2, a3) -- Line: 99; upvalues: ends (val); types: a2: string, a3: string
+    for i, j in ends(a1, a2) do
+        if type(j) == "table" and j.In == a3 then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function reached(a1, a2) -- Line: 108; upvalues: fitted (val), leadHeld (val), leadIn (val)
+    local v1, v2
+    local When = a2.When
+
+    if When == "PickedUp" then
+        local Machine = a1.Machine
+
+        if type(Machine) ~= "table" then
+            v1 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        else
+            v1 = true
+
+            if Machine.Running ~= true then
+                v1 = true
+
+                if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                    v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+                end
+            end
+        end
+
+        if not v1 then
+            v1 = fitted(a1, a2.Kind)
+
+            if not v1 then
+                v1 = false
+
+                if type(a1.Held) == "table" then
+                    v1 = a1.Held.Kind == a2.Kind
+                end
+            end
+        end
+
+        return v1
+    end
+
+    if When == "Fitted" then
+        local Machine_2 = a1.Machine
+
+        if type(Machine_2) ~= "table" then
+            v1 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        else
+            v1 = true
+
+            if Machine_2.Running ~= true then
+                v1 = true
+
+                if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                    v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+                end
+            end
+        end
+
+        if not v1 then
+            v1 = fitted(a1, a2.Kind)
+        end
+
+        return v1
+    end
+
+    if When == "Unboxed" then
+        local Kind_2 = a2.Kind
+        local Parts = a1.Parts
+        v1 = if type(Parts) ~= "table" then
+            {}
+        else
+            if type(Parts[Kind_2]) ~= "table" then {} else Parts[Kind_2]
+        local Machine_3 = a1.Machine
+
+        if type(Machine_3) ~= "table" then
+            v2 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v2 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        else
+            v2 = true
+
+            if Machine_3.Running ~= true then
+                v2 = true
+
+                if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                    v2 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+                end
+            end
+        end
+
+        if not v2 then
+            v2 = fitted(a1, a2.Kind)
+
+            if not v2 then
+                v2 = false
+
+                if type(a1.Held) == "table" then
+                    v2 = a1.Held.Kind == a2.Kind
+                end
+
+                if not v2 then
+                    v2 = true
+
+                    if v1.Loose == nil then
+                        v2 = v1.Held ~= nil
+                    end
+                end
+            end
+        end
+
+        return v2
+    end
+
+    if When == "LeadHeld" then
+        local Machine_4 = a1.Machine
+
+        if type(Machine_4) ~= "table" then
+            v1 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        else
+            v1 = true
+
+            if Machine_4.Running ~= true then
+                v1 = true
+
+                if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                    v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+                end
+            end
+        end
+
+        if not v1 then
+            v1 = leadHeld(a1, a2.Lead)
+        end
+
+        return v1
+    end
+
+    if When == "LeadIn" then
+        local Machine_5 = a1.Machine
+
+        if type(Machine_5) ~= "table" then
+            v1 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        else
+            v1 = true
+
+            if Machine_5.Running ~= true then
+                v1 = true
+
+                if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                    v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+                end
+            end
+        end
+
+        if not v1 then
+            v1 = leadIn(a1, a2.Lead, a2.In)
+        end
+
+        return v1
+    end
+
+    if When == "Running" then
+        local Machine_6 = a1.Machine
+
+        if type(Machine_6) ~= "table" then
+            v1 = true
+
+            if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+            end
+        else
+            v1 = true
+
+            if Machine_6.Running ~= true then
+                v1 = true
+
+                if (if type(a1.Run) ~= "table" then {} else a1.Run).Active ~= true then
+                    v1 = 0 <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+                end
+            end
+        end
+
+        return v1
+    end
+
+    if When ~= "RunStarted" then
+        if When == "Shipped" then
+            return a2.Gen <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+        end
+
+        return false
+    end
+
+    local Run_14 = if type(a1.Run) ~= "table" then {} else a1.Run
+
+    if Run_14.Active ~= true then
+        v2 = a2.Gen <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+    else
+        v2 = true
+
+        if not (a2.Gen <= (tonumber(Run_14.Gen) or 0)) then
+            v2 = a2.Gen <= (if type(a1.Gen) ~= "number" then -1 else a1.Gen)
+        end
+    end
+
+    return v2
+end
+
+function v1.Reached(a1, a2) -- Line: 136; upvalues: reached (val); types: a2: table
+    local v1 = {}
+
+    if type(a1) == "table" and type(a2) == "table" then
+        for i, j in a2 do
+            if type(j) == "table" and j.When ~= nil and reached(a1, j) then
+                table.insert(v1, j.Id)
+            end
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+local function lastMarked(a1, a2) -- Line: 150; types: a1: table
+    local v1 = 0
+
+    for i, j in a1 do
+        if a2[j.Id] then
+            v1 = i
+        end
+    end
+
+    return v1
+end
+
+function v1.Passed(a1, a2, a3) -- Line: 160; types: a1: table, a3: number
+    local v1 = a1[a3]
+
+    if type(a2) == "table" and type(v1) == "table" then
+        if a2[v1.Id] then
+            return true
+        end
+
+        local v2 = false
+
+        if v1.Backfill ~= nil then
+            local v3 = 0
+
+            for i, j in a1 do
+                if a2[j.Id] then
+                    v3 = i
+                end
+            end
+
+            v2 = a3 < v3
+        end
+
+        return v2
+    end
+
+    return false
+end
+
+function v1.Prefix(a1, a2) -- Line: 171; types: a1: table
+    if type(a2) ~= "table" then
+        return 0
+    end
+
+    local v1 = 0
+
+    for i, j in a1 do
+        if a2[j.Id] then
+            v1 = i
+        end
+    end
+
+    local v2 = 0
+    local v3 = nil
+    local v4 = nil
+
+    for k, n in a1, v3, v4 do
+        if not a2[n.Id] and (n.Backfill == nil or not (k < v1)) then
+            break
+        end
+
+        v2 = k
+    end
+
+    return v2
+end
+
+function v1.Check(a1) -- Line: 186; upvalues: u1 (val); types: a1: table
+    local Backfill, v1, v2, v3
+    local v4 = {}
+    local v5 = {}
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in a1, v6, v7 do
+        v1 = tostring(j.Id)
+        v2 = ("%* %*"):format(i, v1)
+
+        if type(j.Id) ~= "string" or type(j.Name) ~= "string" then
+            table.insert(v4, v2 .. ": no Id or Name")
+        end
+
+        if v5[j.Id] then
+            table.insert(v4, v2 .. ": the id twice")
+        end
+
+        v5[j.Id] = true
+
+        if j.Backfill ~= nil then
+            Backfill = j.Backfill
+
+            if type(Backfill) ~= "table"
+                or type(Backfill.Done) ~= "string"
+                or type(Backfill.Passed) ~= "string" then
+                table.insert(v4, v2 .. ": Backfill needs Done and Passed words")
+            end
+
+            if i == #a1 then
+                table.insert(v4, v2 .. ": Backfill on the last step")
+            end
+        end
+
+        if j.When ~= nil then
+            v3 = u1[j.When]
+
+            if v3 then
+                for k, n in v3 do
+                    if j[n] == nil then
+                        table.insert(v4, (("%*: %* needs %*"):format(v2, j.When, n)))
+                    end
+                end
+            else
+                table.insert(v4, (("%*: unknown When %*"):format(v2, (tostring(j.When)))))
+            end
+        end
+    end
+
+    return v4
+end
+
+return v1

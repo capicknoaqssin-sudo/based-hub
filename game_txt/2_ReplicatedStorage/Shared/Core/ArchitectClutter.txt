@@ -1,0 +1,761 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ArchitectLook = require(ReplicatedStorage.Balancing.Core.ArchitectLook)
+local u10 = {}
+
+local function lookOf(a1) -- Line: 50; upvalues: ArchitectLook (val)
+    local v1 = if type(a1) ~= "table" then ArchitectLook else a1
+    return v1.Clutter or v1
+end
+
+local function finite(a1) -- Line: 55
+    if type(a1) == "number" and a1 == a1 and a1 ~= (1 / 0) and a1 ~= (-1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function generator(a1) -- Line: 63; types: a1: number
+    local u13 = (math.floor((math.abs(a1))) % 2147483646 + 1) * 48271 % 2147483647 * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+    return function() -- Line: 69; upvalues: u13 (ref)
+        u13 = u13 * 48271 % 2147483647
+        return (u13 - 1) / 2147483645
+    end
+end
+
+local function whenIndex(a1, a2) -- Line: 75
+    if type(a2) ~= "string" then
+        return nil
+    end
+
+    for i, j in a1.When do
+        if j == a2 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+function u10.Now(a1, a2, a3, a4) -- Line: 87; upvalues: ArchitectLook (val)
+    local v1 = if type(a4) ~= "table" then ArchitectLook else a4
+    local v2 = v1.Clutter or v1
+
+    if a3 == true then
+        return #v2.When
+    end
+
+    v1 = math.floor((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if a2 == (1 / 0) then nil else if a2 == (-1 / 0) then nil else a2) or 0)
+
+    if v1 >= 1 then
+        return (math.min(v1 + 5, #v2.When - 1))
+    end
+
+    v1 = math.floor((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if a1 == (1 / 0) then nil else if a1 == (-1 / 0) then nil else a1) or 0)
+
+    if v1 >= 1 then
+        return (math.min(v1, 5))
+    end
+
+    return nil
+end
+
+function u10.Place(a1, a2, a3) -- Line: 103; upvalues: ArchitectLook (val); types: a1: number
+    local v1 = if type(a3) ~= "table" then ArchitectLook else a3
+    v1 = (v1.Clutter or v1).Slots[a1]
+    local u39 = (math.floor((math.abs(((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if a2 == (1 / 0) then nil else if a2 == (-1 / 0) then nil else a2) or 0) * 7919 + a1 * 104729)))
+        % 2147483646
+        + 1)
+        * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+
+    local function v2() -- Line: 69; upvalues: u39 (ref)
+        u39 = u39 * 48271 % 2147483647
+        return (u39 - 1) / 2147483645
+    end
+
+    local v3 = v2() * 2 - 1
+    local v4 = v2() * 2 - 1
+    local v5 = v2() * 2 - 1
+
+    return v1.X + v3 * v1.Place, v1.Z + v4 * v1.Place, v1.Rot + v5 * v1.Turn
+end
+
+function u10.ArriveAt(a1, a2, a3) -- Line: 112; upvalues: ArchitectLook (val); types: a1: number
+    local v1 = if type(a3) ~= "table" then ArchitectLook else a3
+    local v2 = v1.Clutter or v1
+    local u38 = (math.floor((math.abs(((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if a2 == (1 / 0) then nil else if a2 == (-1 / 0) then nil else a2) or 0) * 7919 + (a1 + 1000) * 104729)))
+        % 2147483646
+        + 1)
+        * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+
+    return v2.Arrive.From
+        + (v2.Arrive.To - v2.Arrive.From)
+            * (function() -- Line: 69; upvalues: u38 (ref)
+                u38 = u38 * 48271 % 2147483647
+                return (u38 - 1) / 2147483645
+            end)()
+end
+
+function u10.For(a1, a2, a3, a4, a5, a6) -- Line: 119; upvalues: ArchitectLook (val), u10 (val)
+    local From, Slots, Stand, Until, When, When_2, When_3, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13,
+        v14, v15, v16, v17, v18, v19, v20
+    local dispatch = 0
+
+    while true do
+        if dispatch < 6 then
+            if dispatch < 3 then
+                if dispatch < 1 then
+                    dispatch = if type(a6) ~= "table" then 2 else 1
+                else
+                    v18 = if dispatch < 2 then a6 else ArchitectLook
+                    dispatch = 3
+                end
+            elseif dispatch < 4 then
+                v17 = v18.Clutter or v18
+                v18 = u10.Now(a1, a3, a4, a6)
+                v19 = {}
+                dispatch = if v18 then 5 else 4
+            elseif dispatch < 5 then
+                return v19
+            else
+                dispatch = if type(a2) ~= "number" then 10 else 6
+            end
+        elseif dispatch < 9 then
+            dispatch = if dispatch < 7 then
+                if a2 ~= a2 then 10 else 7
+            else
+                if dispatch < 8 then if a2 == (1 / 0) then 10 else 8 else if a2 == (-1 / 0) then 10 else 9
+        elseif not (dispatch < 11) then
+            if not (dispatch < 50) then
+                return v19
+            end
+
+            v20 = math.clamp(v1 or 1, 0, 1)
+            Slots = v17.Slots
+            v1 = nil
+            v2 = nil
+            local dispatchExit = nil
+            v15, v16 = a5, a6
+
+            for i8, i9 in Slots, v1, v2 do
+                local dispatch2 = 12
+
+                while true do
+                    if dispatch2 < 32 then
+                        if dispatch2 < 25 then
+                            if dispatch2 < 18 then
+                                if dispatch2 < 13 then
+                                    From = i9.From
+                                    dispatch2 = if type(From) == "string" then 14 else 13
+                                elseif dispatch2 < 14 then
+                                    v4 = nil
+                                    dispatch2 = 19
+                                else
+                                    When = v17.When
+                                    v7 = nil
+                                    v8 = nil
+                                    local dispatchExit2 = nil
+
+                                    for i10, i11 in When, v7, v8 do
+                                        local dispatch3 = 15
+
+                                        while true do
+                                            if not (dispatch3 < 16) then
+                                                v4 = i10
+                                                dispatchExit2 = 19
+                                                break
+                                            end
+
+                                            if i11 ~= From then
+                                                break
+                                            else
+                                                dispatch3 = 16
+                                            end
+                                        end
+
+                                        if dispatchExit2 then
+                                            break
+                                        end
+                                    end
+
+                                    dispatch2 = if dispatchExit2 == 19 then 19 else 18
+                                end
+                            elseif dispatch2 < 20 then
+                                if dispatch2 < 19 then
+                                    v4 = nil
+                                    dispatch2 = 19
+                                else
+                                    v3 = v4 or (1 / 0)
+                                    Until = i9.Until
+                                    dispatch2 = if type(Until) == "string" then 21 else 20
+                                end
+                            elseif dispatch2 < 21 then
+                                v5 = nil
+                                dispatch2 = 26
+                            else
+                                When_2 = v17.When
+                                v8 = nil
+                                v9 = nil
+                                local dispatchExit3 = nil
+
+                                for i12, i13 in When_2, v8, v9 do
+                                    local dispatch4 = 22
+
+                                    while true do
+                                        if not (dispatch4 < 23) then
+                                            v5 = i12
+                                            dispatchExit3 = 26
+                                            break
+                                        end
+
+                                        if i13 ~= Until then
+                                            break
+                                        else
+                                            dispatch4 = 23
+                                        end
+                                    end
+
+                                    if dispatchExit3 then
+                                        break
+                                    end
+                                end
+
+                                dispatch2 = if dispatchExit3 == 26 then 26 else 25
+                            end
+                        elseif dispatch2 < 28 then
+                            if dispatch2 < 26 then
+                                v5 = nil
+                                dispatch2 = 26
+                            elseif dispatch2 < 27 then
+                                if not (v3 <= v18) then
+                                    break
+                                else
+                                    dispatch2 = 27
+                                end
+                            elseif not (v18 < (v5 or (1 / 0))) then
+                                break
+                            else
+                                dispatch2 = 28
+                            end
+                        elseif dispatch2 < 30 then
+                            dispatch2 = if dispatch2 < 29 then
+                                if v3 ~= v18 then 31 else 29
+                            else
+                                if not (v18 <= 5) then 31 else 30
+                        elseif not (dispatch2 < 31) then
+                            v5, v6, v7 = u10.Place(i8, v15, v16)
+                            v8 = v17.Kinds[i9.Kind]
+                            dispatch2 = if v8 then 33 else 32
+                        elseif v20 < u10.ArriveAt(i8, v15, v16) then
+                            break
+                        else
+                            dispatch2 = 31
+                        end
+                    elseif dispatch2 < 39 then
+                        if dispatch2 < 35 then
+                            if dispatch2 < 33 then
+                                v8 = {0.3, 0.3, 0.01}
+                                dispatch2 = 33
+                            elseif dispatch2 < 34 then
+                                dispatch2 = if v17.Standing[i9.Kind] == true then 35 else 34
+                            else
+                                v9 = false
+                                dispatch2 = 36
+                            end
+                        elseif dispatch2 < 37 then
+                            if dispatch2 < 36 then
+                                v9 = true
+                                dispatch2 = 36
+                            else
+                                v10 = {
+                                    Id = i9.Id,
+                                    Index = i8,
+                                    Kind = i9.Kind,
+                                    X = v5,
+                                    Z = v6,
+                                    Rot = v7,
+                                }
+                                dispatch2 = if not v9 then 38 else 37
+                            end
+                        else
+                            Stand = if dispatch2 < 38 then
+                                v17.Stand
+                            else
+                                v17.Lift * i9.Layer
+                            dispatch2 = 39
+                        end
+                    elseif dispatch2 < 45 then
+                        if dispatch2 < 40 then
+                            v10.Y = Stand
+                            v10.Layer = i9.Layer
+                            v10.Face = i9.Face
+                            v11 = false
+                            dispatch2 = if v17.Marked[i9.Id] ~= true then 48 else 40
+                        elseif dispatch2 < 44 then
+                            When_3 = v17.When
+                            v13 = nil
+                            v14 = nil
+                            local dispatchExit4 = nil
+
+                            for i14, i15 in When_3, v13, v14 do
+                                local dispatch5 = 41
+
+                                while true do
+                                    if not (dispatch5 < 42) then
+                                        v12 = i14
+                                        dispatchExit4 = 45
+                                        break
+                                    end
+
+                                    if i15 ~= "B1" then
+                                        break
+                                    else
+                                        dispatch5 = 42
+                                    end
+                                end
+
+                                if dispatchExit4 then
+                                    break
+                                end
+                            end
+
+                            dispatch2 = if dispatchExit4 == 45 then 45 else 44
+                        else
+                            v12 = nil
+                            dispatch2 = 45
+                        end
+                    elseif not (dispatch2 < 47) then
+                        if not (dispatch2 < 48) then
+                            v10.Marked = v11
+                            v10.Size = v8
+                            v10.Standing = v9
+
+                            table.insert(v19, v10)
+                            break
+                        end
+
+                        v11 = true
+                        dispatch2 = 48
+                    elseif dispatch2 < 46 then
+                        dispatch2 = if (v12 or (1 / 0)) <= v18 then 47 else 46
+                    else
+                        v11 = false
+                        dispatch2 = 48
+                    end
+                end
+
+                if dispatchExit then
+                    break
+                end
+            end
+
+            dispatch = 50
+        else
+            v1 = if dispatch < 10 then a2 else nil
+            dispatch = 11
+        end
+    end
+end
+
+function u10.Count(a1) -- Line: 157; types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[j.Kind] = (v1[j.Kind] or 0) + 1
+    end
+
+    return v1, #a1
+end
+
+function u10.Pin(a1, a2, a3) -- Line: 165; upvalues: ArchitectLook (val); types: a1: number
+    local v1 = if type(a3) ~= "table" then ArchitectLook else a3
+    local Pins = (v1.Clutter or v1).Pins
+    local v2 = Pins.At[a1] or Pins.At[1]
+    local u45 = (math.floor((math.abs(((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if a2 == (1 / 0) then nil else if a2 == (-1 / 0) then nil else a2) or 0) * 7919 + (a1 + 2000) * 104729)))
+        % 2147483646
+        + 1)
+        * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+        * 48271
+        % 2147483647
+
+    return v2[1], v2[2],
+        v2[3]
+            + ((function() -- Line: 69; upvalues: u45 (ref)
+                u45 = u45 * 48271 % 2147483647
+                return (u45 - 1) / 2147483645
+            end)()
+                * 2
+                - 1)
+                * Pins.Turn
+end
+
+function u10.Pins(a1, a2, a3) -- Line: 174; upvalues: ArchitectLook (val), u10 (val); types: a1: table
+    local v1, v2, v3
+    local v4 = if type(a3) ~= "table" then ArchitectLook else a3
+    local Pins = (v4.Clutter or v4).Pins
+    local v5 = {}
+
+    if type(Pins) ~= "table" then
+        return v5
+    end
+
+    for i, j in a1 do
+        if Pins.At[j] then
+            v1, v2, v3 = u10.Pin(j, a2, a3)
+            table.insert(
+                v5,
+                {
+                    Index = j,
+                    X = v1,
+                    Z = v2,
+                    Rot = v3,
+                    Y = Pins.Y,
+                    Size = Pins.Size,
+                    Thick = Pins.Thick,
+                    Head = Pins.Head,
+                }
+            )
+        end
+    end
+
+    return v5
+end
+
+local function samples(a1, a2, a3, a4, a5) -- Line: 200; types: a3: number, a4: number, a5: number
+    local v1, v2, v3
+    local v4 = (if type(a2) ~= "table" then a1.Kinds[a2] else a2)[1]
+    local v5 = v3[2]
+    local v6 = math.cos((math.rad(a5)))
+    local v7 = math.sin((math.rad(a5)))
+    local Sample = a1.Sample
+    local v8 = {}
+    local v9, v10 = a3, a4
+
+    for i = 0, Sample do
+        for j = 0, Sample do
+            v1 = (i / Sample - 0.5) * v4
+            v2 = (j / Sample - 0.5) * v5
+
+            table.insert(
+                v8,
+                {v9 + v1 * v6 - v2 * v7, v10 + v1 * v7 + v2 * v6}
+            )
+        end
+    end
+
+    return v8
+end
+
+function u10.Check(a1) -- Line: 215; upvalues: ArchitectLook (val), samples (val)
+    local EndTall, Id, Id_2, Id_3, Id_4, Id_5, Id_6, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15,
+        v16
+    local v17 = if type(a1) ~= "table" then ArchitectLook else a1
+    local v18 = v17.Clutter or v17
+    local u738 = {}
+    local u739 = {}
+
+    local function report(a1, a2) -- Line: 219; upvalues: u739 (val), u738 (val); types: a1: string, a2: string
+        local v1 = a1 .. "|" .. a2
+
+        if not u739[v1] then
+            u739[v1] = true
+            table.insert(
+                u738,
+                {Id = a1, Why = a2}
+            )
+        end
+    end
+
+    local v19 = nil
+    local v20 = nil
+
+    for i, j in v18.Slots, v19, v20 do
+        v1 = v18.Kinds[j.Kind]
+
+        if v1 then
+            v2 = v18.Tall < v1[3]
+            v1 = if not (180 <= j.Turn) then
+                {j.Rot - j.Turn, j.Rot, j.Rot + j.Turn}
+            else
+                {j.Rot}
+            v3 = {-j.Place, 0, j.Place}
+            v4 = nil
+            v5 = nil
+
+            for k, n in v3, v4, v5 do
+                v6 = {-j.Place, 0, j.Place}
+                v7 = nil
+                v8 = nil
+
+                for m, i5 in v6, v7, v8 do
+                    v9 = nil
+                    v10 = nil
+
+                    for i6, i7 in v1, v9, v10 do
+                        for i8, i9 in samples(v18, j.Kind, j.X + n, j.Z + i5, i7) do
+                            v11 = i9[1]
+                            v12 = i9[2]
+                            v13 = math.abs(v12)
+
+                            if not (v18.Edge < v13) then
+                                v13 = math.abs(v11)
+                                EndTall = if not v2 then v18.EndPaper else v18.EndTall
+
+                                if EndTall < v13 then
+                                    Id_3 = j.Id
+                                    v14 = Id_3 .. "|over an end"
+
+                                    if not u739[v14] then
+                                        u739[v14] = true
+                                        table.insert(
+                                            u738,
+                                            {Why = "over an end", Id = Id_3}
+                                        )
+                                    end
+                                end
+                            else
+                                Id_2 = j.Id
+                                v14 = Id_2 .. "|over a long edge"
+
+                                if not u739[v14] then
+                                    u739[v14] = true
+                                    table.insert(
+                                        u738,
+                                        {Why = "over a long edge", Id = Id_2}
+                                    )
+                                end
+                            end
+
+                            for i10, i11 in v18.Keep do
+                                if i11[2] < v11
+                                    and v11 < i11[3]
+                                    and i11[4] < v12
+                                    and v12 < i11[5] then
+                                    Id_6 = j.Id
+                                    v15 = "on " .. i11[1]
+                                    v16 = Id_6 .. "|" .. v15
+
+                                    if not u739[v16] then
+                                        u739[v16] = true
+                                        table.insert(
+                                            u738,
+                                            {Id = Id_6, Why = v15}
+                                        )
+                                    end
+                                end
+                            end
+
+                            for i12, i13 in v18.KeepDisc do
+                                v16 = (v11 - i13[2]) ^ 2
+
+                                if (math.sqrt(v16 + (v12 - i13[3]) ^ 2)) < i13[4] then
+                                    Id_5 = j.Id
+                                    v15 = "on " .. i13[1]
+                                    v16 = Id_5 .. "|" .. v15
+
+                                    if not u739[v16] then
+                                        u739[v16] = true
+                                        table.insert(
+                                            u738,
+                                            {Id = Id_5, Why = v15}
+                                        )
+                                    end
+                                end
+                            end
+
+                            if v2 then
+                                for i14, i15 in v18.Lean do
+                                    if i15[2] < v11
+                                        and v11 < i15[3]
+                                        and i15[4] < v12
+                                        and v12 < i15[5] then
+                                        Id_4 = j.Id
+                                        v15 = "in " .. i15[1]
+                                        v16 = Id_4 .. "|" .. v15
+
+                                        if not u739[v16] then
+                                            u739[v16] = true
+                                            table.insert(
+                                                u738,
+                                                {Id = Id_4, Why = v15}
+                                            )
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        else
+            Id = j.Id
+            v3 = Id .. "|an unknown kind"
+
+            if not u739[v3] then
+                u739[v3] = true
+                table.insert(
+                    u738,
+                    {Why = "an unknown kind", Id = Id}
+                )
+            end
+        end
+    end
+
+    local Pins = v18.Pins
+
+    if type(Pins) == "table" then
+        local v21, v22, v23, v24, v25, v26
+        v19 = Pins.Y + Pins.Thick + Pins.Head
+
+        if v18.Tall + 1e-09 < v19 and not u739["Pins|taller than flat"] then
+            u739["Pins|taller than flat"] = true
+            table.insert(
+                u738,
+                {Id = "Pins", Why = "taller than flat"}
+            )
+        end
+
+        v19 = {Pins.Size, Pins.Size}
+        local v27 = nil
+        local v28 = nil
+
+        for i16, i17 in Pins.At, v27, v28 do
+            v3 = "Pin" .. i16
+            v4 = {i17[3] - Pins.Turn, i17[3], i17[3] + Pins.Turn}
+            v5 = nil
+            v21 = nil
+
+            for i18, i19 in v4, v5, v21 do
+                for i20, i21 in samples(v18, v19, i17[1], i17[2], i19) do
+                    v9 = i21[1]
+                    v10 = i21[2]
+                    v24 = math.abs(v10)
+
+                    if not (v18.Edge < v24) then
+                        v24 = math.abs(v9)
+
+                        if v18.EndPaper < v24 then
+                            v24 = v3 .. "|over an end"
+
+                            if not u739[v24] then
+                                u739[v24] = true
+                                table.insert(
+                                    u738,
+                                    {Why = "over an end", Id = v3}
+                                )
+                            end
+                        end
+                    else
+                        v24 = v3 .. "|over a long edge"
+
+                        if not u739[v24] then
+                            u739[v24] = true
+                            table.insert(
+                                u738,
+                                {Why = "over a long edge", Id = v3}
+                            )
+                        end
+                    end
+
+                    for i22, i23 in v18.Keep do
+                        if i23[2] < v9
+                            and v9 < i23[3]
+                            and i23[4] < v10
+                            and v10 < i23[5] then
+                            v25 = "on " .. i23[1]
+                            v26 = v3 .. "|" .. v25
+
+                            if not u739[v26] then
+                                u739[v26] = true
+                                table.insert(
+                                    u738,
+                                    {Id = v3, Why = v25}
+                                )
+                            end
+                        end
+                    end
+
+                    for i24, i25 in v18.KeepDisc do
+                        v25 = math.sqrt((v9 - i25[2]) ^ 2 + (v10 - i25[3]) ^ 2)
+
+                        if v25 < i25[4] then
+                            v25 = "on " .. i25[1]
+                            v26 = v3 .. "|" .. v25
+
+                            if not u739[v26] then
+                                u739[v26] = true
+                                table.insert(
+                                    u738,
+                                    {Id = v3, Why = v25}
+                                )
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        local function half(a1) -- Line: 301; upvalues: Pins (val); types: a1: number
+            local v1 = math.rad((math.abs(a1)) + Pins.Turn)
+            return Pins.Size / 2
+                * ((math.abs((math.cos(v1)))) + math.abs((math.sin(v1))))
+        end
+
+        v27 = nil
+        v28 = nil
+
+        for i26, i27 in Pins.At, v27, v28 do
+            for i28, i29 in Pins.At do
+                if i26 < i28 then
+                    v22 = math.rad((math.abs(i27[3])) + Pins.Turn)
+                    v7 = Pins.Size / 2
+                        * ((math.abs((math.cos(v22)))) + math.abs((math.sin(v22))))
+                    v23 = math.rad((math.abs(i29[3])) + Pins.Turn)
+                    v6 = v7
+                        + Pins.Size / 2
+                            * ((math.abs((math.cos(v23))))
+                                + math.abs((math.sin(v23))))
+                    v8 = i27[1] - i29[1]
+
+                    if math.abs(v8) < v6 then
+                        v8 = i27[2] - i29[2]
+
+                        if math.abs(v8) < v6 then
+                            v7 = "Pin" .. i26
+                            v8 = "on Pin" .. i28
+                            v22 = v7 .. "|" .. v8
+
+                            if not u739[v22] then
+                                u739[v22] = true
+                                table.insert(
+                                    u738,
+                                    {Id = v7, Why = v8}
+                                )
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return u738
+end
+
+return u10

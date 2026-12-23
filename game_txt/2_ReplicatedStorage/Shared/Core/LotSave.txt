@@ -1,0 +1,2951 @@
+local json, v1, v2, v3
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Rack = require(ReplicatedStorage.Shared.Core.Rack)
+local u10 = {
+    Format = 3,
+    Holders = {Box_PackS = true, Box_PackM = true, Box_LeadBox = true},
+    Container = "Box_Container",
+    ClampBag = {Box = "Box_LeadBox", Id = "CableClamp", Holds = 10},
+    DecorBox = "Box_Small",
+    DecorUses = 3,
+}
+
+local function readable(a1) -- Line: 253; upvalues: u10 (val)
+    local v1 = true
+
+    if a1 ~= u10.Format then
+        v1 = true
+
+        if a1 ~= 1 then
+            v1 = a1 == 2
+        end
+    end
+
+    return v1
+end
+
+local function wholeCount(a1) -- Line: 257
+    if type(a1) == "number" and a1 == a1 and a1 % 1 == 0 and a1 >= 0 and a1 <= 10000 then
+        return a1
+    end
+
+    return nil
+end
+
+local u19 = {Loose = "L", Seated = "S", Packed = "P"}
+
+local function finite(a1) -- Line: 272
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = (math.abs(a1)) < 10000000
+        end
+    end
+
+    return v1
+end
+
+local function round(a1) -- Line: 276; types: a1: number
+    return (math.floor(a1 + 0.5))
+end
+
+local function wrap(a1) -- Line: 281; types: a1: number
+    return (a1 + 1799) % 3600 - 1799
+end
+
+local function validPlace(a1) -- Line: 285
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    local v1 = a1[1]
+    local v2 = false
+
+    if type(v1) == "number" then
+        v2 = false
+
+        if v1 == v1 then
+            v2 = (math.abs(v1)) < 10000000
+        end
+    end
+
+    if not v2 then
+        return false
+    end
+
+    v1 = a1[2]
+    v2 = false
+
+    if type(v1) == "number" then
+        v2 = false
+
+        if v1 == v1 then
+            v2 = (math.abs(v1)) < 10000000
+        end
+    end
+
+    if not v2 then
+        return false
+    end
+
+    v1 = a1[3]
+    v2 = false
+
+    if type(v1) == "number" then
+        v2 = false
+
+        if v1 == v1 then
+            v2 = (math.abs(v1)) < 10000000
+        end
+    end
+
+    if not v2 then
+        return false
+    end
+
+    if a1[4] ~= nil then
+        v1 = a1[4]
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return false
+        end
+    end
+
+    if a1[5] ~= nil then
+        v1 = a1[5]
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return false
+        end
+    end
+
+    if a1[6] ~= nil then
+        v1 = a1[6]
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return false
+        end
+    end
+
+    return true
+end
+
+local function quant(a1) -- Line: 303; upvalues: validPlace (val)
+    if not validPlace(a1) then
+        return nil
+    end
+
+    local v1 = math.floor(a1[1] * 100 + 0.5)
+    local v2 = math.floor(a1[2] * 100 + 0.5)
+    local v3 = math.floor(a1[3] * 100 + 0.5)
+    local v4 = (math.floor((math.deg(a1[4] or 0)) * 10 + 0.5) + 1799) % 3600 - 1799
+    local v5 = (math.floor((math.deg(a1[5] or 0)) * 10 + 0.5) + 1799) % 3600 - 1799
+    local v6 = (math.floor((math.deg(a1[6] or 0)) * 10 + 0.5) + 1799) % 3600 - 1799
+
+    if v4 == 0 and v6 == 0 then
+        return {v1, v2, v3, v5}
+    end
+
+    return {v1, v2, v3, v5, v4, v6}
+end
+
+local function unquant(a1) -- Line: 318
+    local v1, v2
+
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    if #a1 ~= 4 and #a1 ~= 6 then
+        return nil
+    end
+
+    local v3 = #a1
+    local v4 = a1
+
+    for i = 1, v3 do
+        v2 = v4[i]
+        v1 = false
+
+        if type(v2) == "number" then
+            v1 = false
+
+            if v2 == v2 then
+                v1 = (math.abs(v2)) < 10000000
+            end
+        end
+
+        if not v1 then
+            return nil
+        end
+    end
+
+    return {
+        v4[1] / 100,
+        v4[2] / 100,
+        v4[3] / 100,
+        math.rad((v4[5] or 0) / 10),
+        math.rad(v4[4] / 10),
+        (math.rad((v4[6] or 0) / 10)),
+    }
+end
+
+local function uidNumber(a1) -- Line: 337
+    return (tonumber((string.match(tostring(a1), "(%d+)$"))))
+end
+
+local function ordered(a1, a2, a3) -- Line: 342; types: a2: table, a3: string
+    local v1, v2, v3, v4, v5
+    local v6 = {}
+    local v7 = if type(a1) ~= "table" then {} else a1
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in v7, v8, v9 do
+        if type(j) ~= "table" or j.Uid == nil or type(j.Id) ~= "string" then
+            v1 = ("a %* with no uid or id was left out"):format(v10)
+            table.insert(v11, v1)
+        else
+            v5 = tonumber((string.match(tostring(j.Uid), "(%d+)$")))
+            v2 = {}
+            v3 = v5 ~= nil
+            v4 = tostring(j.Uid)
+            v2[1] = v5 or 0
+            v2[2] = v3
+            v2[3] = v4
+            v2[4] = j
+
+            table.insert(v6, v2)
+        end
+    end
+
+    table.sort(
+        v6,
+        function(a1, a2) -- Line: 356
+            if a1[2] and a2[2] and a1[1] ~= a2[1] then
+                return a1[1] < a2[1]
+            end
+
+            if a1[2] ~= a2[2] then
+                return a1[2]
+            end
+
+            return a1[3] < a2[3]
+        end
+    )
+
+    v7 = table.create(#v6)
+
+    for k, n in v6 do
+        v7[k] = n[4]
+    end
+
+    return v7
+end
+
+local function slotKey(a1, a2) -- Line: 372; types: a2: string
+    return (tostring(a1)) .. "\000" .. a2
+end
+
+local function list(a1) -- Line: 376
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return {}
+end
+
+local function isRail(a1) -- Line: 381
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 % 1 == 0 then
+            v1 = false
+
+            if a1 >= 1 then
+                v1 = a1 <= 16
+            end
+        end
+    end
+
+    return v1
+end
+
+local function decorList(a1) -- Line: 389
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local v1 = {}
+
+    for i, j in a1 do
+        if type(j) == "table" and type(j.Id) == "string" then
+            table.insert(v1, j)
+        end
+    end
+
+    if #v1 > 0 then
+        return v1
+    end
+
+    return nil
+end
+
+function u10.Encode(a1, a2)
+    -- Line: 406
+    -- upvalues: ordered (val), validPlace (val), u19 (val), quant (val), u10 (val), decorList (val)
+    -- types: a2: function?
+    local At, At_2, Back_2, Back_4, Box, Count, Letter, Machine, Machine_2, Machine_3, Machine_4, Machine_5, On, Rail,
+        Socket, Socket_3, Socket_6, State, State_2, Uid_2, Uid_7, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local u913 = {}
+
+    if type(a1) ~= "table" then
+        a1 = {}
+    end
+
+    local v10 = ordered(a1.Parts, u913, "part")
+    local v11 = ordered(a1.Leads, u913, "lead")
+    local v12 = ordered(a1.Devices, u913, "device")
+    local u985 = {}
+    local u1004 = {}
+
+    for i, j in v10 do
+        u985[j.Uid] = i
+        u1004[j.Uid] = j
+    end
+
+    local u1029 = {}
+
+    for k, n in v12 do
+        u1029[n.Uid] = k
+    end
+
+    local u1054 = {}
+    local v13 = {}
+    local v14 = nil
+    local v15 = nil
+    local v16 = a2
+
+    for m, i5 in v10, v14, v15 do
+        if i5.State == "Seated" and i5.Machine ~= nil and type(i5.Socket) == "string" then
+            Machine_5 = i5.Machine
+            Socket_6 = i5.Socket
+            v1 = tostring(Machine_5)
+            u1054[v1 .. "\000" .. Socket_6] = i5.Uid
+        end
+
+        if i5.State == "Packed" then
+            if i5.Box ~= nil and v13[i5.Box] == nil then
+                v13[i5.Box] = i5.Uid
+            end
+        elseif i5.State == "Loose" and i5.Box ~= nil and v13[i5.Box] == nil then
+            v13[i5.Box] = i5.Uid
+        end
+    end
+
+    local function standing(a1, a2) -- Line: 438; upvalues: u1004 (val)
+        local v1 = u1004[a1]
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = false
+
+            if a1 ~= a2 then
+                v2 = true
+
+                if v1.State ~= "Loose" then
+                    v2 = v1.State == "Held"
+                end
+            end
+        end
+
+        return v2
+    end
+
+    local function holderIn(a1, a2) -- Line: 442; upvalues: u1054 (val); types: a2: string
+        local v1 = string.match(a2, "^(.*)/[^/]+$")
+        local v2 = true
+
+        if v1 ~= nil then
+            v2 = u1054[(tostring(a1)) .. "\000" .. v1] ~= nil
+        end
+
+        return v2
+    end
+
+    v15 = {}
+    local v17 = nil
+    local v18 = nil
+
+    for i6, i7 in v10, v17, v18 do
+        State_2 = i7.State
+        At_2 = i7.At
+        On = i7.On
+        Box = i7.Box
+        Machine = i7.Machine
+        Socket = i7.Socket
+        v4 = false
+
+        if State_2 == "Held" then
+            Back_4 = if type(i7.Back) ~= "table" then {} else i7.Back
+
+            if Back_4.Machine == nil or type(Back_4.Socket) ~= "string" then
+                v6 = nil
+            else
+                Machine_2 = Back_4.Machine
+                Socket_3 = Back_4.Socket
+                v6 = (tostring(Machine_2)) .. "\000" .. Socket_3
+            end
+
+            if v6 then
+                Machine_3 = Back_4.Machine
+                Uid_2 = i7.Uid
+                v9 = u1004[Machine_3]
+                v7 = false
+
+                if v9 ~= nil then
+                    v7 = false
+
+                    if Machine_3 ~= Uid_2 then
+                        v7 = true
+
+                        if v9.State ~= "Loose" then
+                            v7 = v9.State == "Held"
+                        end
+                    end
+                end
+
+                if not v7 then
+                    if validPlace(Back_4.At) then
+                        State_2 = "Loose"
+                        At_2 = Back_4.At
+                        On = Back_4.On
+                        Box = nil
+
+                        if Back_4.Box ~= nil
+                            and u1004[Back_4.Box]
+                            and v13[Back_4.Box] == nil then
+                            Box = Back_4.Box
+                            v13[Back_4.Box] = i7.Uid
+                        end
+
+                        table.insert(u913, (("%* was in the hands: back where it was taken from"):format(i7.Uid)))
+                    elseif not validPlace(i7.Drop) then
+                        State_2 = "Loose"
+                        At_2 = nil
+                        On = nil
+                        Box = nil
+                        v4 = true
+
+                        table.insert(u913, (("%* was in the hands: by the delivery pad"):format(i7.Uid)))
+                    else
+                        State_2 = "Loose"
+                        At_2 = i7.Drop
+                        On = nil
+                        Box = nil
+
+                        table.insert(u913, (("%* was in the hands: on the floor where they stood"):format(i7.Uid)))
+                    end
+                elseif u1054[v6] == nil then
+                    Machine_4 = Back_4.Machine
+                    v9 = string.match(Back_4.Socket, "^(.*)/[^/]+$")
+                    v7 = true
+
+                    if v9 ~= nil then
+                        v7 = u1054[(tostring(Machine_4)) .. "\000" .. v9] ~= nil
+                    end
+
+                    if v7 then
+                        State_2 = "Seated"
+                        Machine = Back_4.Machine
+                        Socket = Back_4.Socket
+                        u1054[v6] = i7.Uid
+
+                        table.insert(u913, (("%* was in the hands: back in its socket"):format(i7.Uid)))
+                    elseif validPlace(Back_4.At) then
+                        State_2 = "Loose"
+                        At_2 = Back_4.At
+                        On = Back_4.On
+                        Box = nil
+
+                        if Back_4.Box ~= nil
+                            and u1004[Back_4.Box]
+                            and v13[Back_4.Box] == nil then
+                            Box = Back_4.Box
+                            v13[Back_4.Box] = i7.Uid
+                        end
+
+                        table.insert(u913, (("%* was in the hands: back where it was taken from"):format(i7.Uid)))
+                    elseif not validPlace(i7.Drop) then
+                        State_2 = "Loose"
+                        At_2 = nil
+                        On = nil
+                        Box = nil
+                        v4 = true
+
+                        table.insert(u913, (("%* was in the hands: by the delivery pad"):format(i7.Uid)))
+                    else
+                        State_2 = "Loose"
+                        At_2 = i7.Drop
+                        On = nil
+                        Box = nil
+
+                        table.insert(u913, (("%* was in the hands: on the floor where they stood"):format(i7.Uid)))
+                    end
+                elseif validPlace(Back_4.At) then
+                    State_2 = "Loose"
+                    At_2 = Back_4.At
+                    On = Back_4.On
+                    Box = nil
+
+                    if Back_4.Box ~= nil
+                        and u1004[Back_4.Box]
+                        and v13[Back_4.Box] == nil then
+                        Box = Back_4.Box
+                        v13[Back_4.Box] = i7.Uid
+                    end
+
+                    table.insert(u913, (("%* was in the hands: back where it was taken from"):format(i7.Uid)))
+                elseif not validPlace(i7.Drop) then
+                    State_2 = "Loose"
+                    At_2 = nil
+                    On = nil
+                    Box = nil
+                    v4 = true
+
+                    table.insert(u913, (("%* was in the hands: by the delivery pad"):format(i7.Uid)))
+                else
+                    State_2 = "Loose"
+                    At_2 = i7.Drop
+                    On = nil
+                    Box = nil
+
+                    table.insert(u913, (("%* was in the hands: on the floor where they stood"):format(i7.Uid)))
+                end
+            elseif validPlace(Back_4.At) then
+                State_2 = "Loose"
+                At_2 = Back_4.At
+                On = Back_4.On
+                Box = nil
+
+                if Back_4.Box ~= nil and u1004[Back_4.Box] and v13[Back_4.Box] == nil then
+                    Box = Back_4.Box
+                    v13[Back_4.Box] = i7.Uid
+                end
+
+                table.insert(u913, (("%* was in the hands: back where it was taken from"):format(i7.Uid)))
+            elseif not validPlace(i7.Drop) then
+                State_2 = "Loose"
+                At_2 = nil
+                On = nil
+                Box = nil
+                v4 = true
+
+                table.insert(u913, (("%* was in the hands: by the delivery pad"):format(i7.Uid)))
+            else
+                State_2 = "Loose"
+                At_2 = i7.Drop
+                On = nil
+                Box = nil
+
+                table.insert(u913, (("%* was in the hands: on the floor where they stood"):format(i7.Uid)))
+            end
+        elseif State_2 == "Loose" and i7.Held == true then
+            v4 = true
+        end
+
+        if State_2 ~= "Seated" then
+            if State_2 ~= "Packed" then
+                if State_2 ~= "Loose" then
+                    table.insert(u913, (("%* was %*: a free spot"):format(i7.Uid, (tostring(State_2)))))
+
+                    State_2 = "Loose"
+                    At_2 = nil
+                    On = nil
+                    Box = nil
+                end
+            elseif Box == nil or not u985[Box] or v13[Box] ~= i7.Uid then
+                table.insert(u913, (("%* was packed in a box that is gone: a free spot"):format(i7.Uid)))
+
+                State_2 = "Loose"
+                At_2 = nil
+                On = nil
+                Box = nil
+            end
+        elseif type(Socket) ~= "string" or Socket == "" then
+            table.insert(u913, (("%* was seated in a case that is not standing: a free spot"):format(i7.Uid)))
+
+            State_2 = "Loose"
+            At_2 = nil
+            On = nil
+            Box = nil
+        else
+            Uid_7 = i7.Uid
+            v8 = u1004[Machine]
+            v5 = false
+
+            if v8 ~= nil then
+                v5 = false
+
+                if Machine ~= Uid_7 then
+                    v5 = true
+
+                    if v8.State ~= "Loose" then
+                        v5 = v8.State == "Held"
+                    end
+                end
+            end
+
+            if not v5 then
+                table.insert(u913, (("%* was seated in a case that is not standing: a free spot"):format(i7.Uid)))
+
+                State_2 = "Loose"
+                At_2 = nil
+                On = nil
+                Box = nil
+            end
+        end
+
+        v5 = {}
+        v5.Id = i7.Id
+        v5.S = u19[State_2]
+
+        if State_2 == "Loose" then
+            v5.At = quant(At_2)
+
+            if v4 and v5.At == nil then
+                v5.H = true
+            end
+
+            if On ~= nil and On ~= i7.Uid and u985[On] then
+                v5.On = u985[On]
+
+                if i7.State == "Loose" then
+                    Rail = i7.Rail
+                    v6 = false
+
+                    if type(Rail) == "number" then
+                        v6 = false
+
+                        if Rail % 1 == 0 then
+                            v6 = false
+
+                            if Rail >= 1 then
+                                v6 = Rail <= 16
+                            end
+                        end
+                    end
+
+                    if v6 then
+                        v5.Rail = i7.Rail
+                    end
+                end
+            end
+
+            if Box ~= nil and Box ~= i7.Uid and u985[Box] and v13[Box] == i7.Uid then
+                v5.Box = u985[Box]
+            end
+        elseif State_2 ~= "Seated" then
+            v5.Box = u985[Box]
+        else
+            v5.In = u985[Machine]
+            v5.Slot = Socket
+        end
+
+        if type(i7.Class) == "string" then
+            v5.Class = i7.Class
+        end
+
+        if i7.Running == true and i7.State == "Loose" then
+            v5.Run = true
+        end
+
+        if type(i7.Holds) == "string" then
+            v5.Holds = i7.Holds
+        end
+
+        if i7.Open == true then
+            v5.Open = true
+        end
+
+        Count = i7.Count
+        v4 = if type(Count) ~= "number" then
+            nil
+        else
+            if Count ~= Count then
+                nil
+            else
+                if Count % 1 ~= 0 then
+                    nil
+                else
+                    if not (Count >= 0) then nil else if not (Count <= 10000) then nil else Count
+
+        if u10.Holders[i7.Id] or v4 then
+            v5.N = v4 or 0
+        end
+
+        if type(i7.Lock) == "boolean" then
+            v5.Lock = i7.Lock
+        end
+
+        Letter = i7.Letter
+        v4 = if type(Letter) ~= "number" then
+            nil
+        else
+            if Letter ~= Letter then
+                nil
+            else
+                if Letter % 1 ~= 0 then
+                    nil
+                else
+                    if not (Letter >= 0) then nil else if not (Letter <= 10000) then nil else Letter
+
+        if v4 and v4 >= 1 then
+            v5.L = v4
+        end
+
+        v15[i6] = v5
+
+        if v16 then
+            v16()
+        end
+    end
+
+    local function encodeEnd(a1, a2, a3)
+        -- Line: 560
+        -- upvalues: u1004 (val), u985 (val), u1029 (val), u913 (val), validPlace (upval), quant (upval)
+        -- types: a2: boolean
+        local At, Back_2
+
+        if type(a1) ~= "table" then
+            if a2 then
+                return {S = "W"}
+            end
+
+            return {S = "L"}
+        end
+
+        local State = a1.State
+
+        if State == "Plugged" then
+            local Port_2 = if type(a1.Port) ~= "string" then
+                nil
+            else
+                if a1.Port == "" then nil else a1.Port
+
+            if Port_2 and a1.HostPart ~= nil then
+                local HostPart = a1.HostPart
+                local v1 = u1004[HostPart]
+                local v2 = false
+
+                if v1 ~= nil then
+                    v2 = false
+
+                    if HostPart ~= nil then
+                        v2 = true
+
+                        if v1.State ~= "Loose" then
+                            v2 = v1.State == "Held"
+                        end
+                    end
+                end
+
+                if v2 then
+                    return {S = "P", Part = u985[a1.HostPart], Port = Port_2}
+                end
+
+                table.insert(u913, (("a plug of %* was in something that is not saved: it lies loose"):format((tostring(a3)))))
+
+                if not a2 and State ~= "Stowed" then
+                    At = a1.At
+
+                    if State == "Held" then
+                        Back_2 = if type(a1.Back) ~= "table" then {} else a1.Back
+                        At = if not validPlace(Back_2.At) then
+                            if not validPlace(a1.Drop) then nil else a1.Drop
+                        else
+                            Back_2.At
+
+                        table.insert(u913, (("a plug of %* was in the hands: back where it was taken from"):format((tostring(a3)))))
+                    elseif State == "Coiled" then
+                        At = if not validPlace(a1.At) then
+                            if not validPlace(a1.Drop) then nil else a1.Drop
+                        else
+                            a1.At
+                    end
+
+                    return {S = "L", At = quant(At)}
+                end
+
+                return {S = "W"}
+            end
+
+            if Port_2 and a1.HostDevice ~= nil then
+                if u1029[a1.HostDevice] and a1.HostDevice ~= a3 then
+                    return {S = "P", Device = u1029[a1.HostDevice], Port = Port_2}
+                end
+
+                table.insert(u913, (("a plug of %* was in something that is not saved: it lies loose"):format((tostring(a3)))))
+
+                if not a2 and State ~= "Stowed" then
+                    At = a1.At
+
+                    if State == "Held" then
+                        Back_2 = if type(a1.Back) ~= "table" then {} else a1.Back
+                        At = if not validPlace(Back_2.At) then
+                            if not validPlace(a1.Drop) then nil else a1.Drop
+                        else
+                            Back_2.At
+
+                        table.insert(u913, (("a plug of %* was in the hands: back where it was taken from"):format((tostring(a3)))))
+                    elseif State == "Coiled" then
+                        At = if not validPlace(a1.At) then
+                            if not validPlace(a1.Drop) then nil else a1.Drop
+                        else
+                            a1.At
+                    end
+
+                    return {S = "L", At = quant(At)}
+                end
+
+                return {S = "W"}
+            end
+
+            if Port_2 and type(a1.HostFixture) == "string" and a1.HostFixture ~= "" then
+                return {S = "P", Fixture = a1.HostFixture, Port = Port_2}
+            end
+
+            table.insert(u913, (("a plug of %* was in something that is not saved: it lies loose"):format((tostring(a3)))))
+        end
+
+        if not a2 and State ~= "Stowed" then
+            At = a1.At
+
+            if State == "Held" then
+                Back_2 = if type(a1.Back) ~= "table" then {} else a1.Back
+                At = if not validPlace(Back_2.At) then
+                    if not validPlace(a1.Drop) then nil else a1.Drop
+                else
+                    Back_2.At
+
+                table.insert(u913, (("a plug of %* was in the hands: back where it was taken from"):format((tostring(a3)))))
+            elseif State == "Coiled" then
+                At = if not validPlace(a1.At) then
+                    if not validPlace(a1.Drop) then nil else a1.Drop
+                else
+                    a1.At
+            end
+
+            return {S = "L", At = quant(At)}
+        end
+
+        return {S = "W"}
+    end
+
+    local u221 = {}
+
+    for i8, i9 in v12 do
+        if i9.Mount == true and i9.State ~= "Plugged" then
+            u221[i9.Uid] = true
+        end
+    end
+
+    local function encodeVia(a1) -- Line: 602; upvalues: u1029 (val), u221 (val)
+        local v1
+
+        if type(a1) ~= "table" then
+            return nil
+        end
+
+        local v2 = {}
+        local v3 = {}
+
+        for i, j in a1 do
+            v1 = u1029[j]
+
+            if v1 and u221[j] and not v3[v1] then
+                v3[v1] = true
+                table.insert(v2, v1)
+            end
+        end
+
+        if #v2 > 0 then
+            return v2
+        end
+
+        return nil
+    end
+
+    local v19 = {}
+
+    for i10, i11 in v11 do
+        v2 = {
+            Id = i11.Id,
+            A = encodeEnd(i11.A, false, i11.Uid),
+            B = encodeEnd(i11.B, false, i11.Uid),
+            V = encodeVia(i11.Via),
+        }
+        v19[i10] = v2
+
+        if v16 then
+            v16()
+        end
+    end
+
+    v11 = {}
+    v18 = nil
+    local v20 = nil
+
+    for i12, i13 in v12, v18, v20 do
+        v2 = {Id = i13.Id}
+        State = i13.State
+        At = i13.At
+
+        if State == "Held" then
+            Back_2 = if type(i13.Back) ~= "table" then {} else i13.Back
+            At = if not validPlace(Back_2.At) then
+                if not validPlace(i13.Drop) then nil else i13.Drop
+            else
+                Back_2.At
+            State = "Loose"
+
+            table.insert(u913, (("%* was in the hands: back where it was taken from"):format(i13.Uid)))
+        end
+
+        if State == "Plugged" then
+            v3 = encodeEnd(i13.Plug, false, i13.Uid)
+
+            if v3.S ~= "P" then
+                State = "Loose"
+            else
+                v2.Plug = v3
+            end
+        elseif i13.Plug ~= nil then
+            v3 = encodeEnd(i13.Plug, true, i13.Uid)
+
+            if v3.S == "P" then
+                v2.Plug = v3
+            end
+        end
+
+        if State ~= "Plugged" then
+            v2.At = quant(At)
+        end
+
+        if i13.Off == true then
+            v2.Off = true
+        end
+
+        if u221[i13.Uid] and v2.At ~= nil then
+            v2.M = true
+        end
+
+        v2.V = encodeVia(i13.Via)
+        v11[i12] = v2
+
+        if v16 then
+            v16()
+        end
+    end
+
+    return {
+        V = u10.Format,
+        Tier = if type(a1.Tier) ~= "string" then nil else a1.Tier,
+        Parts = v15,
+        Leads = v19,
+        Devices = v11,
+        Decor = decorList(a1.Decor),
+    }, u913
+end
+
+function u10.IsEmpty(a1) -- Line: 683
+    local v1 = true
+
+    if type(a1) == "table" then
+        v1 = a1.V == nil
+    end
+
+    return v1
+end
+
+function u10.Decode(a1) -- Line: 687; upvalues: u10 (val), unquant (val), decorList (val)
+    local Box, Devices, Id_3, Id_4, In, L, Leads, N, On, Parts, Rail, Slot_2, Tier_2, V, decodeEnd, decodeVia,
+        deviceRef, partRef, u562, u883, u910, u946, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15,
+        v16, v17
+    local dispatch = 0
+
+    while true do
+        if dispatch < 15 then
+            if dispatch < 7 then
+                if dispatch < 3 then
+                    if dispatch < 1 then
+                        dispatch = if not u10.IsEmpty(a1) then 2 else 1
+                    elseif dispatch < 2 then
+                        return nil, "Empty"
+                    else
+                        V = a1.V
+                        v2 = true
+                        dispatch = if V == u10.Format then 7 else 3
+                    end
+                elseif dispatch < 5 then
+                    if dispatch < 4 then
+                        v2 = true
+                        dispatch = if V == 1 then 7 else 4
+                    else
+                        dispatch = if V == 2 then 6 else 5
+                    end
+                else
+                    v2 = not (dispatch < 6)
+                    dispatch = 7
+                end
+            elseif dispatch < 11 then
+                if not (dispatch < 9) then
+                    if not (dispatch < 10) then
+                        return v2, "Newer"
+                    end
+
+                    dispatch = if not (u10.Format < a1.V) then 11 else 10
+                elseif dispatch < 8 then
+                    dispatch = if v2 then 12 else 8
+                else
+                    v2 = nil
+                    dispatch = if type(a1.V) ~= "number" then 11 else 9
+                end
+            elseif dispatch < 13 then
+                if dispatch < 12 then
+                    return v2, "BadVersion"
+                else
+                    u883 = {}
+                    Parts = a1.Parts
+                    dispatch = if type(Parts) ~= "table" then 14 else 13
+                end
+            else
+                v12 = if dispatch < 14 then Parts else {}
+                dispatch = 15
+            end
+        elseif dispatch < 27 then
+            if dispatch < 18 then
+                if dispatch < 16 then
+                    Leads = a1.Leads
+                    dispatch = if type(Leads) ~= "table" then 17 else 16
+                else
+                    v13 = if dispatch < 17 then Leads else {}
+                    dispatch = 18
+                end
+            elseif dispatch < 20 then
+                if dispatch < 19 then
+                    Devices = a1.Devices
+                    dispatch = if type(Devices) ~= "table" then 20 else 19
+                else
+                    v14 = Devices
+                    dispatch = 21
+                end
+            elseif dispatch < 21 then
+                v14 = {}
+                dispatch = 21
+            else
+                u562 = {}
+                v15 = #v12
+                local dispatchExit = nil
+
+                for n = 1, v15 do
+                    local dispatch2 = 22
+
+                    while true do
+                        if not (dispatch2 < 24) then
+                            if not (dispatch2 < 25) then
+                                v3 = true
+                                break
+                            end
+
+                            v3 = false
+                            break
+                        end
+
+                        if dispatch2 < 23 then
+                            v17 = v12[n]
+                            v3 = false
+
+                            if type(v17) ~= "table" then
+                                break
+                            else
+                                dispatch2 = 23
+                            end
+                        else
+                            dispatch2 = if type(v17.Id) == "string" then 25 else 24
+                        end
+                    end
+
+                    if dispatchExit then
+                        break
+                    end
+
+                    u562[n] = v3
+                end
+
+                if not dispatchExit then end
+
+                dispatch = 27
+            end
+        elseif dispatch < 144 then
+            if dispatch < 118 then
+                if dispatch < 38 then
+                    u910 = {}
+                    u946 = {}
+                    v16 = #v14
+                    local dispatchExit2 = nil
+
+                    for m = 1, v16 do
+                        local dispatch3 = 28
+
+                        while true do
+                            if dispatch3 < 32 then
+                                if dispatch3 < 30 then
+                                    if dispatch3 < 29 then
+                                        v4 = v14[m]
+                                        v5 = false
+                                        dispatch3 = if type(v4) ~= "table" then 32 else 29
+                                    else
+                                        dispatch3 = if type(v4.Id) == "string" then 31 else 30
+                                    end
+                                else
+                                    v5 = not (dispatch3 < 31)
+                                    dispatch3 = 32
+                                end
+                            elseif not (dispatch3 < 34) then
+                                if not (dispatch3 < 35) then
+                                    if not (dispatch3 < 36) then
+                                        v5 = true
+                                        break
+                                    end
+
+                                    v5 = false
+                                    break
+                                end
+
+                                dispatch3 = if v4.At ~= nil then 36 else 35
+                            elseif dispatch3 < 33 then
+                                u910[m] = v5
+                                v5 = u910[m]
+
+                                if not v5 then
+                                    break
+                                else
+                                    dispatch3 = 33
+                                end
+                            else
+                                v5 = false
+
+                                if v4.M ~= true then
+                                    break
+                                else
+                                    dispatch3 = 34
+                                end
+                            end
+                        end
+
+                        if dispatchExit2 then
+                            break
+                        end
+
+                        u946[m] = v5
+                    end
+
+                    if not dispatchExit2 then end
+
+                    dispatch = 38
+                else
+                    function decodeVia(a1, a2) -- Line: 710; upvalues: u946 (val); types: a2: number?
+                        if type(a1) ~= "table" then
+                            return nil
+                        end
+
+                        local v1 = {}
+                        local v2 = {}
+
+                        for i, j in a1 do
+                            if type(j) == "number" and u946[j] and j ~= a2 and not v2[j] then
+                                v2[j] = true
+                                table.insert(v1, "@" .. j)
+                            end
+                        end
+
+                        if #v1 > 0 then
+                            return v1
+                        end
+
+                        return nil
+                    end
+
+                    function partRef(a1, a2) -- Line: 723; upvalues: u562 (val); types: a2: number?
+                        if type(a1) == "number" and u562[a1] and a1 ~= a2 then
+                            return "#" .. a1
+                        end
+
+                        return nil
+                    end
+
+                    function deviceRef(a1, a2) -- Line: 729; upvalues: u910 (val); types: a2: number?
+                        if type(a1) == "number" and u910[a1] and a1 ~= a2 then
+                            return "@" .. a1
+                        end
+
+                        return nil
+                    end
+
+                    v4 = {}
+                    v5 = #v12
+                    local dispatchExit3 = nil
+
+                    for i5 = 1, v5 do
+                        local dispatch4 = 39
+
+                        while true do
+                            if dispatch4 < 78 then
+                                if dispatch4 < 58 then
+                                    if dispatch4 < 48 then
+                                        if dispatch4 < 43 then
+                                            if dispatch4 < 41 then
+                                                if not (dispatch4 < 40) then
+                                                    table.insert(u883, (("part %* is not a part: left out"):format(i5)))
+                                                    break
+                                                end
+
+                                                v7 = v12[i5]
+                                                dispatch4 = if u562[i5] then 41 else 40
+                                            elseif dispatch4 < 42 then
+                                                v8 = {Uid = "#" .. i5, Id = v7.Id}
+                                                In = v7.In
+                                                dispatch4 = if type(In) ~= "number" then 45 else 42
+                                            else
+                                                dispatch4 = if not u562[In] then 45 else 43
+                                            end
+                                        elseif dispatch4 < 45 then
+                                            if dispatch4 < 44 then
+                                                dispatch4 = if In == i5 then 45 else 44
+                                            else
+                                                v9 = "#" .. In
+                                                dispatch4 = 46
+                                            end
+                                        elseif dispatch4 < 46 then
+                                            v9 = nil
+                                            dispatch4 = 46
+                                        elseif dispatch4 < 47 then
+                                            Box = v7.Box
+                                            dispatch4 = if type(Box) ~= "number" then 50 else 47
+                                        else
+                                            dispatch4 = if not u562[Box] then 50 else 48
+                                        end
+                                    elseif dispatch4 < 53 then
+                                        if dispatch4 < 50 then
+                                            if dispatch4 < 49 then
+                                                dispatch4 = if Box == i5 then 50 else 49
+                                            else
+                                                v10 = "#" .. Box
+                                                dispatch4 = 51
+                                            end
+                                        elseif dispatch4 < 51 then
+                                            v10 = nil
+                                            dispatch4 = 51
+                                        else
+                                            dispatch4 = if dispatch4 < 52 then
+                                                if v7.S ~= "S" then 56 else 52
+                                            else
+                                                if not v9 then 56 else 53
+                                        end
+                                    elseif dispatch4 < 55 then
+                                        dispatch4 = if dispatch4 < 54 then
+                                            if type(v7.Slot) ~= "string" then 56 else 54
+                                        else
+                                            if v7.Slot == "" then 56 else 55
+                                    elseif dispatch4 < 56 then
+                                        Slot_2 = v7.Slot
+                                        v8.State = "Seated"
+                                        v8.Machine = v9
+                                        v8.Socket = Slot_2
+                                        dispatch4 = 83
+                                    else
+                                        dispatch4 = if dispatch4 < 57 then
+                                            if v7.S ~= "P" then 59 else 57
+                                        else
+                                            if not v10 then 59 else 58
+                                    end
+                                elseif dispatch4 < 68 then
+                                    if dispatch4 < 63 then
+                                        if dispatch4 < 60 then
+                                            if dispatch4 < 59 then
+                                                v8.State = "Packed"
+                                                v8.Box = v10
+                                                dispatch4 = 83
+                                            else
+                                                dispatch4 = if v7.S == "L" then 61 else 60
+                                            end
+                                        elseif dispatch4 < 61 then
+                                            Id_3 = v7.Id
+                                            table.insert(u883, (("part %* (%*) had no place it could go back to: a free spot"):format(i5, Id_3)))
+
+                                            dispatch4 = 61
+                                        elseif dispatch4 < 62 then
+                                            v8.State = "Loose"
+                                            dispatch4 = if v7.S ~= "L" then 63 else 62
+                                        else
+                                            v11 = unquant(v7.At)
+                                            dispatch4 = 64
+                                        end
+                                    elseif dispatch4 < 65 then
+                                        if dispatch4 < 64 then
+                                            v11 = nil
+                                            dispatch4 = 64
+                                        else
+                                            v8.At = v11
+                                            dispatch4 = if v7.S ~= "L" then 68 else 65
+                                        end
+                                    elseif dispatch4 < 66 then
+                                        dispatch4 = if v7.H ~= true then 68 else 66
+                                    elseif dispatch4 < 67 then
+                                        dispatch4 = if v8.At ~= nil then 68 else 67
+                                    else
+                                        v8.Held = true
+                                        dispatch4 = 68
+                                    end
+                                elseif dispatch4 < 73 then
+                                    if dispatch4 < 70 then
+                                        if dispatch4 < 69 then
+                                            dispatch4 = if v7.S ~= "L" then 83 else 69
+                                        else
+                                            On = v7.On
+                                            dispatch4 = if type(On) ~= "number" then 73 else 70
+                                        end
+                                    elseif dispatch4 < 71 then
+                                        dispatch4 = if not u562[On] then 73 else 71
+                                    elseif dispatch4 < 72 then
+                                        dispatch4 = if On == i5 then 73 else 72
+                                    else
+                                        v11 = "#" .. On
+                                        dispatch4 = 74
+                                    end
+                                elseif dispatch4 < 75 then
+                                    if dispatch4 < 74 then
+                                        v11 = nil
+                                        dispatch4 = 74
+                                    else
+                                        v8.On = v11
+                                        v8.Box = v10
+                                        dispatch4 = if not v8.On then 83 else 75
+                                    end
+                                elseif dispatch4 < 76 then
+                                    Rail = v7.Rail
+                                    v11 = false
+                                    dispatch4 = if type(Rail) ~= "number" then 81 else 76
+                                elseif dispatch4 < 77 then
+                                    v11 = false
+                                    dispatch4 = if Rail % 1 ~= 0 then 81 else 77
+                                else
+                                    v11 = false
+                                    dispatch4 = if not (Rail >= 1) then 81 else 78
+                                end
+                            elseif dispatch4 < 97 then
+                                if dispatch4 < 87 then
+                                    if dispatch4 < 82 then
+                                        if dispatch4 < 80 then
+                                            if dispatch4 < 79 then
+                                                dispatch4 = if Rail <= 16 then 80 else 79
+                                            else
+                                                v11 = false
+                                                dispatch4 = 81
+                                            end
+                                        elseif dispatch4 < 81 then
+                                            v11 = true
+                                            dispatch4 = 81
+                                        else
+                                            dispatch4 = if not v11 then 83 else 82
+                                        end
+                                    elseif dispatch4 < 84 then
+                                        if dispatch4 < 83 then
+                                            v8.Rail = v7.Rail
+                                            dispatch4 = 83
+                                        else
+                                            dispatch4 = if type(v7.Class) ~= "string" then 85 else 84
+                                        end
+                                    elseif dispatch4 < 85 then
+                                        v8.Class = v7.Class
+                                        dispatch4 = 85
+                                    elseif dispatch4 < 86 then
+                                        dispatch4 = if v7.Run ~= true then 87 else 86
+                                    else
+                                        v8.Running = true
+                                        dispatch4 = 87
+                                    end
+                                elseif dispatch4 < 92 then
+                                    if dispatch4 < 89 then
+                                        if dispatch4 < 88 then
+                                            dispatch4 = if type(v7.Holds) ~= "string" then 89 else 88
+                                        else
+                                            v8.Holds = v7.Holds
+                                            dispatch4 = 89
+                                        end
+                                    elseif dispatch4 < 90 then
+                                        dispatch4 = if v7.Open ~= true then 91 else 90
+                                    elseif dispatch4 < 91 then
+                                        v8.Open = true
+                                        dispatch4 = 91
+                                    else
+                                        dispatch4 = if u10.Holders[v7.Id] then 93 else 92
+                                    end
+                                elseif not (dispatch4 < 94) then
+                                    dispatch4 = if dispatch4 < 95 then
+                                        if N ~= N then 99 else 95
+                                    else
+                                        if dispatch4 < 96 then
+                                            if N % 1 ~= 0 then 99 else 96
+                                        else
+                                            if not (N >= 0) then 99 else 97
+                                elseif dispatch4 < 93 then
+                                    dispatch4 = if v7.N == nil then 104 else 93
+                                else
+                                    N = v7.N
+                                    dispatch4 = if type(N) ~= "number" then 99 else 94
+                                end
+                            elseif dispatch4 < 107 then
+                                if dispatch4 < 102 then
+                                    if dispatch4 < 99 then
+                                        if dispatch4 < 98 then
+                                            dispatch4 = if not (N <= 10000) then 99 else 98
+                                        else
+                                            v10 = N
+                                            dispatch4 = 100
+                                        end
+                                    elseif dispatch4 < 100 then
+                                        v10 = nil
+                                        dispatch4 = 100
+                                    else
+                                        dispatch4 = if dispatch4 < 101 then
+                                            if v7.N == nil then 103 else 101
+                                        else
+                                            if v10 ~= nil then 103 else 102
+                                    end
+                                elseif dispatch4 < 104 then
+                                    if dispatch4 < 103 then
+                                        Id_4 = v7.Id
+                                        table.insert(u883, (("part %* (%*) had a count that is not a count: 0"):format(i5, Id_4)))
+
+                                        dispatch4 = 103
+                                    else
+                                        v8.Count = v10 or 0
+                                        dispatch4 = 104
+                                    end
+                                elseif dispatch4 < 105 then
+                                    dispatch4 = if type(v7.Lock) ~= "boolean" then 106 else 105
+                                elseif dispatch4 < 106 then
+                                    v8.Lock = v7.Lock
+                                    dispatch4 = 106
+                                else
+                                    L = v7.L
+                                    dispatch4 = if type(L) ~= "number" then 112 else 107
+                                end
+                            elseif dispatch4 < 112 then
+                                if dispatch4 < 109 then
+                                    dispatch4 = if dispatch4 < 108 then
+                                        if L ~= L then 112 else 108
+                                    else
+                                        if L % 1 ~= 0 then 112 else 109
+                                elseif dispatch4 < 110 then
+                                    dispatch4 = if not (L >= 0) then 112 else 110
+                                elseif dispatch4 < 111 then
+                                    dispatch4 = if not (L <= 10000) then 112 else 111
+                                else
+                                    v9 = L
+                                    dispatch4 = 113
+                                end
+                            elseif dispatch4 < 114 then
+                                if dispatch4 < 113 then
+                                    v9 = nil
+                                    dispatch4 = 113
+                                else
+                                    dispatch4 = if not v9 then 116 else 114
+                                end
+                            elseif dispatch4 < 115 then
+                                dispatch4 = if not (v9 >= 1) then 116 else 115
+                            else
+                                if not (dispatch4 < 116) then
+                                    table.insert(v4, v8)
+                                    break
+                                end
+
+                                v8.Letter = v9
+                                dispatch4 = 116
+                            end
+                        end
+
+                        if dispatchExit3 then
+                            break
+                        end
+                    end
+
+                    if not dispatchExit3 then end
+
+                    dispatch = 118
+                end
+            elseif dispatch < 124 then
+                function decodeEnd(a1, a2)
+                    -- Line: 797
+                    -- upvalues: u910 (val), u562 (val), u883 (val), unquant (upval)
+                    -- types: a2: number?
+                    if type(a1) ~= "table" then
+                        return {State = "Loose"}
+                    end
+
+                    if a1.S ~= "P" then
+                        if a1.S == "W" then
+                            return {State = "Stowed"}
+                        end
+
+                        return {State = "Loose", At = unquant(a1.At)}
+                    end
+
+                    local Port_2 = if type(a1.Port) ~= "string" then
+                        nil
+                    else
+                        if a1.Port == "" then nil else a1.Port
+                    local Device = a1.Device
+                    local v1 = if type(Device) ~= "number" then
+                        nil
+                    else
+                        if not u910[Device] then
+                            nil
+                        else
+                            if Device == a2 then nil else "@" .. Device
+                    local Part = a1.Part
+                    local v2 = if type(Part) ~= "number" then
+                        nil
+                    else
+                        if not u562[Part] then nil else if Part == nil then nil else "#" .. Part
+
+                    if Port_2 and v1 then
+                        return {State = "Plugged", HostDevice = v1, Port = Port_2}
+                    end
+
+                    if Port_2 and v2 then
+                        return {State = "Plugged", HostPart = v2, Port = Port_2}
+                    end
+
+                    if Port_2 and type(a1.Fixture) == "string" and a1.Fixture ~= "" then
+                        return {State = "Plugged", HostFixture = a1.Fixture, Port = Port_2}
+                    end
+
+                    table.insert(u883, "a plug was in something that is not in the save: it lies loose")
+
+                    return {State = "Loose"}
+                end
+
+                v5 = {}
+                v6 = #v13
+                local dispatchExit4 = nil
+
+                for i6 = 1, v6 do
+                    local dispatch5 = 119
+
+                    while true do
+                        if not (dispatch5 < 121) then
+                            if not (dispatch5 < 122) then
+                                table.insert(
+                                    v5,
+                                    {
+                                        Uid = "~" .. i6,
+                                        Id = v8.Id,
+                                        A = decodeEnd(v8.A),
+                                        B = decodeEnd(v8.B),
+                                        Via = decodeVia(v8.V, nil),
+                                    }
+                                )
+                                break
+                            end
+
+                            table.insert(u883, (("lead %* is not a lead: left out"):format(i6)))
+                            break
+                        end
+
+                        if dispatch5 < 120 then
+                            v8 = v13[i6]
+                            dispatch5 = if type(v8) ~= "table" then 121 else 120
+                        else
+                            dispatch5 = if type(v8.Id) == "string" then 122 else 121
+                        end
+                    end
+
+                    if dispatchExit4 then
+                        break
+                    end
+                end
+
+                if not dispatchExit4 then end
+
+                dispatch = 124
+            else
+                v13 = {}
+                v6 = #v14
+                local dispatchExit5 = nil
+
+                for i7 = 1, v6 do
+                    local dispatch6 = 125
+
+                    while true do
+                        if dispatch6 < 134 then
+                            if dispatch6 < 129 then
+                                if dispatch6 < 127 then
+                                    if not (dispatch6 < 126) then
+                                        table.insert(u883, (("device %* is not a device: left out"):format(i7)))
+                                        break
+                                    end
+
+                                    v8 = v14[i7]
+                                    dispatch6 = if u910[i7] then 127 else 126
+                                elseif dispatch6 < 128 then
+                                    v9 = {Uid = "@" .. i7, Id = v8.Id}
+                                    dispatch6 = if v8.Plug == nil then 129 else 128
+                                else
+                                    v10 = decodeEnd(v8.Plug, i7)
+                                    dispatch6 = 130
+                                end
+                            elseif dispatch6 < 131 then
+                                if dispatch6 < 130 then
+                                    v10 = nil
+                                    dispatch6 = 130
+                                else
+                                    dispatch6 = if not v10 then 133 else 131
+                                end
+                            elseif dispatch6 < 132 then
+                                dispatch6 = if v10.State == "Plugged" then 133 else 132
+                            elseif dispatch6 < 133 then
+                                v10 = nil
+                                dispatch6 = 133
+                            else
+                                dispatch6 = if not v10 then 136 else 134
+                            end
+                        elseif dispatch6 < 138 then
+                            if dispatch6 < 136 then
+                                if dispatch6 < 135 then
+                                    dispatch6 = if v8.At ~= nil then 136 else 135
+                                else
+                                    v9.State = "Plugged"
+                                    dispatch6 = 137
+                                end
+                            elseif dispatch6 < 137 then
+                                v9.State = "Loose"
+                                v9.At = unquant(v8.At)
+                                dispatch6 = 137
+                            else
+                                v9.Plug = v10
+                                dispatch6 = if v8.Off ~= true then 139 else 138
+                            end
+                        elseif dispatch6 < 140 then
+                            if dispatch6 < 139 then
+                                v9.Off = true
+                                dispatch6 = 139
+                            else
+                                dispatch6 = if not u946[i7] then 142 else 140
+                            end
+                        elseif dispatch6 < 141 then
+                            dispatch6 = if v9.State ~= "Loose" then 142 else 141
+                        else
+                            if not (dispatch6 < 142) then
+                                v9.Via = decodeVia(v8.V, i7)
+                                table.insert(v13, v9)
+                                break
+                            end
+
+                            v9.Mount = true
+                            dispatch6 = 142
+                        end
+                    end
+
+                    if dispatchExit5 then
+                        break
+                    end
+                end
+
+                if not dispatchExit5 then end
+
+                dispatch = 144
+            end
+        elseif not (dispatch < 146) then
+            if not (dispatch < 147) then
+                v6.Tier = Tier_2
+                v6.Parts = v4
+                v6.Leads = v5
+                v6.Devices = v13
+                v6.Decor = decorList(v1.Decor)
+
+                return v6, u883
+            end
+
+            Tier_2 = nil
+            dispatch = 147
+        elseif dispatch < 145 then
+            v6 = {}
+            dispatch = if type(v1.Tier) ~= "string" then 146 else 145
+        else
+            Tier_2 = v1.Tier
+            dispatch = 147
+        end
+    end
+end
+
+local u35 = {Power = true, Net = true}
+
+local function rackPlace(a1) -- Line: 882
+    if type(a1) == "table" and #a1 == 4 then
+        local v1 = a1[1]
+        local v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return nil
+        end
+
+        v1 = a1[2]
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return nil
+        end
+
+        v1 = a1[3]
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return nil
+        end
+
+        v1 = a1[4]
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return nil
+        end
+
+        return {X = a1[1] / 100, Y = a1[2] / 100, Z = a1[3] / 100, Yaw = a1[4] / 10}
+    end
+
+    return nil
+end
+
+function u10.Relocate(a1, a2)
+    -- Line: 894
+    -- upvalues: u10 (val), Rack (val), rackPlace (val), u35 (val), decorList (val)
+    -- types: a2: string
+    local v1 = {
+        Machines = 0,
+        Parts = 0,
+        Boxes = 0,
+        Leads = 0,
+        Devices = 0,
+        Racks = 0,
+        Racked = 0,
+        Clamps = 0,
+        Decor = 0,
+    }
+
+    if not u10.IsEmpty(a1) then
+        local V = a1.V
+        local v2 = true
+
+        if V ~= u10.Format then
+            v2 = true
+
+            if V ~= 1 then
+                v2 = V == 2
+            end
+        end
+
+        if v2 then
+            local A, A_2, A_3, B, B_2, B_3, Box, Id_4, In, In_2, L, N, On, Part, Part_4, Part_5, Part_6, Part_7, Rail,
+                Rail_2, Slot_2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13
+            local Parts = a1.Parts
+            local u831 = if type(Parts) ~= "table" then {} else Parts
+            local Leads = a1.Leads
+            local v14 = if type(Leads) ~= "table" then {} else Leads
+            local Devices = a1.Devices
+            local v15 = if type(Devices) ~= "table" then {} else Devices
+            local u1171 = {}
+            local v16 = 0
+            local v17 = #u831
+
+            for i = 1, v17 do
+                v3 = u831[i]
+
+                if type(v3) ~= "table" or v3.Id ~= u10.Container then
+                    v16 = v16 + 1
+                    u1171[i] = v16
+                end
+            end
+
+            local function renumber(a1) -- Line: 916; upvalues: u1171 (val)
+                if type(a1) == "number" then
+                    return u1171[a1]
+                end
+
+                return a1
+            end
+
+            local function inList(a1) -- Line: 921; upvalues: u831 (val)
+                local v1 = false
+
+                if type(a1) == "number" then
+                    v1 = type(u831[a1]) == "table"
+                end
+
+                return v1
+            end
+
+            local v18 = {}
+            local v19 = #u831
+
+            for j = 1, v19 do
+                v4 = u831[j]
+
+                if type(v4) == "table" then
+                    if v4.Class ~= nil then
+                        v18[j] = true
+                    end
+
+                    if v4.S == "S" then
+                        In = v4.In
+                        v5 = false
+
+                        if type(In) == "number" then
+                            v5 = type(u831[In]) == "table"
+                        end
+
+                        if v5 then
+                            v18[v4.In] = true
+                        end
+                    end
+                end
+            end
+
+            local function isBox(a1) -- Line: 938
+                local v1 = true
+
+                if a1.Holds == nil then
+                    v1 = a1.Open == true
+                end
+
+                return v1
+            end
+
+            v3 = {}
+            local u1178 = {}
+            v4 = {}
+            v5 = #u831
+
+            for k = 1, v5 do
+                v6 = u831[k]
+
+                if type(v6) == "table" and v6.S == "L" then
+                    v7 = true
+
+                    if v6.Holds == nil then
+                        v7 = v6.Open == true
+                    end
+
+                    if not v7 then
+                        On = v6.On
+
+                        if On ~= k then
+                            v8 = false
+
+                            if type(On) == "number" then
+                                v8 = type(u831[On]) == "table"
+                            end
+
+                            if v8 then
+                                v8 = u831[On]
+
+                                if v8.S == "L" and not v18[On] then
+                                    v9 = true
+
+                                    if v8.Holds == nil then
+                                        v9 = v8.Open == true
+                                    end
+
+                                    if not v9 and v8.Id ~= u10.Container then
+                                        if type(v8.Id) ~= "string"
+                                            or string.sub(v8.Id, 1, 4) ~= "Box_" then
+                                            Rail = v6.Rail
+                                            v10 = false
+
+                                            if type(Rail) == "number" then
+                                                v10 = false
+
+                                                if Rail % 1 == 0 then
+                                                    v10 = false
+
+                                                    if Rail >= 1 then
+                                                        v10 = Rail <= 16
+                                                    end
+                                                end
+                                            end
+
+                                            v8 = ("%*:%*"):format(On, (tostring(if not v10 then Rack.PlacedRail(rackPlace(v8.At), (rackPlace(v6.At))) else v6.Rail)))
+                                            v10 = false
+
+                                            if type(Rail_2) == "number" then
+                                                v10 = false
+
+                                                if Rail_2 % 1 == 0 then
+                                                    v10 = false
+
+                                                    if Rail_2 >= 1 then
+                                                        v10 = Rail_2 <= 16
+                                                    end
+                                                end
+                                            end
+
+                                            if v10 and not v4[v8] then
+                                                v4[v8] = true
+                                                v3[k] = Rail_2
+
+                                                if u1178[On] == nil then
+                                                    u1178[On] = On
+                                                    v1.Racks = v1.Racks + 1
+                                                end
+
+                                                u1178[k] = On
+                                                v1.Racked = v1.Racked + 1
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            v5 = #v14
+
+            for n = 1, v5 do
+                v4 = v14[n]
+                v6 = if type(v4) ~= "table" then {} else {v4.A, v4.B}
+                v7 = nil
+                v8 = nil
+
+                for m, i5 in v6, v7, v8 do
+                    Part = if type(i5) ~= "table" then
+                        nil
+                    else
+                        if i5.S ~= "P" then nil else i5.Part
+                    v12 = false
+
+                    if type(Part) == "number" then
+                        v12 = type(u831[Part]) == "table"
+                    end
+
+                    if v12
+                        and u1178[Part] == nil
+                        and type(i5.Port) == "string"
+                        and not u35[i5.Port]
+                        and u831[Part].S == "L"
+                        and not v18[Part] then
+                        v13 = u831[Part]
+                        v12 = true
+
+                        if v13.Holds == nil then
+                            v12 = v13.Open == true
+                        end
+
+                        if not v12 and u831[Part].Id ~= u10.Container then
+                            u1178[Part] = Part
+                            v1.Racks = v1.Racks + 1
+                        end
+                    end
+                end
+            end
+
+            v5 = {}
+            local v20 = #u831
+
+            for i6 = 1, v20 do
+                v7 = u831[i6]
+                v8 = u1171[i6]
+
+                if v8 then
+                    if type(v7) == "table" then
+                        v9 = {Id = v7.Id}
+
+                        if v7.S == "S" then
+                            In_2 = v7.In
+                            v10 = false
+
+                            if type(In_2) == "number" then
+                                v10 = type(u831[In_2]) == "table"
+                            end
+
+                            if not v10 or not u1171[v7.In] then
+                                if v7.S ~= "P" then
+                                    v9.S = "L"
+
+                                    if v3[i6] and u1171[v7.On] then
+                                        v10 = u1171[v7.On]
+                                        v11 = v3[i6]
+                                        v9.On = v10
+                                        v9.Rail = v11
+                                    end
+
+                                    if not v18[i6] then
+                                        v10 = true
+
+                                        if v7.Holds == nil then
+                                            v10 = v7.Open == true
+                                        end
+
+                                        if not v10 then
+                                            v1.Parts = v1.Parts + 1
+                                        else
+                                            v1.Boxes = v1.Boxes + 1
+                                        end
+                                    else
+                                        v1.Machines = v1.Machines + 1
+                                    end
+                                else
+                                    Box = v7.Box
+                                    v10 = false
+
+                                    if type(Box) == "number" then
+                                        v10 = type(u831[Box]) == "table"
+                                    end
+
+                                    if not v10 or not u1171[v7.Box] then
+                                        v9.S = "L"
+
+                                        if v3[i6] and u1171[v7.On] then
+                                            v10 = u1171[v7.On]
+                                            v11 = v3[i6]
+                                            v9.On = v10
+                                            v9.Rail = v11
+                                        end
+
+                                        if not v18[i6] then
+                                            v10 = true
+
+                                            if v7.Holds == nil then
+                                                v10 = v7.Open == true
+                                            end
+
+                                            if not v10 then
+                                                v1.Parts = v1.Parts + 1
+                                            else
+                                                v1.Boxes = v1.Boxes + 1
+                                            end
+                                        else
+                                            v1.Machines = v1.Machines + 1
+                                        end
+                                    else
+                                        v11 = u1171[v7.Box]
+                                        v9.S = "P"
+                                        v9.Box = v11
+                                    end
+                                end
+                            elseif type(v7.Slot) == "string" then
+                                v11 = u1171[v7.In]
+                                Slot_2 = v7.Slot
+                                v9.S = "S"
+                                v9.In = v11
+                                v9.Slot = Slot_2
+                            elseif v7.S ~= "P" then
+                                v9.S = "L"
+
+                                if v3[i6] and u1171[v7.On] then
+                                    v10 = u1171[v7.On]
+                                    v11 = v3[i6]
+                                    v9.On = v10
+                                    v9.Rail = v11
+                                end
+
+                                if not v18[i6] then
+                                    v10 = true
+
+                                    if v7.Holds == nil then
+                                        v10 = v7.Open == true
+                                    end
+
+                                    if not v10 then
+                                        v1.Parts = v1.Parts + 1
+                                    else
+                                        v1.Boxes = v1.Boxes + 1
+                                    end
+                                else
+                                    v1.Machines = v1.Machines + 1
+                                end
+                            else
+                                Box = v7.Box
+                                v10 = false
+
+                                if type(Box) == "number" then
+                                    v10 = type(u831[Box]) == "table"
+                                end
+
+                                if not v10 or not u1171[v7.Box] then
+                                    v9.S = "L"
+
+                                    if v3[i6] and u1171[v7.On] then
+                                        v10 = u1171[v7.On]
+                                        v11 = v3[i6]
+                                        v9.On = v10
+                                        v9.Rail = v11
+                                    end
+
+                                    if not v18[i6] then
+                                        v10 = true
+
+                                        if v7.Holds == nil then
+                                            v10 = v7.Open == true
+                                        end
+
+                                        if not v10 then
+                                            v1.Parts = v1.Parts + 1
+                                        else
+                                            v1.Boxes = v1.Boxes + 1
+                                        end
+                                    else
+                                        v1.Machines = v1.Machines + 1
+                                    end
+                                else
+                                    v11 = u1171[v7.Box]
+                                    v9.S = "P"
+                                    v9.Box = v11
+                                end
+                            end
+                        elseif v7.S ~= "P" then
+                            v9.S = "L"
+
+                            if v3[i6] and u1171[v7.On] then
+                                v10 = u1171[v7.On]
+                                v11 = v3[i6]
+                                v9.On = v10
+                                v9.Rail = v11
+                            end
+
+                            if not v18[i6] then
+                                v10 = true
+
+                                if v7.Holds == nil then
+                                    v10 = v7.Open == true
+                                end
+
+                                if not v10 then
+                                    v1.Parts = v1.Parts + 1
+                                else
+                                    v1.Boxes = v1.Boxes + 1
+                                end
+                            else
+                                v1.Machines = v1.Machines + 1
+                            end
+                        else
+                            Box = v7.Box
+                            v10 = false
+
+                            if type(Box) == "number" then
+                                v10 = type(u831[Box]) == "table"
+                            end
+
+                            if not v10 or not u1171[v7.Box] then
+                                v9.S = "L"
+
+                                if v3[i6] and u1171[v7.On] then
+                                    v10 = u1171[v7.On]
+                                    v11 = v3[i6]
+                                    v9.On = v10
+                                    v9.Rail = v11
+                                end
+
+                                if not v18[i6] then
+                                    v10 = true
+
+                                    if v7.Holds == nil then
+                                        v10 = v7.Open == true
+                                    end
+
+                                    if not v10 then
+                                        v1.Parts = v1.Parts + 1
+                                    else
+                                        v1.Boxes = v1.Boxes + 1
+                                    end
+                                else
+                                    v1.Machines = v1.Machines + 1
+                                end
+                            else
+                                v11 = u1171[v7.Box]
+                                v9.S = "P"
+                                v9.Box = v11
+                            end
+                        end
+
+                        if type(v7.Class) == "string" then
+                            v9.Class = v7.Class
+                        end
+
+                        if type(v7.Holds) == "string" then
+                            v9.Holds = v7.Holds
+                        end
+
+                        if v7.Open == true then
+                            v9.Open = true
+                        end
+
+                        if v7.Id == "Box_Pallet" and v9.S == "L" then
+                            v9.Open = true
+                        end
+
+                        if u10.Holders[v7.Id] or v7.N ~= nil then
+                            N = v7.N
+                            v9.N = (if type(N) ~= "number" then
+                                nil
+                            else
+                                if N ~= N then
+                                    nil
+                                else
+                                    if N % 1 ~= 0 then
+                                        nil
+                                    else
+                                        if not (N >= 0) then nil else if not (N <= 10000) then nil else N)
+                                or 0
+                        end
+
+                        if type(v7.Lock) == "boolean" then
+                            v9.Lock = v7.Lock
+                        end
+
+                        L = v7.L
+                        v10 = if type(L) ~= "number" then
+                            nil
+                        else
+                            if L ~= L then
+                                nil
+                            else
+                                if L % 1 ~= 0 then
+                                    nil
+                                else
+                                    if not (L >= 0) then nil else if not (L <= 10000) then nil else L
+
+                        if v10 and v10 >= 1 then
+                            v9.L = v10
+                        end
+
+                        v5[v8] = v9
+                    else
+                        v5[v8] = v7
+                    end
+                end
+            end
+
+            local function rackAt(a1) -- Line: 1066; upvalues: u1178 (val)
+                if type(a1) == "table"
+                    and a1.S == "P"
+                    and type(a1.Port) == "string"
+                    and a1.Port ~= "" then
+                    if type(a1.Part) == "number" then
+                        return u1178[a1.Part]
+                    end
+
+                    return nil
+                end
+
+                return nil
+            end
+
+            local function kept(a1) -- Line: 1072; upvalues: u1171 (val)
+                local v1 = {S = "P"}
+                local Part = a1.Part
+                v1.Part = if type(Part) ~= "number" then Part else u1171[Part]
+                v1.Port = a1.Port
+
+                return v1
+            end
+
+            v18 = {}
+            v20 = #v14
+
+            for i7 = 1, v20 do
+                v17 = v14[i7]
+
+                if type(v17) ~= "table" then
+                    v18[i7] = v17
+                else
+                    A = v17.A
+                    v7 = if type(A) ~= "table"
+                        or A.S ~= "P" or type(A.Port) ~= "string" or A.Port == "" then
+                        nil
+                    else
+                        if type(A.Part) ~= "number" then nil else u1178[A.Part]
+                    B = v17.B
+                    v8 = if type(B) ~= "table"
+                        or B.S ~= "P" or type(B.Port) ~= "string" or B.Port == "" then
+                        nil
+                    else
+                        if type(B.Part) ~= "number" then nil else u1178[B.Part]
+                    v9 = {S = "L"}
+                    v10 = {S = "L"}
+
+                    if not v7 or not v8 then
+                        if v7 then
+                            A_3 = v17.A
+                            v9 = {S = "P"}
+                            Part_6 = A_3.Part
+                            v9.Part = if type(Part_6) ~= "number" then Part_6 else u1171[Part_6]
+                            v9.Port = A_3.Port
+                        elseif v8 then
+                            B_3 = v17.B
+                            v10 = {S = "P"}
+                            Part_7 = B_3.Part
+                            v10.Part = if type(Part_7) ~= "number" then Part_7 else u1171[Part_7]
+                            v10.Port = B_3.Port
+                        end
+                    elseif v7 == v8 then
+                        A_2 = v17.A
+                        v9 = {S = "P"}
+                        Part_4 = A_2.Part
+                        v9.Part = if type(Part_4) ~= "number" then Part_4 else u1171[Part_4]
+                        v9.Port = A_2.Port
+                        B_2 = v17.B
+                        v10 = {S = "P"}
+                        Part_5 = B_2.Part
+                        v10.Part = if type(Part_5) ~= "number" then Part_5 else u1171[Part_5]
+                        v10.Port = B_2.Port
+                    elseif v7 then
+                        A_3 = v17.A
+                        v9 = {S = "P"}
+                        Part_6 = A_3.Part
+                        v9.Part = if type(Part_6) ~= "number" then Part_6 else u1171[Part_6]
+                        v9.Port = A_3.Port
+                    elseif v8 then
+                        B_3 = v17.B
+                        v10 = {S = "P"}
+                        Part_7 = B_3.Part
+                        v10.Part = if type(Part_7) ~= "number" then Part_7 else u1171[Part_7]
+                        v10.Port = B_3.Port
+                    end
+
+                    v11 = {Id = v17.Id, A = v9, B = v10}
+                    v18[i7] = v11
+                    v1.Leads = v1.Leads + 1
+                end
+            end
+
+            v3 = {}
+            v20 = #v15
+
+            for i8 = 1, v20 do
+                v19 = v15[i8]
+
+                if type(v19) ~= "table" then
+                    if type(v19) ~= "table" then
+                        table.insert(v3, v19)
+                    else
+                        table.insert(
+                            v3,
+                            {
+                                Id = v19.Id,
+                                Off = if v19.Off ~= true then nil else true,
+                            }
+                        )
+
+                        v1.Devices = v1.Devices + 1
+                    end
+                elseif v19.M == true then
+                    v1.Clamps = v1.Clamps + 1
+                elseif type(v19) ~= "table" then
+                    table.insert(v3, v19)
+                else
+                    table.insert(
+                        v3,
+                        {Id = v19.Id, Off = if v19.Off ~= true then nil else true}
+                    )
+
+                    v1.Devices = v1.Devices + 1
+                end
+            end
+
+            if 0 < v1.Clamps then
+                local ClampBag = u10.ClampBag
+                local Clamps = v1.Clamps
+
+                while Clamps > 0 do
+                    v20 = math.min(Clamps, ClampBag.Holds)
+                    table.insert(
+                        v5,
+                        {
+                            S = "L",
+                            Open = true,
+                            Id = ClampBag.Box,
+                            Holds = ClampBag.Id,
+                            N = v20,
+                        }
+                    )
+
+                    v1.Boxes = v1.Boxes + 1
+                    Clamps = Clamps - v20
+                end
+            end
+
+            v20 = {}
+            local v21 = {}
+            v6 = decorList(a1.Decor) or {}
+            v7 = nil
+            v8 = nil
+
+            for i9, i10 in v6, v7, v8 do
+                if not v20[i10.Id] then
+                    v20[i10.Id] = 0
+                    table.insert(v21, i10.Id)
+                end
+
+                Id_4 = i10.Id
+                v20[Id_4] = v20[Id_4] + 1
+                v1.Decor = v1.Decor + 1
+            end
+
+            v7 = nil
+            v8 = nil
+
+            for i11, i12 in v21, v7, v8 do
+                v11 = v20[i12]
+
+                while v11 > 0 do
+                    v12 = math.min(v11, u10.DecorUses)
+                    table.insert(
+                        v5,
+                        {S = "L", Id = u10.DecorBox, Holds = i12, N = v12}
+                    )
+
+                    table.insert(
+                        v5,
+                        {S = "P", Id = i12, Box = #v5}
+                    )
+
+                    v1.Boxes = v1.Boxes + 1
+                    v11 = v11 - v12
+                end
+            end
+
+            return {
+                V = u10.Format,
+                Tier = a2,
+                Parts = v5,
+                Leads = v18,
+                Devices = v3,
+            }, v1
+        end
+    end
+
+    return a1, v1
+end
+
+function u10.Assemble(a1, a2, a3) -- Line: 1158; types: a3: function
+    local v1, v2
+    local v3 = {}
+    local v4 = {}
+    local v5 = {}
+    local Classes = a2.Machines and a2.Machines.Classes or {}
+    local Parts = a1 and a1.Parts
+    local v6 = if type(Parts) ~= "table" then {} else Parts
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in v6, v7, v8 do
+        v1 = a2.Part(j.Id)
+
+        if v1 and v1.Kind == "Case" and j.State ~= "Seated" and j.State ~= "Packed" then
+            v2 = a2.New(j.Id, a3(j.Uid))
+
+            if type(j.Class) == "string" and Classes[j.Class] then
+                v2.Class = j.Class
+            end
+
+            v3[j.Uid] = v2
+        end
+    end
+
+    local Parts_2 = a1 and a1.Parts
+    v6 = if type(Parts_2) ~= "table" then {} else Parts_2
+    v7 = nil
+    v8 = nil
+
+    for k, n in v6, v7, v8 do
+        if n.State == "Seated" then
+            if not v3[n.Machine] or type(n.Socket) ~= "string" then
+                table.insert(v5, n.Uid)
+            else
+                table.insert(v4, n)
+            end
+        end
+    end
+
+    local v9 = true
+
+    while v9 do
+        if not (#v4 > 0) then
+            break
+        end
+
+        v9 = false
+        v6 = {}
+
+        for m, i5 in v4 do
+            v2 = a2.Seat(
+                v3[i5.Machine],
+                i5.Socket,
+                {Id = i5.Id, Uid = a3(i5.Uid)}
+            )
+
+            if not v2 then
+                table.insert(v6, i5)
+            else
+                v3[i5.Machine] = v2
+                v9 = true
+            end
+        end
+
+        v4 = v6
+    end
+
+    for i6, i7 in v4 do
+        table.insert(v5, i7.Uid)
+    end
+
+    return v3, v5
+end
+
+local u39 = {
+    ["\""] = "\\\"",
+    ["\\"] = "\\\\",
+    ["\n"] = "\\n",
+    ["\r"] = "\\r",
+    ["\t"] = "\\t",
+}
+
+local function jsonString(a1) -- Line: 1209; upvalues: u39 (val); types: a1: string
+    return "\""
+        .. (string.gsub(
+            a1,
+            "[%c\"\\]",
+            function(a1) -- Line: 1211; upvalues: u39 (upval); types: a1: string
+                return u39[a1] or string.format("\\u%04x", string.byte(a1))
+            end
+        ))
+            .. "\""
+end
+
+local function arrayLength(a1) -- Line: 1217; types: a1: table
+    local v1 = 0
+
+    for i in a1 do
+        if type(i) == "number" and not (i < 1) and i % 1 == 0 then
+            v1 = v1 + 1
+            continue
+        end
+
+        return nil
+    end
+
+    for j = 1, v1 do
+        if a1[j] == nil then
+            return nil
+        end
+    end
+
+    return v1
+end
+
+function json(a1, a2, a3)
+    -- Line: 1233
+    -- upvalues: arrayLength (val), json (val), u39 (val)
+    -- types: a2: table, a3: function?
+    local v1, v2
+    local v3 = type(a1)
+
+    if v3 ~= "table" then
+        if v3 == "string" then
+            table.insert(
+                a2,
+                "\""
+                    .. (string.gsub(
+                        a1,
+                        "[%c\"\\]",
+                        function(a1) -- Line: 1211; upvalues: u39 (upval); types: a1: string
+                            return u39[a1] or string.format("\\u%04x", string.byte(a1))
+                        end
+                    ))
+                        .. "\""
+            )
+            return
+        end
+
+        if v3 == "number" then
+            if a1 == a1 and a1 ~= (1 / 0) and a1 ~= (-1 / 0) then
+                if a1 == 0 then
+                    table.insert(a2, "0")
+                    return
+                end
+
+                if a1 % 1 == 0 and (math.abs(a1)) < 9007199254740992 then
+                    table.insert(a2, (string.format("%d", a1)))
+                    return
+                end
+
+                table.insert(a2, (string.format("%.14g", a1)))
+
+                return
+            end
+
+            table.insert(a2, "null")
+
+            return
+        end
+
+        if v3 == "boolean" then
+            table.insert(a2, if not a1 then "false" else "true")
+            return
+        end
+
+        table.insert(a2, "null")
+
+        return
+    end
+
+    if a3 then
+        a3()
+    end
+
+    local v4 = arrayLength(a1)
+
+    if v4 then
+        table.insert(a2, "[")
+
+        v1 = a2
+
+        for n = 1, v4 do
+            if n > 1 then
+                table.insert(v1, ",")
+            end
+
+            json(v5[n], v1, v6)
+        end
+
+        table.insert(v1, "]")
+
+        return
+    end
+
+    v4 = {}
+
+    for i in a1 do
+        table.insert(v4, (tostring(i)))
+    end
+
+    table.sort(v4)
+    table.insert(a2, "{")
+
+    local v7 = nil
+    local v8 = nil
+    v1 = a2
+
+    for j, k in v4, v7, v8 do
+        if j > 1 then
+            table.insert(v1, ",")
+        end
+
+        table.insert(
+            v1,
+            "\""
+                .. (string.gsub(
+                    k,
+                    "[%c\"\\]",
+                    function(a1) -- Line: 1211; upvalues: u39 (upval); types: a1: string
+                        return u39[a1] or string.format("\\u%04x", string.byte(a1))
+                    end
+                ))
+                    .. "\""
+        )
+
+        table.insert(v1, ":")
+
+        v2 = v5[k]
+
+        if v2 == nil then
+            v2 = v5[tonumber(k)]
+        end
+
+        json(v2, v1, v6)
+    end
+
+    table.insert(v1, "}")
+end
+
+function u10.Json(a1, a2) -- Line: 1291; upvalues: json (val); types: a2: function?
+    local v1 = {}
+    json(a1, v1, if type(a2) ~= "function" then nil else a2)
+
+    return table.concat(v1)
+end
+
+function u10.Size(a1) -- Line: 1299; upvalues: u10 (val)
+    return #u10.Json(a1)
+end
+
+function u10.Diff(a1, a2, a3) -- Line: 1303; upvalues: u10 (val); types: a3: number?
+    local walk
+    local u3 = {}
+    local u8 = if type(a3) ~= "number" then 20 else a3
+
+    local function show(a1) -- Line: 1306; upvalues: u10 (upval)
+        local v1 = u10.Json(a1)
+
+        if #v1 > 60 then
+            return (string.sub(v1, 1, 57)) .. "..."
+        end
+
+        return v1
+    end
+
+    function walk(a1, a2, a3)
+        -- Line: 1310
+        -- upvalues: u3 (val), u8 (val), walk (val), u10 (upval)
+        -- types: a3: string
+        if u8 <= #u3 then
+            return
+        end
+
+        if type(a1) == "table" and type(a2) == "table" then
+            local v1 = {}
+            local v2 = {}
+
+            for i in a1 do
+                v2[i] = true
+                table.insert(v1, i)
+            end
+
+            for j in a2 do
+                if not v2[j] then
+                    table.insert(v1, j)
+                end
+            end
+
+            table.sort(
+                v1,
+                function(a1, a2) -- Line: 1325
+                    if (type(a1)) ~= type(a2) then
+                        return (type(a1)) < type(a2)
+                    end
+
+                    if type(a1) ~= "number" and type(a1) ~= "string" then
+                        return (type(a1)) < type(a2)
+                    end
+
+                    return a1 < a2
+                end
+            )
+
+            local v3 = nil
+            local v4 = nil
+            local v5, v6, v7 = a1, a2, a3
+
+            for k, n in v1, v3, v4 do
+                walk(v5[n], v6[n], if type(n) ~= "number" then ("%*.%*"):format(v7, n) else ("%*[%*]"):format(v7, n))
+            end
+
+            return
+        end
+
+        if a1 ~= a2 then
+            local v8 = u10.Json(a1)
+            local v9 = if not (#v8 > 60) then v8 else (string.sub(v8, 1, 57)) .. "..."
+            local v10 = u10.Json(a2)
+
+            table.insert(u3, (("%*: %* -> %*"):format(a3, v9, if not (#v10 > 60) then v10 else (string.sub(v10, 1, 57)) .. "...")))
+        end
+    end
+
+    walk(a1, a2, "Lot")
+
+    return u3
+end
+
+function u10.Count(a1) -- Line: 1342
+    local A, B, Plug
+    local u150 = {
+        Parts = 0,
+        Seated = 0,
+        Packed = 0,
+        Boxes = 0,
+        Machines = 0,
+        Running = 0,
+        Leads = 0,
+        Plugged = 0,
+        Devices = 0,
+    }
+
+    if type(a1) ~= "table" then
+        return u150
+    end
+
+    local v1 = {}
+    local Parts = a1.Parts
+    local v2 = if type(Parts) ~= "table" then {} else Parts
+    local v3 = nil
+    local v4 = nil
+    local v5 = a1
+
+    for i, j in v2, v3, v4 do
+        if type(j) == "table" then
+            u150.Parts = u150.Parts + 1
+
+            if j.S == "S" then
+                u150.Seated = u150.Seated + 1
+
+                if type(j.In) == "number" then
+                    v1[j.In] = true
+                end
+            elseif j.S == "P" then
+                u150.Packed = u150.Packed + 1
+            end
+
+            if j.Holds ~= nil then
+                u150.Boxes = u150.Boxes + 1
+            end
+
+            if j.Class ~= nil or j.Run == true then
+                v1[i] = true
+            end
+
+            if j.Run == true then
+                u150.Running = u150.Running + 1
+            end
+        end
+    end
+
+    for k in v1 do
+        u150.Machines = u150.Machines + 1
+    end
+
+    local function plugged(a1) -- Line: 1375; upvalues: u150 (val)
+        if type(a1) == "table" and a1.S == "P" then
+            u150.Plugged = u150.Plugged + 1
+        end
+    end
+
+    local Leads = v5.Leads
+    v2 = if type(Leads) ~= "table" then {} else Leads
+    v3 = nil
+    v4 = nil
+
+    for n, m in v2, v3, v4 do
+        u150.Leads = u150.Leads + 1
+
+        if type(m) == "table" then
+            A = m.A
+
+            if type(A) == "table" and A.S == "P" then
+                u150.Plugged = u150.Plugged + 1
+            end
+
+            B = m.B
+
+            if type(B) == "table" and B.S == "P" then
+                u150.Plugged = u150.Plugged + 1
+            end
+        end
+    end
+
+    local Devices = v5.Devices
+
+    for i5, i6 in if type(Devices) ~= "table" then {} else Devices do
+        u150.Devices = u150.Devices + 1
+
+        if type(i6) == "table" then
+            Plug = i6.Plug
+
+            if type(Plug) == "table" and Plug.S == "P" then
+                u150.Plugged = u150.Plugged + 1
+            end
+        end
+    end
+
+    return u150
+end
+
+function u10.ToPlace(a1) -- Line: 1399; types: a1: userdata
+    local v1, v2, v3 = a1:ToEulerAnglesYXZ()
+    return {a1.X, a1.Y, a1.Z, v1, v2, v3}
+end
+
+function u10.ToCFrame(a1) -- Line: 1405; types: a1: table
+    return (CFrame.new(a1[1], a1[2], a1[3]))
+        * CFrame.fromEulerAnglesYXZ(a1[4] or 0, a1[5] or 0, a1[6] or 0)
+end
+
+return u10

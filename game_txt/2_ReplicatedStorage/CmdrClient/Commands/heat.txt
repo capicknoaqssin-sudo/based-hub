@@ -1,0 +1,10 @@
+return {
+    Name = "heat",
+    Description = "Room temperature: set <player> <tempC>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "set"},
+        {Type = "player", Name = "target", Description = "The player whose room is heated or cooled"},
+        {Type = "number", Name = "tempC", Description = "Degrees Celsius"},
+    },
+}

@@ -1,0 +1,193 @@
+local NumberPrefixes = require(script.NumberPrefixes)
+
+local function round3(a1) -- Line: 10; types: a1: number
+    return math.floor(a1 * 1000) / 1000
+end
+
+local function validateMantissa(a1) -- Line: 13; types: a1: number
+    assert(typeof(a1) == "number", "Mantissa must be a number")
+
+    local v1 = false
+
+    if a1 >= 1 then
+        v1 = a1 < 10
+    end
+
+    assert(v1, "Mantissa must be in [1, 10), got " .. a1)
+
+    return a1
+end
+
+local function validateExponent(a1) -- Line: 21; types: a1: number
+    assert(typeof(a1) == "number", "Exponent must be a number")
+    assert(a1 >= 0, "Exponent must be >= 0")
+    assert(math.floor(a1) == a1, "Exponent must be an integer")
+
+    return a1
+end
+
+local function getModifiedUnit(a1, a2) -- Line: 27; upvalues: NumberPrefixes (val); types: a1: string, a2: string
+    if a2 and a2 ~= "" then
+        if a1 == "tre" then
+            if NumberPrefixes.addons.s[a2] then
+                return "tres"
+            end
+
+            return a1
+        end
+
+        if a1 == "se" then
+            if NumberPrefixes.addons.x[a2] then
+                return "sex"
+            end
+
+            if NumberPrefixes.addons.s[a2] then
+                return "ses"
+            end
+
+            return a1
+        end
+
+        if a1 ~= "septe" and a1 ~= "nove" then
+            return a1
+        end
+
+        if NumberPrefixes.addons.m[a2] then
+            return a1 .. "m"
+        end
+
+        if NumberPrefixes.addons.n[a2] then
+            return a1 .. "n"
+        end
+
+        return a1
+    end
+
+    return a1
+end
+
+local function elaborateGroup(a1, a2)
+    -- Line: 40
+    -- upvalues: NumberPrefixes (val), getModifiedUnit (val)
+    -- types: a1: number, a2: string
+    local v1 = ""
+    local v2 = ""
+
+    if not (a1 < 0) then
+        if a1 == 0 then
+            v1 = "n" .. a2
+            v2 = "N"
+        elseif a1 < 10 then
+            v1 = NumberPrefixes.basePrefixes[a1] .. a2
+            v2 = NumberPrefixes.basePrefixesShort[a1]
+        elseif a1 < 1000 then
+            local v3 = math.floor(a1 / 100)
+            local v4 = math.floor(a1 % 100 / 10)
+            local v5 = a1 % 10
+            local v6 = NumberPrefixes.latinHundreds[v3] or ""
+            local v7 = NumberPrefixes.latinTens[v4] or ""
+            local v8 = NumberPrefixes.latinUnits[v5] or ""
+            local v9 = NumberPrefixes.latinHundredsShort[v3] or ""
+            v3 = NumberPrefixes.latinTensShort[v4] or ""
+            v4 = NumberPrefixes.latinUnitsShort[v5] or ""
+            v8 = getModifiedUnit(v8, not (v7 == "") and v7 or v6)
+            v1 = string.gsub(v8 .. v7 .. v6, ".$", a2)
+            v2 = v2 .. v4 .. v3 .. v9
+        end
+    end
+
+    if a2 == "illi" then
+        v2 = v2 .. "i"
+    end
+
+    return v1, v2
+end
+
+local u9 = {}
+u9.__index = u9
+
+function u9.new(a1, a2) -- Line: 84; upvalues: u9 (val); types: a1: number, a2: number
+    local v1 = setmetatable(
+        {},
+        u9
+    )
+    assert(typeof(a1) == "number", "Mantissa must be a number")
+
+    local v2 = false
+
+    if a1 >= 1 then
+        v2 = a1 < 10
+    end
+
+    assert(v2, "Mantissa must be in [1, 10), got " .. a1)
+
+    v1.mantissa = a1
+    assert(typeof(a2) == "number", "Exponent must be a number")
+    assert(a2 >= 0, "Exponent must be >= 0")
+    assert(math.floor(a2) == a2, "Exponent must be an integer")
+
+    v1.exponent = a2
+
+    return v1
+end
+
+function u9.SetMantissa(a1, a2) -- Line: 96; types: a1: table, a2: number
+    assert(typeof(a2) == "number", "Mantissa must be a number")
+
+    local v1 = false
+
+    if a2 >= 1 then
+        v1 = a2 < 10
+    end
+
+    assert(v1, "Mantissa must be in [1, 10), got " .. a2)
+
+    a1.mantissa = a2
+end
+
+function u9.SetExponent(a1, a2) -- Line: 104; types: a1: table, a2: number
+    assert(typeof(a2) == "number", "Exponent must be a number")
+    assert(a2 >= 0, "Exponent must be >= 0")
+    assert(math.floor(a2) == a2, "Exponent must be an integer")
+
+    a1.exponent = a2
+end
+
+function u9.ToNumber(a1) -- Line: 112
+    return a1.mantissa * 10 ^ a1.exponent
+end
+
+function u9.FormatNumberConway(a1) -- Line: 122; upvalues: elaborateGroup (val)
+    local exponent = a1.exponent
+    local v1 = math.floor(a1.mantissa * 10 ^ (exponent % 3) * 1000) / 1000
+    local v2 = math.floor(exponent / 3 - 1)
+    local v3 = ""
+    local v4 = ""
+
+    if not (v2 < 0) then
+        if v2 ~= 0 then
+            local v5, v6
+            local v7 = 0
+
+            while v2 > 0 do
+                v5, v6 = elaborateGroup(v2 % 1000, if v7 ~= 0 then "illi" else "illion")
+                v3 = v5 .. v3
+                v4 = v6 .. v4
+                v2 = math.floor(v2 / 1000)
+                v7 = v7 + 1
+            end
+        else
+            v3 = "thousand"
+            v4 = "K"
+        end
+    end
+
+    return v1, v3, v4
+end
+
+function u9.FormatNumberScientific(a1) -- Line: 158
+    local exponent = a1.exponent
+    return math.floor(a1.mantissa * 10 ^ (exponent % 3) * 1000) / 1000, "x 10^" .. exponent
+end
+
+return u9

@@ -1,0 +1,102 @@
+local v1 = {
+    Mast = {
+        MaxLift = 12,
+        Speed = 3.2,
+        DownSpeed = 4,
+        InnerFrom = 5,
+        Floor = 0.2,
+        Base = {0, -1.3, -4.6},
+    },
+    Pick = {
+        Side = 0.6,
+        Degrees = 12,
+        In = 2.5,
+        Heel = 0.9,
+        Tines = 4.4,
+        Pocket = 0.5,
+        Band = {0.1, 0.55},
+    },
+    Set = {Reach = 0.35, Stack = 3},
+    Load = {Nodes = 8, Overhead = 0.3, OverheadReach = 0.5, Speed = {Empty = 1, Loaded = 0.75, Full = 0.5}},
+    Claim = {Slack = 3, Height = 1.5},
+    Watch = 0.5,
+    Bays = {
+        Tag = "ForkliftBay",
+        Reach = 14,
+        Name = "the forklift bay",
+        Paint = "FORKLIFT",
+        Size = {6, 0.05, 10},
+        Clear = {5, 8, 10},
+    },
+    Text = {
+        Name = "Liftrite FL-25",
+        Locked = "Unlocks in the small warehouse",
+        BringOwned = "BRING TO MY WAREHOUSE",
+        NoWarehouse = "You need a warehouse",
+        Bring = "Bring my forklift",
+        Drive = "Drive",
+        NotYours = "Not your forklift",
+        ForksUp = "FORKS ▲",
+        ForksDown = "FORKS ▼",
+        Lift = "Raise the forks to lift (%s)",
+        LineUp = "Line the forks up with the pallet",
+        Low = "Lower the forks to the pockets",
+        High = "Raise the forks to the pockets",
+        In = "Drive the forks all the way in",
+        OnePallet = "One pallet at a time",
+        Plugged = "Unplug the nodes on it first",
+        OnTop = "Take the top pallet off first",
+        StackFull = "Stacks go 3 high",
+        NotOnThat = "Not on that",
+        Above = "Lower it the rest of the way",
+        OffLot = "Pallets stay on your lot",
+        Empty = "Nothing on the forks",
+        NotDriving = "Get in your forklift first",
+    },
+    Words = {},
+}
+
+for i, j in {
+    LineUp = "LineUp",
+    Height = "Low",
+    TooFar = "In",
+    NotOnThat = "NotOnThat",
+    StackFull = "StackFull",
+    Above = "Above",
+    ForkHeight = "Low",
+    ForkIn = "In",
+    ForkNotOnThat = "NotOnThat",
+    ForkStackFull = "StackFull",
+    ForkAbove = "Above",
+    ForkOffLot = "OffLot",
+    ForkEmpty = "Empty",
+    ForkNotDriving = "NotDriving",
+    OnePallet = "OnePallet",
+    PalletOnTop = "OnTop",
+    PalletPlugged = "Plugged",
+} do
+    v1.Words[i] = v1.Text[j]
+end
+
+v1.Server = {
+    LineUp = "LineUp",
+    Height = "ForkHeight",
+    TooFar = "ForkIn",
+    NotOnThat = "ForkNotOnThat",
+    StackFull = "ForkStackFull",
+    Above = "ForkAbove",
+}
+v1.Tip = {MinUp = 0.5, Hold = 1.5}
+v1.Rocket = {
+    Key = "T",
+    Pad = "DPadRight",
+    KeyWord = "T",
+    PadWord = "▶",
+    Door = "PayloadDoor",
+    Margin = 0.5,
+    Scan = 1,
+    Button = {W = 230, H = 48},
+    Text = {Load = "Load into the rocket", Drive = "Drive it to the rocket's payload door"},
+}
+
+return v1

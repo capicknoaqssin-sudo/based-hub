@@ -1,0 +1,136 @@
+local Looks, err, success, v1, v2, v3, v4, v5, v6
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v7 = {
+    Order = {"SW0", "SW1", "SW2", "SW3", "BW0", "BW1", "BW2", "BW3", "AP0", "AP1", "AP2", "AP3"},
+    TierOrder = {"Apartment", "SmallWarehouse", "BigWarehouse"},
+    Tiers = {
+        Apartment = {"AP0", "AP1", "AP2", "AP3"},
+        SmallWarehouse = {"SW0", "SW1", "SW2", "SW3"},
+        BigWarehouse = {"BW0", "BW1", "BW2", "BW3"},
+    },
+    ById = {
+        SW0 = {Tier = "SmallWarehouse", Default = true},
+        SW1 = {Tier = "SmallWarehouse", Product = "Small Warehouse Skin 1", Robux = 149},
+        SW2 = {Tier = "SmallWarehouse", Product = "Small Warehouse Skin 2", Robux = 149},
+        SW3 = {Tier = "SmallWarehouse", Product = "Small Warehouse Skin 3", Robux = 149},
+        BW0 = {Tier = "BigWarehouse", Default = true},
+        BW1 = {Tier = "BigWarehouse", Product = "Big Warehouse Skin 1", Robux = 249},
+        BW2 = {Tier = "BigWarehouse", Product = "Big Warehouse Skin 2", Robux = 249},
+        BW3 = {Tier = "BigWarehouse", Product = "Big Warehouse Skin 3", Robux = 249},
+        AP0 = {Tier = "Apartment", Default = true},
+        AP1 = {Tier = "Apartment", Product = "Apartment Skin 1", Robux = 99},
+        AP2 = {Tier = "Apartment", Product = "Apartment Skin 2", Robux = 99},
+        AP3 = {Tier = "Apartment", Product = "Apartment Skin 3", Robux = 99},
+    },
+    Preview = {Seconds = 15},
+    Rate = {Count = 10, Per = 10},
+    Attributes = {
+        Owned = "SkinsOwned",
+        Prefix = "Skin_",
+        Building = "Skin",
+        Preview = "SkinPreview",
+        Powered = "MainLive",
+        LiveCircuits = "LiveCircuits",
+    },
+    Glow = {
+        Tag = "SkinGlow",
+        LightsFolder = "Lights",
+        OffMaterial = "SmoothPlastic",
+        Dim = 0.35,
+        Dark = "SkinGlowDark",
+        GlowMaterial = "SkinGlowMaterial",
+        GlowColor = "SkinGlowColor",
+        GlowEnabled = "SkinGlowEnabled",
+        Slot = "SkinGlowSlot",
+        Circuit = "Circuit",
+    },
+    DecorFolder = "Skins",
+    DecorName = "SkinDecor",
+    PreviewDecorName = "SkinPreviewDecor",
+    Text = {
+        Owned = "OWNED",
+        Equipped = "EQUIPPED",
+        Default = "Free",
+        Codes = {
+            NotLoaded = "Your save is still loading",
+            UnknownSkin = "That fit-out isn't sold here",
+            NotOwned = "Buy this fit-out first",
+            Moving = "Wait until the move is done",
+            Busy = "One moment",
+            BadRequest = "That didn't work",
+            Error = "That didn't work",
+        },
+        Toasts = {
+            Fitted = "%s fitted. Enjoy the new look",
+            Waiting = "%s is yours. It goes up when you move into the %s",
+        },
+        TierNames = {Apartment = "apartment", SmallWarehouse = "small warehouse", BigWarehouse = "big warehouse"},
+    },
+    Preset = "Success",
+}
+local v8 = {"#808080", "#a0a0a0", "#c0c0c0"}
+
+local function LoadLooks(a1) -- Line: 164; upvalues: ReplicatedStorage (val); types: a1: string
+    local success, err = pcall(function() -- Line: 165; upvalues: ReplicatedStorage (upval), a1 (val)
+        return require(ReplicatedStorage.Balancing.Core.SkinLooks[a1])
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return nil
+end
+
+v7.Looks = {}
+local v9 = nil
+local v10 = nil
+
+for i, j in v7.TierOrder, v9, v10 do
+    success, err = pcall(function() -- Line: 165; upvalues: ReplicatedStorage (val), j (val)
+        return require(ReplicatedStorage.Balancing.Core.SkinLooks[j])
+    end)
+    v6 = if not success then nil else if type(err) ~= "table" then nil else err
+    Looks = v7.Looks
+    v2 = {Found = v6 ~= nil}
+    v2.Slots = if not v6 then {} else if type(v6.Slots) ~= "table" then {} else v6.Slots
+    v2.LightSlots = if not v6 then
+        nil
+    else
+        if type(v6.LightSlots) ~= "table" then nil else v6.LightSlots
+    Looks[j] = v2
+    v1 = v7.Tiers[j] or {}
+    v2 = nil
+    v3 = nil
+
+    for k, n in v1, v2, v3 do
+        v4 = v7.ById[n]
+
+        if type(v4) == "table" then
+            v4.Id = n
+            v5 = if not v6 then nil else v6[n]
+
+            if type(v5) == "table" then
+                v4.Name = v5.Name
+                v4.Blurb = v5.Blurb
+                v4.Swatch = v5.Swatch
+                v4.Image = v5.Image
+                v4.Palette = if type(v5.Palette) ~= "table" then {} else v5.Palette
+                v4.Lights = if type(v5.Lights) ~= "table" then {} else v5.Lights
+                v4.Decor = v5.Decor
+                v4.Slots = v5.Slots
+            else
+                v4.Missing = true
+                v4.Name = n
+                v4.Blurb = ""
+                v4.Swatch = v8
+                v4.Image = "rbxassetid://0"
+                v4.Palette = {}
+                v4.Lights = {}
+                v4.Decor = nil
+            end
+        end
+    end
+end
+
+return v7

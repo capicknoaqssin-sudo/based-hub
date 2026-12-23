@@ -1,0 +1,84 @@
+local Option = require(script.Parent.Option)
+local u5 = {}
+u5.Classes = {
+    Option = {
+        Serialize = function(self) -- Line: 73
+            return self:Serialize()
+        end,
+        Deserialize = Option.Deserialize,
+    },
+}
+
+function u5.SerializeArgs(...) -- Line: 85; upvalues: u5 (val)
+    local v1
+    local v2 = table.pack(...)
+
+    for i, v in ipairs(v2) do
+        if type(v) == "table" then
+            v1 = u5.Classes[v.ClassName]
+
+            if v1 then
+                v2[i] = (v1.Serialize(v))
+            end
+        end
+    end
+
+    return v2
+end
+
+function u5.SerializeArgsAndUnpack(...) -- Line: 103; upvalues: u5 (val)
+    local v1 = u5.SerializeArgs(...)
+    return table.unpack(v1, 1, v1.n)
+end
+
+function u5.DeserializeArgs(...) -- Line: 113; upvalues: u5 (val)
+    local v1
+    local v2 = table.pack(...)
+
+    for i, v in ipairs(v2) do
+        if type(v) == "table" then
+            v1 = u5.Classes[v.ClassName]
+
+            if v1 then
+                v2[i] = (v1.Deserialize(v))
+            end
+        end
+    end
+
+    return v2
+end
+
+function u5.DeserializeArgsAndUnpack(...) -- Line: 131; upvalues: u5 (val)
+    local v1 = u5.DeserializeArgs(...)
+    return table.unpack(v1, 1, v1.n)
+end
+
+function u5:Serialize() -- Line: 141; upvalues: u5 (val)
+    if type(self) == "table" then
+        local v1 = u5.Classes[self.ClassName]
+
+        if v1 then
+            self = v1.Serialize(self)
+        end
+    end
+
+    return self
+end
+
+function u5.Deserialize(a1) -- Line: 156; upvalues: u5 (val)
+    if type(a1) == "table" then
+        local v1 = u5.Classes[a1.ClassName]
+
+        if v1 then
+            a1 = v1.Deserialize(a1)
+        end
+    end
+
+    return a1
+end
+
+function u5.UnpackArgs(a1) -- Line: 171; types: a1: table
+    return table.unpack(a1, 1, a1.n)
+end
+
+return u5

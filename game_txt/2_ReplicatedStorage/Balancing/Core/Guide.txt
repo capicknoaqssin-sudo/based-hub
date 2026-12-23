@@ -1,0 +1,1754 @@
+local v1 = {
+    Look = "C",
+    Attributes = {
+        Step = "GuideStep",
+        Target = "GuideTarget",
+        Arg = "GuideArg",
+        Num = "GuideNum",
+        Stage = "GuideStage",
+        Look = "GuideLook",
+        Hidden = "GuideHidden",
+        Line = "GuideLine",
+        Rect = "GuideRect",
+        Socket = "GuideSocket",
+        Ticks = "GuideTicks",
+        List = "GuideList",
+        Ghost = "GuideGhost",
+        Quiet = "GuideQuiet",
+    },
+    Setting = "GuideOn",
+    Quiet = {Intro = 6, Near = 40, Point = 8},
+    Tick = 1,
+    HallTick = 5,
+    List = {Every = 5, Least = 1},
+    NextPc = {Minutes = 10},
+    Stages = {
+        {Id = "Build", Name = "BUILD THE TOWER"},
+        {Id = "Cables", Name = "PLUG IT IN"},
+        {Id = "Power", Name = "SWITCH IT ON"},
+        {Id = "FirstRun", Name = "FIRST TRAINING RUN"},
+        {Id = "Gen1", Name = "TRAIN GEN 1"},
+    },
+    StageLabel = "STEP %d OF %d",
+    GoalLabel = "NEXT GOAL",
+    NoteTitle = "WORK ORDER",
+    NoteStage = "%d of %d",
+    Nouns = {
+        Case = "case",
+        Motherboard = "motherboard",
+        Cpu = "processor",
+        Cooler = "cooler",
+        Ram = "memory stick",
+        Gpu = "graphics card",
+        Storage = "drive",
+        Psu = "power supply",
+        Fan = "fan",
+        Power = "power cable",
+        Net = "network cable",
+        GarageDoor = "garage door",
+        SideDoor = "side door",
+        FrontDoor = "front door",
+        BalconyDoor = "balcony door",
+        DockDoor = "dock door",
+        EntryDoor = "entry door",
+        DockDoor2 = "dock door",
+        ElecDoor = "electrical room door",
+        BackDoor = "back door",
+        Chiller1 = "roof chiller 1",
+        Chiller2 = "roof chiller 2",
+        Chiller3 = "roof chiller 3",
+        Chiller4 = "roof chiller 4",
+        Pod2 = "pod 2",
+        Pod3 = "pod 3",
+        RackR4 = "rack",
+        RackCord = "rack cord",
+        PatchPower = "power patch lead",
+        PatchNet = "network patch lead",
+        FiberDrum = "fiber drum",
+        FiberLead = "fiber lead",
+        NodeN4 = "server chassis",
+        RoomAC = "room AC",
+        ServerMotherboard = "server board",
+        ServerCpu = "server processor",
+        ServerRam = "server memory",
+        ServerGpu = "Workstation card",
+        ServerStorage = "drive sled",
+        ServerPsu = "hot-swap power supply",
+        ServerFan = "fan module",
+        Loop1 = "pod 1 liquid loop",
+        Loop2 = "pod 2 liquid loop",
+        Loop3 = "pod 3 liquid loop",
+        Service4 = "4 MW service",
+        RackR4L = "liquid rack",
+        RackR4Frost = "rack",
+        RackR4LFrost = "liquid rack",
+        CoolantHose = "coolant hose",
+        NodeL8 = "liquid node chassis",
+        LiquidMotherboard = "server board",
+        LiquidCpu = "server processor",
+        LiquidRam = "server memory",
+        LiquidGpu = "Tidal card",
+        LiquidStorage = "drive sled",
+        LiquidPsu = "Hearth 6000 supply",
+        NodeGenA = "A8 chassis",
+        NodeGenB = "E8 chassis",
+        GpuGenA = "Arc card",
+        GpuGenB = "Ember card",
+        GenAMotherboard = "server board",
+        GenACpu = "server processor",
+        GenARam = "server memory",
+        GenAGpu = "Arc card",
+        GenAStorage = "drive sled",
+        GenAPsu = "Hearth 6000 supply",
+        GenBMotherboard = "server board",
+        GenBCpu = "server processor",
+        GenBRam = "server memory",
+        GenBGpu = "Ember card",
+        GenBStorage = "drive sled",
+        GenBPsu = "Hearth 6000 supply",
+        NetLead = "network lead",
+        NetLeadLong = "long network lead",
+        Main144 = "the row B service",
+        DropB1 = "drop B1",
+        DropB2 = "drop B2",
+        DropB3 = "drop B3",
+        DropB4 = "drop B4",
+        DesertLand = "land in the desert",
+        Survey = "the survey",
+        Foundations = "the foundations",
+        Steel = "the steel",
+        Shell = "the shell",
+        PowerYard = "the power yard",
+        Fiber = "the fiber",
+        FitOut = "the fit-out",
+        DesertPod1 = "pod 1",
+        DesertLoop1 = "pod 1 liquid loop",
+        Architect = "the architect",
+        ArchitectSurvey = "site survey",
+        ArchitectMassing = "rough shape",
+        ArchitectFloors = "floor plans",
+        ArchitectServices = "steel and power",
+        ArchitectFinal = "the final set",
+        DrawingTable = "the drawing table",
+        SiteBoard = "the site board",
+        DryerSplitter = "dryer splitter",
+        BetterRam = "bigger memory stick",
+        BetterFan = "stronger fan",
+        BetterPsu = "bigger power supply",
+        PowerStrip = "power strip",
+        RangeLand = "the range land",
+        RangePlans = "the range plans",
+        Chief = "your chief engineer",
+        RangeRoad = "the range road",
+        RangeAssembly = "the assembly hall",
+        RangeTestStand = "the test stand",
+        RangeMount = "the launch mount",
+        RangeTankFarm = "the tank farm",
+        RangeControl = "launch control",
+        RangeStageSurvey = "range survey",
+        RangeStageMassing = "rocket size",
+        RangeStageFloors = "the buildings",
+        RangeStageServices = "pad and tower",
+        RangeStageFinal = "the final set",
+        RocketEngineBay = "the engine bay",
+        RocketBoosterTanks = "the booster tanks",
+        RocketLegs = "the landing legs",
+        RocketUpperStage = "the upper stage",
+        RocketAvionics = "the avionics ring",
+        RocketPayloadBay = "the payload bay",
+        RocketStand = "the test stand",
+        RocketPad = "the launch pad",
+        RocketLanding = "the landing pad",
+        SupplyCarbon = "carbon",
+        SupplyAlloy = "superalloy",
+        SupplyTitanium = "titanium",
+        SupplyWiring = "wiring",
+    },
+    Goals = {
+        Cool = {Above = 27},
+        Pod = {Free = 2},
+        Service = {Above = 70},
+        Loop = {Free = 0},
+        RowB = {Free = 0},
+        Dryer = {Reach = 0.8},
+    },
+    Doors = {
+        Names = {
+            "GarageDoor",
+            "SideDoor",
+            "FrontDoor",
+            "DockDoor",
+            "EntryDoor",
+            "DockDoor2",
+            "ElecDoor",
+            "BackDoor",
+        },
+        Indoors = {"UnitFloor", "Balcony", "HallFloor", "FrontFloor", "WingFloor"},
+    },
+    UpgradeAfter = 30,
+}
+v1.Steps = {
+    PickUp = {
+        Want = "Take",
+        Text = "Pick up the {Noun}",
+        How = "Aim at it, then {Grab}",
+        Touch = "Aim at it, tap {DoPickUp}",
+    },
+    HandsFull = {
+        Want = "PutDown",
+        WantAny = true,
+        Text = "Put down what you are holding",
+        How = "Aim at a clear spot, then {Grab}",
+        Touch = "Aim at a clear spot, tap {DoPutDown}",
+        Calm = true,
+    },
+    PutDownTower = {
+        Want = "PutDown",
+        WantAny = true,
+        Text = "Put the tower down",
+        How = "Aim at the bench or the floor, then {Grab}",
+        Touch = "Aim at the bench or the floor, tap {DoPutDown}",
+        Calm = true,
+    },
+    OpenBox = {
+        Want = "OpenBox",
+        Text = "Open the {Noun} box",
+        How = "Aim at the box, then {Use}",
+        Touch = "Aim at the box, tap {DoOpen}",
+    },
+    PutDownBox = {
+        Want = "PutDown",
+        WantAny = true,
+        Text = "Put the box down to open it",
+        How = "Aim at a clear spot, then {Grab}",
+        Touch = "Aim at a clear spot, tap {DoPutDown}",
+        Calm = true,
+    },
+    OpenPack = {
+        Want = "OpenBox",
+        Text = "Open the pack",
+        How = "Aim at the pack, then {Use}",
+        Touch = "Aim at the pack, tap {DoOpen}",
+    },
+    OpenPallet = {
+        Want = "OpenBox",
+        Text = "Cut the pallet's wrap",
+        How = "Aim at the wrap, then {Use}",
+        Touch = "Aim at the wrap, tap {DoOpen}",
+    },
+    OpenContainer = {
+        Want = "OpenBox",
+        Text = "Open the container at the dock",
+        How = "Aim at its shutter, then {Use}",
+        Touch = "Aim at its shutter, tap {DoOpen}",
+    },
+    BoxPick = {
+        Want = "Take",
+        Text = "Pick up the {Noun} box",
+        How = "Aim at the box, then {Grab}",
+        Touch = "Aim at the box, tap {DoPickUp}",
+    },
+    BoxPlug = {
+        Want = "PlugIn",
+        Text = "Plug a {Noun} into the tower",
+        How = "Aim at the back of the tower, then {Use} with the box",
+        Touch = "Aim at the back of the tower, tap {DoPlugIn}",
+    },
+    Seat = {
+        Want = "Fit",
+        Text = "Fit the {Noun} into the tower",
+        How = "Aim at the tower, then {Grab} or {Focus} to lean in",
+        Touch = "Aim at the tower, tap {DoFit}",
+    },
+    OpenDoor = {
+        Want = "Door",
+        Text = "Open the {Noun}",
+        How = "Aim at it, then {Use}",
+        Touch = "Aim at it, tap {DoDoor}",
+    },
+    Order = {
+        Want = "UseMonitor",
+        Text = "Order a {Noun} on the computer screen",
+        How = "Aim at the computer screen, then {Use}",
+        Touch = "Aim at the computer screen, tap {DoUse}",
+        Screen = "Open {Tab}, then order a {Noun}",
+        Tab = "Shop",
+        RailText = "Order a {Noun}",
+        Rail = "Tap {RailBrowser} at the top",
+    },
+    WaitOrder = {Text = "Your {Noun} is on the way", How = "It lands on the pad in the driveway", Calm = true},
+    PsuSmall = {
+        Want = "UseMonitor",
+        Text = "The power supply is too small",
+        How = "Order a bigger one on the computer screen",
+        Screen = "Open {Tab}, then order a bigger power supply",
+        Tab = "Shop",
+        Rail = "Tap {RailBrowser} at the top for a bigger one",
+    },
+    Stuck = {Text = "The tower will not start: {Noun}", Calm = true},
+    PickUpCable = {
+        Want = "Take",
+        KeepNear = true,
+        Text = "Pick up the {Noun}",
+        How = "Aim at either plug, then {Grab}",
+        Touch = "Aim at a plug, tap {DoPickUp}",
+    },
+    PlugTower = {
+        Want = "PlugIn",
+        Text = "Plug it into the tower",
+        How = "Aim at the tower, then {Grab}",
+        Touch = "Aim at the tower, tap {DoPlugIn}",
+    },
+    PickUpEnd = {
+        Want = "Take",
+        KeepNear = true,
+        Text = "Pick up the other end of the {Noun}",
+        How = "Aim at it, then {Grab}",
+        Touch = "Aim at it, tap {DoPickUp}",
+    },
+    PlugWall = {
+        Want = "PlugIn",
+        WantAny = true,
+        Text = "Plug the other end into a wall socket",
+        How = "Aim at a wall socket, then {Grab}",
+        Touch = "Aim at a wall socket, tap {DoPlugIn}",
+    },
+    PlugRouter = {
+        Want = "PlugIn",
+        Text = "Plug the other end into the router",
+        How = "Aim at the router, then {Grab}",
+        Touch = "Aim at the router, tap {DoPlugIn}",
+    },
+    CheckPower = {Text = "The tower has no power", How = "Check both plugs and the breaker panel"},
+    CheckNet = {Text = "The tower has no network", How = "Both ends of the network cable must be in"},
+    Replug = {
+        Want = "Take",
+        Text = "The network cable popped out",
+        How = "Aim at its plug, then {Grab}",
+        Touch = "Aim at its plug, tap {DoReplug}",
+        NoMarker = true,
+    },
+    ResetBreaker = {
+        Want = "Breaker",
+        Text = "Reset the breaker",
+        How = "Aim at the switch that is off, then {Use}",
+        Touch = "Aim at the switch that is off, then tap its button",
+    },
+    PowerOn = {
+        Want = "Power",
+        Text = "Press the power button",
+        How = "Aim at the power button, top front of the tower, then {Use}",
+        Touch = "Aim at the power button on the tower, tap {DoPowerOn}",
+        Aim = "PowerButton",
+    },
+    CoolDown = {
+        Text = "Let the room cool down",
+        How = "The tower stopped from the heat. An open {Noun} helps",
+        Calm = true,
+    },
+    StartRun = {
+        Want = "UseMonitor",
+        Text = "Start training on the computer screen",
+        How = "Aim at the computer screen, then {Use}",
+        Touch = "Aim at the computer screen, tap {DoUse}",
+        Screen = "Open {Tab}, then press {Button}",
+        Tab = "Terminal",
+        RailText = "Start the training run",
+        Rail = "Tap {RailTerminal} at the top",
+    },
+    ResumeRun = {
+        Want = "UseMonitor",
+        Text = "Resume the run on the computer screen",
+        How = "Aim at the computer screen, then {Use}",
+        Touch = "Aim at the computer screen, tap {DoUse}",
+        Screen = "Open {Tab}, then press {Resume}",
+        Tab = "Terminal",
+        RailText = "Resume the training run",
+        Rail = "Tap {RailTerminal} at the top",
+    },
+    Training = {Text = "Gen {Num} is training", How = "It trains while the tower runs", Calm = true},
+    OrderGpu = {
+        Want = "UseMonitor",
+        Text = "Order a better graphics card",
+        How = "The {Noun} ({Money}) trains faster than the old one",
+        Screen = "Open {Tab}, then order the {Noun}",
+        Tab = "Shop",
+        Rail = "Tap {RailBrowser} at the top",
+    },
+    SetAside = {
+        Want = "PutDown",
+        WantAny = true,
+        Text = "Put the new {Noun} down for a moment",
+        How = "The old one has to come out first",
+        Calm = true,
+    },
+    TakeOut = {
+        Want = "Take",
+        Text = "Take the old {Noun} out",
+        How = "Aim at it in the tower, then {Grab}",
+        Touch = "Aim at it in the tower, tap {DoTakeOut}",
+    },
+    Rescue = {
+        Text = "Out of cash: a free starter kit is on its way",
+        How = "Rigstock drops it on the delivery pad",
+        Calm = true,
+        Goal = true,
+    },
+    GoalGen = {Text = "Ship Gen {Num}", How = "It unlocks better graphics cards", Calm = true, Goal = true},
+    GoalSave = {Text = "Save {Money} for {Noun}", Calm = true, Goal = true},
+    GoalNextPc = {
+        Text = "Next computer: order a {Noun} for {Money}",
+        How = "More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalNextPcSave = {
+        Text = "Next computer: save {Money} for a {Noun}",
+        How = "More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalNextPcWait = {
+        Text = "Next computer: the {Noun} is on the way",
+        How = "More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalNextPcOpen = {
+        Text = "Next computer: open the box with the case",
+        How = "The parts go in it. More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalNextPcFit = {
+        Text = "Next computer: fit the {Noun}",
+        How = "More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalNextPcBuild = {
+        Text = "You have every part: build your next computer",
+        How = "Next, the {Noun}. More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalNextPcOn = {
+        Text = "Your next computer is ready: turn it on",
+        How = "More compute finishes Gen 2 sooner",
+        Calm = true,
+        Goal = true,
+    },
+    GoalMove = {
+        Text = "You can afford {Noun}",
+        How = "See Bigger place in the Browser",
+        Rail = "Tap {RailBrowser}, then Bigger place",
+        Calm = true,
+        Goal = true,
+    },
+    GoalOrder = {
+        Want = "UseMonitor",
+        Text = "Order a {Noun} in the Browser",
+        How = "Aim at the computer screen, then {Use}",
+        Touch = "Aim at the computer screen, tap {DoUse}",
+        Screen = "Open {Tab}, then order a {Noun}",
+        ScreenList = "Order what's on your list ({Left} left)",
+        Tab = "Shop",
+        RailText = "Order a {Noun}",
+        Rail = "Tap {RailBrowser} at the top",
+    },
+    GoalWait = {
+        Text = "Your {Noun} is on the way",
+        How = "Boxes land on the pallets, big things on the floor beside them",
+        Calm = true,
+        Goal = true,
+    },
+    GoalWaitDock = {
+        Text = "Your order is waiting for a free dock",
+        How = "Empty a container at the dock: the truck takes it and brings yours",
+    },
+    GoalBoxPick = {
+        Want = "Take",
+        Text = "Pick up the {Noun} box",
+        How = "Aim at the box, then {Grab}",
+        Touch = "Aim at the box, tap {DoPickUp}",
+    },
+    GoalBoxPlug = {
+        Want = "PlugIn",
+        Text = "Plug a {Noun} into the rack",
+        How = "Aim at the rack, then {Use} with the box",
+        Touch = "Aim at the rack, tap {DoPlugIn}",
+    },
+    GoalRackCrate = {
+        Want = "OpenBox",
+        Text = "Open the rack's crate",
+        How = "Aim at the crate, then {Use}",
+        Touch = "Aim at the crate, tap {DoOpen}",
+    },
+    GoalRackRoll = {
+        Want = "Take",
+        Text = "Roll the rack to a bay in row A",
+        How = "Take hold of it from behind and push it there",
+        Touch = "Aim at the rack, tap {DoRoll}, then walk it there",
+    },
+    GoalRackBolt = {
+        Want = "Bolt",
+        WantAny = true,
+        Text = "Let go of the rack over a bay in row A",
+        How = "Set it inside the painted outline: it lines up and bolts down",
+        Touch = "Stand it in the painted outline, then tap {DoBolt}",
+    },
+    GoalRackDrop = {
+        Want = "Take",
+        Text = "Free drop {Noun} for the rack",
+        How = "Unplug the drop splitter there and hang it on another drop",
+        Touch = "Aim at its plug, tap {DoUnplug}, then hang it on another drop",
+    },
+    GoalRackCord = {
+        Want = "PlugIn",
+        Text = "Plug the rack cord in",
+        How = "One end in the drop over the bay, the other on top of the rack",
+        Touch = "Tap {DoPlugIn} at the drop over the bay, then on the rack's top",
+    },
+    GoalRackUplink = {
+        Want = "PlugIn",
+        Text = "Link the rack to the router",
+        How = "A network cable from the top rear of the rack to the router",
+        Touch = "Tap {DoPlugIn} at the rack's top rear, then at the router",
+    },
+    GoalRackBuild = {
+        Text = "Build a server node at the bench",
+        How = "Next part: the {Noun}. Parts are in the Browser",
+        Rail = "Next part: the {Noun}. Parts: {RailBrowser}",
+        Screen = "Open {Tab}, then order the server parts",
+        ScreenList = "Order what's on your list ({Left} left)",
+        Tab = "Shop",
+    },
+    GoalRackSlide = {
+        Want = "Rack",
+        Text = "Slide the node into the rack",
+        How = "Carry it to the rack's front, aim at the lowest rail and let go",
+        Touch = "At the rack's front aim at the lowest rail, tap {DoSlide}",
+    },
+    GoalRackPatch = {
+        Want = "PlugIn",
+        Text = "Plug a {Noun} into the rack",
+        How = "At the back: one end in the rack, the other in the node",
+        Touch = "At the back, tap {DoPlugIn} on the rack, then on the node",
+    },
+    GoalRackPatchNode = {
+        Want = "PlugIn",
+        Text = "Plug the {Noun} into the node",
+        How = "Its other end is in the rack: this one goes in the node",
+        Touch = "At the node's back, tap {DoPlugIn}",
+    },
+    GoalRackPower = {
+        Want = "Power",
+        Text = "Press the node's power button",
+        How = "Aim at the power button on the node's front, then {Use}",
+        Touch = "Aim at the power button on the node's front, tap {DoPowerOn}",
+        Aim = "PowerButton",
+    },
+    GoalCoolRoll = {
+        Want = "Take",
+        Text = "Roll the AC onto a cooling pad",
+        How = "Take it from behind and let go on a pad at the back wall",
+        Touch = "Aim at the AC, tap {DoRoll}, then let go on a pad at the back",
+    },
+    GoalCoolPlug = {
+        Want = "PlugIn",
+        Text = "Plug the AC into its pad's socket",
+        How = "Its cord reaches the HVAC socket on the wall beside the pad",
+        Touch = "Aim at the socket on the wall beside the pad, tap {DoPlugIn}",
+    },
+    GoalCoolOn = {
+        Want = "Switch",
+        Text = "Switch the AC on",
+        How = "Aim at its switch, then {Use}",
+        Touch = "Aim at its switch, then tap its button",
+    },
+    GoalTapCord = {
+        Want = "PlugIn",
+        Text = "Plug rack {Noun} into the power tap above it",
+        How = "The rack cord runs from the rack's top to the tap on the rail",
+        Touch = "At the power tap over the rack, tap {DoPlugIn}",
+    },
+    GoalTapUplink = {
+        Want = "PlugIn",
+        Text = "Plug rack {Noun} into the network box",
+        How = "A network cable from the rack's top rear to the box overhead",
+        Touch = "At the network box in the hot aisle, tap {DoPlugIn}",
+    },
+    GoalTapPower = {
+        Want = "Power",
+        Text = "Switch on rack {Noun}'s nodes",
+        How = "Aim at each node's power button, then {Use}",
+        Touch = "Aim at each node's power button, tap {DoPowerOn}",
+        Aim = "PowerButton",
+    },
+    GoalTapFree = {
+        Want = "Take",
+        Text = "Free the power tap over rack {Noun}",
+        How = "Unplug what is in it and plug that in somewhere else",
+        Touch = "Aim at the plug in it, tap {DoUnplug}",
+    },
+    GoalTapRoll = {
+        Want = "Take",
+        Text = "Roll the rack to bay {Noun}",
+        How = "Take hold of it from behind and push it under the tap",
+        Touch = "Aim at the rack, tap {DoRoll}, then walk it there",
+    },
+    GoalTapBolt = {
+        Want = "Bolt",
+        WantAny = true,
+        Text = "Let go of the rack in bay {Noun}",
+        How = "Set it inside the painted outline: it lines up and bolts down",
+        Touch = "Stand it in the painted outline, then tap {DoBolt}",
+    },
+    GoalRest = {
+        Want = "PlugIn",
+        Text = "Wire the rest of your racks",
+        How = "{Num} to go. Next: rack {Noun}, its cord and network cable",
+        Touch = "{Num} to go. Rack {Noun}: tap {DoPlugIn} at its tap and box",
+    },
+    GoalRestPower = {
+        Want = "Power",
+        Text = "Wire the rest of your racks",
+        How = "{Num} to go. Rack {Noun}: each node's power button, {Use}",
+        Touch = "{Num} to go. Rack {Noun}: each node's button, tap {DoPowerOn}",
+        Aim = "PowerButton",
+    },
+    GoalChiller = {
+        Want = "UseMonitor",
+        Text = "Hire a roof chiller from Brightwire",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Hire a roof chiller",
+        How = "The hall is past " .. v1.Goals.Cool.Above .. " °C. Electrician tab in the Browser",
+        Rail = "Past " .. v1.Goals.Cool.Above .. " °C. Tap {RailBrowser}, then Electrician",
+    },
+    GoalChillerRising = {
+        Want = "UseMonitor",
+        Text = "Hire a roof chiller from Brightwire",
+        How = "The thermometer says rising. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Hire a roof chiller",
+        Rail = "Heat rising. Tap {RailBrowser}, then Electrician",
+    },
+    GoalPod = {
+        Want = "UseMonitor",
+        Text = "Have Brightwire wire {Noun}",
+        How = "Free wired bays: {Num}. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Wire {Noun}",
+        Rail = "{Num} bays free. Tap {RailBrowser}, then Electrician",
+    },
+    GoalRowBService = {
+        Want = "UseMonitor",
+        Text = "Have Brightwire wire row B",
+        How = "Row B needs a bigger service first: Electrician tab",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Wire row B",
+        Rail = "Service first. Tap {RailBrowser}, then Electrician",
+    },
+    GoalRowBDead = {
+        Want = "UseMonitor",
+        Text = "Have Brightwire wire {Noun}",
+        How = "A rack stands in that bay. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Wire {Noun}",
+        Rail = "A rack waits there. Tap {RailBrowser}, then Electrician",
+    },
+    GoalRowBDrop = {
+        Want = "UseMonitor",
+        Text = "Have Brightwire wire {Noun}",
+        How = "Free wired bays: {Num}. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Wire {Noun}",
+        Rail = "{Num} bays free. Tap {RailBrowser}, then Electrician",
+    },
+    GoalCrew = {
+        Text = "Brightwire is on the job: {Noun}",
+        How = "The crew's label shows how far along they are",
+        Calm = true,
+        Goal = true,
+    },
+    GoalLoop = {
+        Want = "UseMonitor",
+        Text = "Hire the {Noun} from Brightwire",
+        How = "Liquid racks get coolant from it. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Hire the {Noun}",
+        Rail = "For liquid racks. Tap {RailBrowser}, then Electrician",
+    },
+    GoalLoopRack = {
+        Want = "UseMonitor",
+        Text = "Liquid racks need a liquid loop first",
+        How = "Hire the {Noun}: Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Hire the {Noun}",
+        Rail = "No loop, no coolant. Tap {RailBrowser}, then Electrician",
+    },
+    GoalLoopFull = {
+        Want = "UseMonitor",
+        Text = "Hire the {Noun} from Brightwire",
+        How = "Every coolant tap is taken. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Hire the {Noun}",
+        Rail = "Coolant taps full. Tap {RailBrowser}, then Electrician",
+    },
+    GoalService = {
+        Want = "UseMonitor",
+        Text = "Bring in a {Noun}",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Bring in a {Noun}",
+        How = "The main breaker is past "
+            .. v1.Goals.Service.Above .. " %. Electrician tab in the Browser",
+        Rail = "Main past " .. v1.Goals.Service.Above .. " %. Tap {RailBrowser}, then Electrician",
+    },
+    GoalMainTripped = {
+        Want = "Breaker",
+        Text = "The main tripped: over 1 MW",
+        How = "Hire the {Noun} or unplug racks, then reset it",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+    },
+    GoalMainTrippedCrew = {
+        Want = "Breaker",
+        Text = "The main tripped: over 1 MW",
+        How = "Unplug racks, or wait for the {Noun}, then reset it",
+    },
+    GoalHose = {
+        Want = "PlugIn",
+        Text = "Plug rack {Noun} into the coolant tap above it",
+        How = "The coolant hose brings the rack coolant from its bay's tap",
+        Touch = "At the coolant tap over the rack, tap {DoPlugIn}",
+    },
+    GoalHoseRack = {
+        Want = "PlugIn",
+        Text = "Plug the coolant hose into rack {Noun}",
+        How = "Its free end goes on top of the rack, under the coolant tap",
+        Touch = "On top of rack {Noun}, tap {DoPlugIn}",
+    },
+    GoalLiquidBuild = {
+        Text = "Build a liquid node at the bench",
+        How = "Next part: the {Noun}. Parts are in the Browser",
+        Rail = "Next part: the {Noun}. Parts: {RailBrowser}",
+        Screen = "Open {Tab}, then order the liquid node's parts",
+        ScreenList = "Order what's on your list ({Left} left)",
+        Tab = "Shop",
+    },
+    GoalLiquidRoll = {
+        Want = "Take",
+        Text = "Roll the liquid rack to bay {Noun}",
+        How = "It needs a bay with a working coolant tap: push it there",
+        Touch = "Aim at the rack, tap {DoRoll}, then walk it to that bay",
+    },
+    GoalLiquidSlide = {
+        Want = "Rack",
+        Text = "Slide the liquid node into its rack",
+        How = "It only runs on a liquid rack: aim at a rail and let go",
+        Touch = "At the liquid rack's front aim at a rail, tap {DoSlide}",
+    },
+    GoalDryer = {
+        Want = "UseMonitor",
+        Text = "Order a dryer splitter in the Browser",
+        How = "A wall circuit is full. The dryer socket carries {Num} of them",
+        Screen = "Open {Tab}, then order a dryer splitter",
+        Tab = "Shop",
+        RailText = "Order a dryer splitter",
+        Rail = "A wall circuit is full. Tap {RailBrowser} at the top",
+    },
+    GoalDryerSave = {
+        Text = "Save {Money} for a dryer splitter",
+        How = "A wall circuit is full: it moves computers to the dryer socket",
+        Calm = true,
+        Goal = true,
+    },
+    GoalDryerWait = {
+        Text = "Your dryer splitter is on the way",
+        How = "It lands on the landing outside your front door",
+        Calm = true,
+        Goal = true,
+    },
+    GoalDryerCarry = {
+        Want = "Take",
+        Text = "Carry the splitter to the laundry closet",
+        How = "Aim at it, {Grab}, and set it down by the dryer socket",
+        Touch = "Aim at it, tap {DoPickUp}, set it down by the dryer socket",
+    },
+    GoalDryerPlug = {
+        Want = "PlugIn",
+        Text = "Plug the splitter into the dryer socket",
+        How = "Pick up its round plug: only it fits the dryer socket",
+        Touch = "At the dryer socket in the laundry closet, tap {DoPlugIn}",
+    },
+    GoalDryerMove = {
+        Want = "Take",
+        Text = "Move a computer to the dryer splitter",
+        How = "Unplug its power cable from the wall: aim at the plug, {Grab}",
+        Touch = "Aim at its plug in the wall, tap {DoUnplug}",
+    },
+    GoalDryerMoveIn = {
+        Want = "PlugIn",
+        Text = "Plug the cable into the dryer splitter",
+        How = "Aim at the splitter, then {Grab}. It carries {Num} wall circuits",
+        Touch = "Aim at the splitter, tap {DoPlugIn}",
+    },
+    GoalLand = {
+        Want = "UseMonitor",
+        Text = "Buy land in the desert",
+        How = "Room for a hall twice this size. Land listing in the Browser",
+        Screen = "Open {Tab}, then the land listing",
+        Tab = "Shop",
+        Rail = "Tap {RailBrowser}, then the land listing",
+    },
+    GoalDesertDrive = {
+        Text = "Drive or walk out to your plot",
+        How = "Take the tunnel at the street's east end, past the dealer",
+        Calm = true,
+    },
+    GoalArchitectHire = {
+        Want = "ArchitectHire",
+        Text = "Hire an architect",
+        How = "At your control room's drawing table. He draws your desert hall",
+    },
+    GoalArchitectCoffee = {
+        Want = "Brew",
+        Text = "Bring the architect a coffee",
+        How = "Brew one at your coffee machine. He works twice as fast",
+    },
+    GoalArchitectGive = {
+        Want = "ArchitectCoffee",
+        Text = "Give the architect his coffee",
+        How = "Aim at him or the drawing table, then {Use}",
+        Touch = "Aim at him or the drawing table, tap Give",
+    },
+    GoalArchitectDecide = {
+        Want = "ArchitectDecide",
+        Text = "Arlo needs a decision",
+        How = "He waits at the drawing table. Aim at it, then {Use}",
+        Touch = "He waits at the drawing table. Aim at it, tap Decide",
+        NoMarker = true,
+        Stamp = true,
+    },
+    GoalArchitectDecideSite = {
+        Want = "ArchitectDecide",
+        Text = "Arlo needs a decision",
+        How = "He waits for you. Aim at the site office, then {Use}",
+        Touch = "He waits for you. Aim at the site office, tap Decide",
+        NoMarker = true,
+        Stamp = true,
+    },
+    GoalArchitectWork = {
+        Text = "Your architect is drawing: {Noun}",
+        How = "Stage {Num} of 5. Another coffee speeds him up",
+        Calm = true,
+        Goal = true,
+    },
+    GoalPlanBuild = {
+        Want = "ArchitectManage",
+        Text = "Plan the build",
+        How = "The blueprints are ready. Aim at {Noun}, then {Use}",
+        Touch = "The blueprints are ready. Aim at {Noun}, tap Plan",
+    },
+    GoalDesertStart = {
+        Want = "ArchitectManage",
+        Text = "Start {Noun}",
+        How = "At your control room's drawing table or your plot's site office",
+    },
+    GoalDesertCrew = {
+        Text = "Your crew is building: {Noun}",
+        How = "Phase {Num}. Your drawing table shows the time left",
+        Calm = true,
+    },
+    GoalDesertPaused = {
+        Text = "Your crew stopped: out of cash",
+        How = "They go on once you can pay a minute's wage",
+        Calm = true,
+    },
+    GoalDesertHall = {
+        Text = "Drive or walk out to your new hall",
+        How = "It is open. The tunnel is at the street's east end",
+        Calm = true,
+    },
+    GoalDesertPod = {
+        Want = "UseMonitor",
+        Text = "Have Brightwire wire {Noun}",
+        How = "The new hall's racks need it. Electrician tab in the Browser",
+        Screen = "Open {Tab}, then Electrician",
+        Tab = "Shop",
+        RailText = "Wire {Noun}",
+        Rail = "Tap {RailBrowser}, then Electrician",
+    },
+    GoalDesertRack = {
+        Text = "Build one liquid rack by hand here",
+        How = "It unlocks your technicians. Racks are in the Browser",
+        Rail = "It unlocks technicians. Racks: {RailBrowser}",
+        Screen = "Open {Tab}, then Servers",
+        Tab = "Shop",
+        Calm = true,
+    },
+    GoalStaffHire = {
+        Want = "UseMonitor",
+        Text = "Hire a technician",
+        How = "They rack what you order. Sites app on the computer",
+        Screen = "Open {Tab}, then hire a technician",
+        Tab = "Sites",
+        Rail = "Tap {RailBrowser}, then Home and Sites",
+    },
+    GoalStaffOrder = {
+        Want = "UseMonitor",
+        Text = "Order a rack from your technicians",
+        How = "Pick a bay: they build it, cable it and switch it on",
+        Screen = "Open {Tab}, then order a rack",
+        Tab = "Sites",
+        Rail = "Tap {RailBrowser}, then Home and Sites",
+    },
+    GoalGenA = {
+        Text = "Build a Corbel A8 by hand",
+        How = "Twice an L8's compute in the same bay. Parts are in the Browser",
+        Screen = "Open {Tab}: Servers, then Graphics cards",
+        Tab = "Shop",
+        RailText = "Build a Corbel A8 by hand",
+        Rail = "Twice an L8's compute per bay. Parts: {RailBrowser}",
+    },
+    GoalGenB = {
+        Text = "Build a Corbel E8 by hand",
+        How = "It fills all eight memory slots. Parts are in the Browser",
+        Screen = "Open {Tab}: Servers, then Graphics cards",
+        Tab = "Shop",
+        RailText = "Build a Corbel E8 by hand",
+        Rail = "All eight memory slots. Parts: {RailBrowser}",
+    },
+    GoalGenAOn = {
+        Text = "Switch on your Corbel A8",
+        How = "Slide it into a rack, plug in power and fiber, press its button",
+    },
+    GoalGenBOn = {
+        Text = "Switch on your Corbel E8",
+        How = "Slide it into a rack, plug in power and fiber, press its button",
+    },
+    GoalFiber = {
+        Text = "Lay a row of fiber",
+        How = "A8 and E8 nodes link by fiber. Carry a fiber drum to a row's head panel",
+        Screen = "Open {Tab}, then Cables",
+        Tab = "Shop",
+        RailText = "Lay a row of fiber",
+        Rail = "A8 and E8 nodes link by fiber. Drums: {RailBrowser}",
+    },
+    GoalFiberEnd = {Text = "Walk the fiber to the row's end", How = "Press Use at the end terminal to clip it in"},
+    GoalFiberLead = {
+        Want = "PlugIn",
+        Text = "Plug a fiber lead into the drop",
+        How = "The drop hangs behind the rack. Then into the node",
+        Touch = "At the drop behind the rack, tap {DoPlugIn}",
+    },
+    GoalFiberLeadNode = {
+        Want = "PlugIn",
+        Text = "Plug the fiber lead into the node",
+        How = "Its other end is in the drop: this one goes in the node",
+        Touch = "At the node's back, tap {DoPlugIn}",
+    },
+    GoalDealSign = {
+        Want = "UseMonitor",
+        Text = "Sign your first contract",
+        How = "Clients pay for spare compute. Mail is on the computer",
+        Screen = "Open {Tab} from Home, then sign a contract",
+        Tab = "Mail",
+        RailText = "Sign your first contract",
+        Rail = "Tap {RailBrowser}, then Home and Mail",
+    },
+    GoalDealCollect = {
+        Want = "UseMonitor",
+        Text = "Collect your contract's pay",
+        How = "Your contract is done. Its pay waits in Mail",
+        Screen = "Open {Tab} from Home, then press Collect",
+        Tab = "Mail",
+        RailText = "Collect your contract's pay",
+        Rail = "Tap {RailBrowser}, then Home and Mail",
+    },
+    GoalRocketGo = {Text = "Go out to your desert hall", How = "Your rocket program is run from there", Calm = true},
+    GoalRangeLand = {
+        Want = "UseMonitor",
+        Text = "Buy land for a launch range",
+        How = "Arlo has an idea: a rocket. Land listing in the Browser",
+        Screen = "Open {Tab}, then the range land listing",
+        Tab = "Shop",
+        RailText = "Buy land for a launch range",
+        Rail = "Tap {RailBrowser}, then the range land listing",
+    },
+    GoalRangeArchitect = {
+        Want = "ArchitectHire",
+        Text = "Have Arlo draw your launch range",
+        How = "At the drawing table in your desert hall",
+    },
+    GoalRangeDecide = {
+        Want = "ArchitectDecide",
+        Text = "Arlo needs a decision",
+        How = "He waits at the drawing table. Aim at it, then {Use}",
+        Touch = "He waits at the drawing table. Aim at it, tap Decide",
+        NoMarker = true,
+        Stamp = true,
+    },
+    GoalRangeDrawing = {
+        Text = "Arlo is drawing your range: {Noun}",
+        How = "Stage {Num} of 5. A coffee speeds him up",
+        Calm = true,
+        Goal = true,
+    },
+    GoalRangePlan = {
+        Want = "ArchitectManage",
+        Text = "Plan the range build",
+        How = "The range plans are ready. Aim at the drawing table, then {Use}",
+        Touch = "The range plans are ready. Aim at the drawing table, tap Plan",
+    },
+    GoalRangeStart = {Want = "ArchitectManage", Text = "Start {Noun}", How = "At the drawing table in your desert hall"},
+    GoalRangeCrew = {
+        Text = "Your crew is building: {Noun}",
+        How = "Range phase {Num} of 6. The drawing table shows the time left",
+        Calm = true,
+        Goal = true,
+    },
+    GoalRangePaused = {
+        Text = "Your range crew stopped: out of cash",
+        How = "They go on once you can pay a minute's wage",
+        Calm = true,
+        Goal = true,
+    },
+    GoalChiefHire = {
+        Want = "ChiefHire",
+        Text = "Hire your chief engineer",
+        How = "Rhea Calder waits at the lab door on your research floor",
+        Touch = "Rhea Calder waits at the lab door. Aim at her, tap Hire",
+    },
+    GoalEngineerHire = {
+        Want = "UseMonitor",
+        Text = "Hire engineers on Crewline",
+        How = "{Num} more make a first team. Sites app on the computer",
+        Screen = "Open {Tab}, then Crew and Engineers",
+        Tab = "Sites",
+        RailText = "Hire engineers on Crewline",
+        Rail = "Tap {RailBrowser}, then Home and Sites",
+    },
+    GoalEngineersPaused = {
+        Text = "Your engineers stopped: out of cash",
+        How = "They go on once you can pay a minute's wage",
+        Calm = true,
+        Goal = true,
+    },
+    GoalQuotes = {
+        Text = "Ask for quotes on {Noun}",
+        How = "Three makers each send a rep. The Suppliers page on Rhea's board",
+    },
+    GoalMeetRep = {
+        Text = "Meet the {Noun} reps in your lounge",
+        How = "Research floor. Aim at one, then {Use}. Three questions each",
+        Touch = "Research floor. Aim at one and tap. Three questions each",
+    },
+    GoalSupplierSign = {
+        Text = "Sign a supplier for {Noun}",
+        How = "Compare the quote sheets. The price does not say who is good",
+    },
+    GoalLotWait = {
+        Text = "Waiting for your {Noun} lot",
+        How = "It comes by truck to the assembly building",
+        Calm = true,
+        Goal = true,
+    },
+    GoalLotInspect = {Text = "A {Noun} lot is on hold", How = "A flaw was found. Send it back or use it anyway"},
+    GoalSectionOrder = {Text = "Order {Noun}", How = "Its materials first, then the work order. Rhea's program board"},
+    GoalSectionBuild = {
+        Text = "Engineers at work on {Noun}",
+        How = "The program board shows the time left",
+        Calm = true,
+        Goal = true,
+    },
+    GoalFlightComputer = {
+        Text = "Fit a flight computer",
+        How = "{Num} more. Build a server node, carry it to the avionics ring",
+    },
+    GoalRocketInspect = {Text = "Inspect {Noun}", How = "Put it on your engineers' list, or check its three spots"},
+    GoalRocketFix = {Text = "Fix what the tests found", How = "{Num} serious issues on the readiness sheet"},
+    GoalEngineTest = {
+        Text = "Test fire the engine bay",
+        How = "Move it to the test stand, start from the hut. It can blow up",
+    },
+    GoalRollOut = {
+        Text = "Roll the rocket out to the pad",
+        How = "Every section is finished. The tower crane stacks them",
+    },
+    GoalStaticFire = {Text = "Run the static fire", How = "From launch control. Only a blast loses the rocket"},
+    GoalAnomalyReport = {Text = "Read Rhea's report", How = "It names the cause and makes the next one safer"},
+    GoalRocketReady = {
+        Text = "Your rocket passed its static fire",
+        How = "Part 2, Saturday Dec 26: launch it, build a data center in space",
+        Calm = true,
+        Goal = true,
+    },
+    GoalRocketRepair = {Text = "Repair {Noun}", How = "Your engineers rebuild it. Put it on their list"},
+    GoalLandingPad = {
+        Want = "ArchitectManage",
+        Text = "Your rocket can fly now. First, build a landing pad at Arlo's table",
+        How = "Without it the booster is spent on every flight. At the drawing table in your desert hall",
+    },
+    GoalPractice = {
+        Text = "Teach your model to land: Practice on the Flights tab",
+        How = "On Rhea's program board. It borrows some of your compute for a while",
+    },
+    GoalLetter = {
+        Want = "UseMonitor",
+        Text = "Sign a launch letter in Mail",
+        How = "Clients pay to fly their cargo. Mail is on the computer",
+        Screen = "Open {Tab} from Home, then sign a launch letter",
+        Tab = "Mail",
+        RailText = "Sign a launch letter in Mail",
+        Rail = "Tap {RailBrowser}, then Home and Mail",
+    },
+    GoalLoad = {
+        Text = "Load the cargo into the bay",
+        How = "{Num} pallets wait at the assembly building. Your engineers load them",
+    },
+    GoalLaunch = {Text = "Hold the launch switch at launch control", How = "Every delivery raises what clients pay"},
+    GoalRecover = {
+        Text = "Bring the booster in from the landing pad",
+        How = "It landed. Your engineers bring it back to the floor",
+    },
+    GoalRefurbish = {
+        Text = "Refurbish the booster on the Flights tab",
+        How = "A flight wears it. Refurbished, it flies safer",
+    },
+    GoalUpperStage = {
+        Text = "Order a new upper stage: it doesn't come back",
+        How = "Each flight leaves it in orbit. Rhea's program board",
+    },
+}
+v1.Money = "$%s"
+v1.Finished = "You know the basics now. The rest is up to you"
+v1.FinishedPreset = "Success"
+v1.Card = {
+    Gui = "GuideRig",
+    DisplayOrder = 3,
+    Done = {Tick = 0.38, Out = 0.12, In = 0.2, Slide = 18},
+    Key = {Height = 30, Gap = 6},
+    Progress = {
+        Width = 96,
+        Height = 8,
+        Radius = 4,
+        Gap = 10,
+        Track = 0.78,
+        Part = 0.5,
+        Seconds = 0.25,
+    },
+    Looks = {
+        A = {
+            Anchor = "TopLeft",
+            X = 24,
+            Y = 8,
+            Width = 480,
+            Pad = 10,
+            Gap = 12,
+            Label = 15,
+            Text = 24,
+            How = 18,
+            Line = 4,
+            Alpha = 0.25,
+            Badge = {W = 58, H = 58, Size = 32, Small = 14},
+        },
+        B = {
+            Anchor = "TopCentre",
+            X = 0,
+            Y = 70,
+            AlertGap = 8,
+            Width = 740,
+            Height = 50,
+            Pad = 16,
+            Count = 15,
+            Gap = 14,
+            Text = 21,
+            How = 18,
+            Alpha = 0.25,
+            Pip = {W = 16, H = 10, Gap = 3},
+        },
+        C = {
+            Anchor = "TopRight",
+            X = 24,
+            Y = 196,
+            Width = 370,
+            Pad = 18,
+            Tilt = -1.3,
+            Head = 14,
+            Box = 24,
+            Gap = 10,
+            Text = 24,
+            How = 18,
+            Line = 8,
+            Tape = {W = 104, H = 26, Tilt = 2.5, Over = 9},
+        },
+    },
+    Paper = {
+        TapeAlpha = 0.22,
+        TapeEdge = 0.55,
+        Shadow = 0.72,
+        KeyPad = 7,
+        KeyRadius = 4,
+        TouchKeyRadius = 999,
+        Color = {255, 238, 176},
+        Wash = {244, 226, 190},
+        Edge = {222, 190, 104},
+        Ink = {38, 28, 6},
+        InkSoft = {92, 74, 30},
+        Tape = {236, 240, 244},
+        ShadowOffset = {3, 5},
+    },
+    Phone = {
+        X = 8,
+        SlotY = 60,
+        Gap = 6,
+        Width = 210,
+        MinWidth = 120,
+        Pad = 7,
+        Tilt = -0.8,
+        Box = 13,
+        BoxGap = 6,
+        Text = 13,
+        How = 12,
+        Line = 3,
+        Floor = 0.55,
+        Estimate = 58,
+        TitleEstimate = 34,
+    },
+    Mini = {
+        Desk = {
+            X = 24,
+            Y = 196,
+            MinWidth = 80,
+            MaxWidth = 300,
+            Pad = 9,
+            PadY = 5,
+            Text = 16,
+            Font = "Bold",
+            Shadow = 0.86,
+        },
+        Phone = {
+            X = 8,
+            MinWidth = 60,
+            MaxWidth = 180,
+            Pad = 6,
+            PadY = 3,
+            Text = 12,
+            Font = "Bold",
+            Shadow = 0.86,
+        },
+    },
+}
+v1.Marker = {
+    Gui = "GuideMarker",
+    DisplayOrder = 3,
+    Color = "Guide",
+    Pulse = 1.2,
+    FillUnder = 2,
+    Aim = 10,
+    Above = 0.5,
+    Size = 58,
+    Bar = 11,
+    Outline = 2.5,
+    Bob = 6,
+    BobSeconds = 1.1,
+    Edge = 64,
+    Follow = 16,
+    Distance = 15,
+    DistanceText = "%d m",
+    MetresPerStud = 0.28,
+    Near = 9,
+    Gone = 5,
+    Fade = 10,
+    KeepGap = 6,
+    PhoneScale = 0.6,
+    Lookup = 0.5,
+    Line = {0, 0.2},
+    Fill = {0.3, 0.7},
+    LargeLine = {0, 0.45},
+    Centre = {60, 40},
+}
+v1.Beam = {
+    Color = "Guide",
+    Light = 1,
+    Bands = 4,
+    Flow = 0.9,
+    Lit = 0.15,
+    Dim = 0.85,
+    Short = 0.35,
+    Fade = 8,
+    Curve = 0.6,
+    Segments = 24,
+    Width = {0.12, 0.05},
+    Near = {1.2, 2.5},
+}
+v1.Wanted = {
+    Color = "Guide",
+    Pulse = 0.9,
+    Thickness = 3,
+    MinThickness = 2,
+    Radius = 4,
+    PadX = 5,
+    Fill = {0.25, 0.55},
+    Line = {0, 0.15},
+    Button = {Thickness = {3, 6}, Line = {0, 0.3}, Fill = {0.25, 0.55}},
+}
+local v2 = {
+    {Anchor = "Rail.Terminal", Arrow = false},
+    {Anchor = "Os.Tab:Terminal", Say = "Open Terminal", Side = "Bottom"},
+    {
+        Anchor = "Home.Tile:Terminal",
+        Say = "Click Terminal",
+        TouchSay = "Tap Terminal",
+        Side = "Bottom",
+        Dim = true,
+        Also = {{Anchor = "Os.Tab:Terminal"}},
+    },
+}
+local u446 = {
+    {Anchor = "Rail.Browser", Arrow = false},
+    {Anchor = "Os.Tab:Shop", Say = "Open Browser", Side = "Bottom"},
+    {
+        Anchor = "Home.Tile:Browser",
+        Say = "Click Browser, the parts store",
+        TouchSay = "Tap Browser, the parts store",
+        Side = "Bottom",
+        Dim = true,
+        Also = {{Anchor = "Os.Tab:Shop"}},
+    },
+    {Anchor = "Store.Away", Say = "Back to the store", Side = "Bottom"},
+}
+
+local function chain(a1, a2) -- Line: 1866; types: a1: table, a2: table
+    local v1 = table.clone(a1)
+
+    for i, j in a2 do
+        table.insert(v1, j)
+    end
+
+    return v1
+end
+
+local v3 = {"Bottom", "Left", "Top"}
+local u458 = {"Left", "Right", "Bottom", "Top"}
+local v4 = {"Right", "Left", "Bottom"}
+local v5 = {Anchor = "Store.Deliveries", Say = "Your order lands on the driveway", Side = "Left", Soft = true}
+
+local function toBrightwire(a1) -- Line: 1890; upvalues: u446 (val), u458 (val); types: a1: string
+    local v1 = table.clone(u446)
+
+    for i, j in {
+        {Anchor = "Store.Services", Say = "Brightwire's crews are in here", Side = "Bottom"},
+        {Anchor = "Store.Job:{Arg}", Dim = true, Say = a1, Sides = u458},
+    } do
+        table.insert(v1, j)
+    end
+
+    return v1
+end
+
+local v6 = {
+    {Anchor = "Rail.Browser", Arrow = false},
+    {Anchor = "Os.Tab:Home", Say = "Open Home", Side = "Bottom"},
+    {Anchor = "Os.Tab:Sites", Say = "Open Sites", Side = "Bottom"},
+    {
+        Anchor = "Home.Tile:Sites",
+        Say = "Click Sites, your build and your staff",
+        TouchSay = "Tap Sites, your build and your staff",
+        Side = "Bottom",
+        Dim = true,
+        Also = {{Anchor = "Os.Tab:Sites"}},
+    },
+}
+local v7 = {
+    {Anchor = "Rail.Browser", Arrow = false},
+    {
+        Anchor = "Home.Tile:Mail",
+        Say = "Click Mail, your contracts",
+        TouchSay = "Tap Mail, your contracts",
+        Side = "Bottom",
+        Dim = true,
+    },
+}
+local v8 = {
+    v7[1],
+    {
+        Anchor = "Home.Tile:Mail",
+        Say = "Click Mail, your launch letters",
+        TouchSay = "Tap Mail, your launch letters",
+        Side = "Bottom",
+        Dim = true,
+    },
+}
+
+local function buildCard(a1) -- Line: 1944; types: a1: string
+    return {
+        {
+            Anchor = "Home.Tile:Sites",
+            Say = "Your build is in Sites",
+            Side = "Bottom",
+            Soft = true,
+            Seconds = 14,
+        },
+        {
+            Anchor = "Sites.Phase",
+            Soft = true,
+            Seconds = 14,
+            Say = a1,
+            Sides = {"Bottom", "Left", "Top"},
+        },
+    }
+end
+
+local v9 = {
+    Color = "Guide",
+    Ink = "Ink",
+    Text = "BrandText",
+    ZIndex = 60,
+    Pad = 6,
+    Corner = 10,
+    Outline = 2,
+    Pulse = 0.9,
+    Dim = 0.62,
+    Soft = 0.6,
+    Margin = 4,
+    Again = 1,
+    Stroke = {5, 9},
+    Fill = {0.92, 0.8},
+    Ping = {Seconds = 1.2, Grow = 26},
+    Intro = {Seconds = 0.3, From = 46},
+    Arrow = {
+        Width = 58,
+        Length = 66,
+        Bar = 14,
+        Head = 34,
+        Outline = 3,
+        Gap = 12,
+        Bob = 14,
+        BobSeconds = 0.7,
+    },
+    Say = {
+        Size = 22,
+        PadX = 12,
+        PadY = 7,
+        Corner = 8,
+        Gap = 6,
+        Font = "ExtraBold",
+        Edge = 2,
+    },
+    Sides = {"Top", "Bottom", "Right", "Left"},
+    Phone = {
+        Unit = 0.75,
+        Near = 0.05,
+        Beside = 0.6,
+        Keep = 0.7,
+        Every = 0.5,
+        Moved = 3,
+        Busy = {Text = 1, Button = 1, Image = 0.3},
+    },
+}
+local v10 = {}
+local v11 = table.clone(v2)
+
+for i, j in {
+    {
+        Anchor = "Terminal.Start",
+        Say = "Press {Button} to start training",
+        Dim = true,
+        Sides = {"Bottom", "Left"},
+    },
+} do
+    table.insert(v11, j)
+end
+
+v10.StartRun = v11
+v11 = table.clone(v2)
+
+for k, n in {{Anchor = "Terminal.Pause", Say = "Press {Resume} to carry on training", Side = "Right", Dim = true}} do
+    table.insert(v11, n)
+end
+
+v10.ResumeRun = v11
+v10.Training = {
+    {
+        Anchor = "Os.Back",
+        Say = "It trains on its own. You can leave the computer",
+        Side = "Left",
+        Soft = true,
+        Seconds = 14,
+    },
+    {
+        Anchor = "Terminal.Progress",
+        Say = "Your model is training. It keeps going while you are away",
+        Side = "Bottom",
+        Soft = true,
+        Seconds = 14,
+        Also = {{Anchor = "Os.Back", Say = "Leave the computer", Side = "Left", Soft = true}},
+    },
+}
+v11 = table.clone(u446)
+
+for m, i5 in {
+    {Anchor = "Store.Nav:{Group}", Say = "The {Noun} is in here", Sides = v4},
+    {Anchor = "Store.Page:{Product}", Say = "The {Noun} is on this page", Sides = v3},
+    {
+        Anchor = "Store.CardBuy:{Product}",
+        Say = "Press Order to buy the {Noun}",
+        Dim = true,
+        Sides = u458,
+    },
+    {Anchor = "Store.Buy:{Product}", Say = "Press Order to buy the {Noun}", Dim = true, Sides = u458},
+} do
+    table.insert(v11, i5)
+end
+
+v10.Order = v11
+v11 = table.clone(u446)
+
+for i6, i7 in {
+    {Anchor = "Store.Nav:{Group}", Say = "Graphics cards are in here", Sides = v4},
+    {Anchor = "Store.Page:{Product}", Say = "The {Noun} is on this page", Sides = v3},
+    {
+        Anchor = "Store.CardBuy:{Product}",
+        Say = "Press Order to buy the {Noun}",
+        Dim = true,
+        Sides = u458,
+    },
+    {Anchor = "Store.Buy:{Product}", Say = "Press Order to buy the {Noun}", Dim = true, Sides = u458},
+} do
+    table.insert(v11, i7)
+end
+
+v10.OrderGpu = v11
+v11 = table.clone(u446)
+
+for i8, i9 in {{Anchor = "Store.Nav:Power", Say = "Pick a bigger power supply in here", Sides = v4}} do
+    table.insert(v11, i9)
+end
+
+v10.PsuSmall = v11
+v11 = table.clone(u446)
+
+for i10, i11 in {
+    {Anchor = "Store.Nav:{Group}", Say = "The {Noun} is in here", Sides = v4},
+    {Anchor = "Store.Page:{Product}", Say = "The {Noun} is on this page", Sides = v3},
+    {
+        Anchor = "Store.CardBuy:{Product}",
+        Say = "Press Order to buy the {Noun}",
+        Dim = true,
+        Sides = u458,
+    },
+    {Anchor = "Store.Buy:{Product}", Say = "Press Order to buy the {Noun}", Dim = true, Sides = u458},
+} do
+    table.insert(v11, i11)
+end
+
+v10.GoalOrder = v11
+v11 = table.clone(u446)
+
+for i12, i13 in {{Anchor = "Store.Nav:Server", Say = "Server parts are in here", Sides = v4}} do
+    table.insert(v11, i13)
+end
+
+v10.GoalRackBuild = v11
+v10.GoalChiller = toBrightwire("Call the crew for {Noun}")
+v10.GoalChillerRising = toBrightwire("Call the crew for {Noun}")
+v10.GoalPod = toBrightwire("Call the crew to wire {Noun}")
+v10.GoalRowBService = toBrightwire("Call the crew for {Noun}")
+v10.GoalRowBDrop = toBrightwire("Call the crew to wire {Noun}")
+v10.GoalRowBDead = toBrightwire("Call the crew to wire {Noun}")
+v10.GoalLoop = toBrightwire("Call the crew for the {Noun}")
+v10.GoalLoopRack = toBrightwire("Call the crew for the {Noun}")
+v11 = table.clone(u446)
+
+for i14, i15 in {
+    {Anchor = "Store.Nav:Power", Say = "The dryer splitter is in here", Sides = v4},
+    {Anchor = "Store.Page:DryerSplitter", Say = "The dryer splitter is on this page", Sides = v3},
+    {
+        Anchor = "Store.CardBuy:DryerSplitter",
+        Say = "Press Order to buy the dryer splitter",
+        Dim = true,
+        Sides = u458,
+    },
+    {
+        Anchor = "Store.Buy:DryerSplitter",
+        Say = "Press Order to buy the dryer splitter",
+        Dim = true,
+        Sides = u458,
+    },
+} do
+    table.insert(v11, i15)
+end
+
+v10.GoalDryer = v11
+v10.GoalLoopFull = toBrightwire("Call the crew for the {Noun}")
+v10.GoalService = toBrightwire("Call the crew for the {Noun}")
+v10.GoalMainTripped = toBrightwire("Call the crew for the {Noun}")
+v11 = table.clone(u446)
+
+for i16, i17 in {
+    {
+        Anchor = "Store.Nav:Server",
+        Say = "Its parts are in here and in Graphics cards",
+        Sides = v4,
+        Also = {{Anchor = "Store.Nav:Gpu"}},
+    },
+} do
+    table.insert(v11, i17)
+end
+
+v10.GoalLiquidBuild = v11
+v11 = table.clone(u446)
+
+for i18, i19 in {
+    {Anchor = "Store.Land", Say = "Land for sale is in here", Sides = v4},
+    {Anchor = "Land.Buy", Say = "Buy the plot here", Dim = true, Sides = u458},
+} do
+    table.insert(v11, i19)
+end
+
+v10.GoalLand = v11
+v10.GoalDesertCrew = buildCard("Your crew's progress and the time left")
+v10.GoalDesertPaused = buildCard("A smaller crew costs less a minute")
+v10.GoalDesertPod = toBrightwire("Call the crew to wire {Noun}")
+v11 = table.clone(u446)
+
+for i20, i21 in {{Anchor = "Store.Nav:Server", Say = "Liquid racks and nodes are in here", Sides = v4}} do
+    table.insert(v11, i21)
+end
+
+v10.GoalDesertRack = v11
+v11 = table.clone(v6)
+
+for i22, i23 in {{Anchor = "Sites.Hire", Say = "Hire a technician here", Dim = true, Sides = u458}} do
+    table.insert(v11, i23)
+end
+
+v10.GoalStaffHire = v11
+v11 = table.clone(v6)
+
+for i24, i25 in {{Anchor = "Sites.Order", Say = "Pick a bay and order a rack", Dim = true, Sides = u458}} do
+    table.insert(v11, i25)
+end
+
+v10.GoalStaffOrder = v11
+v11 = table.clone(u446)
+
+for i26, i27 in {
+    {
+        Anchor = "Store.Nav:Server",
+        Say = "The A8 chassis and its parts are in here",
+        Sides = v4,
+        Also = {{Anchor = "Store.Nav:Gpu"}},
+    },
+    {
+        Anchor = "Store.Nav:Gpu",
+        Say = "The Arc cards are in here",
+        Sides = v4,
+        Also = {{Anchor = "Store.Nav:Server"}},
+    },
+} do
+    table.insert(v11, i27)
+end
+
+v10.GoalGenA = v11
+v11 = table.clone(u446)
+
+for i28, i29 in {
+    {
+        Anchor = "Store.Nav:Server",
+        Say = "The E8 chassis and its memory are in here",
+        Sides = v4,
+        Also = {{Anchor = "Store.Nav:Gpu"}},
+    },
+    {
+        Anchor = "Store.Nav:Gpu",
+        Say = "The Ember cards are in here",
+        Sides = v4,
+        Also = {{Anchor = "Store.Nav:Server"}},
+    },
+} do
+    table.insert(v11, i29)
+end
+
+v10.GoalGenB = v11
+v11 = table.clone(u446)
+
+for i30, i31 in {{Anchor = "Store.Nav:Cables", Say = "The fiber drum and fiber leads are in here", Sides = v4}} do
+    table.insert(v11, i31)
+end
+
+v10.GoalFiber = v11
+v11 = table.clone(v7)
+
+for i32, i33 in {{Anchor = "Mail:Sign", Say = "Press Sign to take this contract", Dim = true, Sides = u458}} do
+    table.insert(v11, i33)
+end
+
+v10.GoalDealSign = v11
+v11 = table.clone(v7)
+
+for i34, i35 in {{Anchor = "Mail:Collect", Say = "Press Collect for your pay", Dim = true, Sides = u458}} do
+    table.insert(v11, i35)
+end
+
+v10.GoalDealCollect = v11
+v11 = table.clone(v8)
+
+for i36, i37 in {{Anchor = "Mail:LetterSign", Say = "Press Sign to fly this cargo", Dim = true, Sides = u458}} do
+    table.insert(v11, i37)
+end
+
+v10.GoalLetter = v11
+v11 = table.clone(u446)
+
+for i38, i39 in {
+    {Anchor = "Store.Land", Say = "Land for sale is in here", Sides = v4},
+    {Anchor = "Land.Buy", Say = "Buy the range land here", Dim = true, Sides = u458},
+} do
+    table.insert(v11, i39)
+end
+
+v10.GoalRangeLand = v11
+v11 = table.clone(v6)
+
+for i40, i41 in {{Anchor = "Sites.Hire", Say = "Hire an engineer here", Dim = true, Sides = u458}} do
+    table.insert(v11, i41)
+end
+
+v10.GoalEngineerHire = v11
+v10.WaitOrder = {
+    {
+        Anchor = "Os.Back",
+        Say = "Ordered. Leave the computer and meet it at the driveway",
+        Side = "Left",
+        Soft = true,
+        Seconds = 14,
+        Also = {v5},
+    },
+}
+v9.Chains = v10
+v9.Leave = {
+    {
+        Anchor = "Os.Back",
+        Say = "Next: {Main}. Leave the computer",
+        Side = "Left",
+        Soft = true,
+        Seconds = 14,
+        Also = {v5},
+    },
+}
+v1.Focus = v9
+
+return v1

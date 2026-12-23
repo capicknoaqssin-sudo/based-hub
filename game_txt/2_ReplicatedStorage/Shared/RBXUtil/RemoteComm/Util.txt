@@ -1,0 +1,30 @@
+local RunService = game:GetService("RunService")
+local Option = require(script.Parent.Parent.Option)
+local u11 = {}
+u11.IsServer = RunService:IsServer()
+u11.WaitForChildTimeout = 60
+u11.DefaultCommFolderName = "__comm__"
+u11.None = newproxy()
+
+function u11.GetCommSubFolder(a1, a2)
+    -- Line: 12
+    -- upvalues: u11 (val), Option (val)
+    -- types: a1: userdata, a2: string
+    local v1
+
+    if not u11.IsServer then
+        v1 = a1:WaitForChild(a2, u11.WaitForChildTimeout)
+    else
+        v1 = a1:FindFirstChild(a2)
+
+        if not v1 then
+            v1 = Instance.new("Folder")
+            v1.Name = a2
+            v1.Parent = a1
+        end
+    end
+
+    return Option.Wrap(v1)
+end
+
+return u11

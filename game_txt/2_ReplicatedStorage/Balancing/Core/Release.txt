@@ -1,0 +1,135 @@
+local RunService = game:GetService("RunService")
+local u5 = {
+    At = 0,
+    Text = "RELEASES SATURDAY",
+    Hint = "Unlocks with Saturday's update",
+    Refused = "%s comes out with Saturday's update",
+    TestPlaces = {},
+    TestGames = {},
+}
+
+function u5.Now() -- Line: 44; upvalues: u5 (val)
+    local ServerTimeNow = workspace:GetServerTimeNow()
+
+    if u5.TestExperience() then
+        local Attribute = workspace:GetAttribute("ReleaseClockOffset")
+
+        if type(Attribute) == "number" then
+            return ServerTimeNow + Attribute
+        end
+    end
+
+    return ServerTimeNow
+end
+
+function u5.TestExperience() -- Line: 55; upvalues: u5 (val)
+    return u5.TestGames[game.GameId] == true
+end
+
+function u5.Preview() -- Line: 62; upvalues: u5 (val)
+    local v1 = false
+
+    if u5.TestPlaces[game.PlaceId] == true then
+        v1 = not u5.TestExperience() and (workspace:GetServerTimeNow()) < u5.At
+    end
+
+    return v1
+end
+
+function u5.Open() -- Line: 69; upvalues: u5 (val)
+    return u5.TestExperience() or u5.Preview()
+end
+
+function u5.Testing() -- Line: 73; upvalues: u5 (val)
+    local v1 = true
+
+    if u5.TestPlaces[game.PlaceId] ~= true then
+        v1 = u5.TestExperience()
+    end
+
+    return v1
+end
+
+if RunService:IsServer()
+    and RunService:IsRunning()
+    and u5.TestExperience()
+    and workspace:GetAttribute("ReleaseClockOffset") == nil then
+    workspace:SetAttribute("ReleaseClockOffset", (math.max(0, u5.At + 60 - (workspace:GetServerTimeNow()))))
+end
+
+function u5.Out() -- Line: 87; upvalues: u5 (val), RunService (val)
+    local Attribute = workspace:GetAttribute("ReleaseOut")
+
+    if type(Attribute) == "boolean" then
+        return Attribute
+    end
+
+    local v1 = u5.At <= (u5.Now())
+
+    if RunService:IsServer() then
+        workspace:SetAttribute("ReleaseOut", v1)
+    end
+
+    return v1
+end
+
+local u48 = {}
+
+function u5.OnOut(a1) -- Line: 105; upvalues: u48 (val); types: a1: function
+    table.insert(u48, a1)
+end
+
+if RunService:IsServer() and not RunService:IsStudio() then
+    workspace:SetAttribute("ReleaseOut", u5.At <= (u5.Now()))
+end
+
+local u75 = workspace:GetAttribute("ReleaseOut") == true
+;(workspace:GetAttributeChangedSignal("ReleaseOut")):Connect(function() -- Line: 116; upvalues: u75 (ref), u48 (val)
+    local v1
+
+    if workspace:GetAttribute("ReleaseOut") == true and not u75 then
+        local err, success
+
+        for i, j in u48 do
+            success, err = pcall(j)
+
+            if not success then
+                warn("[Release] a release hook failed: " .. tostring(err))
+            end
+        end
+    end
+
+    u75 = v1
+end)
+
+if RunService:IsServer() then
+    task.spawn(function() -- Line: 129; upvalues: u5 (val)
+        local v1 = u5.At - u5.Now()
+
+        if v1 <= 0 then
+            return
+        end
+
+        task.wait(v1 + 0.5)
+
+        if workspace:GetAttribute("ReleaseOut") == false then
+            workspace:SetAttribute("ReleaseOut", true)
+        end
+    end)
+end
+
+function u5.Waiting(a1) -- Line: 144; upvalues: u5 (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if a1.Release == true then
+            v1 = not u5.Testing() and not u5.Out()
+        end
+    end
+
+    return v1
+end
+
+return u5

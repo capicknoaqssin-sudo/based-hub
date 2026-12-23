@@ -1,0 +1,168 @@
+local u0 = {}
+
+function u0.Ease(a1) -- Line: 38; types: a1: number
+    if a1 == a1 and not (a1 <= 0) then
+        if a1 >= 1 then
+            return 1
+        end
+
+        return (1 - math.cos(3.141592653589793 * a1)) / 2
+    end
+
+    return 0
+end
+
+function u0.Travel(a1, a2, a3, a4) -- Line: 47; types: a1: number, a2: number, a3: number, a4: number?
+    local v1 = math.abs(a2 - a1)
+
+    if v1 < 1e-06 then
+        return 0
+    end
+
+    return (math.max(3.141592653589793 * v1 / ((math.max(a3, 0.001)) * 2), a4 or 0))
+end
+
+function u0.Height(a1, a2, a3, a4, a5, a6)
+    -- Line: 57
+    -- upvalues: u0 (val)
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number, a6: number?
+    local v1 = u0.Travel(a1, a2, a5, a6)
+
+    if v1 <= 0 then
+        return a2
+    end
+
+    local v2 = (a4 - a3) / v1
+
+    if v2 <= 0 then
+        return a1
+    end
+
+    if v2 >= 1 then
+        return a2
+    end
+
+    return (math.clamp(a1 + (a2 - a1) * (u0.Ease(v2)), math.min(a1, a2), (math.max(a1, a2))))
+end
+
+function u0.Pick(a1, a2, a3) -- Line: 73; types: a1: number, a2: number, a3: table
+    if a3[a1] then
+        return a1, a2
+    end
+
+    local v1 = nil
+    local v2 = nil
+    local v3 = nil
+    local v4 = nil
+    local v5, v6 = a2, a1
+
+    for i, j in a3, v3, v4 do
+        if j == true and type(i) == "number" then
+            if not (v6 < i) then
+                if i < v6 then
+                    if v2 == nil or v2 < i then
+                        v2 = i
+                    end
+                end
+            elseif v1 == nil or i < v1 then
+                v1 = i
+            elseif i < v6 then
+                if v2 == nil or v2 < i then
+                    v2 = i
+                end
+            end
+        end
+    end
+
+    if v1 == nil and v2 == nil then
+        return nil, 0
+    end
+
+    if v5 > 0 then
+        if v1 then
+            return v1, 1
+        end
+
+        return v2, -1
+    end
+
+    if v5 < 0 then
+        if v2 then
+            return v2, -1
+        end
+
+        return v1, 1
+    end
+
+    if v1 and v2 then
+        if v1 - v6 <= v6 - v2 then
+            return v1, 1
+        end
+
+        return v2, -1
+    end
+
+    if v1 then
+        return v1, 1
+    end
+
+    return v2, -1
+end
+
+function u0.DoorLinear(a1, a2, a3, a4) -- Line: 113; types: a1: string?, a2: number, a3: number, a4: number
+    if a1 == "Open" then
+        return 1
+    end
+
+    local v1 = if not (a4 > 0) then 1 else math.clamp((a3 - a2) / a4, 0, 1)
+
+    if v1 ~= v1 then
+        v1 = 1
+    end
+
+    if a1 == "Opening" then
+        return v1
+    end
+
+    if a1 == "Closing" then
+        return 1 - v1
+    end
+
+    return 0
+end
+
+function u0.DoorOpen(a1, a2, a3, a4)
+    -- Line: 129
+    -- upvalues: u0 (val)
+    -- types: a1: string?, a2: number, a3: number, a4: number
+    return u0.Ease(u0.DoorLinear(a1, a2, a3, a4))
+end
+
+function u0.Since(a1, a2, a3, a4) -- Line: 133; types: a1: number, a2: boolean, a3: number, a4: number
+    local v1 = math.clamp(a1, 0, 1)
+
+    if a2 then
+        return a3 - v1 * a4
+    end
+
+    return a3 - (1 - v1) * a4
+end
+
+function u0.Nearest(a1, a2) -- Line: 141; types: a1: table, a2: number
+    local v1
+    local v2 = 1
+    local v3 = (1 / 0)
+
+    for i, j in a1 do
+        v1 = math.abs(j - a2)
+
+        if v1 < v3 then
+            v2 = i
+            v3 = v1
+        end
+    end
+
+    return v2
+end
+
+return u0

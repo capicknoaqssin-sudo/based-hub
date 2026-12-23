@@ -1,0 +1,15 @@
+return {
+    Name = "contractor",
+    Description = "Brightwire's jobs: start <player> <job> | finish | reset | status <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "start | finish | reset | status"},
+        {Type = "player", Name = "target", Description = "The player whose lot it is"},
+        {
+            Type = "string",
+            Name = "job",
+            Description = "start only: Outlet5, Circuit3, Circuit4 (garage); Pod2, Pod3, Chiller1..4, Loop1..3, Service4 (big warehouse)",
+            Optional = true,
+        },
+    },
+}

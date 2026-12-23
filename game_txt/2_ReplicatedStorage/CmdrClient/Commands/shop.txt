@@ -1,0 +1,20 @@
+return {
+    Name = "shop",
+    Description = "The Robux shop: grant <player> <product> | status <player> | reset <player> | list.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "grant | status | reset | list"},
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player (list: leave out)",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "product",
+            Description = "grant: a product name or Id (Starter Pack, Cash2x, GPU Crate, CashS ...)",
+            Optional = true,
+        },
+    },
+}

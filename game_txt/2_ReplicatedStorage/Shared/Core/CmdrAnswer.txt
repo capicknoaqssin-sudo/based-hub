@@ -1,0 +1,49 @@
+local u0 = {
+    Phrases = {
+        "not loaded",
+        "isn't loaded",
+        "missing",
+        "is not there",
+        "are not there",
+        "did not ",
+        "refused",
+        "failed",
+        "permission",
+        "an error occurred",
+        "is not a valid",
+        "invalid",
+        "no such",
+        "no player",
+        "no rack",
+        "not plugged",
+        "not cabled",
+        "not filled",
+        "must be",
+        "only in studio",
+    },
+    Starts = {"action:", "use:"},
+}
+
+function u0.Failed(a1) -- Line: 51; upvalues: u0 (val)
+    if type(a1) ~= "string" then
+        return true
+    end
+
+    local v1 = string.lower(a1)
+
+    for i, j in u0.Phrases do
+        if string.find(v1, j, 1, true) then
+            return true
+        end
+    end
+
+    for k, n in u0.Starts do
+        if string.sub(v1, 1, #n) == n then
+            return true
+        end
+    end
+
+    return false
+end
+
+return u0

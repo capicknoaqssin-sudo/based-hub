@@ -1,0 +1,26 @@
+return {
+    Name = "flight",
+    Description = "The rocket's flight: info | launch | skip | end | practice | learn | wear | landing | variant | replace | record | sim | reset <player> ...",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "info | launch | skip | end | practice | learn | wear | landing | variant | replace | record | sim | reset",
+        },
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "launch: the ending (Home, Scrub, PadBlast, Breakup, NoSeparation, NoOrbit, LandingLost, DoorStuck) or fast; skip: seconds; practice: done; learn, wear: n; landing: on | off | damage | repair; variant, replace: the section; record: bits; sim: n",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value2",
+            Description = "launch: the booster (Home, Lost, Spent) or fast; variant: the version",
+            Optional = true,
+        },
+        {Type = "string", Name = "value3", Description = "launch: fast", Optional = true},
+    },
+}

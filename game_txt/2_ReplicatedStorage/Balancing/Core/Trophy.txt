@@ -1,0 +1,142 @@
+local v1 = {}
+
+local function disc(a1, a2, a3) -- Line: 20; types: a1: number, a2: number, a3: number
+    return {Shape = "Cylinder", Size = {a3, a2, a2}, At = {a1, 0, -0.18}, Turn = {0, 90, 0}}
+end
+
+v1.Statue = {
+    PartId = "Statue80K",
+    Height = 5.8,
+    GripInset = 0.35,
+    Fit = {6, 7.2, 3.6, Worn = {9, 9, 6}},
+    Plinth = {
+        Width = 4.9,
+        Depth = 2.9,
+        Base = 0.25,
+        Body = 0.75,
+        Cap = 0.2,
+    },
+    Plaque = {
+        Title = "80,000 PLAYERS",
+        Line = "%s, DECEMBER 2026",
+        LineNobody = "DECEMBER 2026",
+        Size = {3.6, 0.68},
+    },
+    Pose = {
+        Neck = {8, -10, 0},
+        Waist = {4, -6, 0},
+        RightShoulder = {14, 0, 160},
+        RightElbow = {4, 0, 4},
+        LeftShoulder = {-15, 0, -34},
+        LeftElbow = {30, 0, 66},
+        RightHip = {14, 0, 5},
+        RightKnee = {-6, 0, 0},
+        LeftHip = {-8, 0, -7},
+    },
+    Hold = {
+        Hand = "RightHand",
+        At = {0, -0.6, 0},
+        Turn = {0, 0, -164},
+        Blocks = {
+            {Size = {1.9, 0.9, 0.34}, At = {0, 0, 0}},
+            {Size = {0.1, 1.1, 0.46}, At = {1, 0.06, 0}},
+            {Size = {1.2, 0.12, 0.16}, At = {-0.15, -0.5, 0.06}},
+            disc(-0.6, 0.56, 0.14),
+            disc(0, 0.56, 0.14),
+            disc(0.6, 0.56, 0.14),
+            disc(-0.6, 0.18, 0.22),
+            disc(0, 0.18, 0.22),
+            (disc(0.6, 0.18, 0.22)),
+        },
+    },
+    Look = {
+        FigureMaterial = "Marble",
+        PlinthMaterial = "Marble",
+        PlaqueMaterial = "Metal",
+        Figure = {255, 252, 244},
+        Face = {Transparency = 0.35, Color = {190, 194, 200}},
+        Plinth = {58, 60, 64},
+        Plaque = {181, 146, 88},
+        PlaqueText = {42, 32, 20},
+    },
+    Retry = {2, 5, 15, 40},
+}
+v1.Sculpture = {
+    PartId = "SculptureIce",
+    Height = v1.Statue.Height,
+    Fit = v1.Statue.Fit,
+    Plinth = v1.Statue.Plinth,
+    Plaque = {
+        Title = "WINTER 2026",
+        Line = "%s",
+        LineNobody = "FROST PASS",
+        Size = v1.Statue.Plaque.Size,
+    },
+    Pose = {
+        Neck = {-12, 0, 0},
+        Waist = {-4, 0, 0},
+        RightShoulder = {10, 0, 168},
+        RightElbow = {0, 0, -12},
+        LeftShoulder = {10, 0, -168},
+        LeftElbow = {0, 0, 12},
+        RightHip = {4, 0, 4},
+        LeftHip = {4, 0, -4},
+    },
+    Hold = {
+        Hand = "RightHand",
+        Kit = "Season/IceCard",
+        At = {-0.7, -0.55, 0},
+        Turn = {0, 0, 180},
+        Blocks = v1.Statue.Hold.Blocks,
+    },
+    Light = {Brightness = 1.2, Range = 9, Color = {112, 202, 255}},
+    GripInset = v1.Statue.GripInset,
+    Retry = v1.Statue.Retry,
+}
+v1.IceLooks = {
+    A = {
+        FigureMaterial = "Glass",
+        FigureTransparency = 0.5,
+        FigureReflectance = 0.15,
+        Figure = {180, 218, 246},
+        Core = {Material = "Ice", Scale = 0.82, Color = {216, 236, 250}},
+        Face = {Transparency = 0.5, Color = {170, 206, 236}},
+    },
+    C = {
+        FigureMaterial = "SmoothPlastic",
+        FigureTransparency = 0.45,
+        FigureReflectance = 0.2,
+        Figure = {190, 224, 248},
+        Core = {Material = "Ice", Scale = 0.82, Color = {216, 236, 250}},
+        Face = {Transparency = 0.5, Color = {170, 206, 236}},
+    },
+    B = {
+        FigureMaterial = "Ice",
+        FigureTransparency = 0,
+        FigureReflectance = 0.1,
+        Figure = {204, 230, 250},
+        Face = {Transparency = 0.45, Color = {150, 190, 222}},
+    },
+}
+v1.IceLook = "A"
+local v2 = table.clone(v1.IceLooks[v1.IceLook])
+v2.Card = {120, 226, 255}
+v2.Plaque = {200, 218, 234}
+v2.PlaqueMaterial = "Metal"
+v2.PlaqueText = {22, 40, 66}
+v1.Sculpture.Look = v2
+v1.IceStatue = v1.Sculpture
+v1.Plaques = {
+    Statue80K = v1.Statue.Plaque,
+    SculptureIce = v1.Sculpture.Plaque,
+    PlaqueWinter26 = {
+        Title = "FROST PASS",
+        Sub = "WINTER 2026",
+        Line = "%s",
+        LineNobody = "",
+        Foot = "SEASON 1",
+    },
+}
+v1.Figures = {Statue80K = v1.Statue, SculptureIce = v1.Sculpture}
+
+return v1

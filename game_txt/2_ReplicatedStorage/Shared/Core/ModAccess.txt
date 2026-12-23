@@ -1,0 +1,211 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Mod = require(ReplicatedStorage.Balancing.Core.Mod)
+local v1 = {
+    TestAttribute = "ModPanelTest",
+    Can = function(a1, a2) -- Line: 59; upvalues: Mod (val)
+        if type(a1) ~= "table" then
+            return false
+        end
+
+        local v1 = a2 or Mod
+
+        if a1.Studio ~= true and a1.Admin ~= true and a1.Listed ~= true then
+            local Rank = a1.Rank
+            local v2 = false
+
+            if type(Rank) == "number" then
+                v2 = false
+
+                if Rank == Rank then
+                    v2 = false
+
+                    if type(v1.MinRank) == "number" then
+                        v2 = v1.MinRank <= Rank
+                    end
+                end
+            end
+
+            return v2
+        end
+
+        return true
+    end,
+    CanEdit = function(a1) -- Line: 71
+        local v1 = false
+
+        if type(a1) == "table" then
+            v1 = true
+
+            if a1.Studio ~= true then
+                v1 = a1.Admin == true
+            end
+        end
+
+        return v1
+    end,
+    Facts = function(a1, a2, a3, a4, a5, a6)
+        -- Line: 75
+        -- upvalues: Mod (val)
+        -- types: a1: boolean, a3: boolean, a4: number?, a5: boolean
+        local v1 = a6 or Mod
+        local v2 = a5 == true
+
+        if a1 == true then
+            if a2 == "Mod" then
+                return {Studio = false, Admin = false, Rank = v1.MinRank, Listed = v2}
+            end
+
+            if a2 == "Player" then
+                return {Studio = false, Admin = false, Rank = 0, Listed = v2}
+            end
+
+            if a2 == "Owner" then
+                return {Studio = false, Admin = true, Rank = 0, Listed = v2}
+            end
+        end
+
+        return {
+            Studio = a1 == true,
+            Admin = a3 == true,
+            Rank = if type(a4) ~= "number" then nil else a4,
+            Listed = v2,
+        }
+    end,
+    RankOf = function(a1) -- Line: 102
+        if type(a1) == "table" and a1.IsMember == true and type(a1.Roles) == "table" then
+            local Rank_2 = 0
+
+            for i, j in a1.Roles do
+                if type(j) == "table" and type(j.Rank) == "number" and Rank_2 < j.Rank then
+                    Rank_2 = j.Rank
+                end
+            end
+
+            return Rank_2
+        end
+
+        return 0
+    end,
+    CashOk = function(a1, a2) -- Line: 115; upvalues: Mod (val)
+        local v1 = a2 or Mod
+        local v2 = false
+
+        if type(a1) == "number" then
+            v2 = false
+
+            if a1 == a1 then
+                v2 = false
+
+                if a1 % 1 == 0 then
+                    v2 = false
+
+                    if a1 >= 1 then
+                        v2 = a1 <= (v1.CashMax or 0)
+                    end
+                end
+            end
+        end
+
+        return v2
+    end,
+}
+local u17 = {k = 1000, m = 1000000, b = 1000000000, t = 1000000000000}
+
+function v1.ParseCash(a1) -- Line: 126; upvalues: u17 (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1, v2 = string.match(string.lower((string.gsub(a1, "[%s,%$]", ""))), "^(%d+%.?%d*)([kmbt]?)$")
+
+    if not v1 then
+        return nil
+    end
+
+    local v3 = tonumber(v1)
+
+    if not v3 then
+        return nil
+    end
+
+    if v2 ~= "" then
+        v3 = v3 * u17[v2]
+    end
+
+    return (math.floor(v3 + 0.5))
+end
+
+function v1.PartOk(a1, a2) -- Line: 145; upvalues: Mod (val)
+    local v1 = a2 or Mod
+
+    if type(a1) == "table" and type(a1.Id) == "string" and type(a1.Kind) == "string" then
+        if v1.PartsSkipKinds and v1.PartsSkipKinds[a1.Kind] then
+            return false
+        end
+
+        if a1.NoSell ~= true and a1.Sold ~= false then
+            local v2 = false
+
+            if type(a1.Price) == "number" then
+                v2 = 0 < a1.Price
+            end
+
+            return v2
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function v1.Money(a1) -- Line: 159
+    local v1
+    local u9 = if not ((if type(a1) ~= "number" then 0 else if a1 ~= a1 then 0 else a1) < 0) then
+        ""
+    else
+        "-"
+    v1 = math.abs(v1)
+
+    local function short(a1, a2) -- Line: 163; upvalues: u9 (val); types: a1: number, a2: string
+        return u9
+            .. "$"
+                .. string.gsub(string.gsub(string.format("%.2f", a1), "0+$", ""), "%.$", "")
+                    .. a2
+    end
+
+    if v1 >= 1000000000000 then
+        return u9
+            .. "$"
+                .. (string.gsub(string.gsub(string.format("%.2f", v1 / 1000000000000), "0+$", ""), "%.$", ""))
+                    .. "T"
+    end
+
+    if v1 >= 1000000000 then
+        return u9
+            .. "$"
+                .. (string.gsub(string.gsub(string.format("%.2f", v1 / 1000000000), "0+$", ""), "%.$", ""))
+                    .. "B"
+    end
+
+    if v1 >= 1000000 then
+        return u9
+            .. "$"
+                .. (string.gsub(string.gsub(string.format("%.2f", v1 / 1000000), "0+$", ""), "%.$", ""))
+                    .. "M"
+    end
+
+    if v1 >= 1000 then
+        return u9
+            .. "$"
+                .. (string.gsub(string.gsub(string.format("%.2f", v1 / 1000), "0+$", ""), "%.$", ""))
+                    .. "K"
+    end
+
+    return u9
+        .. "$"
+            .. (string.gsub(string.gsub(string.format("%.2f", v1), "0+$", ""), "%.$", ""))
+                .. ""
+end
+
+return v1

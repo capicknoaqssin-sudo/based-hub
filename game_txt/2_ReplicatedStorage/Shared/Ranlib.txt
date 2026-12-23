@@ -1,0 +1,1025 @@
+local u0 = {
+    ASCII = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz `-=[]\\;',./ ~_+{}|:\"<>?",
+    Materials = {},
+}
+u0.AxisV3 = {
+    Vector3.new(1, 0, 0),
+    Vector3.new(0, 1, 0),
+    Vector3.new(0, 0, 1),
+    Vector3.new(-1, -0, -0),
+    Vector3.new(-0, -1, -0),
+    (Vector3.new(-0, -0, -1)),
+}
+u0.AxisV2 = {Vector2.xAxis, Vector2.yAxis, -Vector2.xAxis, -Vector2.yAxis}
+u0.AxisV2_V3 = {
+    Vector3.new(1, 0, 0),
+    Vector3.new(0, 1, 0),
+    Vector3.new(-1, -0, -0),
+    (Vector3.new(-0, -1, -0)),
+}
+u0.Palettes = {}
+u0.DefaultMarkovChain = {
+    a = {
+        b = 1,
+        c = 1,
+        d = 1,
+        e = 0.5,
+        f = 1,
+        g = 1,
+        h = 1,
+        i = 0.5,
+        j = 0.1,
+        k = 1,
+        l = 1,
+        m = 1,
+        n = 1,
+        o = 0.5,
+        p = 1,
+        q = 0.5,
+        r = 1,
+        s = 1,
+        t = 1,
+        u = 0.5,
+        v = 0.5,
+        w = 0.3,
+        x = 0.3,
+        y = 0.3,
+        z = 0.3,
+    },
+    e = {
+        a = 0.5,
+        b = 1,
+        c = 1,
+        d = 1,
+        f = 1,
+        g = 1,
+        h = 1,
+        i = 0.5,
+        j = 0.1,
+        k = 1,
+        l = 1,
+        m = 1,
+        n = 1,
+        o = 0.5,
+        p = 1,
+        q = 0.5,
+        r = 1,
+        s = 1,
+        t = 1,
+        u = 0.5,
+        v = 0.5,
+        w = 0.3,
+        x = 0.3,
+        y = 0.3,
+        z = 0.3,
+    },
+    i = {
+        a = 0.5,
+        b = 1,
+        c = 1,
+        d = 1,
+        e = 0.5,
+        f = 1,
+        g = 1,
+        h = 1,
+        j = 0.1,
+        k = 1,
+        l = 1,
+        m = 1,
+        n = 1,
+        o = 0.5,
+        p = 1,
+        q = 0.5,
+        r = 1,
+        s = 1,
+        t = 1,
+        u = 0.5,
+        v = 0.5,
+        w = 0.3,
+        x = 0.3,
+        y = 0.3,
+        z = 0.3,
+    },
+    o = {
+        a = 0.5,
+        b = 1,
+        c = 1,
+        d = 1,
+        e = 0.5,
+        f = 1,
+        g = 1,
+        h = 1,
+        i = 0.5,
+        j = 0.1,
+        k = 1,
+        l = 1,
+        m = 1,
+        n = 1,
+        p = 1,
+        q = 0.5,
+        r = 1,
+        s = 1,
+        t = 1,
+        u = 0.5,
+        v = 0.5,
+        w = 0.3,
+        x = 0.3,
+        y = 0.3,
+        z = 0.3,
+    },
+    u = {
+        a = 0.5,
+        b = 1,
+        c = 1,
+        d = 1,
+        e = 0.5,
+        f = 1,
+        g = 1,
+        h = 1,
+        i = 0.5,
+        j = 0.1,
+        k = 1,
+        l = 1,
+        m = 1,
+        n = 1,
+        o = 0.5,
+        p = 1,
+        q = 0.5,
+        r = 1,
+        s = 1,
+        t = 1,
+        v = 0.5,
+        w = 0.3,
+        x = 0.3,
+        y = 0.3,
+        z = 0.3,
+    },
+    b = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.5,
+        l = 1,
+        r = 1,
+        y = 1,
+    },
+    c = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 1,
+        l = 1,
+        r = 1,
+        t = 0.2,
+        y = 0.5,
+        z = 0.1,
+    },
+    d = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.1,
+        r = 1,
+        w = 1,
+        y = 1,
+    },
+    f = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        l = 1,
+        r = 1,
+    },
+    g = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.5,
+        l = 1,
+        n = 1,
+        r = 1,
+        y = 0.5,
+    },
+    h = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        y = 1,
+    },
+    j = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+    },
+    k = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.2,
+        l = 1,
+        n = 0.5,
+        r = 1,
+        y = 0.5,
+    },
+    l = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        y = 1,
+    },
+    m = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        y = 1,
+    },
+    n = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        y = 0.1,
+    },
+    p = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.5,
+        l = 1,
+        n = 0.1,
+        r = 1,
+        y = 0.1,
+    },
+    q = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 10,
+    },
+    r = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.2,
+        y = 0.2,
+    },
+    s = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        c = 1,
+        h = 1,
+        k = 1,
+        l = 1,
+        m = 1,
+        n = 1,
+        p = 1,
+        q = 1,
+        t = 1,
+        v = 0.5,
+        w = 1,
+        y = 0.5,
+    },
+    t = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 1,
+        r = 1,
+        s = 0.1,
+        w = 0.5,
+        y = 0.2,
+    },
+    v = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        l = 0.2,
+    },
+    w = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 1,
+        r = 1,
+        y = 0.5,
+    },
+    x = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        y = 0.2,
+    },
+    y = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+    },
+    z = {
+        a = 1,
+        e = 1,
+        i = 1,
+        o = 1,
+        u = 1,
+        h = 0.2,
+        y = 0.1,
+    },
+}
+
+for k, v in pairs((Enum.Material:GetEnumItems())) do
+    u0.Materials[k] = Enum.Material[v.Name]
+end
+
+for i = 1, 128 do
+    table.insert(u0.Palettes, (BrickColor.palette(i - 1)))
+end
+
+local HttpService = game:GetService("HttpService")
+
+local function retry(a1, a2, a3, ...) -- Line: 190
+    if a2.AntiRepetition and a1 == a2.State then
+        return a3(a2, ...)
+    end
+
+    return a1
+end
+
+local function snapToGrid(a1, a2) -- Line: 199
+    if a2 ~= 0 then
+        return math.round(a1 / a2) * a2
+    end
+
+    return a1
+end
+
+local v1 = {}
+
+local function getQNumbers(a1, a2, a3) -- Line: 211; upvalues: HttpService (val)
+    local u14 = ("https://qrng.anu.edu.au/API/jsonI.php?length=" .. a2 .. "&type=") .. a1
+
+    if a1 == "hex16" then
+        u14 = u14 .. "&size=" .. a3
+    end
+
+    local success, err = pcall(function() -- Line: 227; upvalues: HttpService (upval), u14 (ref)
+        return HttpService:RequestAsync({Url = u14})
+    end)
+
+    if not success then
+        warn("HttpService request failed:", err)
+        return
+    end
+
+    if not err.Success then
+        warn("Request failed:", err.StatusCode, err.StatusMessage)
+        return
+    end
+
+    local v1 = HttpService:JSONDecode(err.Body)
+
+    if v1.success then
+        return v1.data
+    end
+
+    warn("Quantum number generation failed, reason unknown")
+end
+
+local function qrandom(a1, a2, a3, a4) -- Line: 247; upvalues: getQNumbers (val)
+    local v1, v2, v3, v4
+    local v5 = os.clock()
+    local v6 = a1 or 0
+    local v7 = a2 or 1
+    local v8 = a3 or false
+    local v9 = a4 or 1
+    local v10 = v6
+    local v11 = v7
+
+    if v8 then
+        v4 = false
+
+        if v6 == math.floor(v6) then
+            v4 = v7 == math.floor(v7)
+        end
+
+        assert(v4, "Limits must be integers")
+
+        v10 = v6 - 0.5
+        v11 = v7 + 0.5
+    end
+
+    assert(v6 < v7, "Minimum can not be greater than maximum")
+
+    local v12 = getQNumbers("uint16", 2 * v9)
+    v4 = {}
+
+    if not v12 then
+        return false
+    end
+
+    for i = 1, v9 do
+        v1 = v12[i * 2 - 1]
+        v2 = v12[i * 2]
+        v2 = v10 + (v1 * 65536 + v2) / 4294967295 * (v11 - v10)
+        v3 = v2
+
+        if v8 then
+            v3 = if not (v2 < v6) then if not (v7 < v2) then math.round(v2) else v7 else v6
+        end
+
+        v4[i] = v3
+    end
+
+    if v9 == 1 then
+        v4 = table.unpack(v4)
+    end
+
+    return v4, os.clock() - v5
+end
+
+function v1.NextInteger(a1, a2, a3)
+    -- Line: 307
+    -- upvalues: qrandom (val)
+    -- types: a1: number?, a2: number?, a3: number?
+    return qrandom(a1, a2, true, a3)
+end
+
+function v1.NextNumber(a1, a2, a3)
+    -- Line: 311
+    -- upvalues: qrandom (val)
+    -- types: a1: number?, a2: number?, a3: number?
+    return qrandom(a1, a2, false, a3)
+end
+
+local u97 = {Quantum = v1}
+u97.__index = u97
+
+local function generateWeightTable(a1) -- Line: 323
+    local v1
+    local v2 = 0
+    local v3 = {}
+
+    for k, v in pairs(a1) do
+        v1 = {v2, v2 + v}
+        v3[k] = v1
+        v2 = v2 + v
+    end
+
+    return v3, v2
+end
+
+local function chanceWeights(a1, a2, a3) -- Line: 335
+    local v1 = a1:NextNumber(0, a3)
+
+    for k, v in pairs(a2) do
+        if v[1] < v1 and v1 < v[2] then
+            return k
+        end
+    end
+end
+
+function u97.new(a1) -- Line: 346; upvalues: u97 (val)
+    return (setmetatable(
+        {
+            AntiRepetition = false,
+            Random = if not a1 then Random.new() else Random.new(a1),
+            State = a1,
+        },
+        u97
+    ))
+end
+
+function u97.StringHash(a1) -- Line: 363; upvalues: u97 (val)
+    return u97.HashString(a1)
+end
+
+function u97.OldHashString(a1) -- Line: 367
+    local v1 = tostring(a1)
+    local v2 = 595967
+    local v3 = 31
+
+    for i = 1, (v1:len()) do
+        v2 = bit32.arshift(bit32.lrotate(v2 * string.byte(v1, i) * 100169 - 595967, v3), -8)
+            % 2147483647
+        v3 = v2 % 32
+    end
+
+    return v2
+end
+
+function u97.HashString(a1) -- Line: 384
+    local v1 = tostring(a1)
+    local v2 = 0
+
+    for k, v in pairs({(string.byte(v1, 1, (v1:len())))}) do
+        v2 = (v2 + v * 127 ^ (k - 1)) % 1000000009
+    end
+
+    return v2
+end
+
+function u97.GenerateSquareGrid(a1) -- Line: 400; types: a1: number
+    local v1 = {}
+    local v2 = a1
+
+    for i = -a1, a1 do
+        for j = -v2, v2 do
+            table.insert(v1, (Vector2.new(j, i)))
+        end
+    end
+
+    return v1
+end
+
+function u97.GenerateCubeGrid(a1) -- Line: 412; types: a1: number
+    local v1 = {}
+    local v2 = a1
+
+    for i = -a1, a1 do
+        for j = -v2, v2 do
+            for k = -v2, v2 do
+                table.insert(v1, (Vector3.new(k, j, i)))
+            end
+        end
+    end
+
+    return v1
+end
+
+local u106 = {}
+u106.__index = u106
+
+function u106:NextName(a2) -- Line: 430; upvalues: chanceWeights (val); types: self: table, a2: number?
+    local v1
+    local MarkovChain = self.MarkovChain
+    local ChanceSizes = self.ChanceSizes
+    local v2 = ""
+    local v3 = self.RandObj:NextKey(MarkovChain)
+
+    for i = 1, a2 or 6 do
+        v1 = chanceWeights(self.RandObj, MarkovChain[v3], ChanceSizes[v3])
+        v2 = v2 .. v1
+
+        if not MarkovChain[v1] then
+            break
+        end
+    end
+
+    return v2
+end
+
+function u97.LoadNextNameState(a1, a2)
+    -- Line: 455
+    -- upvalues: u0 (val), generateWeightTable (val), u106 (val)
+    -- types: a1: table, a2: table
+    local v1, v2
+    local v3 = a2 or u0.DefaultMarkovChain
+    local v4 = {MarkovChain = {}, ChanceSizes = {}, RandObj = a1}
+
+    for k, v in pairs(v3) do
+        v1, v2 = generateWeightTable(v)
+        v4.MarkovChain[k] = v1
+        v4.ChanceSizes[k] = v2
+    end
+
+    setmetatable(v4, u106)
+
+    return v4
+end
+
+local u110 = {}
+u110.__index = u110
+
+function u110.NextChance(a1) -- Line: 481
+    local v1 = a1.RandObj:NextNumber(0, a1.Size)
+
+    for k, v in pairs(a1.WeightTable) do
+        if v[1] < v1 and v1 < v[2] then
+            return k
+        end
+    end
+end
+
+function u97.LoadNextChanceState(a1, a2) -- Line: 491; upvalues: u110 (val); types: a1: table, a2: table
+    local Size, WeightTable, v1
+    local v2 = {Size = 0, WeightTable = {}, RandObj = a1}
+
+    for k, v in pairs(a2) do
+        Size = v2.Size
+        WeightTable = v2.WeightTable
+        v1 = {Size, Size + v}
+        WeightTable[k] = v1
+        v2.Size = Size + v
+    end
+
+    setmetatable(v2, u110)
+
+    return v2
+end
+
+function u97:Clone() -- Line: 513; upvalues: u97 (val)
+    return (setmetatable(
+        {
+            Random = self.Random:Clone(),
+            State = self.State,
+            AntiRepetition = self.AntiRepetition,
+        },
+        u97
+    ))
+end
+
+function u97.SetSeed(a1, a2) -- Line: 521; types: a1: table, a2: number
+    a1.Random = Random.new(a2)
+    a1.State = a2
+end
+
+function u97:NextNumber(a2, a3) -- Line: 528; types: self: table, a2: number?, a3: number?
+    local v1 = a3 and a2 or 0
+    local v2 = a3 or a2 or 1
+
+    assert(v1 <= v2, "Minimum can not be greater than the maximum")
+
+    local v3 = v1 + (self.Random:NextNumber()) * (v2 - v1)
+    self.State = v3
+
+    return v3
+end
+
+function u97.NextTriangular(a1, a2, a3, a4) -- Line: 540; types: a1: table, a2: number, a3: number, a4: number
+    local v1 = (a3 - a2) / (a4 - a2)
+    local v2 = a1:NextNumber()
+
+    if v2 < v1 then
+        return a2 + math.sqrt(v2 * (a4 - a2) * (a3 - a2))
+    end
+
+    return a4 - math.sqrt((1 - v2) * (a4 - a2) * (a4 - a3))
+end
+
+function u97:NextInteger(a2, a3)
+    -- Line: 552
+    -- upvalues: retry (val), u97 (val)
+    -- types: self: table, a2: number?, a3: number?
+    local v1 = math.floor(a3 and a2 or 0)
+    local v2 = math.floor(a3 or a2 or 1)
+
+    assert(v1 <= v2, "Minimum can not be greater than the maximum")
+
+    local v3 = retry(self.Random:NextInteger(v1, v2), self, u97.NextInteger, v1, v2)
+    self.State = v3
+
+    return v3
+end
+
+function u97.NextBoolean(a1) -- Line: 568
+    local v1
+    a1.State = a1.Random:NextInteger(0, 1) == 1
+
+    return v1
+end
+
+function u97.NextBiasedBoolean(a1, a2) -- Line: 575; types: a1: table, a2: number
+    return a1:NextNumber(0, 1) < a2
+end
+
+function u97.NextColor3(a1) -- Line: 582
+    local v1 = Color3.fromRGB(a1.Random:NextNumber(0, 255), a1.Random:NextNumber(0, 255), (a1.Random:NextNumber(0, 255)))
+    a1.State = v1
+
+    return v1
+end
+
+function u97.NextBrickColor(a1) -- Line: 593; upvalues: u0 (val)
+    return a1:NextSelect(u0.Palettes)
+end
+
+function u97.NextEnum(a1, a2) -- Line: 597; types: a1: table, a2: userdata
+    local EnumItems = a2:GetEnumItems()
+
+    for k, v in pairs(EnumItems) do
+        EnumItems[k] = a2[v.Name]
+    end
+
+    return a1:NextSelect(EnumItems)
+end
+
+function u97.NextMaterial(a1) -- Line: 609; upvalues: u0 (val)
+    return a1:NextSelect(u0.Materials)
+end
+
+function u97.NextString(a1, a2)
+    -- Line: 615
+    -- upvalues: u0 (val), retry (val), u97 (val)
+    -- types: a1: table, a2: number
+    local v1
+    local v2 = ""
+
+    for i = 1, a2 do
+        v1 = a1:NextInteger((string.len(u0.ASCII)))
+        v2 = v2 .. string.sub(u0.ASCII, v1, v1)
+    end
+
+    v2 = retry(v2, a1, u97.NextString, a2)
+    a1.State = v2
+
+    return v2
+end
+
+function u97:NextName(a2, a3) -- Line: 630; types: self: table, a2: number?, a3: table
+    return self:LoadNextNameState(a3):NextName(a2)
+end
+
+function u97:NextKey(a2, a3) -- Line: 672; types: self: table, a2: table, a3: number?
+    local v1 = 0
+    local v2 = {}
+
+    for k, v in pairs(a2) do
+        v1 = v1 + 1
+        v2[v1] = k
+    end
+
+    if not a3 then
+        return v2[self:NextInteger(1, v1)]
+    end
+
+    local v3 = {}
+
+    for i = 1, a3 do
+        v3[i] = v2[self:NextInteger(1, v1)]
+    end
+
+    return v3
+end
+
+function u97:NextSelect(a2) -- Line: 700; types: self: table, a2: table
+    return a2[self:NextInteger(1, #a2)]
+end
+
+function u97.NextShuffle(a1, a2) -- Line: 705; types: a1: table, a2: table
+    local v1, v2
+    local v3 = {}
+    local v4 = {}
+    local v5 = #a2
+
+    for i = 1, v5 do
+        v3[i] = i
+    end
+
+    v5 = #a2
+
+    for j = 1, v5 do
+        v1 = a2[j]
+        v2 = a1.Random:NextInteger(1, #v3)
+        v4[v3[v2]] = v1
+
+        table.remove(v3, v2)
+    end
+
+    return v4
+end
+
+function u97:PickOne(a2) -- Line: 725; types: self: table, a2: table
+    local v1
+    local v2 = 0
+
+    for k, v in pairs(a2) do
+        v2 = v2 + v
+    end
+
+    local v3 = self:NextNumber(0, v2)
+    v2 = 0
+
+    for k2, i in pairs(a2) do
+        v1 = v2 + i
+
+        if v2 <= v3 and v3 < v1 then
+            return k2, i
+        end
+
+        v2 = v1
+    end
+
+    return next(a2)
+end
+
+function u97.NextChance(a1, a2, a3) -- Line: 743; types: a1: table, a2: table, a3: number?
+    local v1, v2
+    local v3 = a3 or 1
+    local v4 = math.floor(v3)
+    local v5 = v3 % 1
+
+    if v5 ~= 0 and a1:NextNumber(0, 1) <= v5 then
+        v4 = v4 + 1
+    end
+
+    if v4 < 1 then
+        v4 = 1
+    end
+
+    local v6 = nil
+    local v7 = (1 / 0)
+    local v8, v9 = a2, a1
+
+    for i = 1, v4 do
+        v1, v2 = v9:PickOne(v8)
+
+        if v2 < v7 then
+            v7 = v2
+            v6 = v1
+        end
+    end
+
+    return v6
+end
+
+function u97.GetPercentages(a1) -- Line: 769; types: a1: table
+    local v1 = 0
+    local v2 = {}
+
+    for k, v in pairs(a1) do
+        v1 = v1 + v
+    end
+
+    for k2, i in pairs(a1) do
+        v2[k2] = i / v1
+    end
+
+    return v2
+end
+
+function u97.NextBox(a1, a2, a3) -- Line: 788; types: a1: table, a2: vector?, a3: number?
+    local v1 = a2 or Vector3.new(1, 1, 1)
+    local v2 = (a1.Random:NextNumber()) * v1.X
+    local v3 = (a1.Random:NextNumber()) * v1.Y
+    local v4 = (a1.Random:NextNumber()) * v1.Z
+
+    if a3 then
+        local v5 = v2
+        v2 = if a3 == 0 then v5 else math.round(v5 / a3) * a3
+        v5 = v3
+        v3 = if a3 == 0 then v5 else math.round(v5 / a3) * a3
+        v5 = v4
+        v4 = if a3 == 0 then v5 else math.round(v5 / a3) * a3
+    end
+
+    return (Vector3.new(v2, v3, v4))
+end
+
+function u97:NextSphere(a2, a3) -- Line: 807; types: self: table, a2: number?, a3: boolean?
+    local v1 = a2 or 1
+    local v2 = self.Random:NextNumber() ^ 0.3333333333333333 * v1
+
+    if a3 then
+        v2 = v1
+    end
+
+    return self.Random:NextUnitVector() * v2
+end
+
+function u97:NextCircle(a2, a3) -- Line: 840; types: self: table, a2: number?, a3: boolean?
+    local v1 = a2 or 1
+    local v2 = self.Random:NextNumber() * 2 * 3.141592653589793
+    local v3 = math.sqrt((self.Random:NextNumber())) * v1
+
+    if a3 then
+        v3 = v1
+    end
+
+    local v4 = math.sin(v2)
+    v2 = v3 * math.cos(v2)
+
+    return Vector2.new(v2, v3 * v4)
+end
+
+function u97.NextAngle(a1) -- Line: 860
+    local Unit = a1:NextSphere().Unit
+    return CFrame.fromMatrix(Vector3.new(), Unit, (Unit:Cross((a1:NextSphere()).Unit)))
+end
+
+function u97.NextAxis2D(a1) -- Line: 867; upvalues: u0 (val)
+    return a1:NextSelect(u0.AxisV2)
+end
+
+function u97.NextAxis3D(a1, a2) -- Line: 871; upvalues: u0 (val); types: a1: table, a2: boolean
+    if not a2 then
+        return a1:NextSelect(u0.AxisV3)
+    end
+
+    return a1:NextSelect(u0.AxisV2_V3)
+end
+
+function u97.NextFlatAngle(a1) -- Line: 879
+    a1:NextCircle(1, true)
+    return CFrame.fromMatrix(Vector3.new(), Vector3.new(0, 1, 0), (Vector3.new(0, 1, 0):Cross((a1:NextSphere()).Unit)))
+end
+
+function u97.WorleyNoise2D(a1, a2, a3) -- Line: 888; upvalues: u97 (val); types: a1: number, a2: number, a3: number?
+    local new_2, v1, v2, v3, v4, v5, v6, v7
+    local v8 = math.floor(a1)
+    local v9 = math.floor(a2)
+    local v10 = Vector2.new(a1, a2)
+    local v11 = (1 / 0)
+    local v12 = {{}, {}, {}}
+
+    for i = 1, 3 do
+        for j = 1, 3 do
+            v1 = (v8 + j) % 77513
+            v2 = (v9 + i) % 77513
+            v3 = Random.new((u97.HashString(v1 .. "," .. v2)) + (a3 or 0))
+            v4 = v3:NextNumber()
+            v5 = v3:NextNumber()
+            v6 = v12[j]
+            new_2 = Vector2.new
+            v7 = j - 2 + v4 + v8
+            v6[i] = (new_2(v7, i - 2 + v5 + v9))
+        end
+    end
+
+    for k = 1, 3 do
+        v11 = math.min(v11, (v12[1][k] - v10).Magnitude)
+        v11 = math.min(math.min(v11, (v12[2][k] - v10).Magnitude), (v12[3][k] - v10).Magnitude)
+    end
+
+    return v11
+end
+
+function u97.WorleyNoise3D(a1, a2, a3, a4)
+    -- Line: 917
+    -- upvalues: u97 (val)
+    -- types: a1: number, a2: number, a3: number, a4: number?
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+    local v12 = math.floor(a1)
+    local v13 = math.floor(a2)
+    local v14 = math.floor(a3)
+    local v15 = Vector3.new(a1, a2, a3)
+    local v16 = (1 / 0)
+    local v17 = {{{}, {}, {}}, {{}, {}, {}}, {{}, {}, {}}}
+
+    for i = 1, 3 do
+        for j = 1, 3 do
+            for k = 1, 3 do
+                v1 = (v12 + k) % 15473
+                v2 = (v13 + j) % 15473
+                v3 = (v14 + i) % 15473
+                v4 = Random.new((u97.HashString(v1 .. v2 .. v3)) + (a4 or 0))
+                v5 = v4:NextNumber()
+                v6 = v4:NextNumber()
+                v7 = v4:NextNumber()
+                v8 = v17[k][j]
+                v9 = k - 2 + v5 + v12
+                v10 = j - 2 + v6 + v13
+                v11 = i - 2 + v7 + v14
+                v8[i] = (Vector3.new(v9, v10, v11))
+            end
+        end
+    end
+
+    for n = 1, 3 do
+        for m = 1, 3 do
+            v16 = math.min(v16, (v17[1][m][n] - v15).Magnitude)
+            v16 = math.min(v16, (v17[2][m][n] - v15).Magnitude)
+            v16 = math.min(v16, (v17[3][m][n] - v15).Magnitude)
+        end
+    end
+
+    return v16
+end
+
+return u97.new()

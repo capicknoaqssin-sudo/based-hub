@@ -1,0 +1,119 @@
+local CollectionService = game:GetService("CollectionService")
+local Trove = require(script.Parent.Trove)
+
+return {
+    ObserveTag = function(a1, a2, a3, a4)
+        -- Line: 8
+        -- upvalues: Trove (val), CollectionService (val)
+        -- types: a1: table, a2: string, a3: function
+        local v1 = a4
+
+        if typeof(v1) == "Instance" then
+            a4 = {a4}
+        end
+
+        local v2 = Trove.new()
+        local u79 = {}
+
+        local function IsDescendantOf(a1) -- Line: 14; upvalues: a4 (ref)
+            for i, j in a4 do
+                if a1:IsDescendantOf(j) then
+                    return true
+                end
+            end
+
+            return false
+        end
+
+        local v3 = a2
+
+        for i, j in CollectionService:GetTagged(a2) do
+            for k, n in a4 do
+                if j:IsDescendantOf(n) then
+                    if true then
+                        u79[j] = (a3(j))
+                    end
+
+                    break
+                end
+            end
+
+            if false then
+                u79[j] = (a3(j))
+            end
+        end
+
+        v2:Connect(
+            CollectionService:GetInstanceAddedSignal(v3),
+            function(a1) -- Line: 29; upvalues: a4 (ref), u79 (val), a3 (val)
+                for i, j in a4 do
+                    if a1:IsDescendantOf(j) then
+                        if true then
+                            u79[a1] = (a3(a1))
+                        end
+
+                        return
+                    end
+                end
+
+                if false then
+                    u79[a1] = (a3(a1))
+                end
+            end
+        )
+
+        v2:Connect(
+            CollectionService:GetInstanceRemovedSignal(v3),
+            function(a1) -- Line: 35; upvalues: u79 (val)
+                if u79[a1] ~= nil then
+                    u79[a1]()
+
+                    u79[a1] = nil
+                end
+            end
+        )
+
+        return v2
+    end,
+    ObserveInstance = function(a1, a2, a3, a4) -- Line: 45; upvalues: Trove (val); types: a1: table, a2: string, a3: function
+        local u62 = {}
+        local v1 = Trove.new()
+
+        local function AddInstance(a1) -- Line: 49; upvalues: a2 (val), a3 (val), u62 (val)
+            if a1:IsA(a2) then
+                u62[a1] = (a3(a1))
+            end
+        end
+
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a4, v2, v3 do
+            for k, n in j:GetDescendants() do
+                if n:IsA(a2) then
+                    u62[n] = (a3(n))
+                end
+            end
+
+            j.DescendantAdded:Connect(AddInstance)
+        end
+
+        for m, i5 in u62 do
+            if u62[m] ~= nil then
+                local u33 = u62[m]
+
+                if u33 then
+                    v1:Add(
+                        (m.Destroying:Connect(function() -- Line: 68; upvalues: u33 (val), u62 (val), m (val)
+                            u33()
+
+                            u62[m] = nil
+                        end))
+                    )
+                end
+            end
+        end
+
+        return v1
+    end,
+}

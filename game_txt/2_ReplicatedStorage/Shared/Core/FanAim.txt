@@ -1,0 +1,323 @@
+local u0 = {}
+
+local function axisGap(a1, a2) -- Line: 62; types: a1: number, a2: number
+    if a1 > 0 then
+        return a1
+    end
+
+    if a2 < 0 then
+        return -a2
+    end
+
+    return 0
+end
+
+function u0.Pick(a1, a2) -- Line: 71; types: a2: table
+    local Max, Min, v1, v2, v3, v4
+    local Reach = a1.Reach
+    local v5 = math.tan((math.rad(a1.Degrees)))
+    local Id_2 = nil
+    local v6 = (1 / 0)
+    local v7 = (1 / 0)
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in a2, v8, v9 do
+        Min = j.Min
+        Max = j.Max
+
+        if not (Max[3] <= 0) and not (Reach < Min[3]) then
+            v3 = Min[1]
+            v4 = Max[1]
+            v1 = if not (v3 > 0) then if not (v4 < 0) then 0 else -v4 else v3
+            v3 = Min[2]
+            v4 = Max[2]
+            v2 = if not (v3 > 0) then if not (v4 < 0) then 0 else -v4 else v3
+            v3 = math.sqrt(v1 * v1 + v2 * v2)
+
+            if not (a1.Radius + (math.clamp(Max[3], 0, Reach)) * v5 + 1e-09 < v3) then
+                v2 = math.max(Min[3], 0)
+                v1 = true
+
+                if not (v2 < v6 - 1e-06) then
+                    v1 = false
+
+                    if (math.abs(v2 - v6)) <= 1e-06 then
+                        v1 = true
+
+                        if not (v3 < v7 - 1e-06) then
+                            v1 = false
+
+                            if (math.abs(v3 - v7)) <= 1e-06 then
+                                v1 = (tostring(j.Id)) < tostring(Id_2)
+                            end
+                        end
+                    end
+                end
+
+                if v1 then
+                    Id_2 = j.Id
+                    v6 = v2
+                    v7 = v3
+                end
+            end
+        end
+    end
+
+    if Id_2 == nil then
+        return nil, nil
+    end
+
+    return Id_2, v6
+end
+
+function u0.Share(a1, a2) -- Line: 105; types: a1: table, a2: number
+    local Fan, v1, v2, v3
+    local v4 = {}
+    local v5 = nil
+    local v6 = nil
+    local v7 = a2
+
+    for i, j in a1, v5, v6 do
+        if j.Target ~= nil then
+            v3 = v4[j.Target]
+
+            if not v3 then
+                v4[j.Target] = {}
+            end
+
+            table.insert(
+                v3,
+                {Fan = i, Along = j.Along or 0}
+            )
+        end
+    end
+
+    local v8 = {}
+    v5 = {}
+    local v9 = nil
+    local v10 = nil
+
+    for k, n in v4, v9, v10 do
+        table.sort(
+            n,
+            function(a1, a2) -- Line: 119
+                if 1e-06 < (math.abs(a1.Along - a2.Along)) then
+                    return a1.Along < a2.Along
+                end
+
+                return (tostring(a1.Fan)) < tostring(a2.Fan)
+            end
+        )
+
+        v1 = nil
+        v2 = nil
+
+        for m, i5 in n, v1, v2 do
+            Fan = i5.Fan
+            v8[Fan] = m <= v7
+        end
+
+        v1 = #n
+        v5[k] = (math.min(v1, v7))
+    end
+
+    return v8, v5
+end
+
+function u0.Crowded(a1, a2, a3, a4) -- Line: 133; types: a2: table
+    if a4 == nil then
+        return false, 0, nil
+    end
+
+    local v1 = 0
+    local v2 = false
+    local v3 = nil
+    local v4 = nil
+    local v5, v6, v7 = a1, a3, a4
+
+    for i, j in a2, v3, v4 do
+        if j.Id ~= v6
+            and j.Target ~= nil
+            and j.Target == v7
+            and type(j.Cools) == "number"
+            and 0 < j.Cools then
+            v1 = v1 + 1
+            v2 = v2 or j.Alone == true
+        end
+    end
+
+    if v2 then
+        return true, v1, "Blizzard"
+    end
+
+    if v5.Alone ~= true then
+        return v5.MaxFans <= v1, v1, nil
+    end
+
+    local v8 = false
+    v3 = v1
+
+    if v1 > 0 then
+        return v8, v3, "Takes"
+    end
+
+    return v8, v3, nil
+end
+
+function u0.Spread(a1) -- Line: 159; types: a1: table
+    local DropC, Fan, Fan_2, Fan_3, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = {}
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in a1, v10, v11 do
+        if j.Target ~= nil and type(j.Spot) == "table" then
+            v8 = v9[j.Target]
+
+            if not v8 then
+                v9[j.Target] = {}
+            end
+
+            table.insert(
+                v8,
+                {Fan = i, Along = j.Along or 0, Spot = j.Spot}
+            )
+        end
+    end
+
+    local v12 = {}
+    v10 = {}
+    v11 = {}
+    local v13 = {}
+    v8 = nil
+    local v14 = nil
+
+    for k, n in v9, v8, v14 do
+        table.sort(
+            n,
+            function(a1, a2) -- Line: 173
+                if 1e-06 < (math.abs(a1.Along - a2.Along)) then
+                    return a1.Along < a2.Along
+                end
+
+                return (tostring(a1.Fan)) < tostring(a2.Fan)
+            end
+        )
+
+        v1 = nil
+        v2 = n
+        v3 = nil
+        v4 = nil
+
+        for m, i5 in v2, v3, v4 do
+            if i5.Spot.Alone == true then
+                v1 = i5
+                break
+            end
+        end
+
+        if not v1 then
+            v2 = 0
+            v3 = 0
+            v5 = nil
+            v6 = nil
+
+            for i6, i7 in n, v5, v6 do
+                v7 = v3 < (i7.Spot.MaxFans or 0)
+                Fan_3 = i7.Fan
+                v12[Fan_3] = if not v7 then 0 else i7.Spot.DropC
+
+                if v7 then
+                    v2 = v2 + i7.Spot.DropC
+                    v3 = v3 + 1
+                end
+            end
+
+            v10[k] = v2
+            v13[k] = v3
+        else
+            v3 = nil
+            v4 = nil
+
+            for i8, i9 in n, v3, v4 do
+                Fan_2 = i9.Fan
+                v12[Fan_2] = if i9 ~= v1 then 0 else i9.Spot.DropC
+            end
+
+            DropC = v1.Spot.DropC
+            Fan = v1.Fan
+            v10[k] = DropC
+            v11[k] = Fan
+            v13[k] = 1
+        end
+    end
+
+    return v12, v10, v11, v13
+end
+
+function u0.Drop(a1, a2) -- Line: 207; types: a2: number?
+    return (math.min(math.max(a2 or 0, 0), a1.MaxFans)) * a1.DropC
+end
+
+function u0.Temp(a1, a2, a3, a4, a5)
+    -- Line: 213
+    -- upvalues: u0 (val)
+    -- types: a2: number, a3: number?, a4: number, a5: number?
+    return (math.max(a2 - u0.Drop(a1, a3) - math.max(a5 or 0, 0), (math.min(a4, a2))))
+end
+
+function u0.TempBy(a1, a2, a3, a4) -- Line: 217; types: a1: number, a2: number?, a3: number, a4: number?
+    return (math.max(a1 - math.max(a2 or 0, 0) - math.max(a4 or 0, 0), (math.min(a3, a1))))
+end
+
+function u0.Local(a1, a2, a3, a4) -- Line: 221; types: a2: userdata, a3: userdata, a4: vector
+    local Z, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local Front = a1.Front or {0, 0, 1}
+    local Unit = a2:VectorToWorldSpace((Vector3.new(Front[1], Front[2], Front[3]))).Unit
+    local UpVector = a2.UpVector
+
+    if 0.99 < (math.abs((Unit:Dot(UpVector)))) then
+        UpVector = a2.RightVector
+    end
+
+    local Unit_2 = UpVector:Cross(Unit).Unit
+    local v10 = CFrame.fromMatrix(a2.Position, Unit_2, Unit:Cross(Unit_2).Unit, Unit)
+    local v11 = a4 / 2
+    local v12 = {(1 / 0), (1 / 0), (1 / 0)}
+    local v13 = {(-1 / 0), (-1 / 0), (-1 / 0)}
+    local v14 = {-1, 1}
+    local v15 = nil
+    local v16 = nil
+
+    for i, j in v14, v15, v16 do
+        v1 = {-1, 1}
+        v2 = nil
+        v3 = nil
+
+        for k, n in v1, v2, v3 do
+            for m, i5 in {-1, 1} do
+                v8 = j * v11.X
+                v9 = n * v11.Y
+                Z = v11.Z
+                v4 = v10:PointToObjectSpace((a3:PointToWorldSpace((Vector3.new(v8, v9, i5 * Z)))))
+                v5 = math.min(v12[1], v4.X)
+                v6 = math.min(v12[2], v4.Y)
+                v7 = math.min(v12[3], v4.Z)
+                v12[1] = v5
+                v12[2] = v6
+                v12[3] = v7
+                v5 = math.max(v13[1], v4.X)
+                v6 = math.max(v13[2], v4.Y)
+                v7 = math.max(v13[3], v4.Z)
+                v13[1] = v5
+                v13[2] = v6
+                v13[3] = v7
+            end
+        end
+    end
+
+    return v12, v13
+end
+
+return u0

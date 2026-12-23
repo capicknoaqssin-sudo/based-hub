@@ -1,0 +1,25 @@
+return {
+    Name = "access",
+    Description = "Lot access: [show] | mode <mode> | perm <id> <on|off> | allow <player> | block <player> | remove <list> <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "show | mode | perm | allow | block | remove",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value",
+            Description = "mode: a mode; perm: a toggle; allow / block: a player; remove: allow | block",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "extra",
+            Description = "perm: on | off; remove: a player or UserId",
+            Optional = true,
+        },
+    },
+}

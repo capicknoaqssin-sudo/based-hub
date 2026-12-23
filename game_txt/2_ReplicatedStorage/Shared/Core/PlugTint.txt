@@ -1,0 +1,68 @@
+local u0 = {}
+
+local function Smooth(a1) -- Line: 23; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function TintOf(a1, a2) -- Line: 28; types: a1: table, a2: string
+    return a1[a2] or a1.Day or {0, 0, 0}
+end
+
+function u0.Mix(a1, a2, a3) -- Line: 32; types: a1: table, a2: table, a3: number
+    return {
+        a1[1] + (a2[1] - a1[1]) * a3,
+        a1[2] + (a2[2] - a1[2]) * a3,
+        a1[3] + (a2[3] - a1[3]) * a3,
+    }
+end
+
+function u0.At(a1, a2, a3, a4) -- Line: 36; upvalues: u0 (val); types: a1: number, a2: table, a3: table, a4: number?
+    local v1, v2, v3, v4, v5
+    local v6 = a1 % 24
+    local v7 = nil
+    local v8 = #a2 - 1
+
+    for i = 1, v8 do
+        v5 = a2[i]
+        v1 = a2[i + 1]
+
+        if v5[1] <= v6 and v6 <= v1[1] then
+            v2 = v1[1] - v5[1]
+
+            if not (v2 > 0) then
+                v3 = 0
+            else
+                v4 = math.clamp((v6 - v5[1]) / v2, 0, 1)
+                v3 = v4 * v4 * (3 - v4 * 2)
+            end
+
+            v7 = u0.Mix(
+                a3[v5[2]] or a3.Day or {0, 0, 0},
+                a3[v1[2]] or a3.Day or {0, 0, 0},
+                v3
+            )
+            break
+        end
+    end
+
+    if not v7 then
+        v6 = a2[#a2]
+        v7 = u0.Mix(
+            a3[v6 and v6[2] or "Day"] or a3.Day or {0, 0, 0},
+            a3[v6 and v6[2] or "Day"] or a3.Day or {0, 0, 0},
+            0
+        )
+    end
+
+    v8 = a4 or 1
+    local v9 = v7
+
+    return {
+        math.clamp(v9[1] * v8, 0, 255),
+        math.clamp(v9[2] * v8, 0, 255),
+        (math.clamp(v9[3] * v8, 0, 255)),
+    }
+end
+
+return u0

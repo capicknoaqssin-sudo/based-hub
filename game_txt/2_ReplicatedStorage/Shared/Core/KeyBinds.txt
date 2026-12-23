@@ -1,0 +1,251 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local KeyBinds = require(ReplicatedStorage.Balancing.Core.KeyBinds)
+local u70 = {Devices = {"Keyboard", "Gamepad"}, Data = KeyBinds}
+local u74 = {}
+
+for i, j in KeyBinds.Actions do
+    u74[j.Id] = j
+end
+
+local u68 = {}
+local v2 = nil
+local v3 = nil
+
+for k, n in u70.Devices, v2, v3 do
+    v1 = {}
+
+    for m in string.gmatch(KeyBinds[n].Allowed, "%S+") do
+        v1[m] = true
+    end
+
+    u68[n] = v1
+end
+
+function u70.Action(a1) -- Line: 39; upvalues: u74 (val); types: a1: string
+    return u74[a1]
+end
+
+function u70.ActionsFor(a1) -- Line: 44; upvalues: KeyBinds (val); types: a1: string
+    local v1 = {}
+
+    for i, j in KeyBinds.Actions do
+        if j[a1] then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+function u70.KeyCode(a1) -- Line: 55
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(function() -- Line: 59; upvalues: a1 (val)
+        return Enum.KeyCode[a1]
+    end)
+
+    if success and typeof(err) == "EnumItem" then
+        return err
+    end
+
+    return nil
+end
+
+local u43 = {
+    MouseButton1 = "MouseLeftButton",
+    MouseButton2 = "MouseRightButton",
+    MouseButton3 = "MouseMiddleButton",
+}
+
+function u70.InputName(a1) -- Line: 80; upvalues: u43 (val); types: a1: userdata
+    local UserInputType = a1.UserInputType
+    local v1 = u43[UserInputType.Name]
+
+    if v1 then
+        return v1, "Keyboard"
+    end
+
+    if a1.KeyCode == Enum.KeyCode.Unknown then
+        return nil, nil
+    end
+
+    if UserInputType == Enum.UserInputType.Keyboard then
+        return a1.KeyCode.Name, "Keyboard"
+    end
+
+    if string.sub(UserInputType.Name, 1, 7) == "Gamepad" then
+        return a1.KeyCode.Name, "Gamepad"
+    end
+
+    return nil, nil
+end
+
+function u70.Label(a1) -- Line: 98; upvalues: KeyBinds (val); types: a1: string?
+    if not a1 then
+        return "?"
+    end
+
+    return KeyBinds.Labels[a1] or string.upper(a1)
+end
+
+function u70.CanBind(a1, a2) -- Line: 107; upvalues: KeyBinds (val), u68 (val); types: a1: string
+    local v1 = KeyBinds[a1]
+
+    if v1 and type(a2) == "string" then
+        local v2 = v1.Reserved[a2]
+
+        if v2 then
+            return false, v2
+        end
+
+        return u68[a1][a2] == true, nil
+    end
+
+    return false, nil
+end
+
+function u70.Resolve(a1, a2) -- Line: 127; upvalues: KeyBinds (val), u70 (val); types: a1: string
+    local v1, v2, v3
+    local v4 = {}
+    local v5 = {}
+    local Actions = KeyBinds.Actions
+    local v6 = nil
+    local v7 = nil
+    local v8, v9 = a1, a2
+
+    for i, j in Actions, v6, v7 do
+        v3 = j[v8]
+
+        if v3 then
+            v1 = not (type(v9) ~= "table") and v9[j.Id] or nil
+
+            if v1 ~= nil and v1 ~= v3 and not v5[v1] and u70.CanBind(v8, v1) then
+                v4[j.Id] = v1
+                v5[v1] = j.Id
+            end
+        end
+    end
+
+    local v10 = {}
+
+    for k, n in KeyBinds.Actions do
+        v1 = n[v8]
+
+        if v1 and v4[n.Id] and not v5[v1] then
+            table.insert(v10, v1)
+        end
+    end
+
+    v7 = nil
+    local v11 = nil
+
+    for m, i5 in KeyBinds.Actions, v7, v11 do
+        v1 = i5[v8]
+
+        if v1 and not v4[i5.Id] then
+            v2 = v1
+
+            if v5[v2] then
+                for i6, i7 in v10 do
+                    if not v5[i7] then
+                        v2 = i7
+                        break
+                    end
+                end
+            end
+
+            v4[i5.Id] = v2
+            v5[v2] = i5.Id
+        end
+    end
+
+    return v4
+end
+
+function u70.Overrides(a1, a2) -- Line: 170; upvalues: u74 (val); types: a1: string, a2: table
+    local v1
+    local v2 = {}
+
+    for i, j in a2 do
+        v1 = u74[i]
+
+        if v1 and v1[a1] and v1[a1] ~= j then
+            v2[i] = j
+        end
+    end
+
+    return v2
+end
+
+function u70.Assign(a1, a2, a3, a4) -- Line: 183; upvalues: u74 (val), u70 (val); types: a1: string
+    local v1 = not (type(a3) ~= "string") and u74[a3] or nil
+
+    if v1 and v1[a1] and u70.CanBind(a1, a4) then
+        v1 = u70.Resolve(a1, a2)
+        local v2 = v1[a3]
+        local v3 = nil
+
+        if v2 ~= a4 then
+            for i, j in v1 do
+                if i ~= a3 and j == a4 then
+                    v1[i] = v2
+                    v3 = i
+                end
+            end
+
+            v1[a3] = a4
+        end
+
+        return (u70.Overrides(a1, v1)), v3
+    end
+
+    return nil, nil
+end
+
+function u70.KeyMap(a1, a2) -- Line: 205; upvalues: u70 (val), KeyBinds (val); types: a1: string, a2: table
+    local v1
+    local v2 = {}
+    local v3 = {}
+
+    for i, j in a2 do
+        v1 = u70.KeyCode(j)
+
+        if v1 then
+            v2[v1] = i
+            v3[j] = true
+        end
+    end
+
+    if a1 == "Keyboard" then
+        for k, n in KeyBinds.Alternates do
+            v1 = u70.KeyCode(k)
+
+            if v1 and not v3[k] then
+                v2[v1] = n
+            end
+        end
+    end
+
+    return v2
+end
+
+function u70.AlternateFor(a1, a2) -- Line: 227; upvalues: KeyBinds (val); types: a1: string, a2: table
+    for i, j in KeyBinds.Alternates do
+        if j == a1 then
+            for k, n in a2 do
+                if n == i then
+                    return nil
+                end
+            end
+
+            return i
+        end
+    end
+
+    return nil
+end
+
+return u70

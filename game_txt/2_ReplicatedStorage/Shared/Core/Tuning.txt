@@ -1,0 +1,509 @@
+local deepCopy
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Tuning = require(ReplicatedStorage.Balancing.Core.Tuning)
+local u10 = {
+    Default = Tuning.Default,
+    ConfigKey = Tuning.ConfigKey,
+    Attribute = Tuning.Attribute,
+    TestAttribute = Tuning.TestAttribute,
+}
+
+function u10.Valid(a1) -- Line: 63; upvalues: Tuning (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = type(Tuning.Arms[a1]) == "table"
+    end
+
+    return v1
+end
+
+function u10.Pick(...) -- Line: 67; upvalues: u10 (val), Tuning (val)
+    local v1
+
+    for i = 1, (select("#", ...)) do
+        v1 = select(i, ...)
+
+        if u10.Valid(v1) then
+            return v1
+        end
+    end
+
+    return Tuning.Default
+end
+
+function u10.List() -- Line: 77; upvalues: Tuning (val)
+    local v1 = {}
+
+    for i in Tuning.Arms do
+        if i ~= Tuning.Default then
+            table.insert(v1, i)
+        end
+    end
+
+    table.sort(v1)
+    table.insert(v1, 1, Tuning.Default)
+
+    return v1
+end
+
+local function write(a1, a2, a3, a4) -- Line: 91; types: a1: table
+    table.insert(
+        a1,
+        {Table = a2, Key = a3, Old = a2[a3]}
+    )
+
+    a2[a3] = a4
+end
+
+local function overRow(a1, a2, a3, a4) -- Line: 98; types: a1: table, a4: string
+    if type(a2) ~= "table" then
+        error(("Tuning: no %*"):format(a4), 0)
+    end
+
+    for i, j in a3 do
+        table.insert(
+            a1,
+            {Table = a2, Key = i, Old = a2[i]}
+        )
+
+        a2[i] = j
+    end
+end
+
+function u10.Apply(a1, a2) -- Line: 107; upvalues: Tuning (val), overRow (val); types: a1: string
+    local v1, v2, v3, v4
+    local v5 = Tuning.Arms[a1]
+
+    if type(v5) ~= "table" then
+        error(("Tuning: no arm %*"):format((tostring(a1))), 0)
+    end
+
+    local v6 = {}
+    local Hardware = a2.Hardware
+
+    if Hardware and v5.Parts then
+        v2 = {}
+
+        for i, j in Hardware.Parts do
+            v2[j.Id] = j
+        end
+
+        for k, n in v5.Parts do
+            overRow(v6, v2[k], n, (("part %*"):format(k)))
+        end
+    end
+
+    local Shop = a2.Shop
+
+    if not Shop or not v5.ShopPrices then
+        v1 = a2
+    else
+        local Prices
+        v3 = nil
+        v4 = nil
+        v1 = a2
+
+        for m, i5 in v5.ShopPrices, v3, v4 do
+            if Shop.Prices[m] == nil then
+                error(("Tuning: no shop price %*"):format(m), 0)
+            end
+
+            Prices = Shop.Prices
+            table.insert(
+                v6,
+                {Table = Prices, Key = m, Old = Prices[m]}
+            )
+
+            Prices[m] = i5
+        end
+    end
+
+    local Training = v1.Training
+
+    if Training then
+        if v5.Generations then
+            v2 = {}
+
+            for i6, i7 in Training.Generations do
+                v2[i7.Gen] = i7
+            end
+
+            for i8, i9 in v5.Generations do
+                overRow(v6, v2[i8], i9, (("generation %*"):format(i8)))
+            end
+        end
+
+        if v5.Offline then
+            overRow(v6, Training.Offline, v5.Offline, "Training.Offline")
+        end
+    end
+
+    local Moving = v1.Moving
+
+    if Moving and v5.Moving then
+        local Prices_2
+        v3 = nil
+        v4 = nil
+
+        for i10, i11 in v5.Moving, v3, v4 do
+            if Moving.Prices[i10] == nil then
+                error(("Tuning: no premises price %*"):format(i10), 0)
+            end
+
+            Prices_2 = Moving.Prices
+            table.insert(
+                v6,
+                {Table = Prices_2, Key = i10, Old = Prices_2[i10]}
+            )
+
+            Prices_2[i10] = i11
+        end
+    end
+
+    local Contractor = v1.Contractor
+
+    if Contractor and v5.Jobs then
+        for i12, i13 in v5.Jobs do
+            overRow(v6, Contractor.Jobs[i12], i13, (("contractor job %*"):format(i12)))
+        end
+    end
+
+    local Build = v1.Build
+
+    if Build and v5.Build then
+        if v5.Build.Land then
+            overRow(v6, Build.Land, v5.Build.Land, "Build.Land")
+        end
+
+        if v5.Build.Crew then
+            overRow(v6, Build.Crew, v5.Build.Crew, "Build.Crew")
+        end
+
+        if v5.Build.Phases then
+            v2 = {}
+
+            for i14, i15 in Build.Phases do
+                v2[i15.Id] = i15
+            end
+
+            for i16, i17 in v5.Build.Phases do
+                overRow(v6, v2[i16], i17, (("build phase %*"):format(i16)))
+            end
+        end
+    end
+
+    local Architect = v1.Architect
+
+    if Architect and v5.Architect then
+        v3 = nil
+        v4 = nil
+
+        for i18, i19 in v5.Architect, v3, v4 do
+            if i18 == "Coffee" then
+                overRow(v6, Architect.Coffee, i19, "Architect.Coffee")
+            elseif i18 == "Fee" then
+                table.insert(
+                    v6,
+                    {Table = Architect, Key = i18, Old = Architect[i18]}
+                )
+
+                Architect[i18] = i19
+            elseif i18 ~= "Seconds" then
+                error(("Tuning: no Architect.%*"):format(i18), 0)
+            else
+                table.insert(
+                    v6,
+                    {Table = Architect, Key = i18, Old = Architect[i18]}
+                )
+
+                Architect[i18] = i19
+            end
+        end
+    end
+
+    return v6
+end
+
+local function undo(a1) -- Line: 205; types: a1: table
+    local v1
+
+    for i = #a1, 1, -1 do
+        v1 = a1[i]
+        v1.Table[v1.Key] = v1.Old
+    end
+end
+
+local function sources() -- Line: 214; upvalues: ReplicatedStorage (val)
+    local Core = ReplicatedStorage.Balancing.Core
+    return {
+        Hardware = require(Core.Hardware),
+        Shop = require(Core.Shop),
+        Training = require(Core.Training),
+        Moving = require(Core.Moving),
+        Contractor = require(Core.Contractor),
+        Build = require(Core.Build),
+        Staff = require(Core.Staff),
+        Architect = require(Core.Architect),
+        RangeBuild = require(Core.RangeBuild),
+        Rocket = require(Core.Rocket),
+        Suppliers = require(Core.Suppliers),
+        Flight = require(Core.Flight),
+        Station = require(Core.Station),
+    }
+end
+
+function deepCopy(a1, a2) -- Line: 235; upvalues: deepCopy (val); types: a2: table?
+    local v1
+
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    local v2 = a2 or {}
+
+    if v2[a1] ~= nil then
+        return v2[a1]
+    end
+
+    local v3 = {}
+    v2[a1] = v3
+
+    for i, j in a1 do
+        v1 = deepCopy(i, v2)
+        v3[v1] = (deepCopy(j, v2))
+    end
+
+    return v3
+end
+
+local function copyFor(a1, a2) -- Line: 254; upvalues: deepCopy (val); types: a1: string
+    if a1 ~= "Rocket" and a1 ~= "Suppliers" and a1 ~= "Flight" and a1 ~= "Station" then
+        local v1 = table.clone(a2)
+
+        if a1 == "Hardware" then
+            v1.Parts = {}
+
+            for i10, i11 in a2.Parts do
+                v1.Parts[i10] = (table.clone(i11))
+            end
+
+            return v1
+        end
+
+        if a1 == "Shop" then
+            v1.Prices = table.clone(a2.Prices)
+            return v1
+        end
+
+        if a1 == "Training" then
+            v1.Generations = {}
+
+            for i8, i9 in a2.Generations do
+                v1.Generations[i8] = (table.clone(i9))
+            end
+
+            v1.Offline = table.clone(a2.Offline)
+
+            return v1
+        end
+
+        if a1 == "Moving" then
+            v1.Prices = table.clone(a2.Prices)
+            return v1
+        end
+
+        if a1 == "Contractor" then
+            v1.Jobs = {}
+
+            for i6, i7 in a2.Jobs do
+                v1.Jobs[i6] = (table.clone(i7))
+            end
+
+            return v1
+        end
+
+        if a1 == "Architect" then
+            v1.Coffee = table.clone(a2.Coffee)
+            return v1
+        end
+
+        if a1 == "Build" then
+            v1.Land = table.clone(a2.Land)
+            v1.Crew = table.clone(a2.Crew)
+            v1.Phases = {}
+
+            for m, i5 in a2.Phases do
+                v1.Phases[m] = (table.clone(i5))
+            end
+
+            return v1
+        end
+
+        if a1 == "RangeBuild" then
+            v1.Land = table.clone(a2.Land)
+            v1.Crew = table.clone(a2.Crew)
+            v1.Phases = {}
+
+            for i, j in a2.Phases do
+                v1.Phases[i] = (table.clone(j))
+            end
+
+            v1.Plans = table.clone(a2.Plans)
+            v1.Plans.Coffee = table.clone(a2.Plans.Coffee)
+            v1.Chief = table.clone(a2.Chief)
+
+            if type(a2.Landing) == "table" then
+                v1.Landing = table.clone(a2.Landing)
+                v1.Landing.Crew = v1.Crew
+                v1.Landing.Phases = {}
+
+                for k, n in a2.Landing.Phases do
+                    v1.Landing.Phases[k] = (table.clone(n))
+                end
+            end
+        end
+
+        return v1
+    end
+
+    return (deepCopy(a2))
+end
+
+local u25 = {}
+
+function u10.Data(a1)
+    -- Line: 313
+    -- upvalues: u10 (val), u25 (val), sources (val), Tuning (val), copyFor (val)
+    -- types: a1: string
+    local v1 = u10.Pick(a1)
+    local v2 = u25[v1]
+
+    if v2 then
+        return v2
+    end
+
+    local v3 = sources()
+
+    if v1 ~= Tuning.Default then
+        v2 = {}
+
+        for i, j in v3 do
+            v2[i] = (copyFor(i, j))
+        end
+
+        u10.Apply(v1, v2)
+    else
+        v2 = v3
+    end
+
+    u25[v1] = v2
+
+    return v2
+end
+
+local u27 = {}
+
+function u10.Rules(a1)
+    -- Line: 335
+    -- upvalues: u10 (val), u27 (val), ReplicatedStorage (val), Tuning (val)
+    -- types: a1: string
+    local v1 = u10.Pick(a1)
+    local v2 = u27[v1]
+
+    if v2 then
+        return v2
+    end
+
+    local Core = ReplicatedStorage.Shared.Core
+    local Machine = require(Core.Machine)
+    local Economy = require(Core.Economy)
+    local Training = require(Core.Training)
+    local Moving = require(Core.Moving)
+    local Contractor = require(Core.Contractor)
+    local v3 = u10.Data(v1)
+
+    if v1 ~= Tuning.Default then
+        local v4 = Machine.With({Hardware = v3.Hardware})
+        v2 = {
+            Arm = v1,
+            Data = v3,
+            Machine = v4,
+            Economy = Economy.With({
+                Hardware = v3.Hardware,
+                Shop = v3.Shop,
+                Training = v3.Training,
+                Machine = v4,
+            }),
+            Training = Training.With({Training = v3.Training}),
+            Moving = Moving.With(v3.Moving),
+            Contractor = Contractor.With(v3.Contractor),
+        }
+    else
+        v2 = {
+            Arm = v1,
+            Data = v3,
+            Machine = Machine,
+            Economy = Economy,
+            Training = Training,
+            Moving = Moving,
+            Contractor = Contractor,
+        }
+    end
+
+    local v5 = Tuning.Arms[v1]
+    v2.VehiclePrices = if type(v5) ~= "table" then
+        {}
+    else
+        if type(v5.VehiclePrices) ~= "table" then {} else v5.VehiclePrices
+    u27[v1] = v2
+
+    return v2
+end
+
+local u29 = {Arm = Tuning.Default}
+u29.Changes = {}
+
+function u10.PatchLocal(a1)
+    -- Line: 387
+    -- upvalues: u10 (val), u29 (val), Tuning (val), sources (val), ReplicatedStorage (val)
+    -- types: a1: string
+    local v1
+    local success, err = pcall(function() -- Line: 388
+        return game:GetService("RunService"):IsServer()
+    end)
+
+    if success and err then
+        error("Tuning.PatchLocal is for the client: the server reads Tuning.Rules(arm)", 2)
+    end
+
+    local v2 = u10.Pick(a1)
+
+    if v2 == u29.Arm then
+        return false
+    end
+
+    local Changes = u29.Changes
+
+    for i = #Changes, 1, -1 do
+        v1 = Changes[i]
+        v1.Table[v1.Key] = v1.Old
+    end
+
+    u29.Changes = {}
+    u29.Arm = v2
+
+    if v2 ~= Tuning.Default then
+        u29.Changes = u10.Apply(v2, (sources()))
+    end
+
+    require(ReplicatedStorage.Shared.Core.Economy).Reprice()
+
+    return true
+end
+
+function u10.LocalArm() -- Line: 409; upvalues: u29 (val)
+    return u29.Arm
+end
+
+return u10

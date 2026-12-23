@@ -1,0 +1,453 @@
+local u0 = {Tier = "DesertHall"}
+u0.Rule = table.freeze({
+    Rise = 3,
+    Low = 9.8,
+    High = 18.6,
+    Pad = 0.05,
+    WallPad = 0.5,
+    Level = 0.5,
+    Down = -0.9,
+    UnderLow = 9,
+    Rooms = table.freeze({
+        table.freeze({-60, -13.6, 62, 88}),
+        table.freeze({13.6, 36, 74, 88}),
+        table.freeze({14, 34, 62, 74}),
+        (table.freeze({-14, 14, 82, 88})),
+    }),
+    Under = table.freeze({
+        table.freeze({-60, -14, 74, 88}),
+        table.freeze({14, 36, 74, 88}),
+        (table.freeze({-14, 14, 82, 88})),
+    }),
+    Stair = table.freeze({Floor = 0.2, Scale = 1.3, Rect = table.freeze({4.9, 11.1, 68, 82})}),
+})
+local Rule = u0.Rule
+
+local function finite(a1) -- Line: 113
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = (math.abs(a1)) < 10000000
+        end
+    end
+
+    return v1
+end
+
+local function within(a1, a2, a3, a4) -- Line: 117; types: a1: table, a2: number, a3: number, a4: number
+    for i, j in a1 do
+        if j[1] - a4 <= a2
+            and a2 <= j[2] + a4
+            and j[3] - a4 <= a3
+            and a3 <= j[4] + a4 then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u0.Centre(a1, a2, a3)
+    -- Line: 126
+    -- upvalues: Rule (val), within (val)
+    -- types: a1: number, a2: number, a3: number
+    if Rule.Low <= a2
+        and a2 <= Rule.High
+        and within(Rule.Rooms, a1, a3, Rule.Pad) then
+        return Rule.Rise
+    end
+
+    return 0
+end
+
+function u0.Surface(a1, a2, a3, a4)
+    -- Line: 133
+    -- upvalues: Rule (val), within (val)
+    -- types: a1: number, a2: number, a3: number, a4: number?
+    local v1
+    local v2 = false
+
+    if type(a4) == "number" then
+        v2 = false
+
+        if a4 == a4 then
+            v2 = (math.abs(a4)) < 10000000
+        end
+    end
+
+    if (if not v2 then 1 else a4) <= Rule.Down
+        and Rule.UnderLow <= a2
+        and a2 < Rule.Low
+        and within(Rule.Under, a1, a3, Rule.Pad) then
+        return Rule.Rise
+    end
+
+    local WallPad = if not ((math.abs(v1)) < Rule.Level) then
+        Rule.Pad
+    else
+        Rule.WallPad
+
+    if Rule.Low <= a2
+        and a2 <= Rule.High
+        and within(Rule.Rooms, a1, a3, WallPad) then
+        return Rule.Rise
+    end
+
+    return 0
+end
+
+function u0.Stair(a1, a2, a3)
+    -- Line: 145
+    -- upvalues: Rule (val), within (val)
+    -- types: a1: number, a2: number, a3: number
+    local Stair = Rule.Stair
+
+    if Stair.Floor < a2
+        and a2 <= Rule.High
+        and within(
+            {Stair.Rect},
+            a1,
+            a3,
+            0
+        ) then
+        return Stair.Floor + (a2 - Stair.Floor) * Stair.Scale
+    end
+
+    return nil
+end
+
+local function blank() -- Line: 155
+    return {
+        Parts = 0,
+        Devices = 0,
+        Ends = 0,
+        Decor = 0,
+        Stair = 0,
+    }
+end
+
+local function place(a1, a2) -- Line: 161; upvalues: u0 (val); types: a2: boolean
+    local v1, v2, v3
+
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    if #a1 ~= 4 and #a1 ~= 6 then
+        return nil
+    end
+
+    local v4 = #a1
+    local v5 = a1
+
+    for i = 1, v4 do
+        v3 = v5[i]
+        v2 = false
+
+        if type(v3) == "number" then
+            v2 = false
+
+            if v3 == v3 then
+                v2 = (math.abs(v3)) < 10000000
+            end
+        end
+
+        if not v2 then
+            return nil
+        end
+    end
+
+    v4 = v5[1] / 100
+    local v6 = v5[2] / 100
+    local v7 = v5[3] / 100
+    v2 = if not v1 then
+        u0.Centre(v4, v6, v7)
+    else
+        u0.Surface(v4, v6, v7, (math.sin((math.rad((if #v5 ~= 6 then 0 else v5[5]) / 10)))))
+
+    if v2 ~= 0 then
+        v5[2] = v5[2] + math.floor(v2 * 100 + 0.5)
+        return "Up"
+    end
+
+    v2 = u0.Stair(v4, v6, v7)
+
+    if not v2 then
+        return nil
+    end
+
+    v5[2] = (math.floor(v2 * 100 + 0.5))
+
+    return "Stair"
+end
+
+local function tally(a1, a2, a3) -- Line: 191; types: a2: string, a3: string?
+    if a3 == "Up" then
+        a1[a2] = a1[a2] + 1
+        return
+    end
+
+    if a3 == "Stair" then
+        a1.Stair = a1.Stair + 1
+    end
+end
+
+local function decorEnd(a1, a2) -- Line: 200; upvalues: u0 (val)
+    if type(a1) == "table" then
+        local v1 = a1[1]
+        local v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if v2 then
+            v1 = a1[2]
+            v2 = false
+
+            if type(v1) == "number" then
+                v2 = false
+
+                if v1 == v1 then
+                    v2 = (math.abs(v1)) < 10000000
+                end
+            end
+
+            if v2 then
+                v1 = a1[3]
+                v2 = false
+
+                if type(v1) == "number" then
+                    v2 = false
+
+                    if v1 == v1 then
+                        v2 = (math.abs(v1)) < 10000000
+                    end
+                end
+
+                if v2 then
+                    if type(a2) ~= "table" then
+                        v2 = nil
+                    else
+                        local v3 = a2[2]
+                        v1 = false
+
+                        if type(v3) == "number" then
+                            v1 = false
+
+                            if v3 == v3 then
+                                v1 = (math.abs(v3)) < 10000000
+                            end
+                        end
+
+                        v2 = if not v1 then nil else a2[2] / 1000
+                    end
+
+                    return u0.Surface(a1[1] / 100, a1[2] / 100, a1[3] / 100, v2) ~= 0
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+local function decorUp(a1) -- Line: 208; upvalues: Rule (val)
+    if type(a1) == "table" then
+        local v1 = a1[2]
+        local v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 == v1 then
+                v2 = (math.abs(v1)) < 10000000
+            end
+        end
+
+        if v2 then
+            a1[2] = a1[2] + math.floor(Rule.Rise * 100 + 0.5)
+        end
+    end
+end
+
+function u0.Save(a1) -- Line: 214; upvalues: u0 (val), place (val), decorEnd (val), Rule (val)
+    local v1 = {
+        Parts = 0,
+        Devices = 0,
+        Ends = 0,
+        Decor = 0,
+        Stair = 0,
+    }
+
+    if type(a1) == "table" and a1.Tier == u0.Tier then
+        local v2, v3, v4
+
+        if type(a1.Parts) == "table" then
+            for i, j in a1.Parts do
+                if type(j) == "table" and j.S == "L" then
+                    v4 = place(j.At, false)
+
+                    if v4 == "Up" then
+                        v1.Parts = v1.Parts + 1
+                    elseif v4 == "Stair" then
+                        v1.Stair = v1.Stair + 1
+                    end
+                end
+            end
+        end
+
+        if type(a1.Devices) == "table" then
+            v2 = nil
+            v3 = nil
+
+            for k, n in a1.Devices, v2, v3 do
+                if type(n) == "table" then
+                    v4 = place(n.At, n.M == true)
+
+                    if v4 == "Up" then
+                        v1.Devices = v1.Devices + 1
+                    elseif v4 == "Stair" then
+                        v1.Stair = v1.Stair + 1
+                    end
+                end
+            end
+        end
+
+        if type(a1.Leads) == "table" then
+            local v5, v6
+            v2 = nil
+            v3 = nil
+
+            for m, i5 in a1.Leads, v2, v3 do
+                if type(i5) == "table" then
+                    for i6, i7 in {"A", "B"} do
+                        v5 = i5[i7]
+
+                        if type(v5) == "table" and v5.S == "L" then
+                            v6 = place(v5.At, false)
+
+                            if v6 == "Up" then
+                                v1.Ends = v1.Ends + 1
+                            elseif v6 == "Stair" then
+                                v1.Stair = v1.Stair + 1
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        if type(a1.Decor) == "table" then
+            local A, B, M_2, N_2, v7, v8
+            v2 = nil
+            v3 = nil
+
+            for i8, i9 in a1.Decor, v2, v3 do
+                if type(i9) == "table" then
+                    N_2 = if type(i9.N) ~= "table" then nil else i9.N
+                    M_2 = if type(i9.M) ~= "table" then N_2 else i9.M
+
+                    if decorEnd(i9.A, N_2) or decorEnd(i9.B, M_2) then
+                        A = i9.A
+
+                        if type(A) == "table" then
+                            v8 = A[2]
+                            v7 = false
+
+                            if type(v8) == "number" then
+                                v7 = false
+
+                                if v8 == v8 then
+                                    v7 = (math.abs(v8)) < 10000000
+                                end
+                            end
+
+                            if v7 then
+                                A[2] = A[2] + math.floor(Rule.Rise * 100 + 0.5)
+                            end
+                        end
+
+                        B = i9.B
+
+                        if type(B) == "table" then
+                            v8 = B[2]
+                            v7 = false
+
+                            if type(v8) == "number" then
+                                v7 = false
+
+                                if v8 == v8 then
+                                    v7 = (math.abs(v8)) < 10000000
+                                end
+                            end
+
+                            if v7 then
+                                B[2] = B[2] + math.floor(Rule.Rise * 100 + 0.5)
+                            end
+                        end
+
+                        v1.Decor = v1.Decor + 1
+                    end
+                end
+            end
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+function u0.Data(a1) -- Line: 263; upvalues: u0 (val)
+    local u1 = {
+        Parts = 0,
+        Devices = 0,
+        Ends = 0,
+        Decor = 0,
+        Stair = 0,
+    }
+
+    if type(a1) ~= "table" then
+        return u1
+    end
+
+    local function add(a1) -- Line: 268; upvalues: u0 (upval), u1 (val)
+        for i, j in u0.Save(a1) do
+            u1[i] = u1[i] + j
+        end
+    end
+
+    local Lot = a1.Lot
+
+    for i, j in u0.Save(Lot) do
+        u1[i] = u1[i] + j
+    end
+
+    if type(a1.Sites) == "table" then
+        local Lot_2
+        local v1 = nil
+        local v2 = nil
+
+        for k, n in a1.Sites, v1, v2 do
+            if type(n) == "table" and n.Lot ~= a1.Lot then
+                Lot_2 = n.Lot
+
+                for m, i5 in u0.Save(Lot_2) do
+                    u1[m] = u1[m] + i5
+                end
+            end
+        end
+    end
+
+    return u1
+end
+
+return u0

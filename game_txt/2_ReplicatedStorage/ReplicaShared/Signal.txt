@@ -1,0 +1,128 @@
+local u0 = nil
+
+local function AcquireRunnerThreadAndCallEventHandler(a1, ...) -- Line: 42; upvalues: u0 (ref)
+    local v1 = u0
+    u0 = nil
+
+    a1(...)
+
+    u0 = v1
+end
+
+local function RunEventHandlerInFreeThread(...) -- Line: 50; upvalues: AcquireRunnerThreadAndCallEventHandler (val)
+    AcquireRunnerThreadAndCallEventHandler(...)
+
+    while true do
+        AcquireRunnerThreadAndCallEventHandler(coroutine.yield())
+    end
+end
+
+local u3 = {}
+u3.__index = u3
+local u4 = {}
+u4.__index = u4
+
+function u3:Disconnect() -- Line: 77
+    if self.IsConnected == false then
+        return
+    end
+
+    local signal = self.signal
+    self.IsConnected = false
+
+    if signal.head == self then
+        signal.head = self.next
+        return
+    end
+
+    local head = signal.head
+
+    while head ~= nil do
+        if head.next == self then
+            break
+        end
+
+        head = head.next
+    end
+
+    if head ~= nil then
+        head.next = self.next
+    end
+end
+
+function u4.New() -- Line: 100; upvalues: u4 (val)
+    local v1 = {}
+    setmetatable(v1, u4)
+
+    return v1
+end
+
+function u4:Connect(a2) -- Line: 111; upvalues: u3 (val); types: self: table, a2: function
+    if type(a2) ~= "function" then
+        error((("[%*]: \"listener\" must be a function; Received %*"):format(script.Name, (typeof(a2)))))
+    end
+
+    local v1 = {IsConnected = true, listener = a2, signal = self, next = self.head}
+    setmetatable(v1, u3)
+
+    self.head = v1
+
+    return v1
+end
+
+function u4.Fire(a1, ...) -- Line: 131; upvalues: u0 (ref), RunEventHandlerInFreeThread (val)
+    local head = a1.head
+
+    while head ~= nil do
+        if head.IsConnected == true then
+            if not u0 then
+                u0 = coroutine.create(RunEventHandlerInFreeThread)
+            end
+
+            task.spawn(u0, head.listener, ...)
+        end
+
+        head = head.next
+    end
+end
+
+function u4.Wait(a1) -- Line: 144
+    local u2 = coroutine.running()
+    local u3 = nil
+    u3 = (a1:Connect(function(...) -- Line: 147; upvalues: u3 (ref), u2 (val)
+        u3:Disconnect()
+        task.spawn(u2, ...)
+    end))
+
+    return (coroutine.yield())
+end
+
+function u4.FireUntil(a1, a2, ...) -- Line: 154; types: a1: table, a2: function
+    if type(a2) ~= "function" then
+        error((("[%*]: \"continue_callback\" must be a function; Received %*"):format(script.Name, (typeof(a2)))))
+    end
+
+    local u16 = {}
+    local u19 = table.pack(...)
+    local head = a1.head
+
+    while head ~= nil do
+        table.insert(u16, head)
+
+        head = head.next
+    end
+
+    task.spawn(function() -- Line: 169; upvalues: u16 (val), u19 (val), a2 (val)
+        for i, v in ipairs(u16) do
+            if v.IsConnected == true then
+                v.listener(table.unpack(u19))
+
+                if a2() ~= true then
+                    return
+                end
+            end
+        end
+    end)
+end
+
+return (table.freeze({New = u4.New}))

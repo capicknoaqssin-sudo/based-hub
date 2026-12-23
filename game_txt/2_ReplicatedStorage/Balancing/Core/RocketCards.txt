@@ -1,0 +1,34 @@
+return {
+    Images = {
+        EngineBay = {
+            Standard = "rbxassetid://105832846694075",
+            Trio = "rbxassetid://107613374169769",
+            Spike = "rbxassetid://86794693027746",
+        },
+        BoosterTanks = {
+            Standard = "rbxassetid://138187062958366",
+            Ribbed = "rbxassetid://120964186704439",
+            Bundle = "rbxassetid://72596222995730",
+        },
+        Legs = {
+            Standard = "rbxassetid://136021851331711",
+            Spider = "rbxassetid://107825019750263",
+            Cushion = "rbxassetid://137049515270302",
+        },
+        UpperStage = {
+            Standard = "rbxassetid://75589202902371",
+            Glider = "rbxassetid://131459742224326",
+            Bubble = "rbxassetid://102898672082373",
+        },
+        Avionics = {
+            Standard = "rbxassetid://123808248745356",
+            Dish = "rbxassetid://86960866777875",
+            Belt = "rbxassetid://88661129171825",
+        },
+        PayloadBay = {
+            Standard = "rbxassetid://75719580153467",
+            Pods = "rbxassetid://128869506892129",
+            Needle = "rbxassetid://114889636304961",
+        },
+    },
+}

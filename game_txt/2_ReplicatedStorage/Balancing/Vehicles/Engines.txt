@@ -1,0 +1,78 @@
+return {
+    NoseSag = 0.5,
+    Order = {},
+    CrateOrder = {},
+    AllOrder = {},
+    Cars = {},
+    List = {},
+    IsCrate = function(a1) -- Line: 15
+        return false
+    end,
+    Wading = {
+        StockSnorkelPart = "PHSnorkelIntake",
+        Margin = 0.4,
+        Full = 0.6,
+        MinPower = 0.35,
+        Fall = 2.5,
+        Rise = 0.8,
+        Check = 0.1,
+        Intakes = {
+            City = {
+                Stock = Vector3.new(1.5499999523162842, 0.8500000238418579, -6.050000190734863),
+                Snorkel = Vector3.new(3.119999885559082, 4.099999904632568, -2.4000000953674316),
+            },
+            Ridgeback = {
+                Stock = Vector3.new(3.0999999046325684, 4.744999885559082, -3.0399999618530273),
+                Snorkel = Vector3.new(3.0999999046325684, 5.019999980926514, -3.0799999237060547),
+            },
+            Kelpie = {
+                Stock = Vector3.new(3.049999952316284, 4.744999885559082, -3.009999990463257),
+                Snorkel = Vector3.new(3.069999933242798, 4.744999885559082, -3.0199999809265137),
+            },
+            Ibex = {
+                Stock = Vector3.new(-3.25, 7.150000095367432, -3.700000047683716),
+                Snorkel = Vector3.new(-3.25, 7.150000095367432, -3.700000047683716),
+            },
+            Coyote = {
+                Stock = Vector3.new(1.25, 1.2200000286102295, -5.349999904632568),
+                Snorkel = Vector3.new(2.700000047683716, 4.739999771118164, -1.4600000381469727),
+            },
+        },
+        Bay = {
+            City = Vector3.new(0, 2.0299999713897705, -3.0299999713897705),
+            Ridgeback = Vector3.new(0, 3, -3.0199999809265137),
+            Kelpie = Vector3.new(0, 3.009999990463257, -3.0199999809265137),
+            Ibex = Vector3.new(0, 4.400000095367432, -5.099999904632568),
+            Coyote = Vector3.new(0, 3.25, -1.5499999523162842),
+        },
+        BowWave = {PerSpeed = 0.035, Max = 0.8},
+        Cough = {
+            Jitter = 0.35,
+            Dip = 0.18,
+            Gap = {1.4, 0.35},
+            Length = {0.09, 0.2},
+            Pitch = {0.45, 0.6},
+            Gain = {0.35, 0.6},
+        },
+    },
+    CurveAt = function(a1, a2) -- Line: 94; types: a1: table, a2: number
+        local v1, v2
+
+        if a2 <= a1[1][1] then
+            return a1[1][2]
+        end
+
+        local v3 = #a1
+
+        for i = 2, v3 do
+            v1 = a1[i - 1]
+            v2 = a1[i]
+
+            if a2 <= v2[1] then
+                return v1[2] + (v2[2] - v1[2]) * (a2 - v1[1]) / (v2[1] - v1[1])
+            end
+        end
+
+        return a1[#a1][2]
+    end,
+}

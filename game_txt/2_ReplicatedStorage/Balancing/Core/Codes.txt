@@ -1,0 +1,13 @@
+return {
+    Definitions = {
+        ["20KCCU"] = {Enabled = true, Rewards = {{Type = "Crate", Crate = "Gpu", Count = 1}}},
+        GARAGE = {Enabled = true, Rewards = {{Type = "Boost", Boost = "Income", Minutes = 10}}},
+        OVERCLOCK = {Enabled = true, Rewards = {{Type = "Boost", Boost = "Train", Minutes = 10}}},
+        ["40KCCU"] = {Enabled = true, Rewards = {{Type = "Crate", Crate = "Gpu", Count = 2}}},
+        DESERT = {Enabled = true, Rewards = {{Type = "Boost", Boost = "Income", Minutes = 15}}},
+        SANDSTORM = {Enabled = true, Rewards = {{Type = "Boost", Boost = "Train", Minutes = 15}}},
+        ["80KCCU"] = {Enabled = true, Rewards = {{Type = "Part", Part = "Statue80K", Count = 1}}},
+    },
+    RewardText = {Cash = "$%s", Crate = "%s", Boost = "%s", Part = "%s by your delivery pad"},
+    Text = {Redeemed = "Redeemed! +%s"},
+}

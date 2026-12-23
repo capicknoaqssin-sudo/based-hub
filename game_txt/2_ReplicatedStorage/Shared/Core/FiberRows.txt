@@ -1,0 +1,122 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Fiber = require(ReplicatedStorage.Balancing.Core.Fiber)
+local u10 = {}
+local u11 = {}
+
+for i, j in Fiber.Rows do
+    u11[j] = i
+end
+
+function u10.Known(a1) -- Line: 37; upvalues: u11 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = u11[a1] ~= nil
+    end
+
+    return v1
+end
+
+function u10.Decode(a1) -- Line: 41; upvalues: u11 (val)
+    local v1
+    local v2 = {}
+
+    if type(a1) ~= "string" then
+        return v2
+    end
+
+    for i = 1, (math.min(#a1, 64)) do
+        v1 = string.sub(a1, i, i)
+
+        if u11[v1] then
+            v2[v1] = true
+        end
+    end
+
+    return v2
+end
+
+function u10.Encode(a1) -- Line: 55; upvalues: Fiber (val); types: a1: table
+    local v1 = {}
+
+    for i, j in Fiber.Rows do
+        if a1[j] then
+            table.insert(v1, j)
+        end
+    end
+
+    return table.concat(v1)
+end
+
+function u10.Add(a1, a2) -- Line: 65; upvalues: u10 (val)
+    local v1 = u10.Decode(a1)
+
+    if u10.Known(a2) then
+        v1[a2] = true
+    end
+
+    return u10.Encode(v1)
+end
+
+function u10.Has(a1, a2) -- Line: 73; upvalues: u10 (val)
+    return u10.Known(a2) and u10.Decode(a1)[a2] == true
+end
+
+function u10.Count(a1) -- Line: 77; upvalues: u10 (val)
+    local v1 = 0
+
+    for i in u10.Decode(a1) do
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+function u10.OfBay(a1) -- Line: 85; upvalues: u11 (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1 = string.match(a1, "^(%u)%d+$")
+
+    if v1 and u11[v1] then
+        return v1
+    end
+
+    return nil
+end
+
+function u10.OfDrop(a1) -- Line: 93; upvalues: Fiber (val), u10 (val)
+    if type(a1) ~= "string" then
+        return nil, nil
+    end
+
+    local DropPrefix = Fiber.Names.DropPrefix
+
+    if string.sub(a1, 1, #DropPrefix) ~= DropPrefix then
+        return nil, nil
+    end
+
+    local v1 = string.sub(a1, #DropPrefix + 1)
+    local v2 = u10.OfBay(v1)
+
+    if not v2 then
+        return nil, nil
+    end
+
+    return v2, v1
+end
+
+function u10.Lit(a1, a2, a3, a4) -- Line: 109; upvalues: u10 (val), Fiber (val); types: a3: boolean, a4: boolean?
+    if a3 and u10.Known(a1) then
+        if not (if a4 ~= nil then a4 else Fiber.HandLaid) then
+            return true
+        end
+
+        return u10.Has(a2, a1)
+    end
+
+    return false
+end
+
+return u10

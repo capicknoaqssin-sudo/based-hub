@@ -1,0 +1,57 @@
+local u0 = {}
+
+function u0.Merge(a1, a2) -- Line: 31; upvalues: u0 (val)
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[i] = j
+    end
+
+    if type(a2) ~= "table" then
+        return v1
+    end
+
+    local v2 = nil
+    local v3 = nil
+
+    for k, n in a2, v2, v3 do
+        if type(n) ~= "table" or type(v1[k]) ~= "table" then
+            v1[k] = n
+        else
+            v1[k] = (u0.Merge(v1[k], n))
+        end
+    end
+
+    return v1
+end
+
+function u0.Scale(a1, a2, a3) -- Line: 49; types: a1: number, a2: number, a3: number?
+    if type(a3) == "number" and not (a3 <= 0) and not (a2 <= 0) then
+        return (math.min(a1, a2 / a3))
+    end
+
+    return a1
+end
+
+function u0.PageWidth(a1, a2) -- Line: 56; types: a2: number
+    return (math.floor((math.min(a1.MaxWidth, a2 - 2 * a1.Side - a1.Bar - (a1.BarGap or 14)))))
+end
+
+function u0.Tiles(a1, a2, a3, a4) -- Line: 60; types: a1: number, a2: number, a3: number
+    local v1 = math.clamp(math.floor((a1 - (a2 - 1) * a4.Gap) / (math.max(a2 - 1 + a3, 1))), a4.Min, a4.Fill or a4.Max)
+    local v2 = math.floor(v1 * a3)
+
+    return v1, v2, (a2 - 1) * v1 + v2 + (a2 - 1) * a4.Gap
+end
+
+function u0.HeroBuy(a1, a2, a3, a4, a5) -- Line: 69; types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = math.min(a2, a1)
+
+    if a3 > 0 then
+        v1 = math.max(math.min(a2, a1 - a3 - 18 - a4), (math.min(a5, a2)))
+    end
+
+    return v1, (math.max(a1 - (v1 + a3) - 18, 40))
+end
+
+return u0

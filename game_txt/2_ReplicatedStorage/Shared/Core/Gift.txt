@@ -1,0 +1,305 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Gift = require(ReplicatedStorage.Balancing.Core.Gift)
+local u10 = {Prefix = Gift.Prefix}
+local u12 = {}
+
+for i, j in Gift.Products do
+    u12[j] = i
+end
+
+local u23 = {Pass = true, Pack = true, Skin = true, Season = true}
+local u24 = {Pass = true, Pack = true, Skin = true}
+
+function u10.Giftable(a1) -- Line: 69; upvalues: u12 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = u12[a1] ~= nil
+    end
+
+    return v1
+end
+
+function u10.ProductOf(a1) -- Line: 73; upvalues: u10 (val), Gift (val)
+    if not u10.Giftable(a1) then
+        return nil
+    end
+
+    return Gift.Prefix .. a1
+end
+
+function u10.OriginalOf(a1) -- Line: 80; upvalues: Gift (val), u10 (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local Prefix = Gift.Prefix
+
+    if string.sub(a1, 1, #Prefix) ~= Prefix then
+        return nil
+    end
+
+    local v1 = string.sub(a1, #Prefix + 1)
+
+    if u10.Giftable(v1) then
+        return v1
+    end
+
+    return nil
+end
+
+function u10.KindOf(a1, a2, a3, a4) -- Line: 93
+    local v1
+
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local Products = false
+
+    if type(a4) == "table" then
+        Products = a4.Products
+    end
+
+    local Premium = false
+
+    if type(Products) == "table" then
+        Premium = Products.Premium
+    end
+
+    if type(Premium) == "table" and Premium.Name == a1 then
+        return "Season"
+    end
+
+    if type(Products) == "table" then
+        for i, j in Products do
+            if type(j) == "table" and j.What == "Good" and j.Name == a1 then
+                return "Good"
+            end
+        end
+    end
+
+    if type(a2) ~= "table" then
+        v1 = a3
+    else
+        for k, n in a2.Passes or {} do
+            if n.Product == a1 then
+                return "Pass"
+            end
+        end
+
+        for m, i5 in a2.Packs or {} do
+            if i5.Product == a1 then
+                return "Pack"
+            end
+
+            if i5.Repeat == a1 then
+                return "Built"
+            end
+        end
+
+        local Crates = a2.Crates or {}
+        local v2 = nil
+        local v3 = nil
+
+        for i6, i7 in Crates, v2, v3 do
+            for i8, i9 in i7.Products or {} do
+                if i9 == v4 then
+                    return "Crate"
+                end
+            end
+        end
+
+        for i10, i11 in a2.CashPacks or {} do
+            if i11.Product == v4 then
+                return "Cash"
+            end
+        end
+    end
+
+    if type(v1) == "table" then
+        for i12, i13 in v1.ById or {} do
+            if type(i13) == "table" and i13.Product == v4 then
+                return "Skin"
+            end
+        end
+    end
+
+    return nil
+end
+
+function u10.Ownable(a1) -- Line: 149; upvalues: u23 (val)
+    return u23[a1] == true
+end
+
+function u10.Credited(a1) -- Line: 153; upvalues: u24 (val)
+    return u24[a1] == true
+end
+
+function u10.Check(a1) -- Line: 158; upvalues: u10 (val)
+    if type(a1) ~= "table" then
+        return false, "NotGiftable"
+    end
+
+    if a1.Enabled == false then
+        return false, "Disabled"
+    end
+
+    if not a1.Giftable then
+        return false, "NotGiftable"
+    end
+
+    if a1.Restricted and a1.Kind == "Crate" then
+        return false, "Random"
+    end
+
+    if a1.FromId ~= nil and a1.FromId == a1.ToId and not a1.SelfTest then
+        return false, "Self"
+    end
+
+    if not a1.Here then
+        return false, "NotHere"
+    end
+
+    if not a1.Loaded then
+        return false, "NotLoaded"
+    end
+
+    if a1.Off then
+        return false, "Off"
+    end
+
+    if not a1.Owns then
+        return true, nil
+    end
+
+    if a1.Kind ~= nil and not u10.Ownable(a1.Kind) then
+        return true, nil
+    end
+
+    local v1 = false
+
+    if a1.Kind == "Season" then
+        return v1, "GiftHas"
+    end
+
+    return v1, "Owns"
+end
+
+function u10.PendingFor(a1, a2, a3, a4) -- Line: 194; types: a3: number, a4: number
+    local Pending = false
+
+    if type(a1) == "table" then
+        Pending = a1.Pending
+    end
+
+    local v1 = false
+
+    if type(Pending) == "table" then
+        v1 = false
+
+        if type(a2) == "string" then
+            v1 = Pending[a2]
+        end
+    end
+
+    if type(v1) ~= "table" then
+        return nil
+    end
+
+    local v2 = tonumber(v1.To)
+    local v3 = tonumber(v1.At)
+
+    if v2 and not (v2 <= 0) and v2 % 1 == 0 and v3 then
+        if not (a4 < a3 - v3) and not (a4 < v3 - a3) then
+            return v2
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u10.CheckEntries(a1, a2) -- Line: 213; upvalues: Gift (val)
+    local v1
+    local v2 = {}
+
+    if type(a1) ~= "table" then
+        return false, {"no dev product table"}
+    end
+
+    local Products = Gift.Products
+    local v3 = nil
+    local v4 = nil
+    local v5, v6 = a1, a2
+
+    for i, j in Products, v3, v4 do
+        v1 = v5[Gift.Prefix .. j]
+
+        if type(v1) ~= "table" then
+            table.insert(v2, (("%*%*: missing"):format(Gift.Prefix, j)))
+        elseif type(v1[1]) ~= "number" or v1[2] ~= "Gift" or v1[3] ~= j or v1[4] ~= nil then
+            table.insert(v2, Gift.Prefix .. j .. ": not { id, \"Gift\", \"" .. j .. "\" }")
+        end
+
+        v1 = true
+
+        if v5[j] == nil then
+            v1 = false
+
+            if type(v6) == "table" then
+                v1 = v6[j] ~= nil
+            end
+        end
+
+        if not v1 then
+            table.insert(v2, (("%*: no such pass or product"):format(j)))
+        end
+    end
+
+    return #v2 == 0, v2
+end
+
+function u10.CreditsText(a1) -- Line: 235; upvalues: Gift (val)
+    local v1, v2
+
+    if type(a1) ~= "table" then
+        return ""
+    end
+
+    local v3 = {}
+
+    for i, j in Gift.Products do
+        v2 = tonumber(a1[j])
+
+        if v2 and v2 >= 1 then
+            v1 = math.floor(v2)
+            table.insert(v3, (("%*=%*"):format(j, v1)))
+        end
+    end
+
+    if #v3 > 0 then
+        return "," .. (table.concat(v3, ",")) .. ","
+    end
+
+    return ""
+end
+
+function u10.CreditsOf(a1, a2) -- Line: 250
+    if type(a1) == "string" and type(a2) == "string" then
+        local v1 = "," .. a2 .. "="
+        local v2 = string.find(a1, v1, 1, true)
+
+        if not v2 then
+            return 0
+        end
+
+        return tonumber((string.match(a1, "^(%d+),", v2 + #v1))) or 0
+    end
+
+    return 0
+end
+
+return u10

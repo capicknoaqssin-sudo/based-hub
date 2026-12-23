@@ -1,0 +1,501 @@
+local u0 = {Max = 3, Modes = {Free = "Free", Port = "Port"}}
+
+local function trim(a1) -- Line: 68; types: a1: string
+    return string.match(a1, "^%s*(.-)%s*$") or ""
+end
+
+local function entryOf(a1) -- Line: 73; types: a1: string
+    local v1, v2 = string.match(a1, "^([^>]+)>([^>]+)$")
+
+    if v1 and v2 then
+        v1 = string.match(v1, "^%s*(.-)%s*$") or ""
+        v2 = string.match(v2, "^%s*(.-)%s*$") or ""
+
+        if v1 ~= "" and not string.find(v1, "[%s;]") then
+            local v3
+            local v4 = string.match(v2, "^Free:([%w_]+)$")
+
+            if v4 then
+                return {Mode = "Free", Target = v1, Type = v4, Key = v1 .. ">Free:" .. v4}
+            end
+
+            v4 = string.match(v2, "^Port:(.+)$")
+
+            if not v4 then
+                return nil
+            end
+
+            v2 = {}
+            local v5 = {}
+
+            for i in string.gmatch(v4 .. ",", "([^,]*),") do
+                v3 = string.match(i, "^%s*(.-)%s*$") or ""
+
+                if not string.match(v3, "^[%w_]+$") then
+                    return nil
+                end
+
+                if not v5[v3] then
+                    v5[v3] = true
+                    table.insert(v2, v3)
+                end
+            end
+
+            if #v2 == 0 then
+                return nil
+            end
+
+            return {
+                Mode = "Port",
+                Target = v1,
+                Names = v2,
+                Key = v1 .. ">Port:" .. table.concat(v2, ","),
+            }
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u0.Parse(a1, a2) -- Line: 108; upvalues: u0 (val), entryOf (val); types: a2: number?
+    local v1 = {}
+    local v2 = 0
+
+    if a1 ~= nil and a1 ~= "" then
+        local v3
+
+        if type(a1) ~= "string" then
+            return v1, 1
+        end
+
+        local Max = if type(a2) ~= "number" then u0.Max else math.floor(a2)
+        local v4 = {}
+
+        for i in string.gmatch(a1, "[^;]+") do
+            if (string.match(i, "^%s*(.-)%s*$") or "") ~= "" then
+                v3 = entryOf(string.match(i, "^%s*(.-)%s*$") or "")
+
+                if not v3 then
+                    v2 = v2 + 1
+                elseif not v4[v3.Key] then
+                    v4[v3.Key] = true
+
+                    if #v1 < Max then
+                        table.insert(v1, v3)
+                    end
+                end
+            end
+        end
+
+        return v1, v2
+    end
+
+    return v1, 0
+end
+
+function u0.Free(a1) -- Line: 135
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = true
+
+        if a1.Plugged ~= nil then
+            v1 = a1.Plugged == false
+        end
+    end
+
+    return v1
+end
+
+local function members(a1) -- Line: 141
+    return a1.X, a1.Y, a1.Z
+end
+
+local function xyz(a1) -- Line: 145; upvalues: members (val)
+    local v1, v2, v3
+
+    if a1 == nil then
+        return nil, nil, nil
+    end
+
+    if type(a1) == "table" then
+        v1 = a1.X or a1[1]
+        v2 = a1.Y or a1[2]
+        v3 = a1.Z or a1[3]
+
+        if type(v1) == "number" and type(v2) == "number" and type(v3) == "number" then
+            return v1, v2, v3
+        end
+
+        return nil, nil, nil
+    end
+
+    local success, err, v4, v5 = pcall(members, a1)
+    v1 = err
+    v2 = v4
+    v3 = v5
+
+    if not success then
+        return nil, nil, nil
+    end
+
+    if type(v1) == "number" and type(v2) == "number" and type(v3) == "number" then
+        return v1, v2, v3
+    end
+
+    return nil, nil, nil
+end
+
+local function distance(a1, a2, a3, a4)
+    -- Line: 165
+    -- upvalues: xyz (val)
+    -- types: a2: number?, a3: number?, a4: number?
+    local v1, v2, v3 = xyz(a1.Position)
+
+    if v1 and v2 and v3 and a2 and a3 and a4 then
+        local v4 = v1 - a2
+        local v5 = v2 - a3
+        local v6 = v3 - a4
+
+        return (math.sqrt(v4 * v4 + v5 * v5 + v6 * v6))
+    end
+
+    return (1 / 0)
+end
+
+function u0.Pick(a1, a2, a3, a4, a5) -- Line: 174; upvalues: u0 (val), xyz (val); types: a4: string?, a5: number?
+    if type(a1) == "table" and type(a2) == "table" then
+        local v1, v2
+
+        if a1.Mode == "Port" then
+            if type(a1.Names) ~= "table" then
+                return nil
+            end
+
+            v1 = nil
+            v2 = nil
+
+            for k, n in a1.Names, v1, v2 do
+                for m, i5 in a2 do
+                    if type(i5) == "table" and i5.Name == n then
+                        if not u0.Free(i5) then
+                            break
+                        end
+
+                        return i5
+                    end
+                end
+            end
+
+            return nil
+        end
+
+        if a1.Mode == "Free" and type(a1.Type) == "string" then
+            local v3, v4, v5, v6, v7, v8, v9, v10
+            v10, v1, v2 = xyz(a3)
+            local v11 = nil
+            local v12 = (1 / 0)
+            local v13 = nil
+            local v14 = (1 / 0)
+            local v15 = nil
+            local v16 = nil
+            local v17, v18, v19 = a5, a1, a4
+
+            for i, j in a2, v15, v16 do
+                if type(j) == "table" and j.Type == v18.Type and u0.Free(j) then
+                    v4, v5, v6 = xyz(j.Position)
+
+                    if not v4 or not v5 or not v6 or not v10 or not v1 then
+                        v3 = (1 / 0)
+                    elseif v2 then
+                        v7 = v4 - v10
+                        v8 = v5 - v1
+                        v9 = v6 - v2
+                        v3 = math.sqrt(v7 * v7 + v8 * v8 + v9 * v9)
+                    else
+                        v3 = (1 / 0)
+                    end
+
+                    if v11 == nil or v3 < v12 then
+                        v11 = j
+                        v12 = v3
+                    end
+
+                    if v19 ~= nil and j.Name == v19 and v13 == nil then
+                        v13 = j
+                        v14 = v3
+                    end
+                end
+            end
+
+            if v13
+                and v11
+                and v13 ~= v11
+                and v14 <= v12 + (if type(v17) ~= "number" then 0 else v17) then
+                return v13
+            end
+
+            return v11
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u0.For(a1, a2) -- Line: 221
+    if type(a1) == "table" and type(a2) == "string" and a2 ~= "" then
+        for i, j in a1 do
+            if type(j) == "table" and j.Target == a2 then
+                return i
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u0.Leads(a1) -- Line: 235
+    local Cord, v1, v2, v3, v4
+    local u86 = {}
+
+    if type(a1) ~= "table" then
+        return u86
+    end
+
+    local function add(a1, a2) -- Line: 240; upvalues: u86 (val)
+        if type(a1) == "string" and type(a2) == "table" and type(a2.Asset) == "string" then
+            table.insert(
+                u86,
+                {Type = a1, Asset = a2.Asset, Fits = a2.Fits}
+            )
+        end
+    end
+
+    local Cables_2 = if type(a1.Cables) ~= "table" then {} else a1.Cables
+
+    for i, j in if type(a1.CableOrder) ~= "table" then {} else a1.CableOrder do
+        v4 = Cables_2[j]
+
+        if type(v4) == "table" and type(v4.Ends) == "table" then
+            add(v4.Type, v4.Ends.A)
+            add(v4.Type, v4.Ends.B)
+        end
+    end
+
+    local Devices_2 = if type(a1.Devices) ~= "table" then {} else a1.Devices
+    local v5 = {a1.DeviceOrder, a1.DevOrder}
+    local v6 = nil
+    local v7 = nil
+
+    for k, n in v5, v6, v7 do
+        v4 = if type(n) ~= "table" then {} else n
+        v1 = nil
+        v2 = nil
+
+        for m, i5 in v4, v1, v2 do
+            v3 = Devices_2[i5]
+            Cord = if type(v3) ~= "table" then nil else v3.Cord
+
+            if type(Cord) == "table" then
+                add(Cord.Type, Cord.Plug)
+            end
+        end
+    end
+
+    return u86
+end
+
+function u0.Asset(a1, a2, a3) -- Line: 266
+    if type(a1) == "table" and type(a2) == "string" then
+        local v1 = nil
+        local v2 = nil
+        local v3 = nil
+        local v4, v5 = a2, a3
+
+        for i, j in a1, v2, v3 do
+            if type(j) == "table" and j.Type == v4 and type(j.Asset) == "string" then
+                if v5 ~= nil and j.Fits ~= v5 and j.Fits ~= "Any" then
+                    v1 = v1 or j.Asset
+                    continue
+                end
+
+                return j.Asset
+            end
+        end
+
+        return v1
+    end
+
+    return nil
+end
+
+local function slab(a1, a2, a3, a4, a5)
+    -- Line: 286
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = a2 - a1
+    local v2 = math.abs(v1)
+
+    if v2 < 1e-09 then
+        v2 = false
+
+        if -a3 < a1 then
+            v2 = a1 < a3
+        end
+
+        return v2, a4, a5
+    end
+
+    v2 = (-a3 - a1) / v1
+    local v3 = (a3 - a1) / v1
+
+    if v3 < v2 then
+        local v4 = v3
+        v3 = v2
+        v2 = v4
+    end
+
+    local v5 = math.max(a4, v2)
+    local v6 = math.min(a5, v3)
+
+    return v5 < v6, v5, v6
+end
+
+function u0.Blocked(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 299
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: number
+    if not (a7 <= 0) and not (a8 <= 0) and not (a9 <= 0) then
+        local v1, v2, v3, v4, v5
+        local v6 = 0
+        local v7 = 1
+        local v8 = a4 - a1
+        local v9 = math.abs(v8)
+
+        if not (v9 < 1e-09) then
+            v9 = (-a7 - a1) / v8
+            v1 = (a7 - a1) / v8
+
+            if v1 < v9 then
+                v2 = v1
+                v1 = v9
+                v9 = v2
+            end
+
+            v6 = math.max(v6, v9)
+            v7 = math.min(v7, v1)
+            v5 = v6 < v7
+        else
+            v5 = false
+
+            if -a7 < a1 then
+                v5 = a1 < a7
+            end
+        end
+
+        if not v5 then
+            return false
+        end
+
+        v9 = v6
+        v1 = v7
+        v2 = a5 - a2
+        local v10 = math.abs(v2)
+
+        if not (v10 < 1e-09) then
+            v10 = (-a8 - a2) / v2
+            v3 = (a8 - a2) / v2
+
+            if v3 < v10 then
+                v4 = v3
+                v3 = v10
+                v10 = v4
+            end
+
+            v9 = math.max(v9, v10)
+            v1 = math.min(v1, v3)
+            v6 = v9 < v1
+        else
+            v6 = false
+
+            if -a8 < a2 then
+                v6 = a2 < a8
+            end
+        end
+
+        if not v6 then
+            return false
+        end
+
+        v9 = v9
+        v1 = v1
+        v2 = a6 - a3
+        v10 = math.abs(v2)
+
+        if not (v10 < 1e-09) then
+            v10 = (-a9 - a3) / v2
+            v3 = (a9 - a3) / v2
+
+            if v3 < v10 then
+                v4 = v3
+                v3 = v10
+                v10 = v4
+            end
+
+            v9 = math.max(v9, v10)
+            v1 = math.min(v1, v3)
+            v6 = v9 < v1
+        else
+            v6 = false
+
+            if -a9 < a3 then
+                v6 = a3 < a9
+            end
+        end
+
+        v6 = v6 and 1e-06 < v1 - v9
+
+        return v6
+    end
+
+    return false
+end
+
+function u0.Rise(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15)
+    -- Line: 325
+    -- upvalues: u0 (val)
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: number
+    -- types: a10: number, a11: number, a12: number, a13: number, a14: number, a15: number
+    local v1
+    local v2 = math.max(a15, 0.01)
+
+    for i = 0, (math.floor((math.max(a14, 0)) / v2 + 1e-06)) do
+        v1 = a13 + i * v2
+
+        if not u0.Blocked(a1, a2, a3, a4 + a7 * v1, a5 + a8 * v1, a6 + a9 * v1, a10, a11, a12) then
+            return v1, true
+        end
+    end
+
+    return a13, false
+end
+
+function u0.Scale(a1, a2, a3, a4, a5) -- Line: 355; types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = math.clamp(a1 / math.max(a2, 0.01), a3, (math.max(a3, a4)))
+
+    if a5 > 0 then
+        v1 = math.clamp(math.floor(v1 / a5 + 0.5) * a5, a3, (math.max(a3, a4)))
+    end
+
+    return v1
+end
+
+function u0.Breath(a1, a2) -- Line: 363; types: a1: number, a2: number
+    return (1 - math.cos(a1 * 2 * 3.141592653589793 / (math.max(a2, 0.1)))) / 2
+end
+
+return u0

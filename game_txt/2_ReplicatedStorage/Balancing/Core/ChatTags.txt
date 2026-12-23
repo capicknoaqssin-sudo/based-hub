@@ -1,0 +1,7 @@
+return {
+    MinRank = 2,
+    Colors = {Tester = "#70CAFF", ["Community Manager"] = "#5CE292"},
+    Default = "#C8CEDC",
+    Owner = {Label = "Owner", Color = "#FF7A3A", UserIds = {1059681261}},
+    Vip = {Label = "VIP", Color = "#FFD24A"},
+}

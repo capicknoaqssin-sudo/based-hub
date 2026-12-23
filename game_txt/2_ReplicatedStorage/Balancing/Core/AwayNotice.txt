@@ -1,0 +1,27 @@
+return {
+    Enabled = true,
+    SecretName = "NotifyKey",
+    Universe = 10776505075,
+    Url = "https://apis.roblox.com/cloud/v2/users/%d/notifications",
+    PollSeconds = 60,
+    FloorSeconds = 300,
+    MaxAgeSeconds = 21600,
+    MapName = "AwayNotice",
+    Batch = 50,
+    SendGap = 0.5,
+    ClaimSeconds = 120,
+    Tries = 3,
+    MaxChars = 99,
+    MaxLaunchBytes = 200,
+    Ellipsis = "...",
+    Kinds = {
+        Contract = {
+            MessageId = "",
+            Text = "{client} signed off on your contract. {pay} is ready to collect.",
+            Category = "ContractDone",
+            LaunchData = "contract",
+            Params = {"client", "pay"},
+        },
+    },
+    OptIn = {AskPerSession = 1, CacheSeconds = 300},
+}

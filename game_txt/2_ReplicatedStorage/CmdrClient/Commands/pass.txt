@@ -1,0 +1,21 @@
+return {
+    Name = "pass",
+    Description = "Gamepasses: give <name|all> | remove <name|all> | list.",
+    Group = "DefaultAdmin",
+    Aliases = {"gamepass", "gp"},
+    Args = {
+        {Type = "string", Name = "action", Description = "give | remove | list"},
+        {
+            Type = "string",
+            Name = "pass",
+            Description = "The pass's name, or all (list: leave out)",
+            Optional = true,
+        },
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player (default: yourself)",
+            Optional = true,
+        },
+    },
+}

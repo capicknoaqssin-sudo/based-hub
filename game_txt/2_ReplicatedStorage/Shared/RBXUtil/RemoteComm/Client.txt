@@ -1,0 +1,171 @@
+local Util = require(script.Parent.Util)
+require(script.Parent.Types)
+
+local Promise = require(script.Parent.Parent.Promise)
+local ClientRemoteSignal = require(script.ClientRemoteSignal)
+local ClientRemoteProperty = require(script.ClientRemoteProperty)
+
+return {
+    GetFunction = function(a1, a2, a3, a4, a5)
+        -- Line: 9
+        -- upvalues: Util (val), Promise (val)
+        -- types: a1: userdata, a2: string, a3: boolean
+        assert(not Util.IsServer, "GetFunction must be called from the client")
+
+        local u25 = ((Util.GetCommSubFolder(a1, "RF")):Expect("Failed to get Comm RF folder")):WaitForChild(a2, Util.WaitForChildTimeout)
+        local v1 = "Failed to find RemoteFunction: " .. a2
+
+        assert(u25 ~= nil, v1)
+
+        local v2 = false
+
+        if type(a4) == "table" then
+            v2 = #a4 > 0
+        end
+
+        local u53 = false
+
+        if type(a5) == "table" then
+            u53 = #a5 > 0
+        end
+
+        local function ProcessOutbound(a1) -- Line: 22; upvalues: a5 (val)
+            local v1
+
+            for i, v in ipairs(a5) do
+                v1 = table.pack(v(a1))
+
+                if not v1[1] then
+                    return table.unpack(v1, 2, v1.n)
+                end
+
+                a1.n = #a1
+            end
+
+            return table.unpack(a1, 1, a1.n)
+        end
+
+        if v2 then
+            if a3 then
+                return function(...)
+                    -- Line: 34
+                    -- upvalues: Promise (upval), u53 (val), u25 (val), ProcessOutbound (val), a4 (val)
+                    local u2 = table.pack(...)
+                    return Promise.new(function(a1, a2)
+                        -- Line: 36
+                        -- upvalues: u53 (upval), u25 (upval), ProcessOutbound (upval), u2 (val), a4 (upval)
+                        local v1
+                        local success, err = pcall(function()
+                            -- Line: 37
+                            -- upvalues: u53 (upval), u25 (upval), ProcessOutbound (upval), u2 (upval)
+                            if u53 then
+                                return table.pack(u25:InvokeServer((ProcessOutbound(u2))))
+                            end
+
+                            return table.pack(u25:InvokeServer((table.unpack(u2, 1, u2.n))))
+                        end)
+
+                        if not success then
+                            a2(err)
+                            return
+                        end
+
+                        for i, v in ipairs(a4) do
+                            v1 = table.pack(v(err))
+
+                            if not v1[1] then
+                                return table.unpack(v1, 2, v1.n)
+                            end
+
+                            err.n = #err
+                        end
+
+                        a1(table.unpack(err, 1, err.n))
+                    end)
+                end
+            end
+
+            return function(...) -- Line: 59; upvalues: u53 (val), u25 (val), ProcessOutbound (val), a4 (val)
+                local v1
+                local v2 = if not u53 then
+                    table.pack(u25:InvokeServer(...))
+                else
+                    table.pack(u25:InvokeServer((ProcessOutbound((table.pack(...))))))
+
+                for i, v in ipairs(a4) do
+                    v1 = table.pack(v(v2))
+
+                    if not v1[1] then
+                        return table.unpack(v1, 2, v1.n)
+                    end
+
+                    v2.n = #v2
+                end
+
+                return table.unpack(v2, 1, v2.n)
+            end
+        end
+
+        if a3 then
+            return function(...) -- Line: 78; upvalues: Promise (upval), u53 (val), u25 (val), ProcessOutbound (val)
+                local u2 = table.pack(...)
+                return Promise.new(function(a1, a2)
+                    -- Line: 80
+                    -- upvalues: u53 (upval), u25 (upval), ProcessOutbound (upval), u2 (val)
+                    local success, err = pcall(function()
+                        -- Line: 81
+                        -- upvalues: u53 (upval), u25 (upval), ProcessOutbound (upval), u2 (upval)
+                        if u53 then
+                            return table.pack(u25:InvokeServer((ProcessOutbound(u2))))
+                        end
+
+                        return table.pack(u25:InvokeServer((table.unpack(u2, 1, u2.n))))
+                    end)
+
+                    if success then
+                        a1(table.unpack(err, 1, err.n))
+                        return
+                    end
+
+                    a2(err)
+                end)
+            end
+        end
+
+        if u53 then
+            return function(...) -- Line: 97; upvalues: u25 (val), ProcessOutbound (val)
+                return u25:InvokeServer((ProcessOutbound((table.pack(...)))))
+            end
+        end
+
+        return function(...) -- Line: 101; upvalues: u25 (val)
+            return u25:InvokeServer(...)
+        end
+    end,
+    GetSignal = function(a1, a2, a3, a4)
+        -- Line: 109
+        -- upvalues: Util (val), ClientRemoteSignal (val)
+        -- types: a1: userdata, a2: string
+        assert(not Util.IsServer, "GetSignal must be called from the client")
+
+        local v1 = ((Util.GetCommSubFolder(a1, "RE")):Expect("Failed to get Comm RE folder")):WaitForChild(a2, Util.WaitForChildTimeout)
+        local v2 = "Failed to find RemoteEvent: " .. a2
+
+        assert(v1 ~= nil, v2)
+
+        return ClientRemoteSignal.new(v1, a3, a4)
+    end,
+    GetProperty = function(a1, a2, a3, a4)
+        -- Line: 122
+        -- upvalues: Util (val), ClientRemoteProperty (val)
+        -- types: a1: userdata, a2: string
+        assert(not Util.IsServer, "GetProperty must be called from the client")
+
+        local v1 = ((Util.GetCommSubFolder(a1, "RP")):Expect("Failed to get Comm RP folder")):WaitForChild(a2, Util.WaitForChildTimeout)
+        local v2 = "Failed to find RemoteEvent for RemoteProperty: " .. a2
+
+        assert(v1 ~= nil, v2)
+
+        return ClientRemoteProperty.new(v1, a3, a4)
+    end,
+}

@@ -1,0 +1,10 @@
+return {
+    Name = "gen",
+    Description = "Generations: set <player> <n> (-1 no model .. 9).",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "set"},
+        {Type = "player", Name = "target", Description = "The player whose model changes"},
+        {Type = "integer", Name = "generation", Description = "-1 (no model) to 9"},
+    },
+}

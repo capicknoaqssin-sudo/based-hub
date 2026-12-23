@@ -1,0 +1,17 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Admin = require(ReplicatedStorage.Balancing.Core.Admin)
+
+return {
+    IsAdmin = function(a1) -- Line: 17; upvalues: Admin (val), RunService (val); types: a1: userdata?
+        if not a1 then
+            return false
+        end
+
+        if Admin.StudioAll and RunService:IsStudio() then
+            return true
+        end
+
+        return table.find(Admin.UserIds, a1.UserId) ~= nil
+    end,
+}

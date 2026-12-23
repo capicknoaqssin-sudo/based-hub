@@ -1,0 +1,473 @@
+local u0 = {}
+
+local function count(a1, a2) -- Line: 119; types: a2: number
+    if type(a1) == "number" and a1 == a1 and a1 ~= (1 / 0) and a1 ~= (-1 / 0) then
+        return (math.clamp(math.floor(a1), 0, a2))
+    end
+
+    return nil
+end
+
+local function word(a1) -- Line: 126
+    if type(a1) == "string" and a1 ~= "" then
+        return a1
+    end
+
+    return nil
+end
+
+function u0.Source(a1, a2) -- Line: 130
+    local v1 = if type(a2) ~= "string" then nil else if a2 == "" then nil else a2
+
+    if not v1 then
+        if type(a1) == "string" and a1 ~= "" then
+            return a1
+        end
+
+        v1 = nil
+    end
+
+    return v1
+end
+
+function u0.Read(a1, a2) -- Line: 134
+    if type(a1) == "table" and type(a1.Rows) == "table" then
+        local Coming, First, Have, Job, Key, Need, err, success, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+        local MaxRows = (if type(a2) ~= "table" then {} else a2).MaxRows
+        local v13 = (if type(MaxRows) ~= "number" or MaxRows ~= MaxRows or MaxRows == (1 / 0) then
+            nil
+        else
+            if MaxRows ~= (-1 / 0) then math.clamp(math.floor(MaxRows), 0, 40) else nil)
+            or 40
+        local MaxNeed = v10.MaxNeed
+        local v14 = (if type(MaxNeed) ~= "number" or MaxNeed ~= MaxNeed or MaxNeed == (1 / 0) then
+            nil
+        else
+            if MaxNeed ~= (-1 / 0) then math.clamp(math.floor(MaxNeed), 0, 999) else nil)
+            or 999
+        local Name_2 = if type(v10.Name) ~= "function" then nil else v10.Name
+        v10 = {Total = 0, Done = 0, Share = 0}
+        local Id = a1.Id
+        v10.Id = (if type(Id) ~= "string" then nil else if Id == "" then nil else Id) or ""
+        v10.Rows = {}
+        v10.Wanted = {}
+        v10.Jobs = {}
+        local v15 = 0
+        local v16 = 0
+        local v17 = #a1.Rows
+
+        for i = 1, v17 do
+            if v13 <= #v10.Rows then
+                break
+            end
+
+            v1 = a1.Rows[i]
+
+            if type(v1) == "table" then
+                Key = v1.Key
+                v2 = if type(Key) ~= "string" then nil else if Key == "" then nil else Key
+                Need = v1.Need
+                v3 = if type(Need) ~= "number" or Need ~= Need or Need == (1 / 0) then
+                    nil
+                else
+                    if Need ~= (-1 / 0) then math.clamp(math.floor(Need), 0, v14) else nil
+
+                if v2 and v3 and not (v3 < 1) then
+                    v4 = {}
+
+                    if type(v1.Ids) == "table" then
+                        v5 = #v1.Ids
+
+                        for j = 1, v5 do
+                            v9 = v1.Ids[j]
+                            v8 = if type(v9) ~= "string" then nil else if v9 == "" then nil else v9
+
+                            if v8 and not table.find(v4, v8) then
+                                table.insert(v4, v8)
+                            end
+                        end
+                    end
+
+                    Job = v1.Job
+                    v5 = if type(Job) ~= "string" then nil else if Job == "" then nil else Job
+                    v6 = v2
+
+                    if Name_2 then
+                        success, err = pcall(Name_2, v2, v4, v5)
+                        v6 = if not success then
+                            nil
+                        else
+                            if type(err) ~= "string" then nil else if err == "" then nil else err
+                    end
+
+                    if v6 then
+                        Have = v1.Have
+                        v7 = math.min((if type(Have) ~= "number" or Have ~= Have or Have == (1 / 0) then nil else if Have ~= (-1 / 0) then math.clamp(math.floor(Have), 0, v14) else nil) or 0, v3)
+                        Coming = v1.Coming
+                        v8 = (if type(Coming) ~= "number"
+                            or Coming ~= Coming or Coming == (1 / 0) then
+                            nil
+                        else
+                            if Coming ~= (-1 / 0) then
+                                math.clamp(math.floor(Coming), 0, v14)
+                            else
+                                nil)
+                            or 0
+                        v1 = math.min(v7 + v8, v3)
+                        v9 = v3 - v1
+                        v11 = v9 == 0
+                        v12 = {
+                            Index = #v10.Rows + 1,
+                            Key = v2,
+                            Name = v6,
+                            Need = v3,
+                            Have = v7,
+                            Coming = math.min(v8, v3 - v7),
+                            Count = v1,
+                            Left = v9,
+                            Done = v11,
+                            State = if not v11 then
+                                if not (v1 > 0) then "Order" else "Part"
+                            else
+                                if not (v3 <= v7) then "Coming" else "Have",
+                            Ids = v4,
+                            Job = v5,
+                        }
+
+                        table.insert(v10.Rows, v12)
+
+                        v15 = v15 + v3
+                        v16 = v16 + v1
+
+                        if not v11 then
+                            First = v10.First or v12.Index
+                            v10.First = First
+
+                            for k, n in v4 do
+                                v10.Wanted[n] = (v10.Wanted[n] or 0) + v9
+                            end
+
+                            if v5 then
+                                v10.Jobs[v5] = (v10.Jobs[v5] or 0) + v9
+                            end
+                        else
+                            v10.Done = v10.Done + 1
+                        end
+                    end
+                end
+            end
+        end
+
+        v10.Total = #v10.Rows
+
+        if v10.Total == 0 then
+            return nil
+        end
+
+        v10.Share = if not (v15 > 0) then 0 else v16 / v15
+
+        return v10
+    end
+
+    return nil
+end
+
+function u0.Ident(a1) -- Line: 231
+    if type(a1) == "table" and type(a1.Rows) == "table" then
+        local v1 = {if type(a1.Id) ~= "string" then "" else a1.Id}
+
+        for i, j in a1.Rows do
+            if type(j) == "table" and type(j.Key) == "string" then
+                table.insert(v1, j.Key)
+            end
+        end
+
+        return table.concat(v1, ",")
+    end
+
+    return ""
+end
+
+function u0.Complete(a1) -- Line: 244
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if type(a1.Total) == "number" then
+            v1 = false
+
+            if 0 < a1.Total then
+                v1 = false
+
+                if a1.Done == a1.Total then
+                    v1 = a1.First == nil
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+function u0.OpensFolded(a1, a2, a3, a4)
+    -- Line: 252
+    -- upvalues: u0 (val)
+    -- types: a2: boolean?, a3: string?, a4: boolean?
+    if a2 == true then
+        return true
+    end
+
+    if a4 == true and type(a1) == "table" then
+        if u0.Complete(a1) then
+            return true
+        end
+
+        local v1 = false
+
+        if type(a3) == "string" then
+            v1 = false
+
+            if a3 ~= "" then
+                v1 = a3 == u0.Ident(a1)
+            end
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function u0.Capital(a1) -- Line: 265; types: a1: string
+    if type(a1) ~= "string" then
+        return ""
+    end
+
+    return (string.gsub(a1, "^%l", string.upper))
+end
+
+function u0.Thing(a1, a2) -- Line: 272; upvalues: u0 (val); types: a2: string?
+    if type(a1) == "table" and type(a1.Name) == "string" then
+        local v1 = u0.Capital(a1.Name)
+
+        if type(a2) == "string" and type(a1.Need) == "number" and 1 < a1.Need then
+            return string.format(a2, a1.Need, v1)
+        end
+
+        return v1
+    end
+
+    return ""
+end
+
+function u0.State(a1, a2) -- Line: 283
+    if type(a1) == "table" and type(a2) == "table" then
+        local v1 = a2[a1.State]
+
+        if type(v1) ~= "string" then
+            return ""
+        end
+
+        if a1.State == "Part" then
+            return string.format(v1, a1.Count, a1.Need)
+        end
+
+        return v1
+    end
+
+    return ""
+end
+
+function u0.Title(a1, a2, a3) -- Line: 297; types: a3: string?
+    local v1 = if type(a2) ~= "table" then nil else if type(a1) ~= "string" then nil else a2[a1]
+
+    if type(v1) == "string" then
+        return v1
+    end
+
+    return a3 or ""
+end
+
+function u0.Mark(a1, a2, a3) -- Line: 302; types: a2: string, a3: string?
+    if type(a1) == "number" and not (a1 < 1) then
+        local v1 = a2
+
+        if a1 > 1 and a3 then
+            return v1, (string.format(a3, a1))
+        end
+
+        return v1, nil
+    end
+
+    return nil, nil
+end
+
+function u0.Tally(a1, a2) -- Line: 311; types: a2: function
+    local v1 = {}
+
+    if type(a1) == "table" and type(a1.Rows) == "table" then
+        local v2, v3
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in a1.Rows, v4, v5 do
+            if not j.Done then
+                v3 = {}
+
+                for k, n in j.Ids do
+                    v2 = a2(n)
+
+                    if v2 ~= nil and not v3[v2] then
+                        v3[v2] = true
+                        v1[v2] = (v1[v2] or 0) + 1
+                    end
+                end
+            end
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+function u0.Target(a1, a2) -- Line: 332; types: a2: function
+    if type(a1) == "table" and type(a1.Ids) == "table" then
+        for i, j in a1.Ids do
+            if a2(j) then
+                return j
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u0.Slot(a1, a2) -- Line: 353; types: a1: number
+    local v1 = math.max(a2.Room, 0)
+
+    if a2.Collapsed then
+        return {
+            Rows = 0,
+            Cut = false,
+            Height = a2.Tab,
+            Garage = a2.Tab + a2.Gap + a2.Garage <= v1,
+        }
+    end
+
+    local v2 = (math.max(a1, 0)) * a2.Pitch
+    local v3 = a2.Head + v2 + a2.Foot
+
+    if v3 + a2.Gap + a2.Garage <= v1 then
+        return {Garage = true, Cut = false, Height = v3, Rows = v2}
+    end
+
+    if v3 <= v1 then
+        return {Garage = false, Cut = false, Height = v3, Rows = v2}
+    end
+
+    v3 = math.max(v1 - a2.Head - a2.Foot, (math.min(a2.Pitch, v2)))
+
+    return {Garage = false, Cut = true, Height = a2.Head + v3 + a2.Foot, Rows = v3}
+end
+
+function u0.Scroll(a1, a2, a3, a4, a5)
+    -- Line: 374
+    -- types: a1: number?, a2: number, a3: number, a4: number, a5: number
+    local v1 = math.max(a2 * a3 - a4, 0)
+
+    if not a1 then
+        return 0
+    end
+
+    return (math.clamp((a1 - 1 - a5) * a3, 0, v1))
+end
+
+function u0.Desk(a1) -- Line: 385
+    local PadTop = a1.PadTop
+    local v1 = PadTop + a1.Title.Height + a1.Count.Gap
+    local v2 = v1 + a1.Count.Height + a1.Rule.Above
+    local v3 = v2 + 1 + a1.Rule.Below
+
+    return {
+        Inner = a1.Width - 2 * a1.PadX,
+        TitleY = PadTop,
+        CountY = v1,
+        RuleY = v2,
+        RowsY = v3,
+        Head = v3,
+        Foot = a1.PadBottom,
+        Tab = a1.PadTop + a1.Title.Height + a1.TabFoot,
+        Pitch = a1.Row.Height,
+    }
+end
+
+function u0.Sheet(a1, a2, a3) -- Line: 407; types: a2: number, a3: number
+    local Sheet = a1.Sheet
+    local v1 = a2 - 2 * Sheet.MarginX
+    local v2 = math.max(Sheet.Title, a1.MinText) + 4
+    local v3 = math.max(Sheet.Count, a1.MinText) + 2
+    local v4 = Sheet.PadTop
+        + math.max(math.floor((Sheet.Head - v2 - Sheet.CountGap - v3) / 2), 0)
+    local v5 = Sheet.PadTop + Sheet.Head + Sheet.Rule
+    local v6 = v5 + 1 + Sheet.Rule
+
+    return {
+        PaperW = v1,
+        Inner = v1 - 2 * Sheet.PadX,
+        TitleH = v2,
+        CountH = v3,
+        HeadY = v4,
+        RuleY = v5,
+        RowsY = v6,
+        Foot = Sheet.PadBottom,
+        Room = math.max(a3 - 2 * Sheet.MarginY - v6 - Sheet.PadBottom, a1.Row.Height),
+        Pitch = a1.Row.Height,
+    }
+end
+
+function u0.SheetFor(a1, a2, a3) -- Line: 431; upvalues: u0 (val); types: a1: number
+    local Sheet = a2.Sheet
+    local v1, v2 = u0.Columns(a1, Sheet.Columns, a3.Room, a3.Pitch)
+    local v3 = math.min(v2 * a3.Pitch, a3.Room)
+
+    return {
+        Columns = v1,
+        Per = v2,
+        ColumnW = math.floor((a3.Inner - (v1 - 1) * Sheet.ColumnGap) / v1),
+        Shown = v3,
+        Height = a3.RowsY + v3 + a3.Foot,
+        Cut = v3 < v2 * a3.Pitch,
+    }
+end
+
+function u0.RowWidths(a1, a2, a3) -- Line: 447; types: a1: number, a3: string
+    local v1 = a2.Box + a2.BoxGap + 1
+    local v2 = if type(a2.Widths) ~= "table" then
+        0
+    else
+        if type(a2.Widths[a3]) ~= "number" then 0 else a2.Widths[a3]
+
+    return v1, (math.max(a1 - v1 - v2 - a2.StateGap, 0)), v2
+end
+
+function u0.Columns(a1, a2, a3, a4) -- Line: 456; types: a1: number, a2: number, a3: number, a4: number
+    local v1
+    local v2 = math.max(math.floor(a2), 1)
+    local v3 = math.max(math.floor(a1), 0)
+
+    for i = 1, v2 do
+        v1 = math.ceil(v3 / i)
+
+        if v1 * a4 <= a3 then
+            return i, (math.max(v1, 1))
+        end
+    end
+
+    return v2, (math.max(math.ceil(v3 / v2), 1))
+end
+
+return u0

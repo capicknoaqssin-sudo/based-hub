@@ -1,0 +1,65 @@
+local v1 = {}
+
+local function circuitsOf(a1) -- Line: 28
+    if type(a1.Circuits) == "table" then
+        return a1.Circuits
+    end
+
+    if type(a1.Circuit) == "number" then
+        return {a1.Circuit}
+    end
+
+    return {}
+end
+
+function v1.For(a1, a2, a3, a4) -- Line: 35; upvalues: circuitsOf (val)
+    if type(a1) == "table" and type(a2) == "table" and type(a4) == "number" then
+        local v1, v2
+        local v3 = nil
+        local v4 = (1 / 0)
+
+        for i, j in a2 do
+            v1 = a1[j]
+
+            if type(v1) == "table" and v1.Premises == a3 then
+                v2 = circuitsOf(v1)
+
+                if table.find(v2, a4) and #v2 < v4 then
+                    v3 = j
+                    v4 = #v2
+                end
+            end
+        end
+
+        return v3
+    end
+
+    return nil
+end
+
+function v1.State(a1, a2, a3, a4) -- Line: 52; types: a2: string, a3: table?
+    if a4 == a2 then
+        return "Fitting", nil
+    end
+
+    local v1 = a3 or {}
+
+    if v1[a2] then
+        return "Paid", nil
+    end
+
+    local v2 = if type(a1) ~= "table" then nil else a1[a2]
+
+    for i, j in if type(v2) ~= "table" then
+        {}
+    else
+        if type(v2.Requires) ~= "table" then {} else v2.Requires do
+        if not v1[j] then
+            return "Needs", j
+        end
+    end
+
+    return "Order", nil
+end
+
+return v1

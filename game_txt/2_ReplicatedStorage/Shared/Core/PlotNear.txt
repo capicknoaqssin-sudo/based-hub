@@ -1,0 +1,94 @@
+local v1 = {
+    Gap = function(a1, a2, a3, a4, a5) -- Line: 37; types: a1: number, a2: number, a3: number, a4: number, a5: number?
+        local v1 = math.max((math.abs(a1)) - a3 / 2, 0)
+        local v2 = math.max(-a2, a2 - (a5 or a4), 0)
+
+        return (math.sqrt(v1 * v1 + v2 * v2))
+    end,
+    InRange = function(a1, a2, a3, a4) -- Line: 43; types: a1: number, a2: number, a4: number?
+        local Range = false
+
+        if type(a3) == "table" then
+            Range = a3.Range
+        end
+
+        local PlotSize = false
+
+        if type(a3) == "table" then
+            PlotSize = a3.PlotSize
+        end
+
+        if type(Range) == "table" and PlotSize and Range.Size then
+            local Z = PlotSize.Z
+            local Z_2 = Range.Size.Z
+            local X = Range.Size.X
+
+            if type(Z) == "number" and type(Z_2) == "number" and type(X) == "number" then
+                local v1 = a4 or 0
+                local v2 = false
+
+                if (math.abs(a1)) <= X / 2 + v1 then
+                    v2 = false
+
+                    if Z - (Range.Link or 0) - v1 <= a2 then
+                        v2 = a2 <= Z + Z_2 + v1
+                    end
+                end
+
+                return v2
+            end
+
+            return false
+        end
+
+        return false
+    end,
+}
+
+local function best(a1, a2, a3, a4, a5) -- Line: 58; types: a1: table, a2: string, a3: number, a5: number
+    local v1
+    local v2 = nil
+    local v3 = (1 / 0)
+    local v4 = nil
+    local v5 = nil
+    local v6 = nil
+    local v7, v8, v9, v10 = a2, a5, a3, a4
+
+    for i, j in a1, v5, v6 do
+        v1 = j[v7]
+
+        if type(v1) == "number" and v1 <= v9 then
+            if v1 < v3 then
+                v2 = j
+                v3 = v1
+            end
+
+            if v10 ~= nil and j.Key == v10 then
+                v4 = j
+            end
+        end
+    end
+
+    if not v2 then
+        return nil
+    end
+
+    if v4 and v4[v7] <= v3 + v8 then
+        return v4.Key
+    end
+
+    return v2.Key
+end
+
+function v1.Pick(a1, a2, a3) -- Line: 81; upvalues: best (val); types: a1: table
+    local Keep_2
+    local v1 = best(a1, "Gap", a3.Grow, a2, if type(a3.Keep) ~= "number" then 0 else a3.Keep)
+
+    if v1 ~= nil then
+        return v1
+    end
+
+    return (best(a1, "Flat", a3.Highway, a2, Keep_2))
+end
+
+return v1

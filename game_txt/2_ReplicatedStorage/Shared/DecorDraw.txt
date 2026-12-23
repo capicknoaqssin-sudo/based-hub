@@ -1,0 +1,773 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Decor = require(ReplicatedStorage.Balancing.Core.Decor)
+local DecorLine = require(ReplicatedStorage.Shared.Core.DecorLine)
+local v1 = {}
+
+local function v2(a1) -- Line: 54
+    if typeof(a1) == "Vector3" then
+        return a1
+    end
+
+    return (Vector3.new(a1.X, a1.Y, a1.Z))
+end
+
+function v1.Color(a1) -- Line: 58
+    return Color3.fromRGB(a1[1], a1[2], a1[3])
+end
+
+local Color = v1.Color
+
+local function material(a1) -- Line: 63
+    local success, err = pcall(function() -- Line: 64; upvalues: a1 (val)
+        return Enum.Material[a1]
+    end)
+
+    if success and err then
+        return err
+    end
+
+    return Enum.Material.SmoothPlastic
+end
+
+local function lookAlong(a1, a2) -- Line: 71; types: a1: vector, a2: vector
+    if a2.Magnitude < 0.0001 then
+        return CFrame.new(a1)
+    end
+
+    return CFrame.lookAt(a1, a1 + a2, if not (0.99 < (math.abs(a2.Unit.Y))) then Vector3.new(0, 1, 0) else Vector3.new(1, 0, 0))
+end
+
+local function getPart(a1, a2, a3, a4) -- Line: 79; types: a1: userdata, a2: string, a4: table
+    local v1
+    local v2 = a1:FindFirstChild(a2)
+
+    if not v2 or not v2:IsA("Part") then
+        if v2 then
+            v2:Destroy()
+        end
+
+        v1 = Instance.new("Part")
+        v1.Name = a2
+        v1.Shape = a3
+        v1.Anchored = true
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        v1.CastShadow = false
+        v1.Massless = true
+        v1.TopSurface = Enum.SurfaceType.Smooth
+        v1.BottomSurface = Enum.SurfaceType.Smooth
+        v1.Parent = a1
+    else
+        v1 = v2
+    end
+
+    a4[v1] = true
+
+    return v1
+end
+
+local function dress(a1, a2, a3, a4) -- Line: 107; types: a1: userdata, a2: CFrame, a4: number
+    if a1.Color ~= a2 then
+        a1.Color = a2
+    end
+
+    if a1.Material ~= a3 then
+        a1.Material = a3
+    end
+
+    if a1.Transparency ~= a4 then
+        a1.Transparency = a4
+    end
+end
+
+local function setLight(a1, a2, a3, a4, a5)
+    -- Line: 119
+    -- types: a1: userdata, a2: string, a3: boolean, a4: CFrame?, a5: function?
+    local Light = a1:FindFirstChild("Light")
+
+    if not a3 and not Light then
+        return
+    end
+
+    if Light and Light:IsA(a2) then
+        if Light.Enabled ~= a3 then
+            Light.Enabled = a3
+        end
+
+        if a3 and a4 and Light.Color ~= a4 then
+            Light.Color = a4
+        end
+
+        return
+    end
+
+    if Light then
+        Light:Destroy()
+    end
+
+    if not a3 then
+        return
+    end
+
+    Light = Instance.new(a2)
+    Light.Name = "Light"
+    Light.Shadows = false
+
+    if a5 then
+        a5(Light)
+    end
+
+    Light.Parent = a1
+
+    if Light.Enabled ~= a3 then
+        Light.Enabled = a3
+    end
+
+    if a3 and a4 and Light.Color ~= a4 then
+        Light.Color = a4
+    end
+end
+
+local function sweep(a1, a2) -- Line: 147; types: a1: userdata, a2: table
+    for i, j in a1:GetChildren() do
+        if j:IsA("BasePart") and not a2[j] then
+            j:Destroy()
+        end
+    end
+end
+
+local function drawRoot(a1, a2, a3)
+    -- Line: 155
+    -- upvalues: DecorLine (val), getPart (val), Decor (val)
+    -- types: a1: userdata, a3: table
+    local v1 = DecorLine.Bounds(a2)
+    local v2 = getPart(a1, Decor.Drawn.Root, Enum.PartType.Block, a3)
+    v2.Transparency = 1
+    v2.Size = Vector3.new(v1.Size[1], v1.Size[2], v1.Size[3])
+    local fromMatrix = CFrame.fromMatrix
+    local Center = v1.Center
+    local X_2 = v1.X
+    local v3 = if typeof(X_2) ~= "Vector3" then
+        Vector3.new(X_2.X, X_2.Y, X_2.Z)
+    else
+        X_2
+    local Y_3 = v1.Y
+    local v4 = if typeof(Y_3) ~= "Vector3" then
+        Vector3.new(Y_3.X, Y_3.Y, Y_3.Z)
+    else
+        Y_3
+    local Z_5 = v1.Z
+    local v5 = if typeof(Z_5) ~= "Vector3" then
+        Vector3.new(Z_5.X, Z_5.Y, Z_5.Z)
+    else
+        Z_5
+    v2.CFrame = fromMatrix(if typeof(Center) ~= "Vector3" then Vector3.new(Center.X, Center.Y, Center.Z) else Center, v3, v4, v5)
+
+    if a1:IsA("Model") and a1.PrimaryPart ~= v2 then
+        a1.PrimaryPart = v2
+    end
+end
+
+local function drawHook(a1, a2, a3, a4, a5, a6)
+    -- Line: 168
+    -- upvalues: Decor (val), Color (val), getPart (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: vector
+    local SmoothPlastic, v1
+    local Hook = Decor.String.Hook
+    local Tint = a5.Tint or Color(Hook.Color)
+
+    if not a5.Ghost then
+        local Material = Hook.Material
+        local success, err = pcall(function() -- Line: 64; upvalues: Material (val)
+            return Enum.Material[Material]
+        end)
+        SmoothPlastic = if not success then
+            Enum.Material.SmoothPlastic
+        else
+            if not err then Enum.Material.SmoothPlastic else err
+    else
+        SmoothPlastic = Enum.Material.SmoothPlastic
+    end
+
+    local Transparency = if not a5.Ghost then 0 else Decor.Aim.Transparency
+    local v2 = getPart(a1, "Plate" .. a2, Enum.PartType.Block, a6)
+    v2.Size = Vector3.new(Hook.Plate[1], Hook.Plate[2], Hook.Plate[3])
+    local v3 = a3 + a4 * (Hook.Plate[3] / 2)
+
+    if not (a4.Magnitude < 0.0001) then
+        local v4 = if not (0.99 < (math.abs(a4.Unit.Y))) then
+            Vector3.new(0, 1, 0)
+        else
+            Vector3.new(1, 0, 0)
+        v1 = CFrame.lookAt(v3, v3 + a4, v4)
+    else
+        v1 = CFrame.new(v3)
+    end
+
+    v2.CFrame = v1
+
+    if v2.Color ~= Tint then
+        v2.Color = Tint
+    end
+
+    if v2.Material ~= SmoothPlastic then
+        v2.Material = SmoothPlastic
+    end
+
+    if v2.Transparency ~= Transparency then
+        v2.Transparency = Transparency
+    end
+
+    v2 = getPart(a1, "Stud" .. a2, Enum.PartType.Ball, a6)
+    v2.Size = Vector3.new(1, 1, 1) * Hook.Stud
+    v2.CFrame = CFrame.new(a3 + a4 * Hook.Out)
+
+    if v2.Color ~= Tint then
+        v2.Color = Tint
+    end
+
+    if v2.Material ~= SmoothPlastic then
+        v2.Material = SmoothPlastic
+    end
+
+    if v2.Transparency ~= Transparency then
+        v2.Transparency = Transparency
+    end
+end
+
+local function drawString(a1, a2, a3, a4, a5)
+    -- Line: 183
+    -- upvalues: Decor (val), DecorLine (val), Color (val), getPart (val), setLight (val), drawHook (val)
+    -- types: a1: userdata
+    local BulbColor, Id, SmoothPlastic_2, SmoothPlastic_3, Time, Tint_3, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11,
+        v12, v13, v14, v15, v16, v17
+    local String = Decor.String
+    local A = a2.A
+    local B = a2.B
+    local v18 = if typeof(B) ~= "Vector3" then
+        Vector3.new(B.X, B.Y, B.Z)
+    else
+        B
+    local NA = a2.NA
+    local Unit = (if typeof(NA) ~= "Vector3" then Vector3.new(NA.X, NA.Y, NA.Z) else NA).Unit
+    local NB = a2.NB or a2.NA
+    local Unit_2 = (if typeof(NB) ~= "Vector3" then Vector3.new(NB.X, NB.Y, NB.Z) else NB).Unit
+    local v19 = DecorLine.Curve(a2)
+    local v20 = #v19 - 1
+    local v21 = DecorLine.Bulbs(v20)
+    local v22 = if type(a4.Shown) ~= "number" then
+        v20
+    else
+        math.clamp(a4.Shown, 0, v20)
+    local LitCount_2 = if type(a4.LitCount) ~= "number" then v21 else a4.LitCount
+    local v23 = false
+
+    if a4.Lit ~= false then
+        v23 = not a4.Ghost
+    end
+
+    local Transparency = if not a4.Ghost then 0 else Decor.Aim.Transparency
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local Thickness = String.Cord.Thickness
+    local Tint = a4.Tint or Color(String.Cord.Color)
+
+    if not a4.Ghost then
+        local Material = String.Cord.Material
+        local success, err = pcall(function() -- Line: 64; upvalues: Material (val)
+            return Enum.Material[Material]
+        end)
+        SmoothPlastic_2 = if not success then
+            Enum.Material.SmoothPlastic
+        else
+            if not err then Enum.Material.SmoothPlastic else err
+    else
+        SmoothPlastic_2 = SmoothPlastic
+    end
+
+    for i = 1, v20 do
+        v5 = v19[i]
+        v3 = if typeof(v5) ~= "Vector3" then
+            Vector3.new(v5.X, v5.Y, v5.Z)
+        else
+            v5
+        v5 = v19[i + 1]
+        v5 = (if typeof(v5) ~= "Vector3" then
+            Vector3.new(v5.X, v5.Y, v5.Z)
+        else
+            v5)
+            - v3
+        v6 = getPart(v1, "Cord" .. i, Enum.PartType.Cylinder, v16)
+        v6.Size = Vector3.new(v5.Magnitude + Thickness, Thickness, Thickness)
+        v10 = (v3 + v4) / 2
+
+        if not (v5.Magnitude < 0.0001) then
+            v11 = if not (0.99 < (math.abs(v5.Unit.Y))) then
+                Vector3.new(0, 1, 0)
+            else
+                Vector3.new(1, 0, 0)
+            v8 = CFrame.lookAt(v10, v10 + v5, v11)
+        else
+            v8 = CFrame.new(v10)
+        end
+
+        v6.CFrame = v8 * CFrame.Angles(0, 1.5707963267948966, 0)
+        v7 = if not (i <= v22) then 1 else Transparency
+
+        if v6.Color ~= Tint then
+            v6.Color = Tint
+        end
+
+        if v6.Material ~= SmoothPlastic_2 then
+            v6.Material = SmoothPlastic_2
+        end
+
+        if v6.Transparency ~= v7 then
+            v6.Transparency = v7
+        end
+    end
+
+    local Socket = String.Socket
+    local Tint_2 = v9.Tint or Color(Socket.Color)
+
+    if not v9.Ghost then
+        local Material_2 = Socket.Material
+        local success_2, err_2 = pcall(function() -- Line: 64; upvalues: Material_2 (val)
+            return Enum.Material[Material_2]
+        end)
+        SmoothPlastic_3 = if not success_2 then
+            Enum.Material.SmoothPlastic
+        else
+            if not err_2 then Enum.Material.SmoothPlastic else err_2
+    else
+        SmoothPlastic_3 = SmoothPlastic
+    end
+
+    local Size = String.Bulb.Size
+    local Material_3 = Decor.Dark.Material
+    local success_3, err_3 = pcall(function() -- Line: 64; upvalues: Material_3 (val)
+        return Enum.Material[Material_3]
+    end)
+    local SmoothPlastic_4 = if not success_3 then
+        Enum.Material.SmoothPlastic
+    else
+        if not err_3 then Enum.Material.SmoothPlastic else err_3
+    local Material_4 = String.Bulb.Material
+    local success_4, err_4 = pcall(function() -- Line: 64; upvalues: Material_4 (val)
+        return Enum.Material[Material_4]
+    end)
+    local SmoothPlastic_5 = if not success_4 then
+        Enum.Material.SmoothPlastic
+    else
+        if not err_4 then Enum.Material.SmoothPlastic else err_4
+
+    for j = 1, v21 do
+        v8 = v19[j + 1]
+        v7 = if typeof(v8) ~= "Vector3" then
+            Vector3.new(v8.X, v8.Y, v8.Z)
+        else
+            v8
+        v8 = true
+
+        if not (j < v22) then
+            v8 = v20 <= v22
+        end
+
+        v10 = getPart(v1, "Socket" .. j, Enum.PartType.Cylinder, v16)
+        v11 = v7.Y - Thickness / 2 - Socket.Height / 2
+        v10.Size = Vector3.new(Socket.Height, Socket.Diameter, Socket.Diameter)
+        v10.CFrame = (CFrame.new(v7.X, v11, v7.Z))
+            * CFrame.Angles(0, 0, 1.5707963267948966)
+        v12 = if not v8 then 1 else Transparency
+
+        if v10.Color ~= Tint_2 then
+            v10.Color = Tint_2
+        end
+
+        if v10.Material ~= SmoothPlastic_3 then
+            v10.Material = SmoothPlastic_3
+        end
+
+        if v10.Transparency ~= v12 then
+            v10.Transparency = v12
+        end
+
+        BulbColor = DecorLine.BulbColor
+        Id = v2.Id
+        Time = if not v23 then nil else v9.Time
+        v10 = BulbColor(Id, j, Time)
+        v12 = v23
+
+        if v12 then
+            v12 = false
+
+            if j <= LitCount_2 then
+                v12 = v8
+            end
+        end
+
+        v13 = getPart(v1, "Bulb" .. j, Enum.PartType.Ball, v16)
+        v13.Size = Vector3.new(1, 1, 1) * Size
+        v13.CFrame = CFrame.new(v7.X, v11 - Socket.Height / 2 - Size / 2 + 0.03, v7.Z)
+        Tint_3 = v9.Tint or Color(if not v12 then DecorLine.Dim(v10) else v10)
+        v14 = if not v9.Ghost then
+            if not v12 then SmoothPlastic_4 else SmoothPlastic_5
+        else
+            SmoothPlastic
+        v15 = if not v8 then 1 else Transparency
+
+        if v13.Color ~= Tint_3 then
+            v13.Color = Tint_3
+        end
+
+        if v13.Material ~= v14 then
+            v13.Material = v14
+        end
+
+        if v13.Transparency ~= v15 then
+            v13.Transparency = v15
+        end
+
+        setLight(
+            v13,
+            "PointLight",
+            v12 and DecorLine.HasLight(j, v21),
+            Tint_3,
+            function(a1) -- Line: 232; upvalues: String (val); types: a1: userdata
+                a1.Brightness = String.Light.Brightness
+                a1.Range = String.Light.Range
+            end
+        )
+    end
+
+    drawHook(v1, "A", if typeof(A) ~= "Vector3" then Vector3.new(A.X, A.Y, A.Z) else A, Unit, v9, v16)
+
+    if v20 <= v22 then
+        drawHook(v1, "B", v18, Unit_2, v9, v16)
+    end
+
+    return {Shape = "String", Segments = v20, Bulbs = v21, Length = (v18 - v17).Magnitude}
+end
+
+local function drawStrip(a1, a2, a3, a4, a5)
+    -- Line: 247
+    -- upvalues: Decor (val), DecorLine (val), getPart (val), Color (val), setLight (val)
+    -- types: a1: userdata
+    local SmoothPlastic_2, SmoothPlastic_3, SmoothPlastic_4
+    local Strip = Decor.Strip
+    local v1 = DecorLine.StripFrame(a2.A, a2.B, a2.NA)
+    local Origin = v1.Origin
+    local u23 = if typeof(Origin) ~= "Vector3" then
+        Vector3.new(Origin.X, Origin.Y, Origin.Z)
+    else
+        Origin
+    local Along = v1.Along
+    local u35 = if typeof(Along) ~= "Vector3" then
+        Vector3.new(Along.X, Along.Y, Along.Z)
+    else
+        Along
+    local Up = v1.Up
+    local u47 = if typeof(Up) ~= "Vector3" then
+        Vector3.new(Up.X, Up.Y, Up.Z)
+    else
+        Up
+    local Side = v1.Side
+    local u59 = if typeof(Side) ~= "Vector3" then
+        Vector3.new(Side.X, Side.Y, Side.Z)
+    else
+        Side
+    local Length = v1.Length
+    v1 = if type(a4.Shown) ~= "number" then
+        Length
+    else
+        math.clamp(a4.Shown, 0, Length)
+    local v2 = false
+
+    if a4.Lit ~= false then
+        v2 = not a4.Ghost
+
+        if v2 then
+            v2 = false
+
+            if a4.LitCount ~= 0 then
+                v2 = Length <= v1
+            end
+        end
+    end
+
+    local Transparency = if not a4.Ghost then 0 else Decor.Aim.Transparency
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local v3 = math.max(v1, 0.02)
+    local v4 = v1 <= 0
+
+    local function at(a1, a2)
+        -- Line: 259
+        -- upvalues: u23 (val), u35 (val), u47 (val), u59 (val)
+        -- types: a1: number, a2: number
+        return CFrame.fromMatrix(u23 + u35 * a1 + u47 * a2, u35, u47, u59)
+    end
+
+    local v5 = getPart(a1, "Backing", Enum.PartType.Block, a5)
+    v5.Size = Vector3.new(v3, Strip.Backing.Height, Strip.Width + Strip.Backing.Extra)
+    local v6 = v3 / 2
+    local v7 = Strip.Backing.Height / 2
+    v5.CFrame = CFrame.fromMatrix(u23 + u35 * v6 + u47 * v7, u35, u47, u59)
+    local Tint = a4.Tint or Color(Strip.Backing.Color)
+
+    if not a4.Ghost then
+        local Material = Strip.Backing.Material
+        local success, err = pcall(function() -- Line: 64; upvalues: Material (val)
+            return Enum.Material[Material]
+        end)
+        SmoothPlastic_2 = if not success then
+            Enum.Material.SmoothPlastic
+        else
+            if not err then Enum.Material.SmoothPlastic else err
+    else
+        SmoothPlastic_2 = SmoothPlastic
+    end
+
+    v7 = if not v4 then Transparency else 1
+
+    if v5.Color ~= Tint then
+        v5.Color = Tint
+    end
+
+    if v5.Material ~= SmoothPlastic_2 then
+        v5.Material = SmoothPlastic_2
+    end
+
+    if v5.Transparency ~= v7 then
+        v5.Transparency = v7
+    end
+
+    v5 = DecorLine.StripColor(a2.Id, if not v2 then nil else a4.Time)
+    local Tint_2 = a4.Tint or Color(if not v2 then DecorLine.Dim(v5) else v5)
+    v5 = getPart(a1, "Face", Enum.PartType.Block, a5)
+    v5.Size = Vector3.new(v3, Strip.Face.Height, Strip.Width)
+    v7 = v3 / 2
+    local v8 = Strip.Backing.Height + Strip.Face.Height / 2
+    v5.CFrame = CFrame.fromMatrix(u23 + u35 * v7 + u47 * v8, u35, u47, u59)
+
+    if a4.Ghost then
+        SmoothPlastic_3 = SmoothPlastic
+    elseif not v2 then
+        local Material_3 = Decor.Dark.Material
+        local success_3, err_3 = pcall(function() -- Line: 64; upvalues: Material_3 (val)
+            return Enum.Material[Material_3]
+        end)
+        SmoothPlastic_3 = if not success_3 then
+            Enum.Material.SmoothPlastic
+        else
+            if not err_3 then Enum.Material.SmoothPlastic else err_3
+    else
+        local Material_2 = Strip.Face.Material
+        local success_2, err_2 = pcall(function() -- Line: 64; upvalues: Material_2 (val)
+            return Enum.Material[Material_2]
+        end)
+        SmoothPlastic_3 = if not success_2 then
+            Enum.Material.SmoothPlastic
+        else
+            if not err_2 then Enum.Material.SmoothPlastic else err_2
+    end
+
+    v7 = if not v4 then Transparency else 1
+
+    if v5.Color ~= Tint_2 then
+        v5.Color = Tint_2
+    end
+
+    if v5.Material ~= SmoothPlastic_3 then
+        v5.Material = SmoothPlastic_3
+    end
+
+    if v5.Transparency ~= v7 then
+        v5.Transparency = v7
+    end
+
+    setLight(
+        v5,
+        "SurfaceLight",
+        v2,
+        Tint_2,
+        function(a1) -- Line: 284; upvalues: Strip (val); types: a1: userdata
+            a1.Face = Enum.NormalId.Top
+            a1.Brightness = Strip.Light.Brightness
+            a1.Range = Strip.Light.Range
+            a1.Angle = Strip.Light.Angle
+        end
+    )
+
+    local Cap = Strip.Cap
+    local Tint_3 = a4.Tint or Color(Cap.Color)
+
+    if not a4.Ghost then
+        local Material_4 = Cap.Material
+        local success_4, err_4 = pcall(function() -- Line: 64; upvalues: Material_4 (val)
+            return Enum.Material[Material_4]
+        end)
+        SmoothPlastic_4 = if not success_4 then
+            Enum.Material.SmoothPlastic
+        else
+            if not err_4 then Enum.Material.SmoothPlastic else err_4
+    else
+        SmoothPlastic_4 = SmoothPlastic
+    end
+
+    local v9 = Vector3.new(Cap.Length, Cap.Height, Strip.Width + Cap.Extra)
+    v6 = getPart(a1, "CapA", Enum.PartType.Block, a5)
+    v6.Size = v9
+    v8 = Cap.Height / 2
+    v6.CFrame = CFrame.fromMatrix(u23 + u35 * 0 + u47 * v8, u35, u47, u59)
+
+    if v6.Color ~= Tint_3 then
+        v6.Color = Tint_3
+    end
+
+    if v6.Material ~= SmoothPlastic_4 then
+        v6.Material = SmoothPlastic_4
+    end
+
+    if v6.Transparency ~= Transparency then
+        v6.Transparency = Transparency
+    end
+
+    v6 = getPart(a1, "CapB", Enum.PartType.Block, a5)
+    v6.Size = v9
+    v8 = Cap.Height / 2
+    v6.CFrame = CFrame.fromMatrix(u23 + u35 * v3 + u47 * v8, u35, u47, u59)
+    v7 = if not v4 then Transparency else 1
+
+    if v6.Color ~= Tint_3 then
+        v6.Color = Tint_3
+    end
+
+    if v6.Material ~= SmoothPlastic_4 then
+        v6.Material = SmoothPlastic_4
+    end
+
+    if v6.Transparency ~= v7 then
+        v6.Transparency = v7
+    end
+
+    return {Shape = "Strip", Segments = 0, Bulbs = 0, Length = Length}
+end
+
+function v1.Render(a1, a2, a3)
+    -- Line: 308
+    -- upvalues: DecorLine (val), drawStrip (val), drawString (val), drawRoot (val), sweep (val)
+    -- types: a1: userdata
+    local v1 = a3 or {}
+    local v2 = DecorLine.Item(a2.Id)
+
+    if not v2 then
+        return nil
+    end
+
+    local v3 = {}
+    local v4 = if v2.Shape ~= "Strip" then
+        drawString(a1, a2, v2, v1, v3)
+    else
+        drawStrip(a1, a2, v2, v1, v3)
+
+    if v1.Root and not v1.Ghost then
+        drawRoot(a1, a2, v3)
+    end
+
+    sweep(a1, v3)
+
+    return v4
+end
+
+function v1.Recolor(a1, a2, a3, a4)
+    -- Line: 325
+    -- upvalues: DecorLine (val), Color (val)
+    -- types: a1: userdata, a3: number?, a4: boolean
+    local v1 = DecorLine.Item(a2.Id)
+
+    if v1 and a4 then
+        local Light_2, v2, v3
+
+        if v1.Shape == "Strip" then
+            local Face = a1:FindFirstChild("Face")
+
+            if Face and Face:IsA("BasePart") then
+                v3 = Color(DecorLine.StripColor(a2.Id, a3))
+                Face.Color = v3
+                local Light = Face:FindFirstChild("Light")
+
+                if Light and Light:IsA("Light") then
+                    Light.Color = v3
+                end
+            end
+
+            return
+        end
+
+        v1 = 1
+        local v4, v5, v6 = a1, a2, a3
+
+        while true do
+            v2 = v4:FindFirstChild("Bulb" .. v1)
+
+            if not v2 or not v2:IsA("BasePart") then
+                break
+            end
+
+            v3 = Color(DecorLine.BulbColor(v5.Id, v1, v6))
+            v2.Color = v3
+            Light_2 = v2:FindFirstChild("Light")
+
+            if Light_2 and Light_2:IsA("Light") then
+                Light_2.Color = v3
+            end
+
+            v1 = v1 + 1
+        end
+    end
+end
+
+local function paint(a1, a2) -- Line: 358; types: a1: userdata?, a2: CFrame
+    if a1 and a1:IsA("BasePart") then
+        a1.Color = a2
+
+        for i, j in a1:GetChildren() do
+            if j:IsA("Light") then
+                j.Color = a2
+            end
+        end
+
+        return 1
+    end
+
+    return 0
+end
+
+function v1.PaintReel(a1, a2)
+    -- Line: 371
+    -- upvalues: DecorLine (val), Decor (val), paint (val), Color (val)
+    -- types: a1: userdata
+    local v1 = DecorLine.Item(a2)
+
+    if not v1 then
+        return 0
+    end
+
+    local ReelParts = Decor.ReelParts
+
+    if v1.Shape == "Strip" then
+        return (paint(a1:FindFirstChild(ReelParts.Face, true), Color(DecorLine.StripColor(a2))))
+    end
+
+    v1 = 0
+    local Bulbs = ReelParts.Bulbs
+
+    for i = 1, Bulbs do
+        v1 = v1
+            + paint(a1:FindFirstChild(ReelParts.Bulb .. i, true), Color(DecorLine.BulbColor(a2, i)))
+    end
+
+    return v1
+end
+
+return v1

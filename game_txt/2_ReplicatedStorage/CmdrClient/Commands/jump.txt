@@ -1,0 +1,13 @@
+return {
+    Name = "jump",
+    Description = "Jump a test profile to: land | plans | build | hall | rocket | rangeland | rangeplans | range1..range6 | chief | team | landing | flight | flown [player]. Runs the usual F2 commands in order.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "point",
+            Description = "land | plans | build | hall | rocket | rangeland | rangeplans | range1..range6 | chief | team | landing | flight | flown | list",
+        },
+        {Type = "player", Name = "target", Description = "The player (default: you)", Optional = true},
+    },
+}

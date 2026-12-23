@@ -1,0 +1,945 @@
+local NoSeparator
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Skins = require(ReplicatedStorage.Balancing.Core.Skins)
+local u10 = {}
+local u11 = {}
+
+for i, j in Skins.ById do
+    if type(j) == "table" and type(j.Product) == "string" then
+        u11[j.Product] = i
+    end
+end
+
+local function Book(a1) -- Line: 86
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    if type(a1.Skins) == "table" then
+        return a1.Skins
+    end
+
+    return a1
+end
+
+function u10.Tiers() -- Line: 98; upvalues: Skins (val)
+    return table.clone(Skins.TierOrder)
+end
+
+function u10.Skinned(a1) -- Line: 102; upvalues: Skins (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = false
+
+        if type(Skins.Tiers[a1]) == "table" then
+            v1 = #Skins.Tiers[a1] > 0
+        end
+    end
+
+    return v1
+end
+
+function u10.For(a1) -- Line: 106; upvalues: u10 (val), Skins (val)
+    if not u10.Skinned(a1) then
+        return {}
+    end
+
+    return table.clone(Skins.Tiers[a1])
+end
+
+function u10.Get(a1) -- Line: 113; upvalues: Skins (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1 = Skins.ById[a1]
+
+    if type(v1) == "table" then
+        return v1
+    end
+
+    return nil
+end
+
+function u10.TierOf(a1) -- Line: 121; upvalues: u10 (val)
+    local v1 = u10.Get(a1)
+
+    if v1 then
+        return v1.Tier
+    end
+
+    return nil
+end
+
+function u10.IsDefault(a1) -- Line: 126; upvalues: u10 (val)
+    local v1 = u10.Get(a1)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1.Default == true
+    end
+
+    return v2
+end
+
+function u10.Default(a1) -- Line: 131; upvalues: u10 (val)
+    for i, j in u10.For(a1) do
+        if u10.IsDefault(j) then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u10.ByProduct(a1) -- Line: 140; upvalues: u11 (val)
+    if type(a1) == "string" then
+        return u11[a1]
+    end
+
+    return nil
+end
+
+function u10.Owns(a1, a2) -- Line: 146; upvalues: u10 (val)
+    local v1 = u10.Get(a2)
+
+    if not v1 then
+        return false
+    end
+
+    if v1.Default then
+        return true
+    end
+
+    local Skins_2 = if type(a1) == "table" then
+        if type(a1.Skins) ~= "table" then a1 else a1.Skins
+    else
+        nil
+    local Owned = Skins_2 and Skins_2.Owned
+    local v2 = false
+
+    if type(Owned) == "table" then
+        v2 = Owned[a2] == true
+    end
+
+    return v2
+end
+
+function u10.OwnedSet(a1) -- Line: 159; upvalues: Skins (val), u10 (val)
+    local v1
+    local v2 = {}
+
+    for i, j in Skins.Order do
+        v1 = u10.Get(j)
+
+        if v1 and not v1.Default and u10.Owns(a1, j) then
+            v2[j] = true
+        end
+    end
+
+    return v2
+end
+
+function u10.Equipped(a1, a2) -- Line: 170; upvalues: u10 (val)
+    local v1 = u10.Default(a2)
+
+    if not v1 then
+        return nil
+    end
+
+    local Skins_2 = if type(a1) == "table" then
+        if type(a1.Skins) ~= "table" then a1 else a1.Skins
+    else
+        nil
+    local Equipped = Skins_2 and Skins_2.Equipped
+    local v2 = if type(Equipped) ~= "table" then nil else Equipped[a2]
+
+    if type(v2) == "string" and u10.TierOf(v2) == a2 and u10.Owns(a1, v2) then
+        return v2
+    end
+
+    return v1
+end
+
+function u10.CanEquip(a1, a2) -- Line: 186; upvalues: u10 (val)
+    if not (if type(a2) ~= "table" then {} else a2).Loaded then
+        return false, "NotLoaded"
+    end
+
+    local v1 = u10.Get(a1)
+
+    if v1 and u10.Skinned(v1.Tier) then
+        local v2
+
+        if v1.Default then
+            if v2.Moving then
+                return false, "Moving"
+            end
+
+            return true, nil
+        end
+
+        local Owned = v2.Owned
+
+        if type(Owned) == "table" and Owned[a1] == true then
+            if v2.Moving then
+                return false, "Moving"
+            end
+
+            return true, nil
+        end
+
+        return false, "NotOwned"
+    end
+
+    return false, "UnknownSkin"
+end
+
+function u10.CanPending(a1, a2, a3) -- Line: 207; upvalues: u10 (val)
+    if not (if type(a3) ~= "table" then {} else a3).Loaded then
+        return false, "NotLoaded"
+    end
+
+    if u10.Skinned(a1) and u10.TierOf(a2) == a1 then
+        return u10.CanEquip(a2, a3)
+    end
+
+    return false, "UnknownSkin"
+end
+
+function u10.OwnedText(a1) -- Line: 220; upvalues: Skins (val), u10 (val)
+    if type(a1) ~= "table" then
+        return ""
+    end
+
+    local v1 = {}
+
+    for i, j in Skins.Order do
+        if a1[j] == true and not u10.IsDefault(j) then
+            table.insert(v1, j)
+        end
+    end
+
+    if #v1 > 0 then
+        return "," .. (table.concat(v1, ",")) .. ","
+    end
+
+    return ""
+end
+
+function u10.ParseOwned(a1) -- Line: 233; upvalues: u10 (val)
+    local v1 = {}
+
+    if type(a1) ~= "string" then
+        return v1
+    end
+
+    for i in string.gmatch(a1, "[^,]+") do
+        if u10.Get(i) and not u10.IsDefault(i) then
+            v1[i] = true
+        end
+    end
+
+    return v1
+end
+
+function u10.Text(a1) -- Line: 246; upvalues: Skins (val)
+    local Codes = Skins.Text.Codes
+    return not (type(a1) ~= "string") and Codes[a1] or Codes.Error
+end
+
+function u10.ParseColor(a1) -- Line: 253
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1 = string.match(a1, "^#?(%x%x%x%x%x%x)$")
+
+    if not v1 then
+        return nil
+    end
+
+    local v2 = tonumber(string.sub(v1, 1, 2), 16)
+    local v3 = tonumber(string.sub(v1, 3, 4), 16)
+    local v4 = tonumber(string.sub(v1, 5, 6), 16)
+
+    if v2 and v3 and v4 then
+        return v2 / 255, v3 / 255, v4 / 255
+    end
+
+    return nil
+end
+
+function u10.SupplyLive(a1) -- Line: 272
+    if type(a1) == "table" and next(a1) ~= nil then
+        local v1 = 0
+        local v2 = false
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in a1, v3, v4 do
+            if type(j) == "table" then
+                if j.Main then
+                    v1 = v1 + 1
+
+                    if j.Live then
+                        return true
+                    end
+                elseif j.Live then
+                    v2 = true
+                end
+            end
+        end
+
+        if v1 > 0 then
+            return false
+        end
+
+        return v2
+    end
+
+    return true
+end
+
+function u10.LiveText(a1) -- Line: 296
+    if type(a1) == "table" and next(a1) ~= nil then
+        local v1 = {}
+
+        for i, j in a1 do
+            if type(j) == "table" and j.Live and type(j.Id) == "number" then
+                table.insert(v1, j.Id)
+            end
+        end
+
+        table.sort(v1)
+
+        if #v1 == 0 then
+            return ""
+        end
+
+        local v2 = {}
+
+        for k, n in v1 do
+            table.insert(v2, (tostring(n)))
+        end
+
+        return "," .. (table.concat(v2, ",")) .. ","
+    end
+
+    return nil
+end
+
+function u10.ParseLive(a1) -- Line: 317
+    local v1
+
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v2 = {}
+
+    for i in string.gmatch(a1, "[^,]+") do
+        v1 = tonumber(i)
+
+        if v1 then
+            v2[v1] = true
+        end
+    end
+
+    return v2
+end
+
+function u10.PieceLit(a1, a2, a3) -- Line: 331
+    if a2 == false then
+        return false
+    end
+
+    local v1 = tonumber(a1)
+
+    if v1 ~= nil and type(a3) == "table" then
+        return a3[v1] == true
+    end
+
+    return true
+end
+
+function u10.PaletteGlows(a1) -- Line: 342
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = a1.Material == "Neon"
+    end
+
+    return v1
+end
+
+function u10.GlowSlots(a1) -- Line: 346; upvalues: u10 (val)
+    local v1 = u10.Get(a1)
+    local v2 = {}
+
+    if v1 and type(v1.Palette) == "table" then
+        for i, j in v1.Palette do
+            if type(i) == "string" and u10.PaletteGlows(j) then
+                table.insert(v2, i)
+            end
+        end
+    end
+
+    table.sort(v2)
+
+    return v2
+end
+
+function u10.DimColor(a1, a2, a3, a4)
+    -- Line: 360
+    -- upvalues: Skins (val)
+    -- types: a1: number, a2: number, a3: number, a4: number?
+    local v1 = math.clamp(if type(a4) ~= "number" then Skins.Glow.Dim else if a4 ~= a4 then Skins.Glow.Dim else a4, 0, 1)
+    return (math.clamp(a1 * v1, 0, 1)), (math.clamp(a2 * v1, 0, 1)), (math.clamp(a3 * v1, 0, 1))
+end
+
+local function IsNumber(a1) -- Line: 368
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 ~= (1 / 0) then
+                v1 = a1 ~= (-1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function SetOf(a1) -- Line: 372
+    local v1 = {}
+
+    if type(a1) == "table" then
+        for i, j in a1 do
+            if type(j) == "string" then
+                v1[j] = true
+            end
+        end
+    end
+
+    return v1
+end
+
+function NoSeparator(a1, a2, a3, a4)
+    -- Line: 385
+    -- upvalues: NoSeparator (val)
+    -- types: a2: string, a3: table, a4: table
+    if type(a1) == "string" then
+        if not string.find(a1, "·", 1, true) then
+            return
+        end
+
+        table.insert(a3, (("%*: uses \"·\""):format(a2)))
+
+        return
+    end
+
+    if type(a1) == "table" and not a4[a1] then
+        local v1
+        a4[a1] = true
+
+        for i, j in a1 do
+            NoSeparator(i, a2, a3, a4)
+
+            v1 = ("%*.%*"):format(a2, (tostring(i)))
+            NoSeparator(j, v1, a3, a4)
+        end
+    end
+end
+
+local function CheckPalette(a1, a2, a3, a4)
+    -- Line: 399
+    -- upvalues: u10 (val)
+    -- types: a1: string, a3: table, a4: table
+    local Reflectance, v1
+
+    if type(a2) ~= "table" then
+        table.insert(a4, (("%*: Palette is not a table"):format(a1)))
+        return
+    end
+
+    local v2 = nil
+    local v3 = nil
+    local v4, v5, v6 = a3, a1, a4
+
+    for i, j in a2, v2, v3 do
+        if type(i) ~= "string" or not v4[i] then
+            table.insert(v6, (("%*: Palette slot %* is not in the tier's Slots"):format(v5, (tostring(i)))))
+        end
+
+        if type(j) == "table" then
+            if j.Color ~= nil and not u10.ParseColor(j.Color) then
+                table.insert(v6, (("%*: Palette.%*.Color %* does not parse"):format(v5, tostring(i), (tostring(j.Color)))))
+            end
+
+            if j.Material ~= nil then
+                if type(j.Material) ~= "string" or j.Material == "" then
+                    table.insert(v6, (("%*: Palette.%*.Material is not a name"):format(v5, (tostring(i)))))
+                end
+            end
+
+            if j.MaterialVariant ~= nil and type(j.MaterialVariant) ~= "string" then
+                table.insert(v6, (("%*: Palette.%*.MaterialVariant is not a string"):format(v5, (tostring(i)))))
+            end
+
+            if j.Reflectance ~= nil then
+                Reflectance = j.Reflectance
+                v1 = false
+
+                if type(Reflectance) == "number" then
+                    v1 = false
+
+                    if Reflectance == Reflectance then
+                        v1 = false
+
+                        if Reflectance ~= (1 / 0) then
+                            v1 = Reflectance ~= (-1 / 0)
+                        end
+                    end
+                end
+
+                if not v1 or not (0 <= j.Reflectance) or not (j.Reflectance <= 1) then
+                    table.insert(v6, (("%*: Palette.%*.Reflectance is not 0 to 1"):format(v5, (tostring(i)))))
+                end
+            end
+        else
+            table.insert(v6, (("%*: Palette.%* is not a table"):format(v5, (tostring(i)))))
+        end
+    end
+end
+
+local function CheckLights(a1, a2, a3, a4)
+    -- Line: 430
+    -- upvalues: u10 (val)
+    -- types: a1: string, a3: table?, a4: table
+    local v1, v2, v3, v4, v5
+
+    if type(a2) ~= "table" then
+        table.insert(a4, (("%*: Lights is not a table"):format(a1)))
+        return
+    end
+
+    local v6 = nil
+    local v7 = nil
+    local v8, v9, v10 = a3, a1, a4
+
+    for i, j in a2, v6, v7 do
+        if v8 then
+            if type(i) ~= "string" or not v8[i] then
+                table.insert(v10, (("%*: Lights slot %* is not in the tier's LightSlots"):format(v9, (tostring(i)))))
+            end
+        end
+
+        if type(j) == "table" then
+            if j.Color ~= nil and not u10.ParseColor(j.Color) then
+                table.insert(v10, (("%*: Lights.%*.Color %* does not parse"):format(v9, tostring(i), (tostring(j.Color)))))
+            end
+
+            v5 = {"Brightness", "Range"}
+            v1 = nil
+            v2 = nil
+
+            for k, n in v5, v1, v2 do
+                v3 = j[n]
+
+                if v3 ~= nil then
+                    v4 = false
+
+                    if type(v3) == "number" then
+                        v4 = false
+
+                        if v3 == v3 then
+                            v4 = false
+
+                            if v3 ~= (1 / 0) then
+                                v4 = v3 ~= (-1 / 0)
+                            end
+                        end
+                    end
+
+                    if not v4 or not (v3 >= 0) then
+                        table.insert(v10, (("%*: Lights.%*.%* is not a number of 0 or more"):format(v9, tostring(i), n)))
+                    end
+                end
+            end
+        else
+            table.insert(v10, (("%*: Lights.%* is not a table"):format(v9, (tostring(i)))))
+        end
+    end
+end
+
+local function CheckLook(a1, a2, a3) -- Line: 455; upvalues: u10 (val); types: a1: string, a3: table
+    if a2.Missing then
+        table.insert(a3, (("%*: no look in Balancing/Core/SkinLooks/%*"):format(a1, (tostring(a2.Tier)))))
+        return
+    end
+
+    if type(a2.Name) ~= "string" or a2.Name == "" then
+        table.insert(a3, (("%*: no Name"):format(a1)))
+    end
+
+    if type(a2.Blurb) ~= "string" then
+        table.insert(a3, (("%*: no Blurb"):format(a1)))
+    elseif a2.Blurb ~= "" then
+        local v1 = utf8.len(a2.Blurb) or #a2.Blurb
+
+        if v1 > 40 then
+            table.insert(a3, (("%*: Blurb is over %* characters"):format(a1, 40)))
+        end
+    else
+        table.insert(a3, (("%*: no Blurb"):format(a1)))
+    end
+
+    local Swatch = a2.Swatch
+
+    if type(Swatch) ~= "table" then
+        table.insert(a3, (("%*: Swatch is not 3 colours"):format(a1)))
+    elseif #Swatch == 3 then
+        local v2
+
+        for i, j in Swatch do
+            if not u10.ParseColor(j) then
+                v2 = tostring(j)
+                table.insert(a3, (("%*: Swatch[%*] %* does not parse"):format(a1, i, v2)))
+            end
+        end
+    else
+        table.insert(a3, (("%*: Swatch is not 3 colours"):format(a1)))
+    end
+
+    if type(a2.Image) ~= "string" or not string.match(a2.Image, "^rbxassetid://%d+$") then
+        table.insert(a3, (("%*: Image is not rbxassetid://<n>"):format(a1)))
+    end
+
+    if a2.Decor ~= nil then
+        if type(a2.Decor) ~= "string" or a2.Decor == "" then
+            table.insert(a3, (("%*: Decor is not a model name"):format(a1)))
+        end
+    end
+end
+
+function u10.Validate(a1)
+    -- Line: 486
+    -- upvalues: Skins (val), SetOf (val), CheckLook (val), CheckPalette (val), CheckLights (val), NoSeparator (val)
+    local v1 = if type(a1) ~= "table" then Skins else a1
+    local v2 = {}
+
+    if type(v1.Order) == "table"
+        and type(v1.ById) == "table"
+        and type(v1.Tiers) == "table" then
+        local Lights_2, Palette_2, Robux, v3, v4, v5, v6, v7, v8, v9, v10, v11
+        local v12 = {}
+        local v13 = nil
+        local v14 = nil
+
+        for i, j in v1.Order, v13, v14 do
+            if v12[j] then
+                table.insert(v2, (("%*: twice in Order"):format((tostring(j)))))
+            end
+
+            v12[j] = true
+
+            if type(v1.ById[j]) ~= "table" then
+                table.insert(v2, (("%*: in Order but not in ById"):format((tostring(j)))))
+            end
+        end
+
+        for k in v1.ById do
+            if not v12[k] then
+                table.insert(v2, (("%*: in ById but not in Order"):format((tostring(k)))))
+            end
+        end
+
+        v12 = {}
+
+        for n, m in v1.TierOrder or {} do
+            v12[m] = true
+
+            if type(v1.Tiers[m]) ~= "table" then
+                table.insert(v2, (("%*: in TierOrder but not in Tiers"):format((tostring(m)))))
+            end
+        end
+
+        v13 = nil
+
+        for i5 in v1.Tiers, v13 do
+            if not v12[i5] then
+                table.insert(v2, (("%*: in Tiers but not in TierOrder"):format((tostring(i5)))))
+            end
+        end
+
+        v12 = {}
+        local v15 = {}
+        v14 = nil
+        local v16 = nil
+
+        for i6, i7 in v1.Tiers, v14, v16 do
+            if type(i7) == "table" then
+                v3 = not (type(v1.Looks) ~= "table") and v1.Looks[i6] or nil
+
+                if not v3 or not v3.Found then
+                    table.insert(v2, (("%*: no looks file Balancing/Core/SkinLooks/%*"):format(i6, i6)))
+                end
+
+                v4 = SetOf(v3 and v3.Slots)
+                v5 = if not v3 then
+                    nil
+                else
+                    if type(v3.LightSlots) ~= "table" then nil else SetOf(v3.LightSlots)
+                v6 = 0
+                v7 = 0
+                v8 = nil
+                v9 = nil
+
+                for i8, i9 in i7, v8, v9 do
+                    if v12[i9] then
+                        table.insert(v2, (("%*: listed in two tiers"):format((tostring(i9)))))
+                    end
+
+                    v12[i9] = i6
+                    v3 = v1.ById[i9]
+
+                    if type(v3) == "table" then
+                        if v3.Tier ~= i6 then
+                            table.insert(v2, (("%*: Tier is %*, listed under %*"):format(tostring(i9), tostring(v3.Tier), i6)))
+                        end
+
+                        if not v3.Default then
+                            v7 = v7 + 1
+
+                            if type(v3.Product) ~= "string" or v3.Product == "" then
+                                table.insert(v2, (("%*: no Product"):format((tostring(i9)))))
+                            elseif not v15[v3.Product] then
+                                v15[v3.Product] = i9
+                            else
+                                table.insert(v2, (("%*: Product %* is also %*'s"):format(tostring(i9), v3.Product, v15[v3.Product])))
+                            end
+
+                            Robux = v3.Robux
+                            v10 = false
+
+                            if type(Robux) == "number" then
+                                v10 = false
+
+                                if Robux == Robux then
+                                    v10 = false
+
+                                    if Robux ~= (1 / 0) then
+                                        v10 = Robux ~= (-1 / 0)
+                                    end
+                                end
+                            end
+
+                            if not v10 or not (0 < v3.Robux) or v3.Robux % 1 ~= 0 then
+                                table.insert(v2, (("%*: Robux is not a whole number over 0"):format((tostring(i9)))))
+                            end
+                        else
+                            v6 = v6 + 1
+
+                            if i8 ~= 1 then
+                                v11 = tostring(i9)
+                                table.insert(v2, (("%*: the Default %* is not first"):format(i6, v11)))
+                            end
+
+                            if v3.Product ~= nil then
+                                table.insert(v2, (("%*: a Default is not sold"):format((tostring(i9)))))
+                            end
+
+                            if type(v3.Palette) == "table" and next(v3.Palette) ~= nil then
+                                table.insert(v2, (("%*: a Default's Palette must be empty"):format((tostring(i9)))))
+                            end
+
+                            if type(v3.Lights) == "table" and next(v3.Lights) ~= nil then
+                                table.insert(v2, (("%*: a Default's Lights must be empty"):format((tostring(i9)))))
+                            end
+
+                            if v3.Decor ~= nil then
+                                table.insert(v2, (("%*: a Default has no Decor (it has one)"):format((tostring(i9)))))
+                            end
+                        end
+
+                        if type(i9) == "string" then
+                            CheckLook(i9, v3, v2)
+
+                            v10 = table.clone(v4)
+
+                            for i10 in SetOf(v3.Slots) do
+                                v10[i10] = true
+                            end
+
+                            Palette_2 = v3.Palette or {}
+                            CheckPalette(i9, Palette_2, v10, v2)
+
+                            Lights_2 = v3.Lights or {}
+                            CheckLights(i9, Lights_2, v5, v2)
+                        end
+                    else
+                        v11 = tostring(i9)
+                        table.insert(v2, (("%*: %* has no entry"):format(i6, v11)))
+                    end
+                end
+
+                if v6 ~= 1 then
+                    table.insert(v2, (("%*: %* Defaults, want 1"):format(i6, v6)))
+                end
+
+                if v7 ~= 3 then
+                    table.insert(v2, (("%*: %* paid skins, want 3"):format(i6, v7)))
+                end
+            end
+        end
+
+        for i11 in v1.ById do
+            if not v12[i11] then
+                table.insert(v2, (("%*: in no tier's list"):format((tostring(i11)))))
+            end
+        end
+
+        if type(v1.Preview) ~= "table" then
+            table.insert(v2, "Preview.Seconds is not a number over 0")
+        else
+            local Seconds = v1.Preview.Seconds
+            v13 = false
+
+            if type(Seconds) == "number" then
+                v13 = false
+
+                if Seconds == Seconds then
+                    v13 = false
+
+                    if Seconds ~= (1 / 0) then
+                        v13 = Seconds ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if not v13 or not (0 < v1.Preview.Seconds) then
+                table.insert(v2, "Preview.Seconds is not a number over 0")
+            end
+        end
+
+        if type(v1.Rate) ~= "table" then
+            table.insert(v2, "Rate is not { Count >= 1, Per > 0 }")
+        else
+            local Count = v1.Rate.Count
+            v13 = false
+
+            if type(Count) == "number" then
+                v13 = false
+
+                if Count == Count then
+                    v13 = false
+
+                    if Count ~= (1 / 0) then
+                        v13 = Count ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if not v13 or not (1 <= v1.Rate.Count) then
+                table.insert(v2, "Rate is not { Count >= 1, Per > 0 }")
+            else
+                local Per = v1.Rate.Per
+                v13 = false
+
+                if type(Per) == "number" then
+                    v13 = false
+
+                    if Per == Per then
+                        v13 = false
+
+                        if Per ~= (1 / 0) then
+                            v13 = Per ~= (-1 / 0)
+                        end
+                    end
+                end
+
+                if not v13 or not (0 < v1.Rate.Per) then
+                    table.insert(v2, "Rate is not { Count >= 1, Per > 0 }")
+                end
+            end
+        end
+
+        local Glow = v1.Glow
+
+        if type(Glow) ~= "table"
+            or type(Glow.Tag) ~= "string"
+            or type(Glow.LightsFolder) ~= "string"
+            or type(Glow.OffMaterial) ~= "string" then
+            table.insert(v2, "Glow is not { Tag, LightsFolder, OffMaterial, Dim 0..1 }")
+        else
+            local Dim = Glow.Dim
+            v13 = false
+
+            if type(Dim) == "number" then
+                v13 = false
+
+                if Dim == Dim then
+                    v13 = false
+
+                    if Dim ~= (1 / 0) then
+                        v13 = Dim ~= (-1 / 0)
+                    end
+                end
+            end
+
+            if not v13 or not (0 <= Glow.Dim) or not (Glow.Dim <= 1) then
+                table.insert(v2, "Glow is not { Tag, LightsFolder, OffMaterial, Dim 0..1 }")
+            end
+        end
+
+        v15 = {}
+        NoSeparator(
+            v1.Text,
+            "Text",
+            v15,
+            {}
+        )
+
+        for i12, i13 in v1.ById do
+            if type(i13) == "table" then
+                NoSeparator(
+                    i13.Name,
+                    ("%*.Name"):format((tostring(i12))),
+                    v15,
+                    {}
+                )
+
+                NoSeparator(
+                    i13.Blurb,
+                    ("%*.Blurb"):format((tostring(i12))),
+                    v15,
+                    {}
+                )
+
+                NoSeparator(
+                    i13.Product,
+                    ("%*.Product"):format((tostring(i12))),
+                    v15,
+                    {}
+                )
+            end
+        end
+
+        for i14, i15 in v15 do
+            table.insert(v2, i15)
+        end
+
+        return v2
+    end
+
+    return {"Order, ById and Tiers must be tables"}
+end
+
+return u10

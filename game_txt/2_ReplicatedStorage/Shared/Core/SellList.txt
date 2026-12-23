@@ -1,0 +1,2164 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Bulk = require(ReplicatedStorage.Shared.Core.Bulk)
+local Economy = require(ReplicatedStorage.Balancing.Core.Economy)
+local Trophy = require(ReplicatedStorage.Shared.Core.Trophy)
+local u20 = {Whole = "Whole", Holder = "Holder", Stuck = "Stuck"}
+
+function u20.Key(a1, a2) -- Line: 237; types: a1: string, a2: string?
+    if type(a2) == "string" and a2 ~= "" then
+        return a1 .. "@" .. a2
+    end
+
+    return a1
+end
+
+function u20.LookOf(a1, a2, a3) -- Line: 241
+    if type(a1) == "string" and a1 ~= "" and type(a2) == "table" then
+        local v1 = {}
+
+        for i, j in a2 do
+            if type(i) == "string" and type(j) == "table" and j.CaseLook == a1 then
+                table.insert(v1, i)
+            end
+        end
+
+        if #v1 == 0 then
+            return nil
+        end
+
+        table.sort(v1)
+
+        local v2 = v1[1]
+        v1 = a2[v2]
+        local v3 = {}
+
+        for k, n in if type(a3) ~= "table" then {} else a3 do
+            if type(k) == "string" and type(n) == "table" and n.Class == v2 then
+                table.insert(v3, k)
+            end
+        end
+
+        table.sort(v3)
+
+        local v4 = {Class = v2}
+        v4.Name = if type(v1.CaseTitle) ~= "string" then
+            nil
+        else
+            if v1.CaseTitle == "" then nil else v1.CaseTitle
+        v4.Photo = v3[1]
+
+        return v4
+    end
+
+    return nil
+end
+
+local function lookOf(a1, a2) -- Line: 273
+    local Look = a1.Look
+
+    if type(Look) == "string" and Look ~= "" and type(a2.Look) == "function" then
+        local v1 = a2.Look(Look)
+
+        if type(v1) ~= "table" then
+            return nil, nil
+        end
+
+        return Look, v1
+    end
+
+    return nil, nil
+end
+
+local function byUid(a1) -- Line: 286; types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        if type(j) == "table" and type(j.Uid) == "string" then
+            v1[j.Uid] = j
+        end
+    end
+
+    return v1
+end
+
+local function wrappedPallet(a1) -- Line: 296; upvalues: Bulk (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if a1.Kind == "Box" then
+            v1 = false
+
+            if a1.Flat ~= true then
+                v1 = false
+
+                if a1.Open ~= true then
+                    v1 = Bulk.Role(a1.PartId) == "Pallet"
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+local function closedContainer(a1) -- Line: 304; upvalues: Bulk (val)
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if a1.Kind == "Box" then
+            v1 = false
+
+            if a1.Open ~= true then
+                v1 = Bulk.Role(a1.PartId) == "Container"
+            end
+        end
+    end
+
+    return v1
+end
+
+local function loadOf(a1, a2) -- Line: 313; upvalues: Bulk (val)
+    local v1 = false
+
+    if a1.Kind == "Box" then
+        v1 = false
+
+        if a1.Flat ~= true then
+            v1 = false
+
+            if type(a2.Contains) == "string" then
+                v1 = false
+
+                if a2.Contains ~= "" then
+                    v1 = false
+
+                    if a1.Contains == a2.Contains then
+                        v1 = Bulk.Role(a1.PartId) ~= "Pallet"
+                    end
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+function u20.Held(a1) -- Line: 322; upvalues: byUid (val), Bulk (val); types: a1: table
+    local Uid, heldBy, v1, v2, v3, v4
+    local u64 = byUid(a1)
+    local u4 = {}
+
+    function heldBy(a1, a2)
+        -- Line: 326
+        -- upvalues: u4 (val), u64 (val), Bulk (upval), heldBy (val)
+        -- types: a1: string, a2: number
+        local v1 = u4[a1]
+
+        if v1 ~= nil then
+            if v1 == false then
+                return nil, nil
+            end
+
+            return v1.Outer, v1.Pallet
+        end
+
+        v1 = u64[a1]
+        local v2 = nil
+        local v3 = nil
+
+        if a2 < 64
+            and v1
+            and v1.Intent == nil
+            and v1.State == "Loose"
+            and type(v1.On) == "string"
+            and v1.On ~= a1 then
+            local v4 = u64[v1.On]
+            local v5 = false
+
+            if type(v4) == "table" then
+                v5 = false
+
+                if v4.Kind == "Box" then
+                    v5 = false
+
+                    if v4.Open ~= true then
+                        v5 = Bulk.Role(v4.PartId) == "Container"
+                    end
+                end
+            end
+
+            if not v5 then
+                v5 = false
+
+                if type(v4) == "table" then
+                    v5 = false
+
+                    if v4.Kind == "Box" then
+                        v5 = false
+
+                        if v4.Flat ~= true then
+                            v5 = false
+
+                            if v4.Open ~= true then
+                                v5 = Bulk.Role(v4.PartId) == "Pallet"
+                            end
+                        end
+                    end
+                end
+
+                if v5 then
+                    v5 = false
+
+                    if v1.Kind == "Box" then
+                        v5 = false
+
+                        if v1.Flat ~= true then
+                            v5 = false
+
+                            if type(v4.Contains) == "string" then
+                                v5 = false
+
+                                if v4.Contains ~= "" then
+                                    v5 = false
+
+                                    if v1.Contains == v4.Contains then
+                                        v5 = Bulk.Role(v1.PartId) ~= "Pallet"
+                                    end
+                                end
+                            end
+                        end
+                    end
+
+                    if v5 then
+                        v2 = heldBy(v4.Uid, a2 + 1) or v4.Uid
+                        v3 = v4
+                    end
+                elseif v4 then
+                    local v6, v7
+                    v5, v6 = heldBy(v4.Uid, a2 + 1)
+
+                    if v5 then
+                        local v8 = u64[v5]
+                        v7 = false
+
+                        if type(v8) == "table" then
+                            v7 = false
+
+                            if v8.Kind == "Box" then
+                                v7 = false
+
+                                if v8.Open ~= true then
+                                    v7 = Bulk.Role(v8.PartId) == "Container"
+                                end
+                            end
+                        end
+
+                        if v7 then
+                            v2 = v5
+                            v3 = v6
+                        elseif v5 and v6 then
+                            v7 = false
+
+                            if v1.Kind == "Box" then
+                                v7 = false
+
+                                if v1.Flat ~= true then
+                                    v7 = false
+
+                                    if type(v6.Contains) == "string" then
+                                        v7 = false
+
+                                        if v6.Contains ~= "" then
+                                            v7 = false
+
+                                            if v1.Contains == v6.Contains then
+                                                v7 = Bulk.Role(v1.PartId) ~= "Pallet"
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+
+                            if v7 then
+                                v2 = v5
+                                v3 = v6
+                            end
+                        end
+                    elseif v5 and v6 then
+                        v7 = false
+
+                        if v1.Kind == "Box" then
+                            v7 = false
+
+                            if v1.Flat ~= true then
+                                v7 = false
+
+                                if type(v6.Contains) == "string" then
+                                    v7 = false
+
+                                    if v6.Contains ~= "" then
+                                        v7 = false
+
+                                        if v1.Contains == v6.Contains then
+                                            v7 = Bulk.Role(v1.PartId) ~= "Pallet"
+                                        end
+                                    end
+                                end
+                            end
+                        end
+
+                        if v7 then
+                            v2 = v5
+                            v3 = v6
+                        end
+                    end
+                end
+            else
+                v2 = heldBy(v4.Uid, a2 + 1) or v4.Uid
+            end
+        end
+
+        u4[a1] = if not v2 then false else {Outer = v2, Pallet = v3}
+
+        return v2, v3
+    end
+
+    local v5 = {}
+
+    for i in u64 do
+        v1 = heldBy(i, 0)
+
+        if v1 then
+            v5[i] = v1
+        end
+    end
+
+    local v6 = {}
+    local v7 = nil
+    local v8 = nil
+
+    for j, k in u64, v7, v8 do
+        if not v5[j]
+            and k.Intent == nil
+            and k.State == "Loose"
+            and type(k.On) == "string" then
+            v2 = u64[k.On]
+            v3 = false
+
+            if type(v2) == "table" then
+                v3 = false
+
+                if v2.Kind == "Box" then
+                    v3 = false
+
+                    if v2.Flat ~= true then
+                        v3 = false
+
+                        if v2.Open ~= true then
+                            v3 = Bulk.Role(v2.PartId) == "Pallet"
+                        end
+                    end
+                end
+            end
+
+            Uid = if not v3 then v5[k.On] else v2.Uid
+
+            if Uid then
+                v4 = u64[Uid]
+                v3 = false
+
+                if type(v4) == "table" then
+                    v3 = false
+
+                    if v4.Kind == "Box" then
+                        v3 = false
+
+                        if v4.Flat ~= true then
+                            v3 = false
+
+                            if v4.Open ~= true then
+                                v3 = Bulk.Role(v4.PartId) == "Pallet"
+                            end
+                        end
+                    end
+                end
+
+                if v3 then
+                    v6[Uid] = true
+                end
+            end
+        end
+    end
+
+    return v5, v6
+end
+
+function u20.Plugged(a1) -- Line: 385; types: a1: table
+    local v1
+    local v2 = {}
+
+    for i, j in a1 do
+        if type(j) == "table" and type(j.Port) == "string" then
+            v1 = string.match(j.Port, "^([^/]+)/")
+
+            if v1 then
+                v2[v1] = true
+            end
+        end
+    end
+
+    return v2
+end
+
+local function hostOf(a1) -- Line: 400
+    if type(a1) == "string" then
+        return (string.match(a1, "^([^/]+)/"))
+    end
+
+    return nil
+end
+
+local function alongIndex(a1, a2) -- Line: 408; upvalues: byUid (val); types: a1: table
+    local Bodies, Cable, Cables, Clamps, Ends, On_2, Port, v1, v2, v3
+    local v4 = {Map = byUid(a1)}
+    v4.Ends = {}
+    v4.Cables = {}
+    v4.Bodies = {}
+    v4.Clamps = {}
+    v4.Owned = a2
+
+    if type(a2) ~= "table" then
+        v4.Owned = {}
+
+        for i in v4.Map do
+            v4.Owned[i] = true
+        end
+    end
+
+    local function push(a1, a2, a3) -- Line: 423; types: a1: table, a2: string
+        local v1 = a1[a2]
+
+        if not v1 then
+            a1[a2] = {}
+        end
+
+        table.insert(v1, a3)
+    end
+
+    local v5 = nil
+    local v6 = nil
+
+    for j, k in a1, v5, v6 do
+        if type(k) == "table" and k.Intent ~= nil and type(k.Uid) == "string" then
+            if k.Mounted == true and type(k.On) == "string" then
+                Clamps = v4.Clamps
+                On_2 = k.On
+                v2 = Clamps[On_2]
+
+                if not v2 then
+                    Clamps[On_2] = {}
+                end
+
+                table.insert(v2, k)
+            end
+
+            Cable = k.Cable
+
+            if k.State ~= "Plugged" then
+                v1 = nil
+            else
+                Port = k.Port
+                v1 = if type(Port) ~= "string" then nil else string.match(Port, "^([^/]+)/")
+            end
+
+            if type(Cable) == "string" then
+                Ends = v4.Ends
+                v3 = Ends[Cable]
+
+                if not v3 then
+                    Ends[Cable] = {}
+                end
+
+                table.insert(v3, k)
+
+                if v1 then
+                    Cables = v4.Cables
+                    v3 = Cables[v1]
+
+                    if not v3 then
+                        Cables[v1] = {}
+                    end
+
+                    table.insert(v3, Cable)
+                end
+            elseif v1 then
+                Bodies = v4.Bodies
+                v3 = Bodies[v1]
+
+                if not v3 then
+                    Bodies[v1] = {}
+                end
+
+                table.insert(v3, k)
+            end
+        end
+    end
+
+    return v4
+end
+
+local function alongFrom(a1, a2, a3) -- Line: 454; upvalues: Economy (val); types: a2: table
+    local Device_2, Port, State, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = {Ids = {}, Cables = {}, Clamps = {}}
+    local Map = a1.Map
+    local Owned = a1.Owned
+    local v10 = {}
+    local v11 = {}
+    local v12 = {}
+    local v13 = {}
+    local v14 = nil
+    local v15 = nil
+    local v16, v17, v18 = a1, a3, a2
+
+    for i in a2, v14, v15 do
+        for j, k in v16.Cables[i] or {} do
+            if not v11[k] then
+                v11[k] = true
+                table.insert(v10, k)
+            end
+        end
+
+        for n, m in v16.Bodies[i] or {} do
+            table.insert(
+                v12,
+                {Code = "SellCordIn", Uid = m.Uid, Id = m.Sells}
+            )
+        end
+
+        for i5, i6 in v16.Clamps[i] or {} do
+            table.insert(v13, i6)
+        end
+    end
+
+    table.sort(v10)
+
+    v11 = {}
+    v14 = nil
+    v15 = nil
+
+    for i7, i8 in v10, v14, v15 do
+        v1 = v16.Ends[i8] or {}
+        Device_2 = nil
+        v2 = nil
+        v3 = v1
+        v4 = nil
+        v5 = nil
+
+        for i9, i10 in v3, v4, v5 do
+            if type(i10.Device) == "string" then
+                Device_2 = i10.Device
+            end
+
+            if type(i10.Sells) == "string" and i10.Sells ~= "" then
+                v2 = v2 or i10.Sells
+            end
+        end
+
+        if not Device_2 then
+            v3 = nil
+            v4 = nil
+            v6 = nil
+            v7 = nil
+
+            for i11, i12 in v1, v6, v7 do
+                State = i12.State
+
+                if State == "Plugged" then
+                    Port = i12.Port
+                    v8 = if type(Port) ~= "string" then nil else string.match(Port, "^([^/]+)/")
+
+                    if v8 and not v18[v8] and Owned[v8] then
+                        v3 = "SellLeadOut"
+                        v4 = i12
+                    end
+                elseif State ~= "Loose" and State ~= "Stowed" and v3 == nil then
+                    v3 = "SellLeadHeld"
+                    v4 = i12
+                end
+            end
+
+            if v3 then
+                table.insert(
+                    v12,
+                    {Code = v3, Uid = v4.Uid, Cable = i8, Id = v2}
+                )
+            elseif v2 then
+                v11[i8] = v2
+                table.insert(v9.Cables, i8)
+            end
+        else
+            v3 = Map[Device_2]
+            table.insert(
+                v12,
+                {
+                    Code = "SellCordIn",
+                    Uid = Device_2,
+                    Device = Device_2,
+                    Cable = i8,
+                    Id = if not v3 then nil else v3.Sells,
+                }
+            )
+        end
+    end
+
+    for i13, i14 in v9.Cables do
+        table.insert(v9.Ids, v11[i14])
+    end
+
+    table.sort(
+        v13,
+        function(a1, a2) -- Line: 522
+            return a1.Uid < a2.Uid
+        end
+    )
+
+    for i15, i16 in v13 do
+        table.insert(v9.Clamps, i16.Uid)
+
+        if type(i16.Sells) == "string" and i16.Sells ~= "" then
+            table.insert(v9.Ids, i16.Sells)
+        end
+    end
+
+    if #v12 > 0 then
+        table.sort(
+            v12,
+            function(a1, a2) -- Line: 532
+                return a1.Uid < a2.Uid
+            end
+        )
+
+        v13 = v12[1]
+        v11 = nil
+
+        if type(v13.Id) == "string" and type(v17) == "function" then
+            local success, err = pcall(v17, v13.Id)
+            v11 = if not success then nil else if type(err) ~= "string" then nil else err
+        end
+
+        v13.Name = v11 or Economy.Text.SellLeadAny
+        v9.Block = v13
+    end
+
+    return v9
+end
+
+function u20.Along(a1, a2, a3)
+    -- Line: 547
+    -- upvalues: alongFrom (val), alongIndex (val)
+    -- types: a1: table, a2: table
+    if type(a1) == "table" and type(a2) == "table" then
+        local v1
+        return (alongFrom(
+            alongIndex(
+                a1,
+                (if type(a3) ~= "table" then {} else a3).Owned
+            ),
+            a2,
+            v1.Name
+        ))
+    end
+
+    return {Ids = {}, Cables = {}, Clamps = {}}
+end
+
+function u20.Racked(a1) -- Line: 555; types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        if type(j) == "table" and j.Kind == "Rack" and type(j.Uid) == "string" then
+            v1[j.Uid] = true
+        end
+    end
+
+    local v2 = {}
+    local v3 = {}
+
+    for k, n in a1 do
+        if type(n) == "table"
+            and n.Intent == nil
+            and n.State == "Loose"
+            and type(n.On) == "string"
+            and v1[n.On]
+            and type(n.Uid) == "string" then
+            v2[n.Uid] = n.On
+            v3[n.On] = true
+        end
+    end
+
+    return v2, v3
+end
+
+function u20.Busy(a1) -- Line: 580; types: a1: table
+    local Cable, Port, v1
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in a1, v3, v4 do
+        if type(j) == "table" and j.Intent ~= nil then
+            Cable = j.Cable
+
+            if type(Cable) == "string" and j.State ~= "Loose" and j.State ~= "Stowed" then
+                v2[Cable] = true
+
+                if type(j.Device) == "string" then
+                    v2[j.Device] = true
+                end
+            end
+
+            Port = j.Port
+
+            if type(Port) == "string" then
+                v1 = string.match(Port, "^(.+)/[^/]+$")
+
+                if v1 then
+                    v2[v1] = true
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function u20.Sells(a1, a2) -- Line: 604; upvalues: Bulk (val), Trophy (val); types: a2: table?
+    if type(a1) == "table" and type(a1.Uid) == "string" then
+        if a1.State ~= "Loose" then
+            return nil
+        end
+
+        if a1.Intent ~= nil then
+            local Sells = a1.Sells
+
+            if type(Sells) == "string" and Sells ~= "" then
+                if a1.Mounted == true and type(a1.Cords) == "number" and 0 < a1.Cords then
+                    return nil
+                end
+
+                local Cable = a1.Cable
+
+                if type(Cable) ~= "string" then
+                    if a2 and a2[a1.Uid] then
+                        return nil
+                    end
+
+                    return Sells
+                end
+
+                if a1.End ~= "A" then
+                    return nil
+                end
+
+                if a2 and a2[Cable] then
+                    return nil
+                end
+
+                return Sells
+            end
+
+            return nil
+        end
+
+        if a1.Kind ~= "Box" then
+            if a1.Filled == true then
+                return nil
+            end
+
+            local PartId = a1.PartId
+
+            if Trophy.NoSell(PartId) then
+                return nil
+            end
+
+            if type(PartId) == "string" and PartId ~= "" then
+                return PartId
+            end
+
+            return nil
+        end
+
+        local v1 = Bulk.Role(a1.PartId)
+
+        if a1.Flat ~= true and v1 ~= "Pallet" and v1 ~= "Container" then
+            local Contains = a1.Contains
+
+            if type(Contains) == "string" and Contains ~= "" and not Trophy.NoSell(Contains) then
+                if v1 ~= "Pack" and v1 ~= "LeadBox" then
+                    if a1.Open == true then
+                        return nil
+                    end
+
+                    return Contains
+                end
+
+                if type(a1.Count) == "number" then
+                    if 0 < a1.Count then
+                        return Contains
+                    end
+
+                    return nil
+                end
+
+                if a1.Open == true then
+                    return nil
+                end
+
+                return Contains
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u20.Rows(a1, a2) -- Line: 661; upvalues: u20 (val), Bulk (val), Economy (val); types: a1: table
+    local Count_4, Look, Name_2, Stuck, v1, v2, v3, v4, v5, v6, v7
+    local v8 = {}
+
+    for i, j in a1 do
+        if type(j) == "table"
+            and j.Intent == nil
+            and j.State == "Loose"
+            and type(j.On) == "string" then
+            v8[j.On] = true
+        end
+    end
+
+    local v9 = u20.Busy(a1)
+    local v10, v11 = u20.Racked(a1)
+    local v12 = u20.Held(a1)
+    local v13 = {}
+
+    for k, n in a1 do
+        if type(n) == "table"
+            and n.Kind == "Box"
+            and Bulk.IsHolder(n.PartId)
+            and type(n.Content) == "string"
+            and n.Content ~= "" then
+            v13[n.Content] = true
+        end
+    end
+
+    local v14 = {Count = 0, Total = 0, Rows = {}, ById = {}}
+    local u488 = {}
+    local u493 = {}
+    local v15 = nil
+    local v16 = nil
+    local v17 = a2
+
+    for m, i5 in a1, v15, v16 do
+        v1 = u20.Sells(i5, v9)
+
+        if v1 then
+            if v10[i5.Uid] or v11[i5.Uid] or v12[i5.Uid] then
+                v1 = nil
+            end
+        end
+
+        if v1 and v17.Known(v1) then
+            Stuck = nil
+            v2 = nil
+
+            if i5.Intent == nil then
+                if i5.Kind ~= "Box" and v1 == i5.PartId then
+                    Look = i5.Look
+
+                    if type(Look) ~= "string" or Look == "" then
+                        v3 = nil
+                        v4 = nil
+                    elseif type(v17.Look) == "function" then
+                        v6 = v17.Look(Look)
+
+                        if type(v6) == "table" then
+                            v3 = Look
+                            v4 = v6
+                        else
+                            v3 = nil
+                            v4 = nil
+                        end
+                    else
+                        v3 = nil
+                        v4 = nil
+                    end
+
+                    Stuck = v3
+                    v2 = v4
+                end
+            elseif i5.Mounted == true then
+                Stuck = u20.Stuck
+                v2 = {Name = Economy.Text.StuckClamps}
+            elseif i5.Kind ~= "Box" and v1 == i5.PartId then
+                Look = i5.Look
+
+                if type(Look) ~= "string" or Look == "" then
+                    v3 = nil
+                    v4 = nil
+                elseif type(v17.Look) == "function" then
+                    v6 = v17.Look(Look)
+
+                    if type(v6) == "table" then
+                        v3 = Look
+                        v4 = v6
+                    else
+                        v3 = nil
+                        v4 = nil
+                    end
+                else
+                    v3 = nil
+                    v4 = nil
+                end
+
+                Stuck = v3
+                v2 = v4
+            end
+
+            v3 = u20.Key(v1, Stuck)
+            v4 = v14.ById[v3]
+
+            if not v4 then
+                v5, v6 = v17.Place(v1)
+                v7 = {
+                    Count = 0,
+                    Boxed = 0,
+                    Packed = 0,
+                    Packs = 0,
+                    Total = 0,
+                    Locks = 0,
+                    Id = v1,
+                    Key = v3,
+                    Look = Stuck,
+                }
+                Name_2 = if not v2 then
+                    v17.Name(v1)
+                else
+                    if type(v2.Name) ~= "string" then v17.Name(v1) else v2.Name
+                v7.Name = Name_2
+                v7.Photo = if not v2 then
+                    v1
+                else
+                    if type(v2.Photo) ~= "string" then v1 else v2.Photo
+                v7.Group = v5
+                v7.Place = v6
+                v7.Each = v17.Price(v1)
+                v7.Ready = {}
+                v7.Waiting = {}
+                v7.Items = {}
+                v7.Holder = {}
+                v7.Locked = {}
+                v4 = v7
+                v14.ById[v3] = v4
+
+                table.insert(v14.Rows, v4)
+            end
+
+            Count_4 = 1
+
+            if i5.Locked ~= true then
+                if i5.Kind ~= "Box" or not Bulk.IsHolder(i5.PartId) then
+                    if i5.Kind == "Box" then
+                        if type(i5.Count) == "number"
+                            and 1 <= i5.Count
+                            and i5.Open ~= true then
+                            Count_4 = math.floor(i5.Count)
+                        end
+
+                        v4.Boxed = v4.Boxed + 1
+                        u488[i5.Uid] = true
+                    elseif v13[i5.Uid] then
+                        v4.Packed = v4.Packed + 1
+                    end
+                elseif type(i5.Count) == "number" then
+                    Count_4 = i5.Count
+                    v4.Packed = v4.Packed + Count_4
+                    v4.Packs = v4.Packs + 1
+                    v4.Holder[i5.Uid] = true
+                    u493[i5.Uid] = Count_4
+                elseif i5.Kind == "Box" then
+                    if type(i5.Count) == "number" and 1 <= i5.Count and i5.Open ~= true then
+                        Count_4 = math.floor(i5.Count)
+                    end
+
+                    v4.Boxed = v4.Boxed + 1
+                    u488[i5.Uid] = true
+                elseif v13[i5.Uid] then
+                    v4.Packed = v4.Packed + 1
+                end
+
+                v4.Items[i5.Uid] = Count_4
+                v4.Count = v4.Count + Count_4
+                v4.Total = v4.Total + v4.Each * Count_4
+
+                table.insert(if not v8[i5.Uid] then v4.Ready else v4.Waiting, i5.Uid)
+
+                v14.Count = v14.Count + Count_4
+                v14.Total = v14.Total + v4.Each * Count_4
+            else
+                if i5.Kind == "Box" and type(i5.Count) == "number" and 1 <= i5.Count then
+                    Count_4 = math.floor(i5.Count)
+                end
+
+                v4.Locks = v4.Locks + Count_4
+                table.insert(v4.Locked, i5.Uid)
+            end
+        end
+    end
+
+    local function rank(a1) -- Line: 774; upvalues: u493 (val), u488 (val); types: a1: string
+        if u493[a1] then
+            return 2
+        end
+
+        if u488[a1] then
+            return 1
+        end
+
+        return 0
+    end
+
+    local function first(a1, a2) -- Line: 777; upvalues: u493 (val), u488 (val); types: a1: string, a2: string
+        local v1 = if not u493[a1] then if not u488[a1] then 0 else 1 else 2
+        local v2 = if not u493[a2] then if not u488[a2] then 0 else 1 else 2
+
+        if v1 ~= v2 then
+            return v1 < v2
+        end
+
+        if v1 == 2 and u493[a1] ~= u493[a2] then
+            return u493[a1] < u493[a2]
+        end
+
+        return a1 < a2
+    end
+
+    local Round = v17.Round
+
+    for i6, i7 in v14.Rows do
+        table.sort(i7.Ready, first)
+        table.sort(i7.Waiting, first)
+        table.sort(i7.Locked)
+
+        if Round then
+            i7.Total = Round(i7.Total)
+        end
+    end
+
+    if Round then
+        v14.Total = Round(v14.Total)
+    end
+
+    table.sort(
+        v14.Rows,
+        function(a1, a2) -- Line: 799
+            if a1.Group ~= a2.Group then
+                return a1.Group < a2.Group
+            end
+
+            if a1.Place ~= a2.Place then
+                return a1.Place < a2.Place
+            end
+
+            if a1.Name ~= a2.Name then
+                return a1.Name < a2.Name
+            end
+
+            return a1.Key < a2.Key
+        end
+    )
+
+    return v14
+end
+
+function u20.Next(a1) -- Line: 814
+    local v1 = if type(a1) ~= "table" then
+        nil
+    else
+        if type(a1.Ready) ~= "table" then nil else a1.Ready[1]
+
+    if v1 and type(a1.Holder) == "table" and a1.Holder[v1] then
+        return v1, 1
+    end
+
+    return v1, nil
+end
+
+function u20.LockUids(a1) -- Line: 822; upvalues: u20 (val)
+    if type(a1) ~= "table" then
+        return {}
+    end
+
+    if a1.Group ~= u20.Whole and a1.Group ~= u20.Holder then
+        local v1 = {}
+        local v2 = {"Ready", "Waiting", "Locked"}
+        local v3 = nil
+        local v4 = nil
+        local v5 = a1
+
+        for i, j in v2, v3, v4 do
+            for k, n in if type(v5[j]) ~= "table" then {} else v5[j] do
+                table.insert(v1, n)
+            end
+        end
+
+        return v1
+    end
+
+    if type(a1.Uid) == "string" then
+        return {a1.Uid}
+    end
+
+    return {}
+end
+
+function u20.AllLocked(a1) -- Line: 838; upvalues: u20 (val)
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    if a1.Group ~= u20.Whole and a1.Group ~= u20.Holder then
+        local v1 = false
+
+        if (a1.Count or 0) == 0 then
+            v1 = 0 < (a1.Locks or 0)
+        end
+
+        return v1
+    end
+
+    return a1.Why == "Locked"
+end
+
+local function numbers(a1) -- Line: 850; types: a1: table
+    local v1
+    local v2 = {}
+    local v3 = {}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1, v4, v5 do
+        if type(j) == "table"
+            and j.Kind == "Case"
+            and type(j.Uid) == "string"
+            and type(j.PartId) == "string"
+            and not v3[j.Uid] then
+            v3[j.Uid] = true
+            v1 = v2[j.PartId]
+
+            if not v1 then
+                v2[j.PartId] = {}
+            end
+
+            table.insert(v1, j.Uid)
+        end
+    end
+
+    v3 = {}
+    v4 = nil
+    v5 = nil
+
+    for k, n in v2, v4, v5 do
+        table.sort(
+            n,
+            function(a1, a2) -- Line: 872
+                local v1 = tonumber((string.match(a1, "%d+$"))) or 0
+                local v2 = tonumber((string.match(a2, "%d+$"))) or 0
+
+                if v1 ~= v2 then
+                    return v1 < v2
+                end
+
+                return a1 < a2
+            end
+        )
+
+        for m, i5 in n do
+            v3[i5] = m
+        end
+    end
+
+    return v3
+end
+
+local function partsOf(a1, a2) -- Line: 889; types: a2: table
+    if type(a1.Parts) == "table" and #a1.Parts > 0 then
+        return table.clone(a1.Parts)
+    end
+
+    local v1 = {a1.PartId}
+    local v2 = a2[a1.Uid]
+
+    if v2 then
+        table.sort(
+            v2,
+            function(a1, a2) -- Line: 896
+                return a1.Uid < a2.Uid
+            end
+        )
+
+        for i, j in v2 do
+            if type(j.PartId) == "string" then
+                table.insert(v1, j.PartId)
+            end
+        end
+    end
+
+    return v1
+end
+
+function u20.Wholes(a1, a2)
+    -- Line: 908
+    -- upvalues: u20 (val), numbers (val), alongIndex (val), alongFrom (val), partsOf (val)
+    -- types: a1: table
+    local LockedIn_3, Look, PartId_2, Uid_2, u1284, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13
+    local u1324 = {Count = 0, Total = 0, Rows = {}, ById = {}}
+    local u1326 = {}
+    local v14 = {}
+    local v15 = nil
+    local v16 = nil
+    local v17 = a1
+
+    for i, j in a1, v15, v16 do
+        if type(j) == "table" and j.Intent == nil then
+            if j.State ~= "Seated" then
+                if j.State == "Loose" and type(j.On) == "string" then
+                    v14[j.On] = true
+                end
+            elseif type(j.Machine) == "string" then
+                v1 = u1326[j.Machine]
+
+                if not v1 then
+                    u1326[j.Machine] = {}
+                end
+
+                table.insert(v1, j)
+            elseif j.State == "Loose" and type(j.On) == "string" then
+                v14[j.On] = true
+            end
+        end
+    end
+
+    local u1283 = u20.Plugged(v17)
+    u1284, v16 = u20.Racked(v17)
+    local v18 = nil
+    local u1287 = u20.Held(v17)
+    v1 = numbers(v17)
+    local u1289 = {}
+    local v19 = nil
+    local v20 = nil
+
+    for k, n in v17, v19, v20 do
+        if type(n) == "table"
+            and n.Intent == nil
+            and n.State == "Loose"
+            and type(n.On) == "string" then
+            v2 = u1289[n.On]
+
+            if not v2 then
+                u1289[n.On] = {}
+            end
+
+            table.insert(v2, n)
+        end
+    end
+
+    local function filled(a1) -- Line: 951; upvalues: u1326 (val)
+        if a1.Filled ~= true and u1326[a1.Uid] == nil then
+            local v1 = false
+
+            if type(a1.Parts) == "table" then
+                v1 = #a1.Parts > 1
+            end
+
+            return v1
+        end
+
+        return true
+    end
+
+    local function add(a1) -- Line: 958; upvalues: u20 (upval), a2 (val), u1324 (val)
+        a1.Group = u20.Whole
+        a1.Key = u20.Key(a1.Id, a1.Look)
+        local Photo = a1.Photo or a1.Id
+        a1.Photo = Photo
+        a1.Price = a2.Bulk(a1.Ids)
+        a1.Full = if not a2.Full then nil else a2.Full(a1.Ids)
+        u1324.ById[a1.Uid] = a1
+
+        table.insert(u1324.Rows, a1)
+
+        if a1.Why == nil then
+            u1324.Count = u1324.Count + 1
+            u1324.Total = u1324.Total + a1.Price
+        end
+    end
+
+    v20 = {}
+    local v21 = nil
+    v2 = nil
+
+    for m, i5 in v17, v21, v2 do
+        v3 = false
+
+        if type(i5) == "table" then
+            v3 = u1284[i5.Uid]
+        end
+
+        if v3 then
+            v4 = v20[v3]
+
+            if not v4 then
+                v20[v3] = {}
+            end
+
+            table.insert(v4, i5)
+        end
+    end
+
+    v21 = nil
+    v2 = nil
+
+    for i6, i7 in v17, v21, v2 do
+        if type(i7) == "table"
+            and i7.Intent == nil
+            and i7.State == "Loose"
+            and type(i7.Uid) == "string"
+            and type(i7.PartId) == "string"
+            and i7.Kind ~= "Box"
+            and not u1287[i7.Uid]
+            and a2.Known(i7.PartId) then
+            Uid_2 = i7.Uid
+
+            if i7.Kind ~= "Rack" then
+                if i7.Kind == "Case" and not u1284[Uid_2] then
+                    if i7.Filled == true then
+                        v4 = true
+                    elseif u1326[i7.Uid] == nil then
+                        v4 = false
+
+                        if type(i7.Parts) == "table" then
+                            v4 = #i7.Parts > 1
+                        end
+                    else
+                        v4 = true
+                    end
+
+                    if v4 then
+                        LockedIn_3 = if type(i7.LockedIn) ~= "string" then
+                            nil
+                        else
+                            if i7.LockedIn == "" then nil else i7.LockedIn
+                        v5 = true
+
+                        if i7.Locked ~= true then
+                            v5 = LockedIn_3 ~= nil
+                        end
+
+                        v6 = if not v5 then
+                            if i7.Running ~= true then
+                                if not u1283[Uid_2] then
+                                    if not v14[Uid_2] then nil else "Covered"
+                                else
+                                    "Plugged"
+                            else
+                                "Running"
+                        else
+                            "Locked"
+                        v8 = nil
+
+                        if v6 == "Covered" then
+                            local u490 = {}
+                            local u491 = true
+                            local u492 = {[Uid_2] = true}
+
+                            local function climb(a1)
+                                -- Line: 1076
+                                -- upvalues: u1289 (val), u491 (ref), u492 (val), u1283 (val), u1284 (val), u1287 (val)
+                                -- upvalues: a2 (val), u1326 (val), climb (val), u490 (val)
+                                -- types: a1: string
+                                local Uid, v1
+                                local v2 = u1289[a1] or {}
+                                local v3 = nil
+                                local v4 = nil
+
+                                for i, j in v2, v3, v4 do
+                                    if not u491 then
+                                        return
+                                    end
+
+                                    Uid = j.Uid
+
+                                    if type(Uid) == "string"
+                                        and not u492[Uid]
+                                        and j.Kind == "Case"
+                                        and j.Running ~= true
+                                        and j.Locked ~= true then
+                                        if type(j.LockedIn) == "string" and j.LockedIn ~= "" then
+                                            u491 = false
+                                            return
+                                        end
+
+                                        if not u1283[Uid]
+                                            and not u1284[Uid]
+                                            and not u1287[Uid]
+                                            and type(j.PartId) == "string"
+                                            and a2.Known(j.PartId) then
+                                            if j.Filled == true then
+                                                v1 = true
+                                            elseif u1326[j.Uid] == nil then
+                                                v1 = false
+
+                                                if type(j.Parts) == "table" then
+                                                    v1 = #j.Parts > 1
+                                                end
+                                            else
+                                                v1 = true
+                                            end
+
+                                            if v1 then
+                                                u492[Uid] = true
+                                                climb(Uid)
+                                                table.insert(u490, j)
+                                                continue
+                                            end
+                                        end
+                                    end
+
+                                    u491 = false
+
+                                    return
+                                end
+                            end
+
+                            climb(Uid_2)
+
+                            if u491 and #u490 > 0 then
+                                v6 = nil
+                                v8 = 0
+
+                                for i8, i9 in u490 do
+                                    table.insert(
+                                        {},
+                                        i9.Uid
+                                    )
+
+                                    v8 = v8 + a2.Bulk(partsOf(i9, u1326))
+                                end
+                            end
+                        end
+
+                        v9 = partsOf(i7, u1326)
+                        Look = i7.Look
+
+                        if type(Look) ~= "string" or Look == "" then
+                            v10 = nil
+                            v11 = nil
+                        elseif type(a2.Look) == "function" then
+                            v13 = a2.Look(Look)
+
+                            if type(v13) == "table" then
+                                v10 = Look
+                                v11 = v13
+                            else
+                                v10 = nil
+                                v11 = nil
+                            end
+                        else
+                            v10 = nil
+                            v11 = nil
+                        end
+
+                        v13 = {Kind = "Computer", Nodes = 1}
+                        v13.Uid = Uid_2
+                        v13.Id = i7.PartId
+                        v13.Look = v10
+                        v13.Title = if not v11 then
+                            nil
+                        else
+                            if type(v11.Name) ~= "string" then nil else v11.Name
+                        v13.Photo = if not v11 then
+                            nil
+                        else
+                            if type(v11.Photo) ~= "string" then nil else v11.Photo
+                        v13.Number = v1[Uid_2]
+                        v13.Ids = v9
+                        v13.Why = v6
+                        v13.Locked = v5
+                        v13.LockName = if i7.Locked ~= true then LockedIn_3 else nil
+                        v13.Stack = nil
+                        v13.StackPrice = if not v8 then nil else v8 + a2.Bulk(v9)
+
+                        add(v13)
+                    end
+                end
+            elseif v16[Uid_2] then
+                v4 = v20[Uid_2] or {}
+                table.sort(
+                    v4,
+                    function(a1, a2) -- Line: 1002
+                        local v1 = tonumber(a1.Rail) or (1 / 0)
+                        local v2 = tonumber(a2.Rail) or (1 / 0)
+
+                        if v1 ~= v2 then
+                            return v1 < v2
+                        end
+
+                        return a1.Uid < a2.Uid
+                    end
+                )
+
+                v5 = {i7.PartId}
+                v6 = nil
+                v7 = {[Uid_2] = true}
+
+                for i12, i13 in v4 do
+                    v7[i13.Uid] = true
+                end
+
+                v18 = v18 or alongIndex(v17, nil)
+                v8 = alongFrom(v18, v7, a2.Name)
+                PartId_2 = nil
+                v9 = i7.Locked == true
+                v11 = nil
+                v12 = nil
+
+                for i14, i15 in v4, v11, v12 do
+                    for i16, i17 in if i15.Kind ~= "Case" then {i15.PartId} else partsOf(i15, u1326) do
+                        table.insert(v5, i17)
+                    end
+
+                    if i15.Running == true then
+                        v6 = "Running"
+                    end
+
+                    if v9 then
+                        if not v9 and type(i15.LockedIn) == "string" and i15.LockedIn ~= "" then
+                            v9 = true
+                            PartId_2 = i15.LockedIn
+                        end
+                    elseif i15.Locked == true then
+                        v9 = true
+                        PartId_2 = if not a2.Name then
+                            i15.PartId
+                        else
+                            a2.Name(i15.PartId)
+                    elseif not v9 and type(i15.LockedIn) == "string" and i15.LockedIn ~= "" then
+                        v9 = true
+                        PartId_2 = i15.LockedIn
+                    end
+                end
+
+                if v9 then
+                    v6 = "Locked"
+                end
+
+                if v6 == nil and v8.Block then
+                    v6 = "Plugged"
+                end
+
+                for i18, i19 in v4 do
+                    if v14[i19.Uid] and v6 == nil then
+                        v6 = "Covered"
+                    end
+                end
+
+                for i20, i21 in v8.Ids do
+                    table.insert(v5, i21)
+                end
+
+                v11 = {Kind = "Rack", Uid = Uid_2, Id = i7.PartId}
+                v11.Bay = if type(i7.Bay) ~= "string" then
+                    nil
+                else
+                    if i7.Bay == "" then nil else i7.Bay
+                v11.Nodes = #v4
+                v11.Ids = v5
+                v11.Why = v6
+                v11.Along = v8
+                v11.Block = if v6 ~= "Plugged" then nil else v8.Block
+                v11.Locked = v9
+                v11.LockName = PartId_2
+
+                add(v11)
+            elseif i7.Kind == "Case" and not u1284[Uid_2] then
+                if i7.Filled == true then
+                    v4 = true
+                elseif u1326[i7.Uid] == nil then
+                    v4 = false
+
+                    if type(i7.Parts) == "table" then
+                        v4 = #i7.Parts > 1
+                    end
+                else
+                    v4 = true
+                end
+
+                if v4 then
+                    LockedIn_3 = if type(i7.LockedIn) ~= "string" then
+                        nil
+                    else
+                        if i7.LockedIn == "" then nil else i7.LockedIn
+                    v5 = true
+
+                    if i7.Locked ~= true then
+                        v5 = LockedIn_3 ~= nil
+                    end
+
+                    v6 = if not v5 then
+                        if i7.Running ~= true then
+                            if not u1283[Uid_2] then
+                                if not v14[Uid_2] then nil else "Covered"
+                            else
+                                "Plugged"
+                        else
+                            "Running"
+                    else
+                        "Locked"
+                    v8 = nil
+
+                    if v6 == "Covered" then
+                        local u490 = {}
+                        local u491 = true
+                        local u492 = {[Uid_2] = true}
+
+                        local function climb(a1)
+                            -- Line: 1076
+                            -- upvalues: u1289 (val), u491 (ref), u492 (val), u1283 (val), u1284 (val), u1287 (val)
+                            -- upvalues: a2 (val), u1326 (val), climb (val), u490 (val)
+                            -- types: a1: string
+                            local Uid, v1
+                            local v2 = u1289[a1] or {}
+                            local v3 = nil
+                            local v4 = nil
+
+                            for i, j in v2, v3, v4 do
+                                if not u491 then
+                                    return
+                                end
+
+                                Uid = j.Uid
+
+                                if type(Uid) == "string"
+                                    and not u492[Uid]
+                                    and j.Kind == "Case"
+                                    and j.Running ~= true
+                                    and j.Locked ~= true then
+                                    if type(j.LockedIn) == "string" and j.LockedIn ~= "" then
+                                        u491 = false
+                                        return
+                                    end
+
+                                    if not u1283[Uid]
+                                        and not u1284[Uid]
+                                        and not u1287[Uid]
+                                        and type(j.PartId) == "string"
+                                        and a2.Known(j.PartId) then
+                                        if j.Filled == true then
+                                            v1 = true
+                                        elseif u1326[j.Uid] == nil then
+                                            v1 = false
+
+                                            if type(j.Parts) == "table" then
+                                                v1 = #j.Parts > 1
+                                            end
+                                        else
+                                            v1 = true
+                                        end
+
+                                        if v1 then
+                                            u492[Uid] = true
+                                            climb(Uid)
+                                            table.insert(u490, j)
+                                            continue
+                                        end
+                                    end
+                                end
+
+                                u491 = false
+
+                                return
+                            end
+                        end
+
+                        climb(Uid_2)
+
+                        if u491 and #u490 > 0 then
+                            v6 = nil
+                            v8 = 0
+
+                            for i10, i11 in u490 do
+                                table.insert(
+                                    {},
+                                    i11.Uid
+                                )
+
+                                v8 = v8 + a2.Bulk(partsOf(i11, u1326))
+                            end
+                        end
+                    end
+
+                    v9 = partsOf(i7, u1326)
+                    Look = i7.Look
+
+                    if type(Look) ~= "string" or Look == "" then
+                        v10 = nil
+                        v11 = nil
+                    elseif type(a2.Look) == "function" then
+                        v13 = a2.Look(Look)
+
+                        if type(v13) == "table" then
+                            v10 = Look
+                            v11 = v13
+                        else
+                            v10 = nil
+                            v11 = nil
+                        end
+                    else
+                        v10 = nil
+                        v11 = nil
+                    end
+
+                    v13 = {Kind = "Computer", Nodes = 1}
+                    v13.Uid = Uid_2
+                    v13.Id = i7.PartId
+                    v13.Look = v10
+                    v13.Title = if not v11 then
+                        nil
+                    else
+                        if type(v11.Name) ~= "string" then nil else v11.Name
+                    v13.Photo = if not v11 then
+                        nil
+                    else
+                        if type(v11.Photo) ~= "string" then nil else v11.Photo
+                    v13.Number = v1[Uid_2]
+                    v13.Ids = v9
+                    v13.Why = v6
+                    v13.Locked = v5
+                    v13.LockName = if i7.Locked ~= true then LockedIn_3 else nil
+                    v13.Stack = nil
+                    v13.StackPrice = if not v8 then nil else v8 + a2.Bulk(v9)
+
+                    add(v13)
+                end
+            end
+        end
+    end
+
+    local Round = a2.Round
+
+    if Round then
+        u1324.Total = Round(u1324.Total)
+    end
+
+    table.sort(
+        u1324.Rows,
+        function(a1, a2) -- Line: 1141
+            if a1.Kind ~= a2.Kind then
+                return a1.Kind == "Computer"
+            end
+
+            if a1.Kind == "Rack" and a1.Bay ~= a2.Bay then
+                return (a1.Bay or "~") < (a2.Bay or "~")
+            end
+
+            if a1.Id ~= a2.Id then
+                return a1.Id < a2.Id
+            end
+
+            if (a1.Look or "") ~= (a2.Look or "") then
+                return (a1.Look or "") < (a2.Look or "")
+            end
+
+            if (a1.Number or 0) ~= (a2.Number or 0) then
+                return (a1.Number or 0) < (a2.Number or 0)
+            end
+
+            return a1.Uid < a2.Uid
+        end
+    )
+
+    return u1324
+end
+
+function u20.Holders(a1, a2) -- Line: 1162; upvalues: u20 (val), Bulk (val), partsOf (val); types: a1: table
+    local Uid_2, v1, v2, v3
+    local v4 = {Count = 0, Total = 0, Rows = {}, ById = {}}
+    local v5, v6 = u20.Held(a1)
+    local u433 = {}
+    local v7 = nil
+    local v8 = nil
+    local v9, v10 = a1, a2
+
+    for i, j in a1, v7, v8 do
+        if type(j) == "table" and j.State == "Seated" and type(j.Machine) == "string" then
+            v1 = u433[j.Machine]
+
+            if not v1 then
+                u433[j.Machine] = {}
+            end
+
+            table.insert(v1, j)
+        end
+    end
+
+    local function idsOf(a1) -- Line: 1177; upvalues: Bulk (upval), partsOf (upval), u433 (val)
+        if a1.Intent ~= nil then
+            if type(a1.Sells) == "string" and a1.Sells ~= "" then
+                return {a1.Sells}
+            end
+
+            return {}
+        end
+
+        if a1.Kind ~= "Box" then
+            if type(a1.PartId) == "string" and a1.PartId ~= "" then
+                if a1.Kind == "Case" then
+                    return partsOf(a1, u433)
+                end
+
+                return {a1.PartId}
+            end
+
+            return {}
+        end
+
+        local v1 = Bulk.Role(a1.PartId)
+        local Contains = a1.Contains
+
+        if a1.Flat ~= true and v1 ~= "Pallet" and v1 ~= "Container" then
+            if type(Contains) == "string" and Contains ~= "" then
+                if v1 ~= "Pack" and v1 ~= "LeadBox" then
+                    if a1.Open == true then
+                        return {}
+                    end
+
+                    return {Contains}
+                end
+
+                if type(a1.Count) == "number" then
+                    return (table.create(math.max(a1.Count, 0), Contains))
+                end
+
+                if a1.Open == true then
+                    return {}
+                end
+
+                return {Contains}
+            end
+
+            return {}
+        end
+
+        return {}
+    end
+
+    v7 = {}
+    local v11 = nil
+    local v12 = nil
+
+    for k, n in v9, v11, v12 do
+        if type(n) == "table"
+            and type(n.Uid) == "string"
+            and n.State == "Loose"
+            and not v5[n.Uid] then
+            v2 = false
+
+            if type(n) == "table" then
+                v2 = false
+
+                if n.Kind == "Box" then
+                    v2 = false
+
+                    if n.Flat ~= true then
+                        v2 = false
+
+                        if n.Open ~= true then
+                            v2 = Bulk.Role(n.PartId) == "Pallet"
+                        end
+                    end
+                end
+            end
+
+            if v2 then
+                v2 = false
+
+                if type(n) == "table" then
+                    v2 = false
+
+                    if n.Kind == "Box" then
+                        v2 = false
+
+                        if n.Flat ~= true then
+                            v2 = false
+
+                            if n.Open ~= true then
+                                v2 = Bulk.Role(n.PartId) == "Pallet"
+                            end
+                        end
+                    end
+                end
+
+                Uid_2 = n.Uid
+                v3 = {
+                    Count = 0,
+                    Loads = 0,
+                    Price = 0,
+                    Uid = n.Uid,
+                    Id = n.PartId,
+                }
+                v3.Kind = if not v2 then "Container" else "Pallet"
+                v3.Contains = if not v2 then
+                    nil
+                else
+                    if type(n.Contains) ~= "string" then nil else n.Contains
+                v3.Group = u20.Holder
+                v3.Ids = {}
+                v3.Why = if not v2 then nil else if not v6[n.Uid] then nil else "Covered"
+                v7[Uid_2] = v3
+            else
+                v2 = false
+
+                if type(n) == "table" then
+                    v2 = false
+
+                    if n.Kind == "Box" then
+                        v2 = false
+
+                        if n.Open ~= true then
+                            v2 = Bulk.Role(n.PartId) == "Container"
+                        end
+                    end
+                end
+
+                if v2 then
+                    v2 = false
+
+                    if type(n) == "table" then
+                        v2 = false
+
+                        if n.Kind == "Box" then
+                            v2 = false
+
+                            if n.Flat ~= true then
+                                v2 = false
+
+                                if n.Open ~= true then
+                                    v2 = Bulk.Role(n.PartId) == "Pallet"
+                                end
+                            end
+                        end
+                    end
+
+                    Uid_2 = n.Uid
+                    v3 = {
+                        Count = 0,
+                        Loads = 0,
+                        Price = 0,
+                        Uid = n.Uid,
+                        Id = n.PartId,
+                    }
+                    v3.Kind = if not v2 then "Container" else "Pallet"
+                    v3.Contains = if not v2 then
+                        nil
+                    else
+                        if type(n.Contains) ~= "string" then nil else n.Contains
+                    v3.Group = u20.Holder
+                    v3.Ids = {}
+                    v3.Why = if not v2 then nil else if not v6[n.Uid] then nil else "Covered"
+                    v7[Uid_2] = v3
+                end
+            end
+        end
+    end
+
+    v11 = nil
+    v12 = nil
+
+    for m, i5 in v9, v11, v12 do
+        v6 = false
+
+        if type(i5) == "table" then
+            v6 = v7[v5[i5.Uid] or ""]
+        end
+
+        if v6 then
+            if i5.On == v6.Uid then
+                v6.Loads = v6.Loads + 1
+            end
+
+            if i5.Locked == true or type(i5.LockedIn) == "string" and i5.LockedIn ~= "" then
+                v6.Locked = true
+                v6.Why = "Locked"
+            end
+
+            for i6, i7 in idsOf(i5) do
+                table.insert(v6.Ids, i7)
+            end
+        end
+    end
+
+    local Round = v10.Round
+    v11 = nil
+    v12 = nil
+
+    for i8, i9 in v7, v11, v12 do
+        table.sort(i9.Ids)
+
+        i9.Count = #i9.Ids
+        v5 = 0
+
+        for i10, i11 in i9.Ids do
+            if v10.Known(i11) then
+                v5 = v5 + v10.Price(i11)
+            end
+        end
+
+        v2 = if not Round then v5 else Round(v5)
+        i9.Price = v2
+        v4.ById[i9.Uid] = i9
+
+        table.insert(v4.Rows, i9)
+
+        if i9.Why == nil then
+            v4.Count = v4.Count + 1
+            v4.Total = v4.Total + i9.Price
+        end
+    end
+
+    if Round then
+        v4.Total = Round(v4.Total)
+    end
+
+    table.sort(
+        v4.Rows,
+        function(a1, a2) -- Line: 1265
+            if a1.Kind ~= a2.Kind then
+                return a1.Kind == "Pallet"
+            end
+
+            return a1.Uid < a2.Uid
+        end
+    )
+
+    return v4
+end
+
+function u20.Pages(a1, a2) -- Line: 1274; types: a1: table
+    local Row, v1, v2, v3
+    local v4 = {{}}
+    local v5 = v4[1]
+    local v6 = 0
+    local Group_2 = nil
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in a1, v7, v8 do
+        v1 = j.Group ~= Group_2
+        Row = v9.Row
+        v2 = Row + (if not v1 then 0 else v9.Group)
+
+        if #v5 > 0 then
+            v3 = v6 + v2
+
+            if v9.Area < v3 then
+                table.insert(
+                    v4,
+                    {}
+                )
+
+                v6 = 0
+                v1 = true
+            end
+        end
+
+        if v1 then
+            table.insert(
+                v5,
+                {Group = j.Group, Y = v6}
+            )
+
+            v6 = v6 + v9.Group
+            Group_2 = j.Group
+        end
+
+        table.insert(
+            v5,
+            {Row = j, Y = v6}
+        )
+
+        v6 = v6 + (v9.Row + v9.Gap)
+    end
+
+    return v4
+end
+
+local function shape(a1) -- Line: 1299
+    return (math.max(a1.Count - (a1.Reserve or 0), 1)), a1.Per + math.max(a1.Margin or 0, 0)
+end
+
+function u20.Wait(a1, a2, a3) -- Line: 1305; types: a1: table, a2: number
+    local v1 = math.max(a3.Count - (a3.Reserve or 0), 1)
+    local Per = a3.Per
+    local v2 = a3.Margin or 0
+    local v3 = v1
+    local v4 = Per + math.max(v2, 0)
+    v1 = #a1
+    local v5 = 0
+
+    if v1 > 0 then
+        v5 = a1[v1] + v4 / v3 - a2
+    end
+
+    local v6 = 0
+
+    for i = v1, 1, -1 do
+        if v4 <= a2 - a1[i] then
+            break
+        end
+
+        v6 = v6 + 1
+    end
+
+    if v3 <= v6 then
+        v5 = math.max(v5, a1[v1 - v3 + 1] + v4 - a2)
+    end
+
+    return (math.max(v5, 0))
+end
+
+function u20.Mark(a1, a2, a3) -- Line: 1327; types: a1: table, a2: number
+    local v1 = math.max(a3.Count - (a3.Reserve or 0), 1)
+    local v2 = a3.Per + math.max(a3.Margin or 0, 0)
+
+    while #a1 > 0 do
+        v1 = a2 - a1[1]
+
+        if not (2 * v2 <= v1) then
+            break
+        end
+
+        table.remove(a1, 1)
+    end
+
+    table.insert(a1, a2)
+end
+
+return u20

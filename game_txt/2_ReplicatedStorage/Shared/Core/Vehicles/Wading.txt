@@ -1,0 +1,17 @@
+return {
+    Over = function(a1) -- Line: 10; types: a1: userdata
+        return (-1 / 0)
+    end,
+    Share = function(a1) -- Line: 14; types: a1: userdata
+        return 0
+    end,
+    Intake = function(a1) -- Line: 18; types: a1: userdata
+        local PrimaryPart = a1.PrimaryPart
+
+        if PrimaryPart then
+            return PrimaryPart.Position
+        end
+
+        return nil
+    end,
+}

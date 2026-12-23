@@ -1,0 +1,37 @@
+return {
+    Name = "rocket",
+    Description = "The rocket: info | give | order | work | pace | plant | hidden | find | clear | inspect | fix | place | computers | test | trial | sim | heritage | damage | report | seed | reset <player> ...",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "info | give | order | work | pace | plant | hidden | find | clear | inspect | fix | place | computers | test | trial | sim | heritage | damage | report | seed | reset",
+        },
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "a section id or all; work: minutes or all; fix: n or all; place: floor | stand | pad; computers: 0..3; test, trial: EngineFire | StaticFire; sim: the grade; damage: Stand | Pad; report: read; seed: n",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value2",
+            Description = "give, order: the pace (order: or free); pace: the pace; plant: Minor | Major | Critical; test: Pass | Found | Abort | Blast (or fast); trial: n; sim: the pace; heritage: tests; damage: off",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value3",
+            Description = "give: care; order: free; plant: the kind 1..8; test: fast; sim: rounds 0..2; heritage: reports",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "value4",
+            Description = "plant: count; sim: programs (default 200); heritage: losses",
+            Optional = true,
+        },
+    },
+}

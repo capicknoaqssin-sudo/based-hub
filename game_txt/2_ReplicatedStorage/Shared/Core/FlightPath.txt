@@ -1,0 +1,2807 @@
+local u0 = {}
+
+local function finite(a1) -- Line: 74
+    if type(a1) == "number" and a1 == a1 and a1 ~= (1 / 0) and a1 ~= (-1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function clamp01(a1) -- Line: 78; types: a1: number
+    if a1 < 0 then
+        return 0
+    end
+
+    if a1 > 1 then
+        return 1
+    end
+
+    return a1
+end
+
+local function smooth(a1) -- Line: 82; types: a1: number
+    local v1 = a1
+    local v2 = if not (v1 < 0) then if not (v1 > 1) then v1 else 1 else 0
+
+    return v2 * v2 * (3 - v2 * 2)
+end
+
+local function lerp(a1, a2, a3) -- Line: 87; types: a1: number, a2: number, a3: number
+    return a1 + (a2 - a1) * a3
+end
+
+local function vlerp(a1, a2, a3) -- Line: 91; types: a1: table, a2: table, a3: number
+    local v1 = {}
+    local v2 = a1[1]
+    local v3 = v2 + (a2[1] - v2) * a3
+    local v4 = a1[2]
+    v2 = v4 + (a2[2] - v4) * a3
+    local v5 = a1[3]
+    v1[1] = v3
+    v1[2] = v2
+    v1[3] = v5 + (a2[3] - v5) * a3
+
+    return v1
+end
+
+local function moments(a1) -- Line: 95
+    if type(a1) == "table" and type(a1.Moments) == "table" then
+        return a1.Moments
+    end
+
+    return {}
+end
+
+local function momentRow(a1, a2) -- Line: 99; types: a2: string
+    for i, j in if type(a1) ~= "table" then
+        {}
+    else
+        if type(a1.Moments) ~= "table" then {} else a1.Moments do
+        if j.Id == a2 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function isResult(a1, a2, a3) -- Line: 108; types: a2: string
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = false
+
+        if type(a1.Results) == "table" then
+            v1 = a1.Results[a2]
+        end
+    end
+
+    if type(v1) ~= "table" then
+        return false
+    end
+
+    for i, j in v1 do
+        if j == a3 then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u0.ParseFlight(a1) -- Line: 123
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1, v2, v3, v4 = string.match(a1, "^(%d+);(%-?[%d%.]+);(%d+);?([%d%.]*)$")
+    local v5 = tonumber(v1)
+    local v6 = tonumber(v2)
+    local v7 = tonumber(v3)
+
+    if v5 then
+        local v8 = if type(v6) ~= "number" then
+            nil
+        else
+            if v6 ~= v6 then nil else if v6 == (1 / 0) then nil else if v6 == (-1 / 0) then nil else v6
+
+        if v8 and v7 then
+            v8 = tonumber(v4)
+            v3 = if type(v8) ~= "number" then
+                nil
+            else
+                if v8 ~= v8 then nil else if v8 == (1 / 0) then nil else if v8 == (-1 / 0) then nil else v8
+
+            if not v3 or v3 <= 0 or v3 > 1 then
+                v3 = 1
+            end
+
+            return {N = v5, T0 = v6, Pallets = v7, Scale = v3}
+        end
+    end
+
+    return nil
+end
+
+function u0.Drawn(a1, a2, a3) -- Line: 142; types: a3: number
+    local v1
+
+    if type(a2) ~= "table" then
+        v1 = 1
+    else
+        local Scale = a2.Scale
+        v1 = (if type(Scale) ~= "number" then
+            nil
+        else
+            if Scale ~= Scale then
+                nil
+            else
+                if Scale == (1 / 0) then nil else if Scale == (-1 / 0) then nil else Scale)
+            or 1
+    end
+
+    local Countdown = a1 and a1.Countdown
+    local v2 = if type(Countdown) ~= "number" then
+        nil
+    else
+        if Countdown ~= Countdown then
+            nil
+        else
+            if Countdown == (1 / 0) then nil else if Countdown == (-1 / 0) then nil else Countdown
+
+    return (a3 - a2.T0) / v1 - (v2 or 30)
+end
+
+function u0.ParseBeats(a1, a2, a3) -- Line: 148; types: a2: number?
+    local v1, v2
+    local v3 = {}
+
+    if type(a1) ~= "string" then
+        return v3
+    end
+
+    local v4, v5 = string.match(a1, "^(%d+);(.*)$")
+
+    if not v4 then
+        return v3
+    end
+
+    if a2 ~= nil and tonumber(v4) ~= a2 then
+        return v3
+    end
+
+    local v6 = a3
+
+    for i in string.gmatch(v5, "[^;]+") do
+        v1, v2 = string.match(i, "^(%a+):(%a+)$")
+
+        if v1 and v2 then
+            if v6 == nil then
+                v3[v1] = v2
+            else
+                v4 = false
+
+                if type(v6) == "table" then
+                    v4 = false
+
+                    if type(v6.Results) == "table" then
+                        v4 = v6.Results[v1]
+                    end
+                end
+
+                if type(v4) == "table" then
+                    for j, k in v4 do
+                        if k == v2 then
+                            if true then
+                                v3[v1] = v2
+                            end
+
+                            break
+                        end
+                    end
+                end
+
+                if false then
+                    v3[v1] = v2
+                end
+            end
+        end
+    end
+
+    return v3
+end
+
+function u0.ParseEnd(a1, a2) -- Line: 166; types: a2: number?
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1, v2, v3, v4, v5 = string.match(a1, "^(%d+);(%a+);(%a+);(%a+);(%-?[%d%.]+)$")
+    local v6 = tonumber(v1)
+    local v7 = tonumber(v5)
+
+    if v6
+        and v2
+        and (if type(v7) ~= "number" then
+            nil
+        else
+            if v7 ~= v7 then nil else if v7 == (1 / 0) then nil else if v7 == (-1 / 0) then nil else v7) then
+        if a2 ~= nil and v6 ~= a2 then
+            return nil
+        end
+
+        return {
+            N = v6,
+            Ending = v2,
+            Cargo = v3,
+            Booster = v4,
+            End = v7,
+        }
+    end
+
+    return nil
+end
+
+function u0.ParseKinds(a1) -- Line: 178
+    local v1
+    local v2 = {}
+
+    if type(a1) ~= "string" then
+        return v2
+    end
+
+    for i in string.gmatch(a1, "[^,]+") do
+        v1 = tonumber(i)
+
+        if v1 and v1 >= 1 and v1 == math.floor(v1) then
+            table.insert(v2, v1)
+        end
+    end
+
+    return v2
+end
+
+function u0.HasWord(a1, a2) -- Line: 192; types: a2: string
+    if type(a1) ~= "string" then
+        return false
+    end
+
+    for i in string.gmatch(a1, "[^;,]+") do
+        if i == a2 then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u0.ResultAt(a1, a2, a3) -- Line: 206; types: a3: string
+    local v1, v2
+    local Moments_2 = if type(a2) ~= "table" then
+        {}
+    else
+        if type(a2.Moments) ~= "table" then {} else a2.Moments
+    local v3 = nil
+
+    for i, j in Moments_2, v3 do
+        if j.Id == a3 then
+            if not j then
+                return nil
+            end
+
+            if type(a1) ~= "table" or type(a1.Reveal) ~= "table" then
+                v2 = 0
+            else
+                v3 = a1.Reveal[a3]
+                v2 = (if type(v3) ~= "number" then
+                    nil
+                else
+                    if v3 ~= v3 then
+                        nil
+                    else
+                        if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3)
+                    or 0
+            end
+
+            return v1.At + v2
+        end
+    end
+
+    if true then
+        return nil
+    end
+
+    if type(a1) ~= "table" or type(a1.Reveal) ~= "table" then
+        v2 = 0
+    else
+        v3 = a1.Reveal[a3]
+        v2 = (if type(v3) ~= "number" then
+            nil
+        else
+            if v3 ~= v3 then nil else if v3 == (1 / 0) then nil else if v3 == (-1 / 0) then nil else v3)
+            or 0
+    end
+
+    return v1.At + v2
+end
+
+function u0.Script(a1, a2, a3) -- Line: 216; types: a2: string, a3: string?
+    local u3 = {}
+
+    local function add(a1, a2) -- Line: 218; upvalues: u3 (val); types: a1: string, a2: string
+        table.insert(
+            u3,
+            {Moment = a1, Result = a2}
+        )
+    end
+
+    if a2 == "Scrub" then
+        table.insert(
+            u3,
+            {Moment = "Ignition", Result = "Scrub"}
+        )
+        return u3
+    end
+
+    if a2 == "PadBlast" then
+        table.insert(
+            u3,
+            {Moment = "Ignition", Result = "Blast"}
+        )
+        return u3
+    end
+
+    table.insert(
+        u3,
+        {Moment = "Ignition", Result = "Ok"}
+    )
+
+    if a2 == "Breakup" then
+        table.insert(
+            u3,
+            {Moment = "MaxStress", Result = "Breakup"}
+        )
+        return u3
+    end
+
+    table.insert(
+        u3,
+        {Moment = "MaxStress", Result = "Ok"}
+    )
+
+    if a2 ~= "NoSeparation" then
+        table.insert(
+            u3,
+            {Moment = "Separation", Result = "Ok"}
+        )
+
+        table.insert(
+            u3,
+            {Moment = "Orbit", Result = if a2 ~= "NoOrbit" then "Ok" else "Fail"}
+        )
+    else
+        table.insert(
+            u3,
+            {Moment = "Separation", Result = "Fail"}
+        )
+    end
+
+    table.insert(
+        u3,
+        {
+            Moment = "Landing",
+            Result = if a3 ~= "Spent" then
+                if a3 == "Lost" then
+                    "Lost"
+                else
+                    if a3 ~= nil then "Ok" else if a2 ~= "LandingLost" then "Ok" else "Lost"
+            else
+                "Spent",
+        }
+    )
+
+    if a2 ~= "NoSeparation" and a2 ~= "NoOrbit" then
+        table.insert(
+            u3,
+            {Moment = "Release", Result = if a2 ~= "DoorStuck" then "Ok" else "Stuck"}
+        )
+    end
+
+    local u68 = {}
+
+    for i, j in if type(a1) ~= "table" then
+        {}
+    else
+        if type(a1.Moments) ~= "table" then {} else a1.Moments do
+        u68[j.Id] = i
+    end
+
+    table.sort(
+        u3,
+        function(a1, a2) -- Line: 253; upvalues: u68 (val)
+            return (u68[a1.Moment] or 99) < (u68[a2.Moment] or 99)
+        end
+    )
+
+    return u3
+end
+
+function u0.Fill(a1, a2, a3, a4) -- Line: 259; upvalues: u0 (val); types: a3: string?, a4: string?
+    local v1 = {}
+
+    for i, j in if type(a2) ~= "table" then {} else a2 do
+        v1[i] = j
+    end
+
+    if type(a3) == "string" and a3 ~= "Void" then
+        for k, n in u0.Script(a1, a3, a4) do
+            if v1[n.Moment] == nil then
+                v1[n.Moment] = n.Result
+            end
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+function u0.Plays(a1, a2, a3) -- Line: 275; types: a3: boolean
+    local v1 = if type(a2) ~= "table" then {} else a2
+    local u8 = {Ignition = true}
+
+    local function all(a1) -- Line: 278; upvalues: u8 (val); types: a1: boolean?
+        for i, j in {"MaxStress", "Separation", "Orbit", "Landing", "Release"} do
+            u8[j] = a1
+        end
+    end
+
+    if v1.Ignition ~= nil and v1.Ignition ~= "Ok" then
+        for i, j in {"MaxStress", "Separation", "Orbit", "Landing", "Release"} do
+            u8[j] = false
+        end
+
+        return u8
+    end
+
+    u8.MaxStress = true
+
+    if v1.MaxStress == "Breakup" then
+        u8.Separation = false
+        u8.Orbit = false
+        u8.Landing = false
+        u8.Release = false
+
+        return u8
+    end
+
+    u8.Separation = true
+    u8.Landing = true
+
+    if v1.Separation == "Fail" then
+        u8.Orbit = false
+        u8.Release = false
+    elseif v1.Separation ~= nil then
+        u8.Orbit = true
+
+        if v1.Orbit == "Fail" then
+            u8.Release = false
+        elseif v1.Orbit ~= nil then
+            u8.Release = true
+        end
+    end
+
+    if not a3 and v1.Landing == nil then
+        u8.Landing = true
+    end
+
+    return u8
+end
+
+local function landing(a1, a2) -- Line: 312; types: a2: boolean
+    local Landing = a1.Landing
+
+    if Landing ~= nil then
+        return Landing
+    end
+
+    if a2 then
+        return nil
+    end
+
+    return "Spent"
+end
+
+function u0.Gate(a1, a2, a3, a4) -- Line: 320; upvalues: u0 (val); types: a4: boolean
+    local Landing, v1, v2, v3
+    local v4 = u0.Plays(
+        a2,
+        if type(a3) ~= "table" then {} else a3,
+        a4
+    )
+    local v5 = nil
+    local Moments_2 = if type(a2) ~= "table" then
+        {}
+    else
+        if type(a2.Moments) ~= "table" then {} else a2.Moments
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in Moments_2, v6, v7 do
+        if j.Id ~= "Landing" then
+            v1 = v3[j.Id]
+        else
+            Landing = v3.Landing
+            v1 = if Landing == nil then if not a4 then "Spent" else nil else Landing
+        end
+
+        if v1 == nil and v4[j.Id] ~= false then
+            v2 = u0.ResultAt(v8, v9, j.Id)
+
+            if v2 then
+                if v5 == nil or v2 < v5 then
+                    v5 = v2
+                end
+            end
+        end
+    end
+
+    return v5
+end
+
+function u0.Ending(a1, a2, a3) -- Line: 336; types: a3: boolean
+    local v1
+
+    if (if type(a2) ~= "table" then {} else a2).Ignition == "Scrub" then
+        return "Scrub"
+    end
+
+    if v1.Ignition == "Blast" then
+        return "PadBlast"
+    end
+
+    if v1.MaxStress == "Breakup" then
+        return "Breakup"
+    end
+
+    if v1.Separation == "Fail" then
+        return "NoSeparation"
+    end
+
+    if v1.Orbit == "Fail" then
+        return "NoOrbit"
+    end
+
+    if v1.Release == "Stuck" then
+        return "DoorStuck"
+    end
+
+    local Landing = v1.Landing
+    local v2 = if Landing == nil then if not a3 then "Spent" else nil else Landing
+
+    if v1.Release == "Ok" and v2 ~= nil then
+        if v2 == "Lost" then
+            return "LandingLost"
+        end
+
+        return "Home"
+    end
+
+    return nil
+end
+
+function u0.Start(a1, a2) -- Line: 360; types: a1: number, a2: number?
+    if a2 and a2 < a1 then
+        return a2 - 1e-06
+    end
+
+    return a1
+end
+
+function u0.Step(a1, a2, a3, a4, a5) -- Line: 364; types: a1: number, a2: number, a3: number?, a4: number
+    local v1
+    local Clock = not (type(a5) ~= "table") and a5.Clock or {}
+    local Slack = Clock.Slack
+    local v2 = (if type(Slack) ~= "number" then
+        nil
+    else
+        if Slack ~= Slack then
+            nil
+        else
+            if Slack == (1 / 0) then nil else if Slack == (-1 / 0) then nil else Slack)
+        or 0.05
+    local CatchUp = Clock.CatchUp
+    local v3 = (if type(CatchUp) ~= "number" then
+        nil
+    else
+        if CatchUp ~= CatchUp then
+            nil
+        else
+            if CatchUp == (1 / 0) then nil else if CatchUp == (-1 / 0) then nil else CatchUp)
+        or 0.6
+    local MaxRate = Clock.MaxRate
+    local v4 = (if type(MaxRate) ~= "number" then
+        nil
+    else
+        if MaxRate ~= MaxRate then
+            nil
+        else
+            if MaxRate == (1 / 0) then nil else if MaxRate == (-1 / 0) then nil else MaxRate)
+        or 1.6
+    local Ease = Clock.Ease
+    local v5 = (if type(Ease) ~= "number" then
+        nil
+    else
+        if Ease ~= Ease then nil else if Ease == (1 / 0) then nil else if Ease == (-1 / 0) then nil else Ease)
+        or 0.45
+    local v6 = math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if a4 == (1 / 0) then nil else if a4 == (-1 / 0) then nil else a4) or 0, 0)
+
+    if (if not a3 then a2 else math.min(a2, a3)) <= a1 then
+        return a1
+    end
+
+    local v7 = math.min(math.max(a2 - a1 - v2, 0) * v3, v4 - 1) + 1
+    local v8 = a1 + v6 * v7
+
+    if a3 and a3 < a2 then
+        return (math.min(a1 + (math.min(v6 * v7, (a3 - a1) * (1 - (math.exp(-v6 / v5))))), a3 - 1e-06))
+    end
+
+    return (math.min(v8, v1))
+end
+
+local function catmull(a1, a2, a3, a4, a5)
+    -- Line: 390
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = a5 * a5
+    local v2 = a5 * a5 * a5
+
+    return (a2 * 2 + (-a1 + a3) * a5 + (a1 * 2 - a2 * 5 + a3 * 4 - a4) * v1
+        + (-a1 + a2 * 3 - a3 * 3 + a4) * v2)
+        * 0.5
+end
+
+function u0.Track(a1, a2) -- Line: 395; types: a1: table, a2: number
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = #a1
+
+    if v9 == 0 then
+        return {0, 0, 0}, 0
+    end
+
+    local v10 = a1[1]
+    local v11 = a1[v9]
+
+    if a2 <= v10.T then
+        return {v10.Pos[1], v10.Pos[2], v10.Pos[3]}, v10.Tilt or 0
+    end
+
+    if v11.T <= a2 then
+        return {v11.Pos[1], v11.Pos[2], v11.Pos[3]}, v11.Tilt or 0
+    end
+
+    v11 = 1
+
+    while v11 < v9 do
+        if not (a1[v11 + 1].T <= a2) then
+            break
+        end
+
+        v11 = v11 + 1
+    end
+
+    local v12 = a1[v11]
+    local v13 = a1[v11 + 1]
+    local v14 = a1[v11 - 1] or v12
+    local v15 = a1[v11 + 2] or v13
+    v11 = (a2 - v12.T) / math.max(v13.T - v12.T, 1e-06)
+    v10 = {}
+
+    for i = 1, 3 do
+        v1 = v12.Pos[i]
+        v2 = v13.Pos[i]
+
+        if not ((math.abs(v2 - v1)) < 1e-06) then
+            v3 = v14.Pos[i]
+            v4 = v15.Pos[i]
+            v5 = v11 * v11
+            v6 = v11 * v11 * v11
+            v7 = v1 * 2 + (-v3 + v2) * v11
+                + (v3 * 2 - v1 * 5 + v2 * 4 - v4) * v5
+            v8 = -v3 + v1 * 3
+            v10[i] = (v7 + (v8 - v2 * 3 + v4) * v6) * 0.5
+        else
+            v10[i] = v1
+        end
+    end
+
+    local v16 = v12.Tilt or 0
+    local v17 = v13.Tilt or 0
+    v2 = v11
+    v1 = if not (v2 < 0) then if not (v2 > 1) then v2 else 1 else 0
+    local v18 = v1 * v1 * (3 - v1 * 2)
+
+    return v10, v16 + (v17 - v16) * v18
+end
+
+function u0.Axis(a1) -- Line: 428; types: a1: number
+    local v1 = math.rad(a1)
+    return {0, math.cos(v1), (math.sin(v1))}
+end
+
+function u0.Along(a1, a2, a3) -- Line: 433; upvalues: u0 (val); types: a1: table, a2: number, a3: number
+    local v1 = u0.Axis(a2)
+    return {
+        a1[1] + v1[1] * a3,
+        a1[2] + v1[2] * a3,
+        a1[3] + v1[3] * a3,
+    }
+end
+
+local function velocity(a1, a2) -- Line: 438; upvalues: u0 (val); types: a1: table, a2: number
+    local v1 = u0.Track(a1, a2 - 0.05)
+    local v2 = u0.Track(a1, a2 + 0.05)
+
+    return {(v2[1] - v1[1]) / 0.1, (v2[2] - v1[2]) / 0.1, (v2[3] - v1[3]) / 0.1}
+end
+
+u0.Velocity = velocity
+
+local function hash(a1, a2, a3) -- Line: 447; types: a1: number, a2: number, a3: number
+    local v1 = bit32.bxor(bit32.bxor(bit32.bxor(math.floor(a1) % 2147483647, 1540483477), a2 * 374761393 % 4294967296), a3 * 668265263 % 4294967296)
+
+    for i = 1, 3 do
+        v1 = bit32.bxor(v1, (bit32.rshift(v1, 13))) * 1274126177 % 4294967296
+        v1 = bit32.bxor(v1, (bit32.rshift(v1, 16)))
+    end
+
+    return v1 % 1000003 / 1000003
+end
+
+u0.Hash = hash
+
+function u0.Debris(a1, a2, a3, a4, a5, a6)
+    -- Line: 463
+    -- upvalues: hash (val)
+    -- types: a2: number, a3: number, a4: number, a5: table, a6: table
+    local v1, v2, v3
+    local Breakup = a1.Breakup
+    local v4 = Breakup.Spread[1]
+    local v5 = Breakup.Spread[2]
+    local v6 = hash(a2, a3, 1)
+    local v7 = v4 + (v5 - v4) * v6
+    v4 = hash(a2, a3, 2) * 3.141592653589793 * 2
+    v5 = hash(a2, a3, 3) * 1.2 + -0.3
+    v6 = Breakup.Inherit or 0
+    local v8 = {
+        v7 * math.cos(v5) * math.cos(v4) + a6[1] * v6,
+        v7 * math.sin(v5) + a6[2] * v6,
+        v7 * math.cos(v5) * math.sin(v4) + a6[3] * v6,
+    }
+    v6 = {
+        a5[1] + v8[1] * a4,
+        a5[2] + v8[2] * a4 - 0.5 * Breakup.Gravity * a4 * a4,
+        a5[3] + v8[3] * a4,
+    }
+    v8 = {}
+    local v9, v10 = a2, a3
+
+    for i = 1, 3 do
+        v1 = Breakup.Spin[1]
+        v2 = Breakup.Spin[2]
+        v3 = hash(v9, v10, i + 3)
+        v5 = v1 + (v2 - v1) * v3
+        v4 = if not ((hash(v9, v10, i + 7)) < 0.5) then 1 else -1
+        v8[i] = v4 * v5 * a4
+    end
+
+    v7 = true
+
+    if not (Breakup.Life < a4) then
+        v7 = v6[2] < Breakup.FadeY
+    end
+
+    return v6, v8, v7
+end
+
+local function stackY(a1, a2) -- Line: 498; types: a2: string
+    return a1.StackY and a1.StackY[a2] or 0
+end
+
+function u0.Story(a1, a2, a3, a4, a5, a6)
+    -- Line: 502
+    -- upvalues: u0 (val), velocity (val), vlerp (val)
+    -- types: a4: boolean, a5: number, a6: number?
+    local v1, v2
+    local v3 = if type(a3) ~= "table" then {} else a3
+
+    local function v4(a1_2) -- Line: 504; upvalues: u0 (upval), a1 (val), a2 (val); types: a1_2: string
+        return u0.ResultAt(a1, a2, a1_2) or (1 / 0)
+    end
+
+    local v5 = {Legs = 0, Airbags = false, Lands = false, Burn = {Stack = false, Booster = false, Upper = false}}
+    local Ignition = v3.Ignition
+    local Landing = v3.Landing
+    local v6 = if Landing == nil then if not a4 then "Spent" else nil else Landing
+    local v7 = a4
+
+    if v7 then
+        v7 = false
+
+        if v6 ~= "Spent" then
+            v7 = false
+
+            if v3.MaxStress ~= "Breakup" then
+                v7 = true
+
+                if Ignition ~= nil then
+                    v7 = Ignition == "Ok"
+                end
+            end
+        end
+    end
+
+    v5.Lands = v7
+
+    if Ignition == "Blast" and (u0.ResultAt(a1, a2, "Ignition") or (1 / 0)) <= a5 then
+        return v5
+    end
+
+    if Ignition == "Scrub" and (u0.ResultAt(a1, a2, "Ignition") or (1 / 0)) <= a5 then
+        v7, v1 = u0.Track(a1.Ascent, 0)
+        v5.Stack = {Fade = 0, Pos = v7, Tilt = v1}
+
+        return v5
+    end
+
+    local v8 = a5 >= 0
+
+    if v3.MaxStress == "Breakup" and (u0.ResultAt(a1, a2, "MaxStress") or (1 / 0)) <= a5 then
+        v7 = u0.ResultAt(a1, a2, "MaxStress") or (1 / 0)
+        v1, v2 = u0.Track(a1.Ascent, v7)
+        v5.Break = {Pos = v1, Tilt = v2, T = v7, Vel = velocity(a1.Ascent, v7)}
+
+        return v5
+    end
+
+    v7 = u0.ResultAt(a1, a2, "Separation") or (1 / 0)
+
+    if v3.Separation ~= nil and not (a5 < v7) then
+        local v9, v10, v11, v12, v13
+        v1, v2 = u0.Track(a1.Ascent, a5)
+        local v14 = (a5 - v7) / math.max(a1.Separate.Blend, 1e-06)
+        local v15 = if not (v14 < 0) then if not (v14 > 1) then v14 else 1 else 0
+        v8 = v15 * v15 * (3 - v15 * 2)
+
+        if not v5.Lands then
+            local Spent = a1.Spent
+
+            if a5 < Spent.FadeBy then
+                v14, v9 = u0.Track(a1.Booster, (math.min(a5, Spent.T + (a5 - Spent.T) * 0.6)))
+                v11 = (a5 - Spent.T) / math.max(Spent.FadeBy - Spent.T, 1e-06)
+                v10 = if not (v11 < 0) then if not (v11 > 1) then v11 else 1 else 0
+                v5.Booster = {
+                    Pos = vlerp(v1, v14, v8),
+                    Tilt = v2 + (v9 - v2) * v8,
+                    Fade = v10,
+                }
+            end
+        else
+            v15, v14 = u0.Track(a1.Booster, a5)
+            v9 = {Fade = 0, Pos = vlerp(v1, v15, v8), Tilt = v2 + (v14 - v2) * v8}
+            local Legs = a1.Legs
+            local Angle = Legs.Angle
+            local v16 = (a5 - Legs.Open[1])
+                / math.max(Legs.Open[2] - Legs.Open[1], 1e-06)
+            v13 = if not (v16 < 0) then if not (v16 > 1) then v16 else 1 else 0
+            v5.Legs = Angle * (v13 * v13 * (3 - v13 * 2))
+            v15 = u0.ResultAt(a1, a2, "Landing") or (1 / 0)
+
+            if v6 == "Lost" and v15 <= a5 then
+                local LegFail = a1.LandingLost.LegFail
+                v11 = a5 - v15
+                v16 = (v11 - LegFail.Fold) / 0.5
+                v13 = if not (v16 < 0) then if not (v16 > 1) then v16 else 1 else 0
+                v12 = v13 * v13 * (3 - v13 * 2)
+                v13 = {}
+                local Leg = LegFail.Leg
+                local Legs_2 = v5.Legs
+                v13[Leg] = Legs_2 + (LegFail.LegAngle - Legs_2) * v12
+                v5.Leg = v13
+                local Tip = LegFail.Tip
+                local v17 = (v11 - LegFail.Fold) / math.max(LegFail.TipFor, 1e-06)
+                local v18 = if not (v17 < 0) then if not (v17 > 1) then v17 else 1 else 0
+                v9.Tip = Tip * (v18 * v18 * (3 - v18 * 2)) ^ 1.6
+                local Pos = a1.Booster[#a1.Booster].Pos
+                v9.Pivot = {
+                    Pos[1] + LegFail.Pivot,
+                    a1.Landing and a1.Landing.Centre and a1.Landing.Centre[2]
+                        or 0.4,
+                    Pos[3],
+                }
+            end
+
+            v10 = if v6 ~= nil then if v6 ~= "Lost" then Legs.Burn[2] else v15 + 0.4 else (1 / 0)
+            v15 = {49, 56}
+            v12 = nil
+
+            for i, j in a1.Booster, v12 do
+                if j.Cue == "BoostbackOn" then
+                    v15[1] = j.T
+                elseif j.Cue == "BoostbackOff" then
+                    v15[2] = j.T
+                end
+            end
+
+            local Burn = v5.Burn
+
+            if not (v15[1] <= a5) then
+                v12 = false
+
+                if Legs.Burn[1] <= a5 then
+                    v12 = a5 < v10
+                end
+            else
+                v12 = true
+
+                if not (a5 < v15[2]) then
+                    v12 = false
+
+                    if Legs.Burn[1] <= a5 then
+                        v12 = a5 < v10
+                    end
+                end
+            end
+
+            Burn.Booster = v12
+            v5.Booster = v9
+        end
+
+        if a5 < v7 + 0.6 then
+            local Burn_2 = v5.Burn
+            local Booster_3 = v5.Burn.Booster or a5 < v7 + 0.3
+            Burn_2.Booster = Booster_3
+        end
+
+        local Upper = a1.Upper
+
+        if v3.Separation == "Fail" then
+            local NoSeparation = a1.NoSeparation
+
+            if a5 < NoSeparation.FadeBy then
+                v4 = v7 + (a5 - v7) * NoSeparation.Coast
+                v15, v14 = u0.Track(a1.Ascent, v4)
+                v9 = {
+                    Pos = u0.Along(v15, v14, Upper.UpY),
+                    Tilt = v14,
+                    Roll = NoSeparation.Tumble * (a5 - v7),
+                }
+                v11 = (a5 - (NoSeparation.FadeBy - NoSeparation.FadeFor))
+                    / math.max(NoSeparation.FadeFor, 1e-06)
+                v9.Fade = if not (v11 < 0) then if not (v11 > 1) then v11 else 1 else 0
+                v5.Upper = v9
+            end
+        elseif a5 < a1.Draw.UpperGone then
+            v15 = Upper.GapRate * (a5 - v7)
+            v5.Upper = {Fade = 0, Pos = u0.Along(v1, v2, Upper.UpY + v15), Tilt = v2}
+            v15 = v7 + Upper.Coast <= a5
+
+            if v3.Orbit == "Fail" then
+                local NoOrbit = a1.NoOrbit
+
+                if not (NoOrbit.Out <= a5) then
+                    for k, n in NoOrbit.Flicker do
+                        if n <= a5 then
+                            v15 = k % 2 == 0
+                        end
+                    end
+                else
+                    v15 = false
+                end
+            end
+
+            v5.Burn.Upper = v15
+        end
+
+        if v3.Orbit == "Ok" and v3.Separation ~= "Fail" then
+            local Nose = a1.Nose
+            v15 = Nose[1]
+            v14 = Nose[#Nose]
+            local Chutes = a1.Chutes
+            v7 = v14.T + Chutes.Stay + Chutes.FadeFor
+
+            if v15.T <= a5 and a5 < v7 then
+                v9, v10 = u0.Track(Nose, a5)
+                v11 = {Pos = v9, Tilt = v10}
+                v13 = (a5 - (v14.T + Chutes.Stay)) / math.max(Chutes.FadeFor, 1e-06)
+                v11.Fade = if not (v13 < 0) then if not (v13 > 1) then v13 else 1 else 0
+                v5.Nose = v11
+
+                if not (Chutes.Drogue <= a5) or not (a5 < Chutes.Mains) then
+                    v10 = 0
+                else
+                    v12 = (a5 - Chutes.Drogue) / Chutes.Inflate
+                    v11 = if not (v12 < 0) then if not (v12 > 1) then v12 else 1 else 0
+                    v10 = v11 * v11 * (3 - v11 * 2)
+                end
+
+                if not (Chutes.Mains <= a5) then
+                    v9 = 0
+                else
+                    v12 = (a5 - Chutes.Mains) / Chutes.Inflate
+                    v11 = if not (v12 < 0) then if not (v12 > 1) then v12 else 1 else 0
+                    v9 = v11 * v11 * (3 - v11 * 2)
+                end
+
+                v12 = (a5 - Chutes.Collapse[1])
+                    / math.max(Chutes.Collapse[2] - Chutes.Collapse[1], 1e-06)
+                v11 = if not (v12 < 0) then if not (v12 > 1) then v12 else 1 else 0
+                v5.Chutes = {Drogue = v10, Mains = v9, Collapse = v11 * v11 * (3 - v11 * 2)}
+                local T_3 = 146
+
+                for m, i5 in Nose do
+                    if i5.Cue == "Airbags" then
+                        T_3 = i5.T
+                    end
+                end
+
+                v5.Airbags = T_3 <= a5
+            end
+        end
+
+        return v5
+    end
+
+    v1, v2 = u0.Track(a1.Ascent, a5)
+    v5.Stack = {Fade = 0, Pos = v1, Tilt = v2}
+    v5.Burn.Stack = v8
+
+    return v5
+end
+
+function u0.Events(a1, a2, a3, a4, a5, a6)
+    -- Line: 652
+    -- upvalues: u0 (val)
+    -- types: a4: boolean, a5: number, a6: number
+    local Ascent, At, At_2, Booster, Countdown, Cue, Cue_2, Cue_3, Cutoff, Ignition, Landing, LegFail, Moments_2,
+        Nose, T, T_2, T_3, T_4, add, u506, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+    local dispatch = 0
+
+    while true do
+        if dispatch < 82 then
+            if dispatch < 29 then
+                if dispatch < 14 then
+                    if dispatch < 7 then
+                        if dispatch < 3 then
+                            if dispatch < 1 then
+                                dispatch = if type(a3) ~= "table" then 2 else 1
+                            else
+                                v10 = if dispatch < 2 then a3 else {}
+                                dispatch = 3
+                            end
+                        elseif not (dispatch < 5) then
+                            dispatch = if dispatch < 6 then
+                                if type(Countdown) ~= "number" then 10 else 6
+                            else
+                                if Countdown ~= Countdown then 10 else 7
+                        elseif dispatch < 4 then
+                            u506 = {}
+
+                            function add(a1, a2)
+                                -- Line: 655
+                                -- upvalues: a5 (val), a6 (val), u506 (val)
+                                -- types: a1: string, a2: number?
+                                if a2 and a5 < a2 and a2 <= a6 then
+                                    table.insert(
+                                        u506,
+                                        {Name = a1, T = a2}
+                                    )
+                                end
+                            end
+
+                            function v11(a1_2)
+                                -- Line: 660
+                                -- upvalues: u0 (upval), a1 (val), a2 (val)
+                                -- types: a1_2: string
+                                return u0.ResultAt(a1, a2, a1_2)
+                            end
+
+                            Countdown = a2
+                            dispatch = if not Countdown then 5 else 4
+                        else
+                            Countdown = a2.Countdown
+                            dispatch = 5
+                        end
+                    elseif dispatch < 10 then
+                        if dispatch < 8 then
+                            dispatch = if Countdown == (1 / 0) then 10 else 8
+                        elseif dispatch < 9 then
+                            dispatch = if Countdown == (-1 / 0) then 10 else 9
+                        else
+                            v3 = Countdown
+                            dispatch = 11
+                        end
+                    elseif not (dispatch < 12) then
+                        dispatch = if dispatch < 13 then
+                            if not (a5 < v2) then 15 else 13
+                        else
+                            if not (v2 <= a6) then 15 else 14
+                    elseif dispatch < 11 then
+                        v3 = nil
+                        dispatch = 11
+                    else
+                        v1 = -(v3 or 30)
+                        v2 = v1 + 1e-06
+                        dispatch = if not v2 then 15 else 12
+                    end
+                elseif dispatch < 21 then
+                    if dispatch < 17 then
+                        if dispatch < 15 then
+                            table.insert(
+                                u506,
+                                {Name = "Count", T = v2}
+                            )
+
+                            dispatch = 15
+                        elseif dispatch < 16 then
+                            v2 = v1 + 1e-06
+                            dispatch = if not v2 then 19 else 16
+                        else
+                            dispatch = if not (a5 < v2) then 19 else 17
+                        end
+                    elseif not (dispatch < 19) then
+                        dispatch = if dispatch < 20 then
+                            if not (a5 < 0) then 22 else 20
+                        else
+                            if not (a6 >= 0) then 22 else 21
+                    elseif dispatch < 18 then
+                        dispatch = if not (v2 <= a6) then 19 else 18
+                    else
+                        table.insert(
+                            u506,
+                            {Name = "PadFuel", T = v2}
+                        )
+
+                        dispatch = 19
+                    end
+                elseif dispatch < 25 then
+                    if not (dispatch < 23) then
+                        dispatch = if dispatch < 24 then
+                            if not v2 then 27 else 24
+                        else
+                            if not (a5 < v2) then 27 else 25
+                    elseif dispatch < 22 then
+                        table.insert(
+                            u506,
+                            {Name = "Ignition", T = 0}
+                        )
+
+                        dispatch = 22
+                    else
+                        Ignition = v10.Ignition
+                        v2 = u0.ResultAt(a1, a2, "Ignition")
+                        dispatch = if Ignition ~= "Scrub" then 28 else 23
+                    end
+                elseif dispatch < 27 then
+                    if dispatch < 26 then
+                        dispatch = if not (v2 <= a6) then 27 else 26
+                    else
+                        table.insert(
+                            u506,
+                            {Name = "Scrub", T = v2}
+                        )
+
+                        dispatch = 27
+                    end
+                elseif dispatch < 28 then
+                    return u506
+                else
+                    dispatch = if Ignition ~= "Blast" then 34 else 29
+                end
+            elseif dispatch < 43 then
+                if dispatch < 36 then
+                    if dispatch < 32 then
+                        dispatch = if dispatch < 30 then
+                            if not v2 then 33 else 30
+                        else
+                            if dispatch < 31 then
+                                if not (a5 < v2) then 33 else 31
+                            else
+                                if not (v2 <= a6) then 33 else 32
+                    elseif dispatch < 34 then
+                        if not (dispatch < 33) then
+                            return u506
+                        end
+
+                        table.insert(
+                            u506,
+                            {Name = "PadBoom", T = v2}
+                        )
+
+                        dispatch = 33
+                    else
+                        if not (dispatch < 35) then
+                            return u506
+                        end
+
+                        dispatch = if Ignition == "Ok" then 36 else 35
+                    end
+                elseif dispatch < 39 then
+                    dispatch = if dispatch < 37 then
+                        if not v2 then 40 else 37
+                    else
+                        if dispatch < 38 then
+                            if not (a5 < v2) then 40 else 38
+                        else
+                            if not (v2 <= a6) then 40 else 39
+                elseif not (dispatch < 41) then
+                    dispatch = if dispatch < 42 then
+                        if not (a5 < Cutoff) then 44 else 42
+                    else
+                        if not (Cutoff <= a6) then 44 else 43
+                elseif dispatch < 40 then
+                    table.insert(
+                        u506,
+                        {Name = "Liftoff", T = v2}
+                    )
+
+                    dispatch = 40
+                else
+                    Cutoff = a1.Pad.Cutoff
+                    dispatch = if not Cutoff then 44 else 41
+                end
+            elseif dispatch < 53 then
+                if dispatch < 46 then
+                    if dispatch < 44 then
+                        table.insert(
+                            u506,
+                            {Name = "PadCutoff", T = Cutoff}
+                        )
+
+                        dispatch = 44
+                    else
+                        dispatch = if dispatch < 45 then
+                            if type(a2) ~= "table" then 47 else 45
+                        else
+                            if type(a2.Moments) ~= "table" then 47 else 46
+                    end
+                elseif dispatch < 48 then
+                    Moments_2 = if dispatch < 47 then a2.Moments else {}
+                    dispatch = 48
+                elseif dispatch < 52 then
+                    v4 = nil
+                    v5 = nil
+                    local dispatchExit = nil
+
+                    for i16, i17 in Moments_2, v4, v5 do
+                        local dispatch2 = 49
+
+                        while true do
+                            if not (dispatch2 < 50) then
+                                v1 = i17
+                                dispatchExit = 53
+                                break
+                            end
+
+                            if i17.Id ~= "MaxStress" then
+                                break
+                            else
+                                dispatch2 = 50
+                            end
+                        end
+
+                        if dispatchExit then
+                            break
+                        end
+                    end
+
+                    dispatch = if dispatchExit == 53 then 53 else 52
+                else
+                    v1 = nil
+                    dispatch = 53
+                end
+            elseif dispatch < 78 then
+                if dispatch < 55 then
+                    if dispatch < 54 then
+                        dispatch = if not v1 then 55 else 54
+                    else
+                        At = v1.At
+                        dispatch = 56
+                    end
+                elseif dispatch < 56 then
+                    At = 25
+                    dispatch = 56
+                else
+                    v1 = u0.ResultAt(a1, a2, "Separation") or (1 / 0)
+                    Ascent = a1.Ascent
+                    v5 = nil
+                    v6 = nil
+                    local dispatchExit2 = nil
+                    v9 = a4
+
+                    for i18, i19 in Ascent, v5, v6 do
+                        local dispatch3 = 57
+
+                        while true do
+                            if dispatch3 < 67 then
+                                if dispatch3 < 62 then
+                                    if dispatch3 < 59 then
+                                        if dispatch3 < 58 then
+                                            if not i19.Cue then
+                                                break
+                                            else
+                                                dispatch3 = 58
+                                            end
+                                        elseif i19.Cue == "Ignition" then
+                                            break
+                                        else
+                                            dispatch3 = 59
+                                        end
+                                    elseif dispatch3 < 60 then
+                                        if i19.Cue == "Liftoff" then
+                                            break
+                                        else
+                                            dispatch3 = 60
+                                        end
+                                    elseif not (dispatch3 < 61) then
+                                        dispatch3 = if not (i19.T <= At) then 63 else 62
+                                    elseif not ((v2 or 0) < i19.T) then
+                                        break
+                                    else
+                                        dispatch3 = 61
+                                    end
+                                elseif dispatch3 < 64 then
+                                    if dispatch3 < 63 then
+                                        v8 = true
+                                        dispatch3 = if i19.Cue ~= "MaxStress" then 72 else 63
+                                    else
+                                        dispatch3 = if i19.Cue ~= "MaxStress" then 65 else 64
+                                    end
+                                elseif dispatch3 < 65 then
+                                    v8 = true
+                                    dispatch3 = if v10.MaxStress ~= nil then 72 else 65
+                                elseif dispatch3 < 66 then
+                                    v8 = false
+                                    dispatch3 = if not (At < i19.T) then 72 else 66
+                                else
+                                    v8 = false
+                                    dispatch3 = if v10.MaxStress ~= "Ok" then 72 else 67
+                                end
+                            elseif dispatch3 < 72 then
+                                if dispatch3 < 69 then
+                                    if dispatch3 < 68 then
+                                        v8 = true
+                                        dispatch3 = if i19.T <= v1 then 72 else 68
+                                    else
+                                        v8 = false
+                                        dispatch3 = if v10.Separation == nil then 72 else 69
+                                    end
+                                elseif dispatch3 < 70 then
+                                    dispatch3 = if v10.Separation ~= "Fail" then 71 else 70
+                                else
+                                    v8 = not (dispatch3 < 71)
+                                    dispatch3 = 72
+                                end
+                            elseif dispatch3 < 74 then
+                                if not (dispatch3 < 73) then
+                                    Cue_3 = i19.Cue
+                                    T_4 = i19.T
+
+                                    if not T_4 then
+                                        break
+                                    else
+                                        dispatch3 = 74
+                                    end
+                                elseif not v8 then
+                                    break
+                                else
+                                    dispatch3 = 73
+                                end
+                            elseif not (dispatch3 < 75) then
+                                if not (dispatch3 < 76) then
+                                    table.insert(
+                                        u506,
+                                        {Name = Cue_3, T = T_4}
+                                    )
+                                    break
+                                end
+
+                                if not (T_4 <= a6) then
+                                    break
+                                else
+                                    dispatch3 = 76
+                                end
+                            elseif not (a5 < T_4) then
+                                break
+                            else
+                                dispatch3 = 75
+                            end
+                        end
+
+                        if dispatchExit2 then
+                            break
+                        end
+                    end
+
+                    dispatch = 78
+                end
+            elseif not (dispatch < 80) then
+                dispatch = if dispatch < 81 then
+                    if not (a5 < v4) then 83 else 81
+                else
+                    if not (v4 <= a6) then 83 else 82
+            elseif dispatch < 79 then
+                dispatch = if v10.MaxStress ~= "Breakup" then 89 else 79
+            else
+                v4 = u0.ResultAt(a1, a2, "MaxStress")
+                dispatch = if not v4 then 83 else 80
+            end
+        elseif dispatch < 124 then
+            if dispatch < 100 then
+                if dispatch < 93 then
+                    if dispatch < 89 then
+                        if dispatch < 83 then
+                            table.insert(
+                                u506,
+                                {Name = "Breakup", T = v4}
+                            )
+
+                            dispatch = 83
+                        else
+                            if not (dispatch < 88) then
+                                table.sort(
+                                    u506,
+                                    function(a1, a2) -- Line: 707
+                                        return a1.T < a2.T
+                                    end
+                                )
+                                return u506
+                            end
+
+                            local dispatchExit3 = nil
+
+                            for i20 = #u506, 1, -1 do
+                                local dispatch4 = 84
+
+                                while true do
+                                    if dispatch4 < 85 then
+                                        T = u506[i20].T
+
+                                        if not ((u0.ResultAt(a1, a2, "MaxStress") or 0) < T) then
+                                            break
+                                        else
+                                            dispatch4 = 85
+                                        end
+                                    else
+                                        if not (dispatch4 < 86) then
+                                            table.remove(u506, i20)
+                                            break
+                                        end
+
+                                        if u506[i20].Name == "Breakup" then
+                                            break
+                                        else
+                                            dispatch4 = 86
+                                        end
+                                    end
+                                end
+
+                                if dispatchExit3 then
+                                    break
+                                end
+                            end
+
+                            if not dispatchExit3 then end
+
+                            dispatch = 88
+                        end
+                    elseif dispatch < 91 then
+                        if not (dispatch < 90) then
+                            table.sort(
+                                u506,
+                                function(a1, a2) -- Line: 713
+                                    return a1.T < a2.T
+                                end
+                            )
+                            return u506
+                        end
+
+                        dispatch = if v10.MaxStress == "Ok" then 91 else 90
+                    elseif dispatch < 92 then
+                        v3 = u0.ResultAt(a1, a2, "Separation")
+                        dispatch = if v10.Separation == nil then 140 else 92
+                    else
+                        dispatch = if not v3 then 140 else 93
+                    end
+                elseif dispatch < 96 then
+                    dispatch = if dispatch < 94 then
+                        if not v3 then 97 else 94
+                    else
+                        if dispatch < 95 then
+                            if not (a5 < v3) then 97 else 95
+                        else
+                            if not (v3 <= a6) then 97 else 96
+                elseif dispatch < 98 then
+                    if dispatch < 97 then
+                        table.insert(
+                            u506,
+                            {Name = "Separation", T = v3}
+                        )
+
+                        dispatch = 97
+                    else
+                        dispatch = if v10.Separation == "Fail" then 102 else 98
+                    end
+                elseif dispatch < 99 then
+                    v4 = v3 + a1.Upper.Coast
+                    dispatch = if not v4 then 102 else 99
+                else
+                    dispatch = if not (a5 < v4) then 102 else 100
+                end
+            elseif dispatch < 107 then
+                if dispatch < 103 then
+                    if dispatch < 101 then
+                        dispatch = if not (v4 <= a6) then 102 else 101
+                    elseif dispatch < 102 then
+                        table.insert(
+                            u506,
+                            {Name = "UpperIgnition", T = v4}
+                        )
+
+                        dispatch = 102
+                    else
+                        Landing = v10.Landing
+                        dispatch = if Landing == nil then 104 else 103
+                    end
+                elseif dispatch < 105 then
+                    if dispatch < 104 then
+                        v2 = Landing
+                        dispatch = 107
+                    else
+                        dispatch = if not v9 then 106 else 105
+                    end
+                else
+                    v2 = if dispatch < 106 then nil else "Spent"
+                    dispatch = 107
+                end
+            elseif dispatch < 111 then
+                if dispatch < 109 then
+                    if dispatch < 108 then
+                        v4 = v9
+                        dispatch = if not v4 then 111 else 108
+                    else
+                        dispatch = if v2 ~= "Spent" then 110 else 109
+                    end
+                else
+                    v4 = not (dispatch < 110)
+                    dispatch = 111
+                end
+            elseif dispatch < 122 then
+                if dispatch < 121 then
+                    Booster = a1.Booster
+                    v6 = nil
+                    v7 = nil
+                    local dispatchExit4 = nil
+
+                    for i21, i22 in Booster, v6, v7 do
+                        local dispatch5 = 112
+
+                        while true do
+                            if dispatch5 < 116 then
+                                if dispatch5 < 114 then
+                                    if dispatch5 < 113 then
+                                        if not i22.Cue then
+                                            break
+                                        else
+                                            dispatch5 = 113
+                                        end
+                                    elseif not (v3 < i22.T) then
+                                        break
+                                    else
+                                        dispatch5 = 114
+                                    end
+                                elseif dispatch5 < 115 then
+                                    dispatch5 = if v4 then 116 else 115
+                                elseif not (i22.T <= a1.Spent.T) then
+                                    break
+                                else
+                                    dispatch5 = 116
+                                end
+                            elseif not (dispatch5 < 118) then
+                                if not (dispatch5 < 119) then
+                                    table.insert(
+                                        u506,
+                                        {Name = Cue, T = T_2}
+                                    )
+                                    break
+                                end
+
+                                if not (T_2 <= a6) then
+                                    break
+                                else
+                                    dispatch5 = 119
+                                end
+                            elseif dispatch5 < 117 then
+                                Cue = i22.Cue
+                                T_2 = i22.T
+
+                                if not T_2 then
+                                    break
+                                else
+                                    dispatch5 = 117
+                                end
+                            elseif not (a5 < T_2) then
+                                break
+                            else
+                                dispatch5 = 118
+                            end
+                        end
+
+                        if dispatchExit4 then
+                            break
+                        end
+                    end
+
+                    dispatch = 121
+                else
+                    dispatch = if not v4 then 140 else 122
+                end
+            elseif dispatch < 123 then
+                v5 = a1.Legs.Burn[1]
+                dispatch = if not v5 then 126 else 123
+            else
+                dispatch = if not (a5 < v5) then 126 else 124
+            end
+        elseif dispatch < 139 then
+            if dispatch < 131 then
+                if dispatch < 127 then
+                    if dispatch < 125 then
+                        dispatch = if not (v5 <= a6) then 126 else 125
+                    elseif dispatch < 126 then
+                        table.insert(
+                            u506,
+                            {Name = "LandingBurn", T = v5}
+                        )
+
+                        dispatch = 126
+                    else
+                        dispatch = if v2 ~= "Ok" then 131 else 127
+                    end
+                elseif dispatch < 129 then
+                    if dispatch < 128 then
+                        v5 = u0.ResultAt(a1, a2, "Landing")
+                        dispatch = if not v5 then 140 else 128
+                    else
+                        dispatch = if not (a5 < v5) then 140 else 129
+                    end
+                elseif dispatch < 130 then
+                    dispatch = if not (v5 <= a6) then 140 else 130
+                else
+                    table.insert(
+                        u506,
+                        {Name = "Touchdown", T = v5}
+                    )
+
+                    dispatch = 140
+                end
+            elseif dispatch < 135 then
+                if not (dispatch < 133) then
+                    dispatch = if dispatch < 134 then
+                        if not (a5 < v6) then 136 else 134
+                    else
+                        if not (v6 <= a6) then 136 else 135
+                elseif dispatch < 132 then
+                    dispatch = if v2 ~= "Lost" then 140 else 132
+                else
+                    LegFail = a1.LandingLost.LegFail
+                    v6 = u0.ResultAt(a1, a2, "Landing")
+                    dispatch = if not v6 then 136 else 133
+                end
+            elseif not (dispatch < 137) then
+                dispatch = if dispatch < 138 then
+                    if not (a5 < v6) then 140 else 138
+                else
+                    if not (v6 <= a6) then 140 else 139
+            elseif dispatch < 136 then
+                table.insert(
+                    u506,
+                    {Name = "Touchdown", T = v6}
+                )
+
+                dispatch = 136
+            else
+                v6 = (u0.ResultAt(a1, a2, "Landing") or 0) + LegFail.Fold
+                    + LegFail.TipFor
+                dispatch = if not v6 then 140 else 137
+            end
+        elseif dispatch < 152 then
+            if dispatch < 142 then
+                if dispatch < 140 then
+                    table.insert(
+                        u506,
+                        {Name = "LandingBoom", T = v6}
+                    )
+
+                    dispatch = 140
+                else
+                    dispatch = if dispatch < 141 then
+                        if v10.Orbit ~= "Ok" then 149 else 141
+                    else
+                        if v10.Separation == "Fail" then 149 else 142
+                end
+            elseif dispatch < 150 then
+                if dispatch < 149 then
+                    Nose = a1.Nose
+                    v5 = nil
+                    v6 = nil
+                    local dispatchExit5 = nil
+
+                    for i23, i24 in Nose, v5, v6 do
+                        local dispatch6 = 143
+
+                        while true do
+                            if dispatch6 < 145 then
+                                if not (dispatch6 < 144) then
+                                    Cue_2 = i24.Cue
+                                    T_3 = i24.T
+
+                                    if not T_3 then
+                                        break
+                                    else
+                                        dispatch6 = 145
+                                    end
+                                elseif not i24.Cue then
+                                    break
+                                else
+                                    dispatch6 = 144
+                                end
+                            elseif not (dispatch6 < 146) then
+                                if not (dispatch6 < 147) then
+                                    table.insert(
+                                        u506,
+                                        {Name = Cue_2, T = T_3}
+                                    )
+                                    break
+                                end
+
+                                if not (T_3 <= a6) then
+                                    break
+                                else
+                                    dispatch6 = 147
+                                end
+                            elseif not (a5 < T_3) then
+                                break
+                            else
+                                dispatch6 = 146
+                            end
+                        end
+
+                        if dispatchExit5 then
+                            break
+                        end
+                    end
+
+                    if not dispatchExit5 then end
+
+                    dispatch = 149
+                else
+                    dispatch = if v10.Release == nil then 159 else 150
+                end
+            elseif dispatch < 151 then
+                v4 = u0.ResultAt(a1, a2, "Release")
+                dispatch = if not v4 then 154 else 151
+            else
+                dispatch = if not (a5 < v4) then 154 else 152
+            end
+        elseif dispatch < 156 then
+            if dispatch < 154 then
+                if dispatch < 153 then
+                    dispatch = if not (v4 <= a6) then 154 else 153
+                else
+                    table.insert(
+                        u506,
+                        {Name = "DoorOpen", T = v4}
+                    )
+
+                    dispatch = 154
+                end
+            elseif dispatch < 155 then
+                dispatch = if v10.Release ~= "Ok" then 159 else 155
+            else
+                At_2 = a1.Orbit.Release.At
+                dispatch = if not At_2 then 159 else 156
+            end
+        elseif dispatch < 158 then
+            dispatch = if dispatch < 157 then
+                if not (a5 < At_2) then 159 else 157
+            else
+                if not (At_2 <= a6) then 159 else 158
+        else
+            if not (dispatch < 159) then
+                table.sort(
+                    u506,
+                    function(a1, a2) -- Line: 755
+                        return a1.T < a2.T
+                    end
+                )
+                return u506
+            end
+
+            table.insert(
+                u506,
+                {Name = "Release", T = At_2}
+            )
+
+            dispatch = 159
+        end
+    end
+end
+
+function u0.Orbit(a1, a2, a3, a4, a5) -- Line: 763; upvalues: u0 (val); types: a4: number, a5: number
+    local v1, v2
+    local v3 = if type(a3) ~= "table" then {} else a3
+    local Orbit = a1.Orbit
+    local v4 = {
+        Burn = false,
+        Glow = false,
+        Tumble = 0,
+        Sink = 0,
+        DoorL = 0,
+        DoorR = 0,
+        Pallets = {},
+        Puffs = {},
+    }
+    local v5 = u0.ResultAt(a1, a2, "Orbit") or (1 / 0)
+    local v6 = u0.ResultAt(a1, a2, "Release") or (1 / 0)
+
+    if Orbit.Burn[1] <= a4 then
+        if v3.Orbit ~= "Fail" or not (v5 <= a4) then
+            v1 = true
+
+            if not (a4 < Orbit.Burn[2]) then
+                v1 = false
+
+                if v3.Orbit == nil then
+                    v1 = a4 < v5 + 1
+                end
+            end
+
+            v4.Burn = v1
+        else
+            local NoOrbit = a1.NoOrbit
+            v2 = true
+
+            if not (NoOrbit.Out <= a4) then
+                for i, j in NoOrbit.Flicker do
+                    if j <= a4 then
+                        v2 = i % 2 == 0
+                    end
+                end
+            else
+                v2 = false
+            end
+
+            v4.Burn = v2
+        end
+    end
+
+    if v3.Orbit == "Fail" and v5 <= a4 then
+        v1 = a4 - v5
+        v4.Tumble = Orbit.Fail.Tumble * v1
+        v4.Sink = Orbit.Fail.Sink * v1
+        v4.Glow = Orbit.Fail.Glow <= a4
+
+        return v4
+    end
+
+    local Crack = Orbit.Crack
+    local v7 = (a4 - Orbit.DoorOpen[1])
+        / math.max(Orbit.DoorOpen[2] - Orbit.DoorOpen[1], 1e-06)
+    local v8 = if not (v7 < 0) then if not (v7 > 1) then v7 else 1 else 0
+    v5 = Crack * (v8 * v8 * (3 - v8 * 2))
+    v4.DoorL = v5
+    v4.DoorR = v5
+    v5 = Orbit.OpenAngle or 105
+
+    if v3.Release == "Ok" and v6 <= a4 then
+        local Pallets, v9, v10
+        v8 = (a4 - v6) / math.max(Orbit.OpenFor, 1e-06)
+        v2 = if not (v8 < 0) then if not (v8 > 1) then v8 else 1 else 0
+        v1 = v2 * v2 * (3 - v2 * 2)
+        local Crack_2 = Orbit.Crack
+        v4.DoorL = Crack_2 + (v5 - Crack_2) * v1
+        v4.DoorR = v4.DoorL
+        local Release = Orbit.Release
+
+        for k = 1, (math.max(math.floor(a5 or 0), 0)) do
+            v9 = a4 - (Release.At + (k - 1) * Release.Every)
+            Pallets = v4.Pallets
+            v10 = if not (v9 < 0) then if not (Release.Life < v9) then v9 else false else 0
+            Pallets[k] = v10
+        end
+
+        return v4
+    end
+
+    if v3.Release == "Stuck" and v6 <= a4 then
+        local v11
+        local Stuck = Orbit.Stuck
+        v7 = (a4 - v6) / math.max(Stuck.For, 1e-06)
+        v8 = if not (v7 < 0) then if not (v7 > 1) then v7 else 1 else 0
+        v2 = v8 * v8 * (3 - v8 * 2)
+        v8 = 0
+
+        for n, m in Stuck.Jerk do
+            v11 = a4 - m
+
+            if v11 >= 0 and v11 < Stuck.JerkFor then
+                v8 = Stuck.Amp * math.sin(v11 / Stuck.JerkFor * 3.141592653589793)
+            end
+        end
+
+        local Crack_3 = Orbit.Crack
+        v4.DoorL = Crack_3 + (Stuck.DoorL - Crack_3) * v2 + v8
+        local Crack_4 = Orbit.Crack
+        v4.DoorR = Crack_4 + (Stuck.DoorR - Crack_4) * v2 + v8 * 0.5
+
+        for i5, i6 in Stuck.Puffs do
+            v8 = a4 - i6
+
+            if v8 >= 0 and v8 < Orbit.Puff.Life then
+                table.insert(
+                    v4.Puffs,
+                    {K = (i5 - 1) % 4 + 1, Age = v8}
+                )
+            end
+        end
+
+        for i7 = 1, (math.max(math.floor(a5 or 0), 0)) do
+            v4.Pallets[i7] = 0
+        end
+
+        return v4
+    end
+
+    for i8 = 1, (math.max(math.floor(a5 or 0), 0)) do
+        v4.Pallets[i8] = 0
+    end
+
+    return v4
+end
+
+local function shotRow(a1, a2) -- Line: 840; types: a2: string
+    if a1.ShotRows and a1.ShotRows[a2] then
+        return a1.ShotRows[a2]
+    end
+
+    for i, j in a1.Shots do
+        if j.Id == a2 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u0.Shots(a1, a2, a3, a4) -- Line: 852; types: a4: boolean
+    local v1
+    local v2 = if type(a3) ~= "table" then {} else a3
+    local v3 = {}
+
+    for i, j in a1.Shots do
+        table.insert(
+            v3,
+            {Id = j.Id, From = j.From, To = j.To, Row = j}
+        )
+    end
+
+    local v4 = nil
+
+    if v2.Ignition == "Scrub" then
+        v4 = "Scrub"
+    elseif v2.Ignition == "Blast" then
+        v4 = "PadBlast"
+    elseif v2.MaxStress == "Breakup" then
+        v4 = "Breakup"
+    elseif v2.Separation == "Fail" then
+        v4 = "NoSeparation"
+    elseif v2.Orbit == "Fail" then
+        v4 = "NoOrbit"
+    elseif v2.Release == "Stuck" then
+        v4 = "DoorStuck"
+    end
+
+    local Endings = v4 and a1.Endings and a1.Endings[v4]
+
+    if not Endings or not Endings.From or not Endings.Shots then
+        v1 = a4
+    else
+        local Id, v5, v6
+        v4 = {}
+
+        for k, n in v3 do
+            if n.From < Endings.From then
+                n.To = math.min(n.To, Endings.From)
+                table.insert(v4, n)
+            end
+        end
+
+        v3 = v4
+        local From = Endings.From
+        local Shots_2 = Endings.Shots
+        local v7 = nil
+        local v8 = nil
+        v5, v1 = a1, a4
+
+        for m, i5 in Shots_2, v7, v8 do
+            Id = i5.Id
+
+            if not v5.ShotRows then
+                for i6, i7 in v5.Shots do
+                    if i7.Id == Id then
+                        v6 = i7
+
+                        if v6 then
+                            table.insert(
+                                v3,
+                                {
+                                    Id = i5.Id,
+                                    From = From,
+                                    To = From + i5.For,
+                                    Row = v6,
+                                }
+                            )
+                        end
+
+                        From = From + i5.For
+                        break
+                    end
+                end
+
+                v6 = nil
+            elseif not v5.ShotRows[Id] then
+                for i8, i9 in v5.Shots do
+                    if i9.Id == Id then
+                        v6 = i9
+
+                        if v6 then
+                            table.insert(
+                                v3,
+                                {
+                                    Id = i5.Id,
+                                    From = From,
+                                    To = From + i5.For,
+                                    Row = v6,
+                                }
+                            )
+                        end
+
+                        From = From + i5.For
+                        break
+                    end
+                end
+
+                v6 = nil
+            else
+                v6 = v5.ShotRows[Id]
+            end
+
+            if v6 then
+                table.insert(
+                    v3,
+                    {Id = i5.Id, From = From, To = From + i5.For, Row = v6}
+                )
+            end
+
+            From = From + i5.For
+        end
+    end
+
+    local Landing = v2.Landing
+    local v9 = if Landing == nil then if not v1 then "Spent" else nil else Landing
+
+    if not v1 then
+        for i10 = #v3, 1, -1 do
+            if v3[i10].Row.Booster then
+                table.remove(v3, i10)
+            end
+        end
+    elseif v9 == "Spent" then
+        for i11 = #v3, 1, -1 do
+            if v3[i11].Row.Booster then
+                table.remove(v3, i11)
+            end
+        end
+    end
+
+    table.sort(
+        v3,
+        function(a1, a2) -- Line: 900
+            return a1.From < a2.From
+        end
+    )
+
+    local v10 = #v3 - 1
+
+    for i12 = 1, v10 do
+        v3[i12].To = v3[i12 + 1].From
+    end
+
+    return v3
+end
+
+function u0.ShotAt(a1, a2) -- Line: 911; types: a1: table, a2: number
+    if #a1 == 0 then
+        return nil, nil
+    end
+
+    if a2 < a1[1].From then
+        return a1[1], 1
+    end
+
+    for i, j in a1 do
+        if j.From <= a2 and a2 < j.To then
+            return j, i
+        end
+    end
+
+    return nil, nil
+end
+
+local function cross(a1, a2) -- Line: 941; types: a1: table, a2: table
+    return {
+        a1[2] * a2[3] - a1[3] * a2[2],
+        a1[3] * a2[1] - a1[1] * a2[3],
+        a1[1] * a2[2] - a1[2] * a2[1],
+    }
+end
+
+local function unit(a1) -- Line: 949; types: a1: table
+    local v1 = math.sqrt(a1[1] * a1[1] + a1[2] * a1[2] + a1[3] * a1[3])
+
+    if v1 < 1e-06 then
+        return {0, 0, 0}
+    end
+
+    return {a1[1] / v1, a1[2] / v1, a1[3] / v1}
+end
+
+u0.Vec = {
+    Add = function(a1, a2, a3) -- Line: 928; types: a1: table, a2: table, a3: number?
+        local v1 = a3 or 1
+        return {
+            a1[1] + a2[1] * v1,
+            a1[2] + a2[2] * v1,
+            a1[3] + a2[3] * v1,
+        }
+    end,
+    Sub = function(a1, a2) -- Line: 933; types: a1: table, a2: table
+        return {a1[1] - a2[1], a1[2] - a2[2], a1[3] - a2[3]}
+    end,
+    Dot = function(a1, a2) -- Line: 937; types: a1: table, a2: table
+        return a1[1] * a2[1] + a1[2] * a2[2] + a1[3] * a2[3]
+    end,
+    Cross = cross,
+    Len = function(a1) -- Line: 945; types: a1: table
+        return (math.sqrt(a1[1] * a1[1] + a1[2] * a1[2] + a1[3] * a1[3]))
+    end,
+    Unit = unit,
+}
+local u45 = {P = {0, 0, 0}, X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1}}
+
+function u0.Apply(a1, a2, a3) -- Line: 959; types: a2: table, a3: boolean?
+    local v1 = {
+        a1.X[1] * a2[1] + a1.Y[1] * a2[2] + a1.Z[1] * a2[3],
+        a1.X[2] * a2[1] + a1.Y[2] * a2[2] + a1.Z[2] * a2[3],
+        a1.X[3] * a2[1] + a1.Y[3] * a2[2] + a1.Z[3] * a2[3],
+    }
+
+    if a3 then
+        return v1
+    end
+
+    local P = a1.P
+
+    return {v1[1] + P[1] * 1, v1[2] + P[2] * 1, v1[3] + P[3] * 1}
+end
+
+function u0.PoseFrame(a1) -- Line: 971
+    local v1, v2, v3, v4
+    local v5 = math.rad(a1.Tilt or 0)
+    local v6 = {1, 0, 0}
+    local v7 = {0, math.cos(v5), (math.sin(v5))}
+    local v8 = {0, -math.sin(v5), (math.cos(v5))}
+    v5 = math.rad(a1.Roll or 0)
+
+    if v5 ~= 0 then
+        v2 = math.cos(v5)
+        v3 = math.sin(v5)
+        local v9 = {v6[1] * v2, v6[2] * v2, v6[3] * v2}
+        v1 = v3 or 1
+        local v10 = {
+            v9[1] + v7[1] * v1,
+            v9[2] + v7[2] * v1,
+            v9[3] + v7[3] * v1,
+        }
+        v9 = {-v6[1] * v3, -v6[2] * v3, -v6[3] * v3}
+        v4 = v7
+        v1 = v2 or 1
+        v7 = {
+            v9[1] + v4[1] * v1,
+            v9[2] + v4[2] * v1,
+            v9[3] + v4[3] * v1,
+        }
+        v6 = v10
+    end
+
+    v5 = {a1.Pos[1], a1.Pos[2], a1.Pos[3]}
+    v2 = a1.Tip or 0
+
+    if v2 ~= 0 and a1.Pivot then
+        v3 = math.rad(-v2)
+        local u102 = math.cos(v3)
+        local u105 = math.sin(v3)
+
+        local function rz(a1) -- Line: 984; upvalues: u102 (val), u105 (val); types: a1: table
+            return {
+                u102 * a1[1] - u105 * a1[2],
+                u105 * a1[1] + u102 * a1[2],
+                a1[3],
+            }
+        end
+
+        local Pivot = a1.Pivot
+        local Pivot_2 = a1.Pivot
+        local v11 = {v5[1] - Pivot_2[1], v5[2] - Pivot_2[2], v5[3] - Pivot_2[3]}
+        v1 = {
+            u102 * v11[1] - u105 * v11[2],
+            u105 * v11[1] + u102 * v11[2],
+            v11[3],
+        }
+        v5 = {
+            Pivot[1] + v1[1] * 1,
+            Pivot[2] + v1[2] * 1,
+            Pivot[3] + v1[3] * 1,
+        }
+        v4 = v6
+        v6 = {
+            u102 * v4[1] - u105 * v4[2],
+            u105 * v4[1] + u102 * v4[2],
+            v4[3],
+        }
+        v4 = v7
+        v7 = {
+            u102 * v4[1] - u105 * v4[2],
+            u105 * v4[1] + u102 * v4[2],
+            v4[3],
+        }
+        v4 = v8
+        v8 = {
+            u102 * v4[1] - u105 * v4[2],
+            u105 * v4[1] + u102 * v4[2],
+            v4[3],
+        }
+    end
+
+    return {P = v5, X = v6, Y = v7, Z = v8}
+end
+
+function u0.Frames(a1, a2) -- Line: 997; upvalues: u0 (val), vlerp (val)
+    local v1
+    local v2 = {}
+    local v3 = nil
+
+    for i, j in {"Stack", "Booster", "Upper", "Nose"}, v3 do
+        v1 = a2[j]
+
+        if v1 then
+            v2[j] = (u0.PoseFrame(v1))
+        end
+    end
+
+    local Break = a2.Break
+
+    if Break then
+        v2.Break = u0.PoseFrame({Pos = Break.Pos, Tilt = Break.Tilt})
+    end
+
+    local Stack = v2.Stack or v2.Break or v2.Upper
+    v2.Rocket = Stack
+    local UpY = a1.Upper.UpY
+
+    if v2.Stack then
+        local Stack_2 = v2.Stack
+        v2.Joint = {
+            P = u0.Apply(
+                Stack_2,
+                {0, UpY, 0}
+            ),
+            X = Stack_2.X,
+            Y = Stack_2.Y,
+            Z = Stack_2.Z,
+        }
+
+        return v2
+    end
+
+    if v2.Booster and v2.Upper then
+        v3 = u0.Apply(
+            v2.Booster,
+            {0, UpY, 0}
+        )
+        local Upper = v2.Upper
+        v2.Joint = {
+            P = vlerp(v3, Upper.P, 0.5),
+            X = Upper.X,
+            Y = Upper.Y,
+            Z = Upper.Z,
+        }
+
+        return v2
+    end
+
+    if v2.Upper then
+        v2.Joint = v2.Upper
+    end
+
+    return v2
+end
+
+function u0.Subject(a1) -- Line: 1026
+    if type(a1) ~= "table" then
+        return "Vehicle"
+    end
+
+    if type(a1.Subject) == "string" then
+        return a1.Subject
+    end
+
+    local Frame = a1.Frame
+
+    if Frame == "Follow" then
+        Frame = a1.Model
+    elseif Frame == "P" and type(a1.Track) == "table" then
+        Frame = a1.Track[1]
+    end
+
+    if Frame ~= "Booster" and Frame ~= "Nose" then
+        return "Vehicle"
+    end
+
+    return Frame
+end
+
+function u0.SubjectFrame(a1, a2) -- Line: 1046; types: a2: string
+    if a2 == "Booster" then
+        return a1.Booster
+    end
+
+    if a2 == "Nose" then
+        return a1.Nose
+    end
+
+    return a1.Stack or a1.Break or a1.Upper
+end
+
+function u0.Camera(a1, a2, a3, a4)
+    -- Line: 1057
+    -- upvalues: u45 (val), vlerp (val), u0 (val), unit (val)
+    -- types: a4: number
+    local v1, v2, v3, v4
+    local Row = a2.Row
+    local v5 = (a4 - a2.From) / math.max(a2.To - a2.From, 0.01)
+    local v6 = if not (v5 < 0) then if not (v5 > 1) then v5 else 1 else 0
+    local Fov_3 = 60
+
+    if type(Row.Fov) == "table" then
+        v2 = Row.Fov[1]
+        Fov_3 = v2 + (Row.Fov[2] - v2) * v6
+    elseif type(Row.Fov) == "number" then
+        Fov_3 = Row.Fov
+    end
+
+    local Frame = Row.Frame
+
+    if Frame == "Set" then
+        return nil
+    end
+
+    if Frame == "P" then
+        v3 = u45
+    elseif Frame ~= "Follow" then
+        v3 = a3[Frame]
+    else
+        v4 = a3[Row.Model]
+        v3 = v4 and {P = v4.P, X = u45.X, Y = u45.Y, Z = u45.Z}
+    end
+
+    if not v3 then
+        return nil
+    end
+
+    local Eye = Row.Eye or {0, 0, 0}
+
+    if Row.EyeTo then
+        local EyeTo = Row.EyeTo
+        local v7 = v6
+        v1 = if not (v7 < 0) then if not (v7 > 1) then v7 else 1 else 0
+        Eye = vlerp(Eye, EyeTo, v1 * v1 * (3 - v1 * 2))
+    end
+
+    v6 = u0.Apply(v3, Eye)
+    v4 = nil
+
+    if type(Row.Track) == "table" then
+        v2 = a3[Row.Track[1]]
+        v4 = v2 and u0.Apply(
+            v2,
+            {0, Row.Track.Up or 0, 0}
+        )
+    elseif Row.Look then
+        v4 = u0.Apply(v3, Row.Look)
+    end
+
+    if v4 then
+        local v8 = {v4[1] - v6[1], v4[2] - v6[2], v4[3] - v6[3]}
+        v1 = v8[1] * v8[1] + v8[2] * v8[2] + v8[3] * v8[3]
+
+        if not (math.sqrt(v1) < 0.01) then
+            local v9 = u0.Apply(
+                v3,
+                Row.Up or {0, 1, 0},
+                true
+            )
+            local v10 = unit({v4[1] - v6[1], v4[2] - v6[2], v4[3] - v6[3]})
+            v1 = unit(v9)
+
+            if 0.995
+                < (math.abs(v10[1] * v1[1] + v10[2] * v1[2] + v10[3] * v1[3])) then
+                v9 = {-v3.Z[1], -v3.Z[2], -v3.Z[3]}
+            end
+
+            return {Eye = v6, Target = v4, Up = v9, Fov = Fov_3}
+        end
+    end
+
+    return nil
+end
+
+function u0.Capsules(a1, a2, a3) -- Line: 1107; upvalues: u0 (val)
+    local Capsules, Legs, R, v1, v2, v3, v4
+    local v5 = {}
+    local v6 = {"Stack", "Booster", "Upper", "Nose"}
+    local v7 = nil
+    local v8 = nil
+    local v9, v10 = a3, a1
+
+    for i, j in v6, v7, v8 do
+        v4 = v9[j]
+        Capsules = v10.Capsules and v10.Capsules[j]
+        v2 = v1[j]
+
+        if v4 and Capsules then
+            if not v2 or not (1 <= (v2.Fade or 0)) then
+                R = Capsules.R
+
+                if Capsules.Legs and 0 < (v1.Legs or 0) then
+                    Legs = Capsules.Legs
+                    v3 = v1.Legs / math.max(v10.Legs.Angle, 1e-06)
+                    R = math.max(R, Legs * (if not (v3 < 0) then if not (v3 > 1) then v3 else 1 else 0))
+                end
+
+                table.insert(
+                    v5,
+                    {
+                        Name = j,
+                        A = u0.Apply(
+                            v4,
+                            {0, Capsules.A, 0}
+                        ),
+                        B = u0.Apply(
+                            v4,
+                            {0, Capsules.B, 0}
+                        ),
+                        R = R,
+                    }
+                )
+            end
+        end
+    end
+
+    return v5
+end
+
+function u0.CapsuleGap(a1, a2) -- Line: 1130; types: a1: table
+    local B = a2.B
+    local A = a2.A
+    local v1 = {B[1] - A[1], B[2] - A[2], B[3] - A[3]}
+    local A_2 = a2.A
+    local v2 = {a1[1] - A_2[1], a1[2] - A_2[2], a1[3] - A_2[3]}
+    local v3 = (v2[1] * v1[1] + v2[2] * v1[2] + v2[3] * v1[3])
+        / math.max(v1[1] * v1[1] + v1[2] * v1[2] + v1[3] * v1[3], 1e-06)
+    local v4 = if not (v3 < 0) then if not (v3 > 1) then v3 else 1 else 0
+    local A_3 = a2.A
+    local v5 = v4 or 1
+    local v6 = {
+        A_3[1] + v1[1] * v5,
+        A_3[2] + v1[2] * v5,
+        A_3[3] + v1[3] * v5,
+    }
+    v2 = {a1[1] - v6[1], a1[2] - v6[2], a1[3] - v6[3]}
+
+    return math.sqrt(v2[1] * v2[1] + v2[2] * v2[2] + v2[3] * v2[3])
+        - a2.R
+end
+
+function u0.InView(a1, a2, a3) -- Line: 1139; upvalues: unit (val), cross (val); types: a2: table, a3: number
+    local Target = a1.Target
+    local Eye = a1.Eye
+    local v1 = unit({Target[1] - Eye[1], Target[2] - Eye[2], Target[3] - Eye[3]})
+    local v2 = unit((cross(v1, a1.Up)))
+    local v3 = cross(v2, v1)
+    local Eye_2 = a1.Eye
+    local v4 = {a2[1] - Eye_2[1], a2[2] - Eye_2[2], a2[3] - Eye_2[3]}
+    local v5 = v4[1] * v1[1] + v4[2] * v1[2] + v4[3] * v1[3]
+
+    if v5 <= 1e-06 then
+        return 0, 0, v5
+    end
+
+    v1 = math.tan((math.rad(a1.Fov)) / 2)
+
+    return (v4[1] * v2[1] + v4[2] * v2[2] + v4[3] * v2[3]) / v5 / (v1 * a3),
+        (v4[1] * v3[1] + v4[2] * v3[2] + v4[3] * v3[3]) / v5 / v1, v5
+end
+
+local function monotone(a1, a2, a3) -- Line: 1155; types: a1: table, a2: number, a3: number
+    local u3 = #a1
+
+    if a3 <= a1[1][1] then
+        return a1[1][a2]
+    end
+
+    if a1[u3][1] <= a3 then
+        return a1[u3][a2]
+    end
+
+    local v1 = 1
+
+    while v1 < u3 - 1 do
+        if not (a1[v1 + 1][1] <= a3) then
+            break
+        end
+
+        v1 = v1 + 1
+    end
+
+    local function slope(a1_2) -- Line: 1166; upvalues: a1 (val), a2 (val); types: a1_2: number
+        return (a1[a1_2 + 1][a2] - a1[a1_2][a2])
+            / math.max(a1[a1_2 + 1][1] - a1[a1_2][1], 1e-06)
+    end
+
+    local function tangent(a1_2) -- Line: 1169; upvalues: u3 (val), a1 (val), a2 (val); types: a1_2: number
+        local v1
+
+        if not (a1_2 <= 1) and not (u3 <= a1_2) then
+            local v2 = a1_2 - 1
+            local v3 = (a1[v2 + 1][a2] - a1[v2][a2])
+                / math.max(a1[v2 + 1][1] - a1[v2][1], 1e-06)
+            v1 = (a1[a1_2 + 1][a2] - a1[a1_2][a2])
+                / math.max(a1[a1_2 + 1][1] - a1[a1_2][1], 1e-06)
+
+            if v3 * v1 <= 0 then
+                return 0
+            end
+
+            return 2 / (1 / v3 + 1 / v1)
+        end
+
+        if a1_2 <= 1 then
+            return (a1[2][a2] - a1[1][a2])
+                / math.max(a1[2][1] - a1[1][1], 1e-06)
+        end
+
+        v1 = u3 - 1
+
+        return (a1[v1 + 1][a2] - a1[v1][a2])
+            / math.max(a1[v1 + 1][1] - a1[v1][1], 1e-06)
+    end
+
+    local v2 = a1[v1 + 1][1] - a1[v1][1]
+    local v3 = (a3 - a1[v1][1]) / math.max(v2, 1e-06)
+    local v4 = tangent(v1) * v2
+    local v5 = tangent(v1 + 1) * v2
+    local v6 = a1[v1][a2]
+    local v7 = a1[v1 + 1][a2]
+    local v8 = v3 * v3
+    local v9 = v3 * v3 * v3
+
+    return (2 * v9 - 3 * v8 + 1) * v6 + (v9 - 2 * v8 + v3) * v4
+        + (-2 * v9 + 3 * v8) * v7
+        + (v9 - v8) * v5
+end
+
+function u0.Readout(a1, a2, a3, a4, a5, a6)
+    -- Line: 1190
+    -- upvalues: u0 (val), monotone (val)
+    -- types: a4: boolean, a5: number, a6: string?
+    local u10 = if type(a3) ~= "table" then {} else a3
+    local Readout = a1.Readout
+
+    if type(Readout) ~= "table" then
+        return 0, 0
+    end
+
+    if u10.Ignition ~= "Scrub" and u10.Ignition ~= "Blast" then
+        local function at(a1_2) -- Line: 1199; upvalues: u0 (upval), a1 (val), a2 (val); types: a1_2: string
+            return u0.ResultAt(a1, a2, a1_2) or (1 / 0)
+        end
+
+        local function vehicle(a1_2)
+            -- Line: 1202
+            -- upvalues: u10 (val), u0 (upval), a1 (val), a2 (val), monotone (upval), Readout (val)
+            -- types: a1_2: number
+            if u10.MaxStress == "Breakup" then
+                a1_2 = math.min(a1_2, (u0.ResultAt(a1, a2, "MaxStress")) or (1 / 0))
+            elseif u10.Separation == "Fail" then
+                a1_2 = math.min(a1_2, (u0.ResultAt(a1, a2, "Separation")) or (1 / 0))
+            elseif u10.Orbit == "Fail" then
+                a1_2 = math.min(a1_2, (u0.ResultAt(a1, a2, "Orbit")) or (1 / 0))
+            end
+
+            return (math.max(monotone(Readout.Vehicle, 2, a1_2), 0)),
+                (math.max(monotone(Readout.Vehicle, 3, a1_2), 0))
+        end
+
+        if a6 == "Booster" and Readout.Booster[1][1] <= a5 and a4 then
+            return (math.max(monotone(Readout.Booster, 2, a5), 0)),
+                (math.max(monotone(Readout.Booster, 3, a5), 0))
+        end
+
+        if a6 == "Nose" and Readout.Nose[1][1] <= a5 then
+            return (math.max(monotone(Readout.Nose, 2, a5), 0)),
+                (math.max(monotone(Readout.Nose, 3, a5), 0))
+        end
+
+        return vehicle(a5)
+    end
+
+    return 0, 0
+end
+
+function u0.NoseHome(a1) -- Line: 1223
+    local v1 = if type(a1) ~= "table" then {} else a1
+    local v2 = false
+
+    if v1.Orbit == "Ok" then
+        v2 = false
+
+        if v1.Separation ~= nil then
+            v2 = v1.Separation ~= "Fail"
+        end
+    end
+
+    return v2
+end
+
+function u0.StampAt(a1, a2) -- Line: 1230; upvalues: u0 (val)
+    if not u0.NoseHome(a2) then
+        return nil
+    end
+
+    local Nose = a1.Nose
+    local T = Nose[#Nose].T
+
+    return T + (a1.Broadcast and a1.Broadcast.NoseStamp or 1)
+end
+
+function u0.Caption(a1, a2, a3, a4, a5) -- Line: 1241; upvalues: u0 (val); types: a4: boolean, a5: number
+    local v1, v2
+    local v3 = if type(a3) ~= "table" then {} else a3
+    local Id = nil
+    local u140 = (-1 / 0)
+    local u141 = nil
+    local Moments_2 = if type(a2) ~= "table" then
+        {}
+    else
+        if type(a2.Moments) ~= "table" then {} else a2.Moments
+    local v4 = nil
+
+    for i, j in Moments_2, nil, v4 do
+        v1 = v3[j.Id]
+        v2 = u0.ResultAt(a1, a2, j.Id)
+
+        if v1 ~= nil and v2 and v2 <= a5 and u140 <= v2 then
+            Id = j.Id
+            u140 = v2
+            u141 = v1
+        end
+    end
+
+    local Captions = a1.Captions
+
+    if type(Captions) ~= "table" then
+        v4 = u141
+        return Id, v4
+    end
+
+    local Landing = v3.Landing
+    local v5 = if Landing == nil then if not a4 then "Spent" else nil else Landing
+    v4 = a4
+
+    if v4 then
+        v4 = false
+
+        if v5 ~= "Spent" then
+            v4 = false
+
+            if v3.MaxStress == "Ok" then
+                v4 = v3.Ignition == "Ok"
+            end
+        end
+    end
+
+    local function extra(a1, a2, a3)
+        -- Line: 1257
+        -- upvalues: a5 (val), u140 (ref), Id (ref), u141 (ref)
+        -- types: a1: string, a2: number?, a3: boolean
+        if a3 and a2 and a2 <= a5 and u140 < a2 then
+            Id = "Extra"
+            u140 = a2
+            u141 = a1
+        end
+    end
+
+    local v6 = u0.ResultAt(a1, a2, "Landing") or (1 / 0)
+    local v7 = u0.ResultAt(a1, a2, "Release") or (1 / 0)
+    local BoosterBack = Captions.BoosterBack
+
+    if v4 and a5 < v6 and BoosterBack and BoosterBack <= a5 and u140 < BoosterBack then
+        Id = "Extra"
+        u140 = BoosterBack
+        u141 = "BoosterBack"
+    end
+
+    v1 = v6 + (Captions.DoorsWait or 3)
+    v2 = false
+
+    if v3.Orbit == "Ok" then
+        v2 = false
+
+        if v3.Separation ~= "Fail" then
+            v2 = a5 < v7
+        end
+    end
+
+    if v2 and v1 and v1 <= a5 and u140 < v1 then
+        Id = "Extra"
+        u140 = v1
+        u141 = "DoorsWait"
+    end
+
+    if u0.NoseHome(v3) then
+        local NoseChutes = Captions.NoseChutes
+
+        if NoseChutes and NoseChutes <= a5 and u140 < NoseChutes then
+            Id = "Extra"
+            u140 = NoseChutes
+            u141 = "NoseChutes"
+        end
+
+        local Nose = a1.Nose
+        local T = Nose[#Nose].T
+
+        if T and T <= a5 and u140 < T then
+            Id = "Extra"
+            u140 = T
+            u141 = "NoseDown"
+        end
+    end
+
+    v2 = u141
+
+    return Id, v2
+end
+
+return u0

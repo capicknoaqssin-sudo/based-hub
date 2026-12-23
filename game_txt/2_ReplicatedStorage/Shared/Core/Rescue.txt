@@ -1,0 +1,397 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local function round(a1) -- Line: 65; types: a1: number
+    return math.floor(a1 * 100 + 0.5) / 100
+end
+
+local function num(a1) -- Line: 69
+    local v1 = tonumber(a1)
+
+    if v1 and v1 == v1 and v1 > (-1 / 0) and v1 < (1 / 0) then
+        return v1
+    end
+
+    return 0
+end
+
+function build(a1) -- Line: 74; upvalues: build (val)
+    local Data = a1.Data
+    local Machines = a1.Machines
+    local Handling = a1.Handling
+    local Cables = a1.Cables
+    local Machine = a1.Machine
+    local u6 = {Data = Data}
+
+    function u6.Kit() -- Line: 84; upvalues: Handling (val), Machines (val), Data (val), Cables (val)
+        local Class = Handling.Kit.Class
+        local v1 = Machines.Classes[Class]
+        local v2 = {}
+
+        if v1 then
+            table.insert(v2, v1.Case)
+
+            for i, j in v1.Parts do
+                table.insert(v2, j.Part)
+            end
+        end
+
+        return {
+            Class = Class,
+            Parts = v2,
+            Leads = table.clone(
+                Data.Leads or Cables.Starter and Cables.Starter.Cables or {}
+            ),
+        }
+    end
+
+    function u6.KitFor(a1) -- Line: 98; upvalues: u6 (val); types: a1: table?
+        local v1 = u6.Kit()
+
+        if type(a1) == "table" and #a1 ~= 0 then
+            local v2
+            local v3 = {}
+
+            for i, j in a1 do
+                v3[j] = true
+            end
+
+            local v4 = true
+
+            for k, n in u6.Needs() do
+                if not v3[n] then
+                    v4 = false
+                    break
+                end
+            end
+
+            if v4 then
+                v1.Full = true
+                return v1
+            end
+
+            local v5 = {}
+            local v6 = {}
+
+            for m, i5 in v1.Parts do
+                v4 = u6.KeyOf(i5)
+
+                if v4 and v3[v4] then
+                    v3[v4] = nil
+                    table.insert(v5, i5)
+                end
+            end
+
+            for i6, i7 in v1.Leads do
+                v2 = u6.KeyOf(i7)
+
+                if v2 and v3[v2] then
+                    v3[v2] = nil
+                    table.insert(v6, i7)
+                end
+            end
+
+            local v7 = {Class = v1.Class, Parts = v5, Leads = v6}
+            local v8 = false
+
+            if #v5 == #v1.Parts then
+                v8 = #v6 == #v1.Leads
+            end
+
+            v7.Full = v8
+
+            return v7
+        end
+
+        v1.Full = true
+
+        return v1
+    end
+
+    function u6.KeyOf(a1) -- Line: 143; upvalues: Machine (val), Cables (val)
+        if type(a1) ~= "string" then
+            return nil
+        end
+
+        local v1 = Machine.Part(a1)
+
+        if v1 then
+            return v1.Kind
+        end
+
+        v1 = Cables.Cables[a1]
+
+        if type(v1) == "table" and type(v1.Type) == "string" then
+            return "Lead:" .. v1.Type
+        end
+
+        return nil
+    end
+
+    function u6.Needs() -- Line: 158; upvalues: u6 (val), Data (val)
+        local v1
+        local u0 = {}
+        local u1 = {}
+
+        local function add(a1) -- Line: 160; upvalues: u1 (val), u0 (val); types: a1: string?
+            if a1 and not u1[a1] then
+                u1[a1] = true
+                table.insert(u0, a1)
+            end
+        end
+
+        for i, j in u6.Kit().Parts do
+            v1 = u6.KeyOf(j)
+
+            if v1 and not u1[v1] then
+                u1[v1] = true
+                table.insert(u0, v1)
+            end
+        end
+
+        for k, n in Data.LeadTypes do
+            v1 = "Lead:" .. n
+
+            if v1 and not u1[v1] then
+                u1[v1] = true
+                table.insert(u0, v1)
+            end
+        end
+
+        return u0
+    end
+
+    function u6.Covered(a1) -- Line: 175; upvalues: u6 (val); types: a1: table?
+        local v1
+        local v2 = {}
+
+        for i, j in a1 or {} do
+            v1 = u6.KeyOf(j)
+
+            if v1 then
+                v2[v1] = true
+            end
+        end
+
+        return v2
+    end
+
+    local function itemKey(a1) -- Line: 187
+        if a1.Source == "Part" then
+            return a1.Kind
+        end
+
+        if a1.Source ~= "Cable" then
+            return nil
+        end
+
+        local Row = a1.Row
+
+        if type(Row) == "table" and type(Row.Type) == "string" then
+            return "Lead:" .. Row.Type
+        end
+
+        return nil
+    end
+
+    function u6.Prices(a1, a2) -- Line: 198; upvalues: u6 (val)
+        local Items, Kind, Row, v1, v2, v3, v4
+        local v5 = {}
+
+        for i, j in u6.Needs() do
+            v5[j] = true
+        end
+
+        local v6 = {}
+
+        for k, n in a1.Catalogue() do
+            Items = n.Items or {}
+            v3 = nil
+            v4 = nil
+
+            for m, i5 in Items, v3, v4 do
+                if i5.Source == "Part" then
+                    Kind = i5.Kind
+                elseif i5.Source ~= "Cable" then
+                    Kind = nil
+                else
+                    Row = i5.Row
+                    Kind = if type(Row) ~= "table" then
+                        nil
+                    else
+                        if type(Row.Type) ~= "string" then nil else "Lead:" .. Row.Type
+                end
+
+                if Kind
+                    and v5[Kind]
+                    and not i5.Exclusive
+                    and type(i5.Price) == "number" then
+                    if v2 == nil or not v1.Unlocked or v1.Unlocked(i5, v2) then
+                        if v6[Kind] == nil or i5.Price < v6[Kind] then
+                            v6[Kind] = i5.Price
+                        end
+                    end
+                end
+            end
+        end
+
+        return v6
+    end
+
+    function u6.Need(a1, a2) -- Line: 221; upvalues: u6 (val); types: a1: table?, a2: table
+        local v1 = u6.Covered(a1)
+        local v2 = 0
+        local v3 = {}
+
+        for i, j in u6.Needs() do
+            if not v1[j] and a2[j] ~= nil then
+                v2 = v2 + a2[j]
+                table.insert(v3, j)
+            end
+        end
+
+        return math.floor(v2 * 100 + 0.5) / 100, v3
+    end
+
+    function u6.Stuck(a1, a2) -- Line: 233; upvalues: u6 (val); types: a2: table
+        if type(a1) ~= "table" then
+            return false, 0, {}
+        end
+
+        local v1, v2 = u6.Need(a1.Owned, a2)
+
+        if a1.Running ~= true then
+            local v3 = tonumber(a1.Orders)
+            local v4 = if not v3 then
+                0
+            else
+                if v3 ~= v3 then
+                    0
+                else
+                    if not (v3 > (-1 / 0)) then 0 else if not (v3 < (1 / 0)) then 0 else v3
+
+            if not (v4 > 0) and a1.Built ~= true then
+                v4 = false
+
+                if v1 > 0 then
+                    local v5 = tonumber(a1.Cash)
+                    v4 = (if not v5 then
+                        0
+                    else
+                        if v5 ~= v5 then
+                            0
+                        else
+                            if not (v5 > (-1 / 0)) then 0 else if not (v5 < (1 / 0)) then 0 else v5)
+                        < v1
+                end
+
+                return v4, v1, v2
+            end
+        end
+
+        return false, v1, v2
+    end
+
+    function u6.Value(a1) -- Line: 246; upvalues: u6 (val)
+        local v1 = u6.Kit()
+        local v2 = table.clone(v1.Parts)
+
+        table.move(v1.Leads, 1, #v1.Leads, #v2 + 1, v2)
+
+        v1 = tonumber((a1.SellPriceOf(v2)))
+
+        return math.floor((if not v1 then 0 else if v1 ~= v1 then 0 else if not (v1 > (-1 / 0)) then 0 else if not (v1 < (1 / 0)) then 0 else v1) * 100 + 0.5)
+            / 100
+    end
+
+    function u6.Repay(a1, a2) -- Line: 253
+        local v1 = tonumber(a1)
+        local v2 = math.max((math.floor((if not v1 then 0 else if v1 ~= v1 then 0 else if not (v1 > (-1 / 0)) then 0 else if not (v1 < (1 / 0)) then 0 else v1) * 100 + 0.5)) / 100, 0)
+        local v3 = tonumber(a2)
+        local v4 = math.max((math.floor((if not v3 then 0 else if v3 ~= v3 then 0 else if not (v3 > (-1 / 0)) then 0 else if not (v3 < (1 / 0)) then 0 else v3) * 100 + 0.5)) / 100, 0)
+        local v5 = math.min(v2, v4)
+
+        return math.floor((v4 - v5) * 100 + 0.5) / 100, math.floor((v2 - v5) * 100 + 0.5) / 100, v5
+    end
+
+    function u6.Forgive(a1, a2) -- Line: 260
+        local v1 = tonumber(a1)
+        local v2 = math.max((math.floor((if not v1 then 0 else if v1 ~= v1 then 0 else if not (v1 > (-1 / 0)) then 0 else if not (v1 < (1 / 0)) then 0 else v1) * 100 + 0.5)) / 100, 0)
+        local v3 = tonumber(a2)
+        v3 = (v2
+            - (math.max(if not v3 then 0 else if v3 ~= v3 then 0 else if not (v3 > (-1 / 0)) then 0 else if not (v3 < (1 / 0)) then 0 else v3, 0)))
+            * 100
+
+        return (math.max((math.floor(v3 + 0.5)) / 100, 0))
+    end
+
+    function u6.Money(a1) -- Line: 265; upvalues: Data (val)
+        local v1 = tonumber(a1)
+        local v2 = math.floor((if not v1 then 0 else if v1 ~= v1 then 0 else if not (v1 > (-1 / 0)) then 0 else if not (v1 < (1 / 0)) then 0 else v1) * 100 + 0.5)
+            / 100
+        local v3 = math.floor((math.abs(v2)))
+        v1 = math.floor(((math.abs(v2)) - v3) * 100 + 0.5)
+        v3 = string.reverse((string.gsub(string.reverse((tostring(v3))), "(%d%d%d)", "%1,")))
+
+        if string.sub(v3, 1, 1) == "," then
+            v3 = string.sub(v3, 2)
+        end
+
+        local v4 = if not (v1 > 0) then v3 else string.format("%s.%02d", v3, v1)
+
+        return (if not (v2 < 0) then "" else "-") .. string.format(Data.Money, v4)
+    end
+
+    function u6.SellLine(a1) -- Line: 278; upvalues: Data (val), u6 (val)
+        local v1 = tonumber(a1)
+        local v2 = math.floor((if not v1 then 0 else if v1 ~= v1 then 0 else if not (v1 > (-1 / 0)) then 0 else if not (v1 < (1 / 0)) then 0 else v1) * 100 + 0.5)
+            / 100
+
+        if v2 <= 0 then
+            return nil
+        end
+
+        return string.format(Data.Text.SellLine, u6.Money(v2))
+    end
+
+    function u6.RepaidText(a1, a2) -- Line: 286; upvalues: Data (val), u6 (val)
+        local v1 = tonumber(a2)
+
+        if math.floor((if not v1 then 0 else if v1 ~= v1 then 0 else if not (v1 > (-1 / 0)) then 0 else if not (v1 < (1 / 0)) then 0 else v1) * 100 + 0.5)
+            / 100
+            <= 0 then
+            return string.format(Data.Text.RepaidAll, u6.Money(a1))
+        end
+
+        return string.format(Data.Text.Repaid, u6.Money(a1), u6.Money(a2))
+    end
+
+    function u6.With(a1)
+        -- Line: 293
+        -- upvalues: build (upval), Data (val), Machines (val), Handling (val), Cables (val), Machine (val)
+        local v1 = build
+        local v2 = {}
+        local Data_2 = a1.Data or Data
+        v2.Data = Data_2
+        local Machines_2 = a1.Machines or Machines
+        v2.Machines = Machines_2
+        local Handling_2 = a1.Handling or Handling
+        v2.Handling = Handling_2
+        local Cables_2 = a1.Cables or Cables
+        v2.Cables = Cables_2
+        local Machine_2 = a1.Machine or Machine
+        v2.Machine = Machine_2
+
+        return v1(v2)
+    end
+
+    return u6
+end
+
+return (build({
+    Data = require(ReplicatedStorage.Balancing.Core.Rescue),
+    Machines = require(ReplicatedStorage.Balancing.Core.Machines),
+    Handling = require(ReplicatedStorage.Balancing.Core.Handling),
+    Cables = require(ReplicatedStorage.Balancing.Core.Cables),
+    Machine = require(ReplicatedStorage.Shared.Core.Machine),
+}))

@@ -1,0 +1,21 @@
+return {
+    Name = "site",
+    Description = "Sites: travel <player> <Street|Desert> | give <player> Desert [open] | info <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "travel | give | info"},
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "site",
+            Description = "travel / give: Street or Desert",
+            Optional = true,
+        },
+        {
+            Type = "string",
+            Name = "option",
+            Description = "give: open (finish every build phase)",
+            Optional = true,
+        },
+    },
+}

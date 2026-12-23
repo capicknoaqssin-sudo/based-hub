@@ -1,0 +1,353 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Skip = require(ReplicatedStorage.Balancing.Core.Skip)
+local Training = require(ReplicatedStorage.Balancing.Core.Training)
+local u15 = {}
+
+local function finite(a1) -- Line: 75
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function trains(a1) -- Line: 83
+    if type(a1) == "table" and a1.Active == true and a1.Paused ~= true then
+        local Size = a1.Size
+        local v1 = if type(Size) ~= "number" then
+            nil
+        else
+            if Size ~= Size then
+                nil
+            else
+                if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size
+        local Done = a1.Done
+        local v2 = if type(Done) ~= "number" then
+            nil
+        else
+            if Done ~= Done then
+                nil
+            else
+                if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done
+        local v3 = false
+
+        if v1 ~= nil then
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = v2 < v1
+            end
+        end
+
+        return v3
+    end
+
+    return false
+end
+
+function u15.Rate(a1, a2) -- Line: 91
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if v1 and not (v1 <= 0) then
+        local v2 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+        if not v2 or v2 <= 0 then
+            v2 = 1
+        end
+
+        return v1 / v2
+    end
+
+    return 0
+end
+
+function u15.TFMinutes(a1, a2, a3) -- Line: 103; upvalues: u15 (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if v1 and not (v1 <= 0) then
+        return v1 * 3600 * u15.Rate(a2, a3)
+    end
+
+    return 0
+end
+
+function u15.Room(a1, a2, a3) -- Line: 111
+    local v1
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if type(a1) ~= "table" or a1.Active ~= true then
+        v1 = false
+    elseif a1.Paused ~= true then
+        local Size = a1.Size
+        local v3 = if type(Size) ~= "number" then
+            nil
+        else
+            if Size ~= Size then
+                nil
+            else
+                if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size
+        local Done = a1.Done
+        local v4 = if type(Done) ~= "number" then
+            nil
+        else
+            if Done ~= Done then
+                nil
+            else
+                if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done
+        v1 = false
+
+        if v3 ~= nil then
+            v1 = false
+
+            if v4 ~= nil then
+                v1 = v4 < v3
+            end
+        end
+    else
+        v1 = false
+    end
+
+    if v1 and v2 and not (v2 <= 0) then
+        return (math.max(a1.Size - v2 * (math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)) - a1.Done, 0))
+    end
+
+    return 0
+end
+
+function u15.Left(a1, a2, a3, a4) -- Line: 120; upvalues: u15 (val)
+    local v1
+    local v2 = u15.Rate(a2, a3)
+
+    if type(a1) ~= "table" or a1.Active ~= true then
+        v1 = false
+    elseif a1.Paused ~= true then
+        local Size = a1.Size
+        local v3 = if type(Size) ~= "number" then
+            nil
+        else
+            if Size ~= Size then
+                nil
+            else
+                if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size
+        local Done = a1.Done
+        local v4 = if type(Done) ~= "number" then
+            nil
+        else
+            if Done ~= Done then
+                nil
+            else
+                if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done
+        v1 = false
+
+        if v3 ~= nil then
+            v1 = false
+
+            if v4 ~= nil then
+                v1 = v4 < v3
+            end
+        end
+    else
+        v1 = false
+    end
+
+    if v1 and not (v2 <= 0) then
+        return (math.ceil((u15.Room(a1, a2, a4)) / v2 - 1e-06))
+    end
+
+    return nil
+end
+
+function u15.Fit(a1, a2, a3, a4, a5) -- Line: 128; upvalues: u15 (val)
+    local v1 = math.max((if type(a5) ~= "number" then nil else if a5 ~= a5 then nil else if not (a5 > (-1 / 0)) then nil else if not (a5 < (1 / 0)) then nil else a5) or 0, 0)
+    local v2 = u15.Rate(a2, a3)
+
+    if not (v1 <= 0) and not (v2 <= 0) then
+        local v3 = math.min(v1 * v2, (u15.Room(a1, a2, a4)))
+        local v4 = math.min(v3 / v2, v1)
+
+        return v3, v4, v1 - v4
+    end
+
+    return 0, 0, v1
+end
+
+function u15.FinishProduct(a1, a2) -- Line: 145
+    local v1 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if type(a1) == "table" and v1 and not (v1 <= 0) then
+        local Hours, v2
+        local v3 = nil
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in a1, v4, v5 do
+            v2 = false
+
+            if type(j) == "table" then
+                Hours = j.Hours
+                v2 = if type(Hours) ~= "number" then
+                    nil
+                else
+                    if Hours ~= Hours then
+                        nil
+                    else
+                        if not (Hours > (-1 / 0)) then nil else if not (Hours < (1 / 0)) then nil else Hours
+            end
+
+            if v2 and v1 <= v2 * 3600 then
+                if v3 == nil or v2 < v3.Hours then
+                    v3 = j
+                end
+            end
+        end
+
+        return v3
+    end
+
+    return nil
+end
+
+function u15.Sellable(a1, a2, a3, a4) -- Line: 160; upvalues: Training (val), u15 (val), Skip (val)
+    local v1 = if type(a4) ~= "table" then {} else a4
+    local Run = not (type(a1) ~= "table") and a1.Run or nil
+    local TrainPerSecond = if type(a2) ~= "table" then nil else a2.TrainPerSecond
+    local StretchSeconds = v1.StretchSeconds
+    local v2 = u15.Left(Run, TrainPerSecond, a3, (if type(StretchSeconds) ~= "number" then nil else if StretchSeconds ~= StretchSeconds then nil else if not (StretchSeconds > (-1 / 0)) then nil else if not (StretchSeconds < (1 / 0)) then nil else StretchSeconds) or Training.Stretch.Seconds)
+
+    if v2 == nil then
+        return false, nil
+    end
+
+    local FromGen = v1.FromGen
+    local FromGen_2 = (if type(FromGen) ~= "number" then
+        nil
+    else
+        if FromGen ~= FromGen then
+            nil
+        else
+            if not (FromGen > (-1 / 0)) then nil else if not (FromGen < (1 / 0)) then nil else FromGen)
+        or Skip.FromGen
+    local MinSeconds = v1.MinSeconds
+    local MinSeconds_2 = (if type(MinSeconds) ~= "number" then
+        nil
+    else
+        if MinSeconds ~= MinSeconds then
+            nil
+        else
+            if not (MinSeconds > (-1 / 0)) then nil else if not (MinSeconds < (1 / 0)) then nil else MinSeconds)
+        or Skip.MinSeconds
+    local Gen = Run.Gen
+    local v3 = if type(Gen) ~= "number" then
+        nil
+    else
+        if Gen ~= Gen then
+            nil
+        else
+            if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen
+
+    if v3 and not (v3 < FromGen_2) then
+        if v1.Phase ~= "Stretch" and v1.Phase ~= "Test" then
+            return MinSeconds_2 <= v2, v2
+        end
+
+        return false, v2
+    end
+
+    return false, v2
+end
+
+function u15.Bank(a1, a2, a3) -- Line: 181; upvalues: Skip (val)
+    local v1 = math.max(((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0) + ((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0), 0)
+
+    if v1
+        < ((if type(a3) ~= "number" then
+            nil
+        else
+            if a3 ~= a3 then
+                nil
+            else
+                if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+            or Skip.BankDust) then
+        return 0
+    end
+
+    return v1
+end
+
+u15.Targets = {"Training", "Build", "Range", "Rocket"}
+u15.FlightTargets = {"Practice", "Landing"}
+
+function u15.ValidTarget(a1) -- Line: 198; upvalues: u15 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = true
+
+        if table.find(u15.Targets, a1) == nil then
+            v1 = table.find(u15.FlightTargets, a1) ~= nil
+        end
+    end
+
+    return v1
+end
+
+function u15.Target(a1, a2, a3) -- Line: 203; upvalues: u15 (val)
+    if type(a1) == "table" and a1.Target ~= "Training" and u15.ValidTarget(a1.Target) then
+        local At = a1.At
+        local v1 = if type(At) ~= "number" then
+            nil
+        else
+            if At ~= At then
+                nil
+            else
+                if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At
+        local v2 = if type(a2) ~= "number" then
+            nil
+        else
+            if a2 ~= a2 then
+                nil
+            else
+                if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+        local v3 = if type(a3) ~= "number" then
+            nil
+        else
+            if a3 ~= a3 then
+                nil
+            else
+                if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3
+
+        if v1 and v2 and v3 then
+            local v4 = v2 - v1
+
+            if v4 >= 0 and v4 <= v3 then
+                return a1.Target
+            end
+
+            return "Training"
+        end
+
+        return "Training"
+    end
+
+    return "Training"
+end
+
+return u15

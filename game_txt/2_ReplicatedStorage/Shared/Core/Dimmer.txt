@@ -1,0 +1,68 @@
+local u0 = {}
+
+local function round(a1) -- Line: 24; types: a1: number
+    return math.floor(a1 * 100 + 0.5) / 100
+end
+
+function u0.Clamp(a1, a2) -- Line: 28
+    if type(a1) == "number" and a1 == a1 then
+        return math.floor((math.clamp(a1, a2.Min, a2.Max)) * 100 + 0.5) / 100
+    end
+
+    return a2.Default
+end
+
+function u0.Step(a1, a2, a3) -- Line: 35; upvalues: u0 (val); types: a1: number, a2: number
+    local Step = a3.Step
+    local v1 = u0.Clamp(a1, a3) / Step
+
+    return u0.Clamp((if not (a2 > 0) then math.ceil(v1 - 1e-06) - 1 else math.floor(v1 + 1e-06) + 1) * Step, a3)
+end
+
+function u0.Sweep(a1, a2, a3, a4) -- Line: 47; types: a1: number, a2: number, a3: number
+    return (math.clamp(a1 + (if not (a2 > 0) then -1 else 1) * a4.PerSecond * (math.max(a3, 0)), a4.Min, a4.Max))
+end
+
+function u0.Percent(a1) -- Line: 52; types: a1: number
+    return (math.floor(a1 * 100 + 0.5))
+end
+
+function u0.IsDefault(a1, a2) -- Line: 56; types: a1: number?
+    local v1 = true
+
+    if a1 ~= nil then
+        v1 = (math.abs(a1 - a2.Default)) < 0.005
+    end
+
+    return v1
+end
+
+function u0.Base(a1, a2, a3) -- Line: 60; types: a1: number?, a2: number?, a3: number
+    if a1 ~= nil and a2 ~= nil then
+        local v1 = math.abs(a3 - a2)
+
+        if math.max(1, (math.abs(a2))) * 0.001 < v1 then
+            return a3
+        end
+
+        return a1
+    end
+
+    return a3
+end
+
+function u0.Of(a1, a2, a3) -- Line: 70; upvalues: u0 (val)
+    if type(a1) == "table" and type(a2) == "string" then
+        local v1 = a1[a2]
+
+        if type(v1) ~= "number" then
+            return a3.Default
+        end
+
+        return u0.Clamp(v1, a3)
+    end
+
+    return a3.Default
+end
+
+return u0

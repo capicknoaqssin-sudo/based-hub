@@ -1,0 +1,89 @@
+local Promise = require(script.Parent.Parent.Parent.Promise)
+local Signal = require(script.Parent.Parent.Parent.Signal)
+local ClientRemoteSignal = require(script.Parent.ClientRemoteSignal)
+
+require(script.Parent.Parent.Types)
+
+local u25 = {}
+u25.__index = u25
+
+function u25.new(a1, a2, a3)
+    -- Line: 32
+    -- upvalues: u25 (val), ClientRemoteSignal (val), Signal (val)
+    -- types: a1: userdata
+    local u6 = setmetatable(
+        {},
+        u25
+    )
+    u6._rs = ClientRemoteSignal.new(a1, a2, a3)
+    u6._ready = false
+    u6._value = nil
+    u6.Changed = Signal.new()
+    u6._readyPromise = (u6:OnReady()):andThen(function() -- Line: 42; upvalues: u6 (val)
+        u6._readyPromise = nil
+        u6.Changed:Fire(u6._value)
+
+        u6._changed = u6._rs:Connect(function(a1) -- Line: 45; upvalues: u6 (upval)
+            if a1 == u6._value then
+                return
+            end
+
+            u6._value = a1
+            u6.Changed:Fire(a1)
+        end)
+    end)
+
+    u6._rs:Fire()
+
+    return u6
+end
+
+function u25.Get(a1) -- Line: 65
+    return a1._value
+end
+
+function u25:OnReady() -- Line: 88; upvalues: Promise (val)
+    if self._ready then
+        return Promise.resolve(self._value)
+    end
+
+    return (Promise.fromEvent(
+        self._rs,
+        function(a1) -- Line: 92; upvalues: self (val)
+            self._value = a1
+            self._ready = true
+
+            return true
+        end
+    )):andThen(function() -- Line: 96; upvalues: self (val)
+        return self._value
+    end)
+end
+
+function u25.IsReady(a1) -- Line: 113
+    return a1._ready
+end
+
+function u25.Observe(a1, a2) -- Line: 138; types: a1: table, a2: function
+    if a1._ready then
+        task.defer(a2, a1._value)
+    end
+
+    return a1.Changed:Connect(a2)
+end
+
+function u25:Destroy() -- Line: 148
+    self._rs:Destroy()
+
+    if self._readyPromise then
+        self._readyPromise:cancel()
+    end
+
+    if self._changed then
+        self._changed:Disconnect()
+    end
+
+    self.Changed:Destroy()
+end
+
+return u25

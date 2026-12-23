@@ -1,0 +1,75 @@
+local v1 = {}
+
+local function machine(a1, a2) -- Line: 36; types: a1: table, a2: number
+    local v1 = nil
+    local Host = nil
+    local v2 = false
+
+    for i, j in a1 do
+        if j.Kind == "Machine" and j.Needs == true and not (a2 < j.Dist) then
+            if j.Wanted then
+                return i
+            end
+
+            if v1 == nil then
+                v1 = i
+                Host = j.Host
+            elseif j.Host ~= Host then
+                v2 = true
+            elseif j.Dist < a1[v1].Dist then
+                v1 = i
+            end
+        end
+    end
+
+    if v2 then
+        return nil
+    end
+
+    return v1
+end
+
+local function far(a1, a2, a3) -- Line: 56; types: a1: table, a2: number, a3: number
+    local v1
+    local v2 = nil
+    local v3 = nil
+    local v4 = nil
+    local v5, v6, v7 = a2, a3, a1
+
+    for i, j in a1, v3, v4 do
+        if j.Kind == "Far" and j.Live ~= false and not (v5 < j.Dist) then
+            if j.Wanted == true or not (v6 < (j.Load or 0)) then
+                v1 = if not v2 then nil else v7[v2]
+
+                if v1 == nil then
+                    v2 = i
+                elseif j.Wanted ~= true then
+                    if j.Wanted == true == (v1.Wanted == true) and j.Dist < v1.Dist then
+                        v2 = i
+                    end
+                elseif v1.Wanted ~= true
+                    or j.Wanted == true == (v1.Wanted == true) and j.Dist < v1.Dist then
+                    v2 = i
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function v1.Pick(a1, a2, a3) -- Line: 77; upvalues: machine (val), far (val); types: a1: string, a2: table
+    local v1 = tonumber(a3.Reach) or 0
+
+    if a1 == "Machine" then
+        return (machine(a2, v1))
+    end
+
+    if a1 == "Far" then
+        return (far(a2, v1, tonumber(a3.MaxLoad) or 1))
+    end
+
+    return nil
+end
+
+return v1

@@ -1,0 +1,81 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cars = require(ReplicatedStorage.Balancing.Vehicles.Cars)
+local v1 = {}
+
+local function carIdOf(a1, a2) -- Line: 22; upvalues: Cars (val); types: a1: string?, a2: userdata?
+    if type(a1) == "string" and type(Cars[a1]) == "table" then
+        return a1
+    end
+
+    if a2 then
+        local Attribute = a2:GetAttribute("CarId")
+
+        if type(Attribute) == "string" and type(Cars[Attribute]) == "table" then
+            return Attribute
+        end
+    end
+
+    return Cars.Default
+end
+
+function v1.Parts(a1, a2) -- Line: 35; types: a1: string?, a2: userdata?
+    return "", "", ""
+end
+
+function v1.Resolve(a1, a2) -- Line: 39; upvalues: Cars (val); types: a1: string?, a2: userdata?
+    local Attribute, Default
+
+    if type(a1) ~= "string" then
+        if not a2 then
+            Default = Cars.Default
+        else
+            Attribute = a2:GetAttribute("CarId")
+            Default = if type(Attribute) ~= "string" then
+                Cars.Default
+            else
+                if type(Cars[Attribute]) ~= "table" then Cars.Default else Attribute
+        end
+    elseif type(Cars[a1]) == "table" then
+        Default = a1
+    elseif not a2 then
+        Default = Cars.Default
+    else
+        Attribute = a2:GetAttribute("CarId")
+        Default = if type(Attribute) ~= "string" then
+            Cars.Default
+        else
+            if type(Cars[Attribute]) ~= "table" then Cars.Default else Attribute
+    end
+
+    return Cars[Default]
+end
+
+function v1.ResolveWith(a1, a2) -- Line: 43; upvalues: Cars (val); types: a1: string?
+    return Cars[if type(a1) ~= "string" then Cars.Default else if type(Cars[a1]) ~= "table" then Cars.Default else a1]
+end
+
+function v1.Key(a1, a2) -- Line: 47; upvalues: Cars (val); types: a1: string?, a2: userdata?
+    if type(a1) == "string" and type(Cars[a1]) == "table" then
+        return a1
+    end
+
+    if a2 then
+        local Attribute = a2:GetAttribute("CarId")
+
+        if type(Attribute) == "string" and type(Cars[Attribute]) == "table" then
+            return Attribute
+        end
+    end
+
+    return Cars.Default
+end
+
+function v1.MountDrop(a1) -- Line: 51
+    return a1 and a1.Suspension and a1.Suspension.MountDrop or 0
+end
+
+function v1.HasSnorkel(a1, a2) -- Line: 55; types: a1: string?
+    return false
+end
+
+return v1

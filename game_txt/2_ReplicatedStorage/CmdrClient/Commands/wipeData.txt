@@ -1,0 +1,14 @@
+return {
+    Name = "wipedata",
+    Description = "Resets a player's progress (as Settings, Reset my progress: settings, passes and receipts kept) and kicks them.",
+    Group = "DefaultDebug",
+    Aliases = {"wd", "resetdata"},
+    Args = {
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player whose data to wipe (default: yourself).",
+            Optional = true,
+        },
+    },
+}

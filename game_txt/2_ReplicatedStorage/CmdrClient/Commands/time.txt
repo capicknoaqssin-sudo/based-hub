@@ -1,0 +1,14 @@
+return {
+    Name = "time",
+    Description = "Time of day: set <hours>, speed <x>, show.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "set | speed | show"},
+        {
+            Type = "number",
+            Name = "value",
+            Description = "set: the clock in hours (0 to 24); speed: the multiplier",
+            Optional = true,
+        },
+    },
+}

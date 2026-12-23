@@ -1,0 +1,19 @@
+return {
+    Name = "build",
+    Description = "The desert build: land | start | crew <n> | finish | away <minutes> | reset | info <player>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "land | start | crew | finish | away | reset | info",
+        },
+        {Type = "player", Name = "target", Description = "The player whose site it is"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "land / start: free; crew: 4 to 32; away: minutes",
+            Optional = true,
+        },
+    },
+}

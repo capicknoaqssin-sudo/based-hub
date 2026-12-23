@@ -1,0 +1,1487 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Deals = require(ReplicatedStorage.Balancing.Core.Deals)
+local Bench = require(ReplicatedStorage.Shared.Core.Bench)
+local Training = require(ReplicatedStorage.Shared.Core.Training)
+local Demand = require(ReplicatedStorage.Shared.Core.Demand)
+local Duration = require(ReplicatedStorage.Shared.Core.Duration)
+local u30 = {Data = Deals}
+
+local function finite(a1) -- Line: 173
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function multiply(a1, a2) -- Line: 181; types: a1: number, a2: number
+    local v1 = a1 % 65536
+    return (math.floor(a1 / 65536) * a2 % 65536 * 65536 + v1 * a2) % 4294967296
+end
+
+local function scramble(a1) -- Line: 187; types: a1: number
+    local v1 = bit32.bxor(a1, (bit32.rshift(a1, 16)))
+    local v2 = v1 % 65536
+    local v3 = (math.floor(v1 / 65536) * 2246822507 % 65536 * 65536 + v2 * 2246822507)
+        % 4294967296
+    v1 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v2 = v1 % 65536
+    v3 = (math.floor(v1 / 65536) * 3266489909 % 65536 * 65536 + v2 * 3266489909) % 4294967296
+
+    return (bit32.bxor(v3, (bit32.rshift(v3, 16))))
+end
+
+local function chance(a1, a2) -- Line: 196; types: a1: number, a2: number
+    local v1 = math.floor((math.abs(a1))) % 4294967296
+    local v2 = bit32.bxor(v1, (bit32.rshift(v1, 16)))
+    local v3 = v2 % 65536
+    v1 = (math.floor(v2 / 65536) * 2246822507 % 65536 * 65536 + v3 * 2246822507) % 4294967296
+    v2 = bit32.bxor(v1, (bit32.rshift(v1, 13)))
+    v3 = v2 % 65536
+    v1 = (math.floor(v2 / 65536) * 3266489909 % 65536 * 65536 + v3 * 3266489909) % 4294967296
+    v2 = bit32.bxor(v1, (bit32.rshift(v1, 16)))
+    local v4 = a2 % 4294967296
+    local v5 = v4 % 65536
+    v3 = (v2
+        + (math.floor(v4 / 65536) * 2654435761 % 65536 * 65536 + v5 * 2654435761) % 4294967296)
+        % 4294967296
+    local v6 = bit32.bxor(v3, (bit32.rshift(v3, 16)))
+    local v7 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 2246822507 % 65536 * 65536 + v7 * 2246822507) % 4294967296
+    v6 = bit32.bxor(v3, (bit32.rshift(v3, 13)))
+    v7 = v6 % 65536
+    v3 = (math.floor(v6 / 65536) * 3266489909 % 65536 * 65536 + v7 * 3266489909) % 4294967296
+
+    return bit32.bxor(v3, (bit32.rshift(v3, 16))) / 4294967296
+end
+
+local function cents(a1) -- Line: 201; types: a1: number
+    return math.floor(a1 * 100 + 0.5) / 100
+end
+
+local u36 = {}
+
+for i, j in Deals.Clients do
+    u36[j.Name] = j
+end
+
+function u30.Unlocked(a1) -- Line: 212; upvalues: Deals (val)
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = Deals.UnlockGen <= v1
+    end
+
+    return v2
+end
+
+function u30.Slots(a1) -- Line: 217; upvalues: Deals (val)
+    if a1 == true then
+        return Deals.Slots.Pass
+    end
+
+    return Deals.Slots.Free
+end
+
+function u30.Client(a1) -- Line: 221; upvalues: u36 (val)
+    if type(a1) == "string" then
+        return u36[a1]
+    end
+
+    return nil
+end
+
+function u30.Length(a1) -- Line: 225; upvalues: Deals (val)
+    if type(a1) == "string" then
+        return Deals.Lengths[a1]
+    end
+
+    return nil
+end
+
+function u30.Text(a1, a2) -- Line: 229; upvalues: Deals (val); types: a1: string
+    local v1 = Deals.Text[a1]
+
+    if not v1 then
+        return a1
+    end
+
+    if a1 == "Locked" then
+        return string.format(v1, Deals.UnlockGen)
+    end
+
+    if a1 ~= "Score" then
+        return v1
+    end
+
+    if type(a2) ~= "table" then
+        return Deals.Text.NoOffer
+    end
+
+    local format = string.format
+    local v2 = tostring(a2.Name)
+    local Needs = a2.Needs
+    local v3 = math.floor(((if type(Needs) ~= "number" then nil else if Needs ~= Needs then nil else if not (Needs > (-1 / 0)) then nil else if not (Needs < (1 / 0)) then nil else Needs) or 0) + 0.5)
+    local Yours = a2.Yours
+
+    return format(v1, v2, v3, (math.floor(((if type(Yours) ~= "number" then nil else if Yours ~= Yours then nil else if not (Yours > (-1 / 0)) then nil else if not (Yours < (1 / 0)) then nil else Yours) or 0) + 0.5)))
+end
+
+function u30.NewSave() -- Line: 253
+    return {
+        Done = 0,
+        Seed = 0,
+        Offers = {},
+        Active = {},
+        Reviews = {},
+    }
+end
+
+local function readDeal(a1) -- Line: 258; upvalues: Deals (val)
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local Size = a1.Size
+    local v1 = if type(Size) ~= "number" then
+        nil
+    else
+        if Size ~= Size then
+            nil
+        else
+            if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size
+    local Work = a1.Work
+    local v2 = if type(Work) ~= "number" then
+        nil
+    else
+        if Work ~= Work then
+            nil
+        else
+            if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work
+    local Id = a1.Id
+
+    if (if type(Id) ~= "number" then
+            nil
+        else
+            if Id ~= Id then
+                nil
+            else
+                if not (Id > (-1 / 0)) then nil else if not (Id < (1 / 0)) then nil else Id)
+        and type(a1.Client) == "string"
+        and v1
+        and v2
+        and not (v1 <= 0)
+        and not (v2 <= 0) then
+        v1 = table.clone(a1)
+        local Length_2 = if type(a1.Length) ~= "string" then Deals.Order[1] else a1.Length
+        v1.Length = Length_2
+        v1.Picky = a1.Picky == true
+        local Done = a1.Done
+        v1.Done = math.clamp((if type(Done) ~= "number" then nil else if Done ~= Done then nil else if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done) or 0, 0, v2)
+        local Pays = a1.Pays
+        v1.Pays = math.max((if type(Pays) ~= "number" then nil else if Pays ~= Pays then nil else if not (Pays > (-1 / 0)) then nil else if not (Pays < (1 / 0)) then nil else Pays) or 0, 0)
+        local SignedAt = a1.SignedAt
+        v1.SignedAt = (if type(SignedAt) ~= "number" then
+            nil
+        else
+            if SignedAt ~= SignedAt then
+                nil
+            else
+                if not (SignedAt > (-1 / 0)) then nil else if not (SignedAt < (1 / 0)) then nil else SignedAt)
+            or 0
+
+        return v1
+    end
+
+    return nil
+end
+
+function u30.Read(a1) -- Line: 275; upvalues: readDeal (val), Deals (val)
+    local v1, v2, v3, v4
+    local v5 = table.clone(
+        if type(a1) ~= "table" then {} else a1
+    )
+    local Done = v1.Done
+    v5.Done = math.max(math.floor((if type(Done) ~= "number" then nil else if Done ~= Done then nil else if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done) or 0), 0)
+    local Seed = v1.Seed
+    v5.Seed = (if type(Seed) ~= "number" then
+        nil
+    else
+        if Seed ~= Seed then
+            nil
+        else
+            if not (Seed > (-1 / 0)) then nil else if not (Seed < (1 / 0)) then nil else Seed)
+        or 0
+    local v6 = {}
+
+    if type(v1.Offers) == "table" then
+        v2 = nil
+        v3 = nil
+
+        for i, j in v1.Offers, v2, v3 do
+            v4 = if type(j) ~= "table" then j else table.clone(j)
+            v6[i] = v4
+        end
+    end
+
+    v5.Offers = v6
+    v6 = {}
+
+    if type(v1.Active) == "table" then
+        for k, n in v1.Active do
+            v4 = readDeal(n)
+
+            if v4 then
+                table.insert(v6, v4)
+            end
+        end
+    end
+
+    v5.Active = v6
+    v6 = {}
+
+    if type(v1.Reviews) == "table" then
+        local Pays
+        v2 = nil
+        v3 = nil
+
+        for m, i5 in v1.Reviews, v2, v3 do
+            if #v6 < Deals.Reviews.Keep
+                and type(i5) == "table"
+                and type(i5.Client) == "string" then
+                Pays = i5.Pays
+
+                if if type(Pays) ~= "number" then
+                    nil
+                else
+                    if Pays ~= Pays then
+                        nil
+                    else
+                        if not (Pays > (-1 / 0)) then nil else if not (Pays < (1 / 0)) then nil else Pays then
+                    table.insert(v6, (table.clone(i5)))
+                end
+            end
+        end
+    end
+
+    v5.Reviews = v6
+
+    return v5
+end
+
+local function subjects(a1) -- Line: 317; upvalues: Bench (val); types: a1: number
+    local v1 = {}
+
+    for i, j in Bench.Unlocked(a1) do
+        v1[j] = true
+    end
+
+    return v1
+end
+
+local function standing(a1, a2, a3) -- Line: 326; upvalues: u36 (val); types: a2: string, a3: table
+    if type(a1) == "table" and a1.Length == a2 then
+        local N = a1.N
+        local v1 = if type(N) ~= "number" then
+            nil
+        else
+            if N ~= N then nil else if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N
+
+        if v1 then
+            local At = a1.At
+            v1 = if type(At) ~= "number" then
+                nil
+            else
+                if At ~= At then
+                    nil
+                else
+                    if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At
+
+            if v1 then
+                v1 = u36[a1.Client]
+                local v2 = false
+
+                if v1 ~= nil then
+                    v2 = a3[v1.Subject] == true
+                end
+
+                return v2
+            end
+        end
+    end
+
+    return false
+end
+
+local function draw(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 338
+    -- upvalues: Deals (val)
+    -- types: a1: number, a2: number, a3: string, a4: number, a8: string?
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local v13 = {}
+    local v14 = {}
+    local v15 = false
+
+    if a8 then
+        v13[a8] = true
+    end
+
+    local Order = Deals.Order
+    local v16 = nil
+    local v17 = nil
+    local v18, v19, v20, v21, v22, v23, v24 = a6, a1, a2, a3, a4, a7, a5
+
+    for i, j in Order, v16, v17 do
+        v1 = v24[j]
+
+        if j ~= v21 and type(v1) == "table" then
+            v13[v1.Client] = true
+            v15 = v15 or v1.Picky == true
+        end
+    end
+
+    for k, n in v18 do
+        v14[n.Client] = true
+    end
+
+    local v25 = {{}, {}, {}}
+
+    for m, i5 in Deals.Clients do
+        if v23[i5.Subject] then
+            table.insert(v25[3], i5)
+
+            if not v13[i5.Name] then
+                table.insert(v25[2], i5)
+
+                if not v14[i5.Name] then
+                    table.insert(v25[1], i5)
+                end
+            end
+        end
+    end
+
+    for i6, i7 in v25 do
+        if #i7 > 0 then
+            v6 = v20 * 16 + 1
+            v7 = math.floor((math.abs(v19))) % 4294967296
+            v8 = bit32.bxor(v7, (bit32.rshift(v7, 16)))
+            v9 = v8 % 65536
+            v7 = (math.floor(v8 / 65536) * 2246822507 % 65536 * 65536 + v9 * 2246822507)
+                % 4294967296
+            v8 = bit32.bxor(v7, (bit32.rshift(v7, 13)))
+            v9 = v8 % 65536
+            v7 = (math.floor(v8 / 65536) * 3266489909 % 65536 * 65536 + v9 * 3266489909)
+                % 4294967296
+            v8 = bit32.bxor(v7, (bit32.rshift(v7, 16)))
+            v11 = v6 % 4294967296
+            v12 = v11 % 65536
+            v8 = (v8
+                + (math.floor(v11 / 65536) * 2654435761 % 65536 * 65536 + v12 * 2654435761)
+                    % 4294967296)
+                % 4294967296
+            v9 = bit32.bxor(v8, (bit32.rshift(v8, 16)))
+            v10 = v9 % 65536
+            v8 = (math.floor(v9 / 65536) * 2246822507 % 65536 * 65536 + v10 * 2246822507)
+                % 4294967296
+            v9 = bit32.bxor(v8, (bit32.rshift(v8, 13)))
+            v10 = v9 % 65536
+            v8 = (math.floor(v9 / 65536) * 3266489909 % 65536 * 65536 + v10 * 3266489909)
+                % 4294967296
+            v4 = (bit32.bxor(v8, (bit32.rshift(v8, 16)))) / 4294967296 * #i7
+            v2 = {N = v20, Length = v21, Client = i7[math.floor(v4) + 1].Name}
+            v3 = not v15
+
+            if v3 then
+                v5 = v20 * 16 + 2
+                v7 = math.floor((math.abs(v19))) % 4294967296
+                v8 = bit32.bxor(v7, (bit32.rshift(v7, 16)))
+                v9 = v8 % 65536
+                v7 = (math.floor(v8 / 65536) * 2246822507 % 65536 * 65536 + v9 * 2246822507)
+                    % 4294967296
+                v8 = bit32.bxor(v7, (bit32.rshift(v7, 13)))
+                v9 = v8 % 65536
+                v7 = (math.floor(v8 / 65536) * 3266489909 % 65536 * 65536 + v9 * 3266489909)
+                    % 4294967296
+                v8 = bit32.bxor(v7, (bit32.rshift(v7, 16)))
+                v11 = v5 % 4294967296
+                v12 = v11 % 65536
+                v8 = (v8
+                    + (math.floor(v11 / 65536) * 2654435761 % 65536 * 65536 + v12 * 2654435761)
+                        % 4294967296)
+                    % 4294967296
+                v9 = bit32.bxor(v8, (bit32.rshift(v8, 16)))
+                v10 = v9 % 65536
+                v8 = (math.floor(v9 / 65536) * 2246822507 % 65536 * 65536 + v10 * 2246822507)
+                    % 4294967296
+                v9 = bit32.bxor(v8, (bit32.rshift(v8, 13)))
+                v10 = v9 % 65536
+                v8 = (math.floor(v9 / 65536) * 3266489909 % 65536 * 65536 + v10 * 3266489909)
+                    % 4294967296
+                v3 = bit32.bxor(v8, (bit32.rshift(v8, 16))) / 4294967296
+                    < Deals.Picky.Chance
+            end
+
+            v2.Picky = v3
+            v2.At = v22
+
+            return v2
+        end
+    end
+
+    return nil
+end
+
+local function boardOf(a1, a2, a3) -- Line: 392; upvalues: u30 (val), Deals (val), Bench (val), u36 (val), draw (val)
+    local At, N, v1, v2, v3, v4, v5
+    local Gen = a3.Gen
+    local v6 = (if type(Gen) ~= "number" then
+        nil
+    else
+        if Gen ~= Gen then
+            nil
+        else
+            if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen)
+        or -1
+    local Offers = a2.Offers
+    local v7 = Offers.Gen == v6
+    local v8 = {Gen = v6}
+    local Drawn = Offers.Drawn
+    v8.Drawn = math.max(math.floor((if type(Drawn) ~= "number" then nil else if Drawn ~= Drawn then nil else if not (Drawn > (-1 / 0)) then nil else if not (Drawn < (1 / 0)) then nil else Drawn) or 0), 0)
+
+    if not u30.Unlocked(v6) then
+        v5 = false
+        local v9 = nil
+        v1 = nil
+
+        for i6, i7 in Deals.Order, v9, v1 do
+            v5 = v5 or Offers[i7] ~= nil
+        end
+
+        return v8, v5
+    end
+
+    v5 = not v7 or Offers.Drawn ~= v8.Drawn
+    local v10 = {}
+
+    for i, j in Bench.Unlocked(v6) do
+        v10[j] = true
+    end
+
+    v1 = nil
+    local v11 = nil
+
+    for k, n in Deals.Order, v1, v11 do
+        if v7 then
+            v3 = Offers[n]
+
+            if type(v3) ~= "table" or v3.Length ~= n then
+                v2 = false
+            else
+                N = v3.N
+
+                if not (if type(N) ~= "number" then
+                    nil
+                else
+                    if N ~= N then
+                        nil
+                    else
+                        if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N) then
+                    v2 = false
+                else
+                    At = v3.At
+
+                    if if type(At) ~= "number" then
+                        nil
+                    else
+                        if At ~= At then
+                            nil
+                        else
+                            if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At then
+                        v6 = u36[v3.Client]
+                        v2 = false
+
+                        if v6 ~= nil then
+                            v2 = v10[v6.Subject] == true
+                        end
+                    else
+                        v2 = false
+                    end
+                end
+            end
+
+            if v2 then
+                v8[n] = Offers[n]
+            end
+        end
+    end
+
+    v7 = (if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1)
+        or 0
+    v1 = nil
+    v11 = nil
+
+    for m, i5 in Deals.Order, v1, v11 do
+        if v8[i5] == nil then
+            v4 = draw(v7, v8.Drawn + 1, i5, 0, v8, a2.Active, v10)
+
+            if v4 then
+                v8.Drawn = v8.Drawn + 1
+                v8[i5] = v4
+            end
+
+            v5 = true
+        end
+    end
+
+    return v8, v5
+end
+
+function u30.Offers(a1, a2, a3) -- Line: 426; upvalues: boardOf (val), u30 (val)
+    return boardOf(
+        a1,
+        u30.Read(a2),
+        if type(a3) ~= "table" then {} else a3
+    )
+end
+
+function u30.Showing(a1, a2) -- Line: 430
+    local v1 = false
+
+    if type(a1) == "table" then
+        local At = a1.At
+        v1 = ((if type(At) ~= "number" then
+            nil
+        else
+            if At ~= At then
+                nil
+            else
+                if not (At > (-1 / 0)) then nil else if not (At < (1 / 0)) then nil else At)
+            or 0)
+            <= ((if type(a2) ~= "number" then
+                nil
+            else
+                if a2 ~= a2 then
+                    nil
+                else
+                    if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+                or 0)
+    end
+
+    return v1
+end
+
+local function find(a1, a2) -- Line: 435; upvalues: Deals (val)
+    local v1
+
+    for i, j in Deals.Order do
+        v1 = a1[j]
+
+        if type(v1) == "table" and v1.N == a2 then
+            return v1
+        end
+    end
+
+    return nil
+end
+
+local function replaced(a1, a2, a3, a4, a5)
+    -- Line: 447
+    -- upvalues: draw (val), Deals (val), Bench (val)
+    -- types: a4: number
+    local v1 = table.clone(a2)
+    v1[a3.Length] = nil
+    local v2 = v1.Drawn + 1
+    local Length = a3.Length
+    local v3 = a4 + Deals.RefillSeconds
+    local v4 = {}
+
+    for i, j in Bench.Unlocked(v1.Gen) do
+        v4[j] = true
+    end
+
+    local v5 = draw((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, v2, Length, v3, v1, a5, v4, a3.Client)
+
+    if v5 then
+        v1.Drawn = v1.Drawn + 1
+        v1[a3.Length] = v5
+    end
+
+    return v1
+end
+
+function u30.Needs(a1, a2) -- Line: 469; upvalues: u36 (val), Bench (val), Deals (val)
+    if type(a1) == "table" and a1.Picky == true then
+        local v1
+        local v2 = u36[a1.Client]
+
+        if not (if not v2
+            or not (if type(a2) ~= "number" then
+                nil
+            else
+                if a2 ~= a2 then
+                    nil
+                else
+                    if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) then
+            nil
+        else
+            (Bench.Scores(a2))[v2.Subject]) then
+            return nil, nil
+        end
+
+        return (math.min(v1 + Deals.Picky.Over, Bench.Data.Max)), v2.Subject
+    end
+
+    return nil, nil
+end
+
+local function gradePay(a1, a2) -- Line: 484; upvalues: Training (val)
+    local v1
+    local v2 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if (if not v2 then 0 else Training.PayPerTF(v2)) <= 0 then
+        return 1
+    end
+
+    return Training.PayPerTF(v2, a2) / v1
+end
+
+function u30.Quote(a1, a2) -- Line: 493; upvalues: Deals (val), Training (val)
+    local v1 = if type(a1) ~= "table" then nil else Deals.Lengths[a1.Length]
+
+    if v1 and type(a2) == "table" then
+        local Compute = a2.Compute
+        local v2 = math.max((if type(Compute) ~= "number" then nil else if Compute ~= Compute then nil else if not (Compute > (-1 / 0)) then nil else if not (Compute < (1 / 0)) then nil else Compute) or 0, 0)
+        local Cap = a2.Cap
+        local v3 = if type(Cap) ~= "number" then
+            nil
+        else
+            if Cap ~= Cap then
+                nil
+            else
+                if not (Cap > (-1 / 0)) then nil else if not (Cap < (1 / 0)) then nil else Cap
+
+        if v3 and v3 > 0 then
+            v2 = math.min(v2, v3 * Deals.Size.Caps)
+        end
+
+        v3 = v2 * v1.Share
+        local Pay = v1.Pay
+        local v4 = Pay * (if a1.Picky ~= true then 1 else Deals.Picky.Pay)
+        local Gen = a2.Gen
+        local Grade = a2.Grade
+        local v5 = if type(Gen) ~= "number" then
+            nil
+        else
+            if Gen ~= Gen then
+                nil
+            else
+                if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen
+        local v6 = if not v5 then 0 else Training.PayPerTF(v5)
+        local v7 = if not (v6 <= 0) then Training.PayPerTF(v5, Grade) / v6 else 1
+        local BasePay = a2.BasePay
+        local v8 = math.max((if type(BasePay) ~= "number" then nil else if BasePay ~= BasePay then nil else if not (BasePay > (-1 / 0)) then nil else if not (BasePay < (1 / 0)) then nil else BasePay) or 0, 0)
+            * v7
+            * v4
+        local v9 = v3 * v1.Seconds / 60
+
+        return {
+            Size = v3,
+            Seconds = v1.Seconds,
+            Work = v9,
+            Factor = v4,
+            Rate = v8,
+            Pays = math.floor(v9 * v8 * 100 + 0.5) / 100,
+            Grade = v7,
+            Sized = v2,
+        }
+    end
+
+    return {
+        Size = 0,
+        Seconds = 0,
+        Work = 0,
+        Factor = 0,
+        Rate = 0,
+        Pays = 0,
+        Grade = 1,
+        Sized = 0,
+    }
+end
+
+function u30.CanSign(a1, a2) -- Line: 521; upvalues: u36 (val), Deals (val), u30 (val), Bench (val)
+    if type(a2) ~= "table" then
+        return false, "NoOffer", nil
+    end
+
+    local v1 = if type(a1) ~= "table" then nil else u36[a1.Client]
+
+    if v1 and Deals.Lengths[a1.Length] then
+        local v2
+        local Gen = a2.Gen
+        local v3 = (if type(Gen) ~= "number" then
+            nil
+        else
+            if Gen ~= Gen then
+                nil
+            else
+                if not (Gen > (-1 / 0)) then nil else if not (Gen < (1 / 0)) then nil else Gen)
+            or -1
+
+        if not u30.Unlocked(v3) then
+            return false, "Locked", {Gen = Deals.UnlockGen}
+        end
+
+        if not u30.Showing(a1, a2.Now) then
+            return false, "Waiting", nil
+        end
+
+        local Scores_2 = if type(a2.Scores) ~= "table" then
+            Bench.Scores(v3, a2.Grade)
+        else
+            a2.Scores
+        local v4 = Scores_2[v1.Subject]
+
+        if not (if type(v4) ~= "number" then
+            nil
+        else
+            if v4 ~= v4 then
+                nil
+            else
+                if not (v4 > (-1 / 0)) then nil else if not (v4 < (1 / 0)) then nil else v4) then
+            return false, "NoOffer", nil
+        end
+
+        local v5 = u30.Needs(a1, v3)
+
+        if v5 and v2 < v5 then
+            v3 = Bench.Score(v1.Subject)
+            local v6 = {Subject = v1.Subject}
+            local Name = if not v3 then v1.Subject else v3.Name
+            v6.Name = Name
+            v6.Needs = v5
+            v6.Yours = v2
+
+            return false, "Score", v6
+        end
+
+        local Active = a2.Active
+        v2 = math.max((if type(Active) ~= "number" then nil else if Active ~= Active then nil else if not (Active > (-1 / 0)) then nil else if not (Active < (1 / 0)) then nil else Active) or 0, 0)
+        v5 = a2.HasPass == true
+
+        if u30.Slots(v5) <= v2 then
+            if not v5 and v2 < u30.Slots(true) then
+                return false, "PassSlot", nil
+            end
+
+            return false, "NoSlot", nil
+        end
+
+        v2 = u30.Quote(a1, a2)
+
+        if not (v2.Size <= 0) and not (v2.Pays <= 0) then
+            return true, nil, nil
+        end
+
+        return false, "NoCompute", nil
+    end
+
+    return false, "NoOffer", nil
+end
+
+function u30.Sign(a1, a2, a3, a4) -- Line: 571; upvalues: u30 (val), boardOf (val), find (val), replaced (val)
+    local v1
+    local v2 = u30.Read(a2)
+    local v3 = boardOf(
+        a1,
+        v2,
+        if type(a4) ~= "table" then {} else table.clone(a4)
+    )
+    local v4 = find(v3, a3)
+
+    if not v4 then
+        return nil, "NoOffer", nil
+    end
+
+    v1.Active = #v2.Active
+    local v5, v6, v7 = u30.CanSign(v4, v1)
+
+    if not v5 then
+        return nil, v6, v7
+    end
+
+    local Now = v1.Now
+    v7 = (if type(Now) ~= "number" then
+        nil
+    else
+        if Now ~= Now then
+            nil
+        else
+            if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now)
+        or 0
+    v6 = u30.Quote(v4, v1)
+    v5 = {
+        Done = 0,
+        Id = v4.N,
+        Client = v4.Client,
+        Length = v4.Length,
+        Picky = v4.Picky == true,
+        Size = v6.Size,
+        Work = v6.Work,
+        Pays = v6.Pays,
+        SignedAt = v7,
+        Source = if type(v1.Source) ~= "string" then nil else v1.Source,
+    }
+
+    table.insert(v2.Active, v5)
+
+    v2.Offers = replaced(a1, v3, v4, v7, v2.Active)
+
+    return v2, v5, nil
+end
+
+function u30.Skip(a1, a2, a3, a4) -- Line: 603; upvalues: u30 (val), boardOf (val), find (val), replaced (val)
+    local v1
+    local v2 = u30.Read(a2)
+    local v3 = boardOf(
+        a1,
+        v2,
+        if type(a4) ~= "table" then {} else a4
+    )
+    local v4 = find(v3, a3)
+
+    if not v4 then
+        return nil, "NoOffer"
+    end
+
+    if not u30.Showing(v4, v1.Now) then
+        return nil, "Waiting"
+    end
+
+    local Now = v1.Now
+    v2.Offers = replaced(a1, v3, v4, (if type(Now) ~= "number" then nil else if Now ~= Now then nil else if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now) or 0, v2.Active)
+
+    return v2, nil
+end
+
+local function held(a1, a2) -- Line: 619
+    for i, j in a1.Active do
+        if j.Id == a2 then
+            return i, j
+        end
+    end
+
+    return nil, nil
+end
+
+function u30.Drop(a1, a2) -- Line: 628; upvalues: u30 (val)
+    local v1, v2
+    local v3 = u30.Read(a1)
+
+    for i, j in v3.Active do
+        if j.Id == a2 then
+            if not i then
+                return nil, "NoDeal", nil
+            end
+
+            if u30.Done(j) then
+                return nil, "IsDone", nil
+            end
+
+            table.remove(v3.Active, v1)
+
+            return v3, (u30.Pot(v2)), v2
+        end
+    end
+
+    if true then
+        return nil, "NoDeal", nil
+    end
+
+    if u30.Done(nil) then
+        return nil, "IsDone", nil
+    end
+
+    table.remove(v3.Active, v1)
+
+    return v3, (u30.Pot(v2)), v2
+end
+
+function u30.Collect(a1, a2, a3) -- Line: 641; upvalues: u30 (val), Deals (val)
+    local v1, v2
+    local v3 = u30.Read(a1)
+
+    for i, j in v3.Active do
+        if j.Id == a2 then
+            if not i then
+                return nil, "NoDeal", nil
+            end
+
+            if not u30.Done(j) then
+                return nil, "NotDone", nil
+            end
+
+            table.remove(v3.Active, v1)
+
+            v3.Done = v3.Done + 1
+            v1 = {Client = v2.Client, Length = v2.Length, Pays = v2.Pays}
+            v1.At = (if type(a3) ~= "number" then
+                nil
+            else
+                if a3 ~= a3 then
+                    nil
+                else
+                    if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+                or 0
+
+            table.insert(v3.Reviews, 1, v1)
+
+            while true do
+                if not (Deals.Reviews.Keep < #v3.Reviews) then
+                    break
+                end
+
+                table.remove(v3.Reviews)
+            end
+
+            return v3, v2.Pays, v1
+        end
+    end
+
+    if true then
+        return nil, "NoDeal", nil
+    end
+
+    if not u30.Done(nil) then
+        return nil, "NotDone", nil
+    end
+
+    table.remove(v3.Active, v1)
+
+    v3.Done = v3.Done + 1
+    v1 = {Client = v2.Client, Length = v2.Length, Pays = v2.Pays}
+    v1.At = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+
+    table.insert(v3.Reviews, 1, v1)
+
+    while true do
+        if not (Deals.Reviews.Keep < #v3.Reviews) then
+            break
+        end
+
+        table.remove(v3.Reviews)
+    end
+
+    return v3, v2.Pays, v1
+end
+
+function u30.Done(a1) -- Line: 662
+    local v1 = false
+
+    if type(a1) == "table" then
+        local Done = a1.Done
+        local v2 = (if type(Done) ~= "number" then
+            nil
+        else
+            if Done ~= Done then
+                nil
+            else
+                if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done)
+            or 0
+        local Work = a1.Work
+        v1 = ((if type(Work) ~= "number" then
+            nil
+        else
+            if Work ~= Work then
+                nil
+            else
+                if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work)
+            or (1 / 0))
+            <= v2
+    end
+
+    return v1
+end
+
+function u30.Progress(a1) -- Line: 666
+    if type(a1) ~= "table" then
+        return 0
+    end
+
+    local Work = a1.Work
+    local v1 = if type(Work) ~= "number" then
+        nil
+    else
+        if Work ~= Work then
+            nil
+        else
+            if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work
+    local Done = a1.Done
+    local v2 = if type(Done) ~= "number" then
+        nil
+    else
+        if Done ~= Done then
+            nil
+        else
+            if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done
+
+    if v1 and v2 and not (v1 <= 0) then
+        return (math.clamp(v2 / v1, 0, 1))
+    end
+
+    return 0
+end
+
+function u30.Pot(a1) -- Line: 677; upvalues: u30 (val)
+    if type(a1) ~= "table" then
+        return 0
+    end
+
+    local Pays = a1.Pays
+    local v1 = math.max((if type(Pays) ~= "number" then nil else if Pays ~= Pays then nil else if not (Pays > (-1 / 0)) then nil else if not (Pays < (1 / 0)) then nil else Pays) or 0, 0)
+
+    if u30.Done(a1) then
+        return v1
+    end
+
+    return math.floor(v1 * (u30.Progress(a1)) * 100) / 100
+end
+
+function u30.Total(a1) -- Line: 689; upvalues: u30 (val)
+    local v1 = 0
+
+    if type(a1) == "table" then
+        local Size
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a1, v2, v3 do
+            if type(j) == "table" and not u30.Done(j) then
+                Size = j.Size
+                v1 = v1
+                    + math.max((if type(Size) ~= "number" then nil else if Size ~= Size then nil else if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size) or 0, 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+function u30.Share(a1, a2) -- Line: 701; upvalues: u30 (val)
+    local v1 = u30.Total(a1)
+    local v2 = math.max((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0, 0)
+    local v3 = if not (v1 > 0) then 0 else math.min(v2 / v1, 1)
+    v2 = {}
+
+    if type(a1) == "table" then
+        local Size, v4
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in a1, v5, v6 do
+            if type(j) ~= "table" or u30.Done(j) then
+                v4 = 0
+            else
+                Size = j.Size
+                v4 = math.max((if type(Size) ~= "number" then nil else if Size ~= Size then nil else if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size) or 0, 0)
+                    * v3
+            end
+
+            v2[i] = v4
+        end
+    end
+
+    return v2
+end
+
+function u30.Step(a1, a2, a3) -- Line: 716
+    local v1 = table.clone(a1)
+    local Work = a1.Work
+    local Done = a1.Done
+    v1.Done = math.clamp(((if type(Done) ~= "number" then nil else if Done ~= Done then nil else if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done) or 0) + (math.max((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0, 0)) * (math.max((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0, 0)) / 60, 0, (math.max((if type(Work) ~= "number" then nil else if Work ~= Work then nil else if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work) or 0, 0)))
+
+    return v1
+end
+
+function u30.Advance(a1, a2, a3) -- Line: 725; upvalues: Training (val)
+    return Training.StepDeals(a1, a2, a3)
+end
+
+function u30.DoneAt(a1, a2, a3, a4) -- Line: 729; upvalues: Training (val), u30 (val)
+    local v1
+    local v2 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    _, v1 = Training.StepDeals(a1, a2, if type(a4) ~= "number" then (1 / 0) else if a4 ~= a4 then (1 / 0) else math.max(a4, 0))
+    local v3 = {}
+
+    if type(a1) == "table" then
+        local v4, v5
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in a1, v6, v7 do
+            if not u30.Done(j) then
+                v5 = v1.DoneAfter[i]
+                v4 = if not v5 then (1 / 0) else v2 + v5
+                v3[i] = v4
+            else
+                v3[i] = v2
+            end
+        end
+    end
+
+    return v3
+end
+
+function u30.FirstDone(a1, a2, a3, a4) -- Line: 747; upvalues: u30 (val)
+    local v1 = nil
+    local v2 = nil
+
+    if type(a1) == "table" then
+        for i, j in u30.DoneAt(a1, a2, a3, a4) do
+            if not u30.Done(a1[i]) and j < (1 / 0) then
+                if v1 == nil or j < v1 then
+                    v1 = j
+                    v2 = i
+                end
+            end
+        end
+    end
+
+    return v1, v2
+end
+
+function u30.Source(a1, a2, a3, a4) -- Line: 761
+    local v1 = {
+        Kind = "None",
+        Mixed = false,
+        GetsTF = 0,
+        UnpaidTF = 0,
+        TrainingTF = 0,
+        ServingTF = 0,
+        CostPerMinute = 0,
+        Cost = 0,
+        SlowSeconds = 0,
+    }
+
+    if type(a2) == "table" and type(a3) == "table" then
+        local DealFrom = if type(a2.DealFrom) ~= "table" then {} else a2.DealFrom
+        local DealFrom_2 = if type(a3.DealFrom) ~= "table" then {} else a3.DealFrom
+
+        local function more(a1) -- Line: 778; upvalues: DealFrom_2 (val), DealFrom (val); types: a1: string
+            local v1 = DealFrom_2[a1]
+            local v2 = (if type(v1) ~= "number" then
+                nil
+            else
+                if v1 ~= v1 then
+                    nil
+                else
+                    if not (v1 > (-1 / 0)) then nil else if not (v1 < (1 / 0)) then nil else v1)
+                or 0
+            local v3 = DealFrom[a1]
+
+            return (math.max(v2 - ((if type(v3) ~= "number" then nil else if v3 ~= v3 then nil else if not (v3 > (-1 / 0)) then nil else if not (v3 < (1 / 0)) then nil else v3) or 0), 0))
+        end
+
+        local v2 = math.max((if type(a4) ~= "number" then nil else if a4 ~= a4 then nil else if not (a4 > (-1 / 0)) then nil else if not (a4 < (1 / 0)) then nil else a4) or 0, 0)
+        local DealTF = a3.DealTF
+        local DealTF_2 = a2.DealTF
+        v1.GetsTF = math.max(((if type(DealTF) ~= "number" then nil else if DealTF ~= DealTF then nil else if not (DealTF > (-1 / 0)) then nil else if not (DealTF < (1 / 0)) then nil else DealTF) or 0) - ((if type(DealTF_2) ~= "number" then nil else if DealTF_2 ~= DealTF_2 then nil else if not (DealTF_2 > (-1 / 0)) then nil else if not (DealTF_2 < (1 / 0)) then nil else DealTF_2) or 0), 0)
+        local Unpaid = DealFrom_2.Unpaid
+        local Unpaid_2 = DealFrom.Unpaid
+        v1.UnpaidTF = math.max(((if type(Unpaid) ~= "number" then nil else if Unpaid ~= Unpaid then nil else if not (Unpaid > (-1 / 0)) then nil else if not (Unpaid < (1 / 0)) then nil else Unpaid) or 0) - ((if type(Unpaid_2) ~= "number" then nil else if Unpaid_2 ~= Unpaid_2 then nil else if not (Unpaid_2 > (-1 / 0)) then nil else if not (Unpaid_2 < (1 / 0)) then nil else Unpaid_2) or 0), 0)
+        local Spare = DealFrom_2.Spare
+        local Spare_2 = DealFrom.Spare
+        local v3 = math.max(((if type(Spare) ~= "number" then nil else if Spare ~= Spare then nil else if not (Spare > (-1 / 0)) then nil else if not (Spare < (1 / 0)) then nil else Spare) or 0) - ((if type(Spare_2) ~= "number" then nil else if Spare_2 ~= Spare_2 then nil else if not (Spare_2 > (-1 / 0)) then nil else if not (Spare_2 < (1 / 0)) then nil else Spare_2) or 0), 0)
+        local Training = DealFrom_2.Training
+        local v4 = (if type(Training) ~= "number" then
+            nil
+        else
+            if Training ~= Training then
+                nil
+            else
+                if not (Training > (-1 / 0)) then nil else if not (Training < (1 / 0)) then nil else Training)
+            or 0
+        local Training_2 = DealFrom.Training
+        v1.TrainingTF = v3
+            + math.max(v4 - ((if type(Training_2) ~= "number" then nil else if Training_2 ~= Training_2 then nil else if not (Training_2 > (-1 / 0)) then nil else if not (Training_2 < (1 / 0)) then nil else Training_2) or 0), 0)
+        local Serving = DealFrom_2.Serving
+        local Serving_2 = DealFrom.Serving
+        v1.ServingTF = math.max(((if type(Serving) ~= "number" then nil else if Serving ~= Serving then nil else if not (Serving > (-1 / 0)) then nil else if not (Serving < (1 / 0)) then nil else Serving) or 0) - ((if type(Serving_2) ~= "number" then nil else if Serving_2 ~= Serving_2 then nil else if not (Serving_2 > (-1 / 0)) then nil else if not (Serving_2 < (1 / 0)) then nil else Serving_2) or 0), 0)
+        local IncomePerMinute = a2.IncomePerMinute
+        local v5 = (if type(IncomePerMinute) ~= "number" then
+            nil
+        else
+            if IncomePerMinute ~= IncomePerMinute then
+                nil
+            else
+                if not (IncomePerMinute > (-1 / 0)) then
+                    nil
+                else
+                    if not (IncomePerMinute < (1 / 0)) then nil else IncomePerMinute)
+            or 0
+        local IncomePerMinute_2 = a3.IncomePerMinute
+        v1.CostPerMinute = math.max(v5 - ((if type(IncomePerMinute_2) ~= "number" then nil else if IncomePerMinute_2 ~= IncomePerMinute_2 then nil else if not (IncomePerMinute_2 > (-1 / 0)) then nil else if not (IncomePerMinute_2 < (1 / 0)) then nil else IncomePerMinute_2) or 0), 0)
+        v1.Cost = v1.CostPerMinute * v2 / 60
+        local TrainPerSecond = a2.TrainPerSecond
+        local v6 = (if type(TrainPerSecond) ~= "number" then
+            nil
+        else
+            if TrainPerSecond ~= TrainPerSecond then
+                nil
+            else
+                if not (TrainPerSecond > (-1 / 0)) then
+                    nil
+                else
+                    if not (TrainPerSecond < (1 / 0)) then nil else TrainPerSecond)
+            or 0
+        local TrainPerSecond_2 = a3.TrainPerSecond
+        v3 = (if type(TrainPerSecond_2) ~= "number" then
+            nil
+        else
+            if TrainPerSecond_2 ~= TrainPerSecond_2 then
+                nil
+            else
+                if not (TrainPerSecond_2 > (-1 / 0)) then
+                    nil
+                else
+                    if not (TrainPerSecond_2 < (1 / 0)) then nil else TrainPerSecond_2)
+            or 0
+        local SecondsLeft = a2.SecondsLeft
+        local v7 = if type(SecondsLeft) ~= "number" then
+            nil
+        else
+            if SecondsLeft ~= SecondsLeft then
+                nil
+            else
+                if not (SecondsLeft > (-1 / 0)) then
+                    nil
+                else
+                    if not (SecondsLeft < (1 / 0)) then nil else SecondsLeft
+
+        if v7 and v6 > 0 and v3 < v6 then
+            v5 = v7 * v6
+
+            if not (v3 > 0) or not (v5 / v3 <= v2) then
+                v1.SlowSeconds = (v6 - v3) * v2 / v6
+            else
+                v1.SlowSeconds = v5 / v3 - v7
+            end
+        end
+
+        v3 = math.max((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, v1.GetsTF, 0)
+            * 1e-09
+        v6 = 0
+
+        for i, j in {
+            {"Unpaid", v1.UnpaidTF},
+            {"Training", v1.TrainingTF},
+            {"Serving", v1.ServingTF},
+        } do
+            if v3 < j[2] then
+                v6 = v6 + 1
+                v1.Kind = j[1]
+            end
+        end
+
+        v1.Mixed = v6 > 1
+
+        return v1
+    end
+
+    return v1
+end
+
+function u30.PayRate(a1, a2) -- Line: 821; upvalues: u30 (val)
+    local Pays, Work, v1, v2
+    local v3 = 0
+
+    if type(a1) ~= "table" then
+        return v3
+    end
+
+    for i, j in u30.Share(a1, a2) do
+        v1 = a1[i]
+
+        if type(v1) ~= "table" then
+            v2 = nil
+        else
+            Work = v1.Work
+            v2 = if type(Work) ~= "number" then
+                nil
+            else
+                if Work ~= Work then
+                    nil
+                else
+                    if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work
+        end
+
+        if v2 and v2 > 0 and j > 0 then
+            Pays = v1.Pays
+            v3 = v3
+                + math.max((if type(Pays) ~= "number" then nil else if Pays ~= Pays then nil else if not (Pays > (-1 / 0)) then nil else if not (Pays < (1 / 0)) then nil else Pays) or 0, 0)
+                    * j
+                    / v2
+        end
+    end
+
+    return v3
+end
+
+function u30.PerHour(a1, a2) -- Line: 842
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    local v2 = if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2
+
+    if v1 and v2 and not (v2 <= 0) then
+        return math.max(v1, 0) * 3600 / v2
+    end
+
+    return 0
+end
+
+function u30.Lent(a1, a2, a3) -- Line: 865; upvalues: u30 (val), Training (val), Demand (val)
+    local Pays
+
+    if type(a1) ~= "table" then
+        return nil
+    end
+
+    local v1 = 0
+    local v2 = 0
+    local v3 = nil
+    local v4 = nil
+    local v5, v6, v7 = a2, a1, a3
+
+    for i, j in a1, v3, v4 do
+        if type(j) == "table" and not u30.Done(j) then
+            v1 = v1 + 1
+            Pays = j.Pays
+            v2 = v2
+                + math.max((if type(Pays) ~= "number" then nil else if Pays ~= Pays then nil else if not (Pays > (-1 / 0)) then nil else if not (Pays < (1 / 0)) then nil else Pays) or 0, 0)
+        end
+    end
+
+    if v1 == 0 then
+        return nil
+    end
+
+    local v8 = math.max((if type(v5) ~= "number" then nil else if v5 ~= v5 then nil else if not (v5 > (-1 / 0)) then nil else if not (v5 < (1 / 0)) then nil else v5) or 0, 0)
+    v3 = u30.Total(v6)
+    v4 = math.min(v3, v8)
+    local v9 = 0
+
+    for k, n in u30.DoneAt(v6, v8, 0) do
+        if not u30.Done(v6[k]) then
+            v9 = math.max(v9, n)
+        end
+    end
+
+    local v10 = {
+        Serving = 0,
+        Cost = 0,
+        FullWithout = false,
+        Count = v1,
+        TF = v4,
+    }
+    v10.Share = if not (v8 > 0) then 0 else math.clamp(v4 / v8, 0, 1)
+    v10.Seconds = v9
+    v10.Pays = v2
+
+    if type(v7) == "table" and v8 > 0 then
+        local success, err = pcall(
+            Training.Rates,
+            v7,
+            {Compute = v8}
+        )
+        local success_2, err_2 = pcall(
+            Training.Rates,
+            v7,
+            {Compute = v8, DealTF = v3}
+        )
+
+        if success and success_2 and type(err) == "table" and type(err_2) == "table" then
+            if type(err_2.DealFrom) ~= "table" then
+                v9 = 0
+            else
+                local Serving = err_2.DealFrom.Serving
+                v9 = (if type(Serving) ~= "number" then
+                    nil
+                else
+                    if Serving ~= Serving then
+                        nil
+                    else
+                        if not (Serving > (-1 / 0)) then nil else if not (Serving < (1 / 0)) then nil else Serving)
+                    or 0
+            end
+
+            if math.max(v3, 1) * 1e-09 < v9 then
+                v10.Serving = v9
+                local IncomePerMinute = err.IncomePerMinute
+                local IncomePerMinute_2 = err_2.IncomePerMinute
+                v10.Cost = math.max(((if type(IncomePerMinute) ~= "number" then nil else if IncomePerMinute ~= IncomePerMinute then nil else if not (IncomePerMinute > (-1 / 0)) then nil else if not (IncomePerMinute < (1 / 0)) then nil else IncomePerMinute) or 0) - ((if type(IncomePerMinute_2) ~= "number" then nil else if IncomePerMinute_2 ~= IncomePerMinute_2 then nil else if not (IncomePerMinute_2 > (-1 / 0)) then nil else if not (IncomePerMinute_2 < (1 / 0)) then nil else IncomePerMinute_2) or 0), 0)
+                v10.FullWithout = Demand.Full(err.PaidTF, err.Cap)
+            end
+        end
+    end
+
+    return v10
+end
+
+function u30.LentLine(a1, a2) -- Line: 916; upvalues: Deals (val), Duration (val); types: a2: string
+    if type(a1) == "table" then
+        local Serving = a1.Serving
+        local v1 = (if type(Serving) ~= "number" then
+            nil
+        else
+            if Serving ~= Serving then
+                nil
+            else
+                if not (Serving > (-1 / 0)) then nil else if not (Serving < (1 / 0)) then nil else Serving)
+            or 0
+
+        if not (v1 <= 0) then
+            local Words = Deals.Words
+            local LentFull = if a1.FullWithout ~= true then Words.Lent else Words.LentFull
+
+            if type(LentFull) ~= "string" then
+                return nil
+            end
+
+            local LentLater = Duration.Text(a1.Seconds, true) or Words.LentLater or ""
+            local Share = a1.Share
+            v1 = math.max(math.floor(((if type(Share) ~= "number" then nil else if Share ~= Share then nil else if not (Share > (-1 / 0)) then nil else if not (Share < (1 / 0)) then nil else Share) or 0) * 100 + 0.5), 1)
+
+            if a1.FullWithout == true then
+                return string.format(LentFull, LentLater, v1, (tostring(a2)))
+            end
+
+            return string.format(LentFull, v1, LentLater, (tostring(a2)))
+        end
+    end
+
+    return nil
+end
+
+return u30

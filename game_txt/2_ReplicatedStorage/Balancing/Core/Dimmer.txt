@@ -1,0 +1,62 @@
+return {
+    Level = {
+        Min = 0,
+        Max = 1.6,
+        Default = 1,
+        Step = 0.1,
+        PerSecond = 1,
+        TapSeconds = 0.22,
+    },
+    Attribute = "LightLevel",
+    SkinLightAttribute = "SkinLight",
+    DataKey = "Lights",
+    Remote = "DimmerIntent",
+    Rate = {Window = 1, Max = 12},
+    Reach = 16,
+    SendEvery = 0.15,
+    Spots = {
+        Garage = {Out = 0, At = {-9.6, 4.4, 25}, Face = {0, 1}},
+        Apartment = {Out = 0, At = {16, 22.1, 41}, Face = {-1, 0}},
+        SmallWarehouse = {Out = 0.05, At = {12.5, 4.4, 29.3}, Face = {1, 0}},
+        BigWarehouse = {Out = 0.25, At = {-30, 4.4, 19.5}, Face = {1, 0}},
+        DesertHall = {Out = 0.4, At = {-13.8, 4.4, 63}, Face = {1, 0}},
+    },
+    Look = {
+        Travel = 0.36,
+        Plate = {
+            Size = Vector3.new(0.800000011920929, 1.2999999523162842, 0.10000000149011612),
+            Color = Color3.fromRGB(236, 232, 224),
+        },
+        Back = {Inset = 0.06, Color = Color3.fromRGB(214, 210, 202)},
+        Slot = {
+            Size = Vector3.new(0.11999999731779099, 0.8600000143051147, 0.019999999552965164),
+            Color = Color3.fromRGB(58, 60, 66),
+        },
+        Knob = {
+            Size = Vector3.new(0.4000000059604645, 0.18000000715255737, 0.11999999731779099),
+            Color = Color3.fromRGB(250, 248, 242),
+        },
+        Led = {
+            Size = Vector3.new(0.09000000357627869, 0.09000000357627869, 0.019999999552965164),
+            Below = 0.52,
+            Off = Color3.fromRGB(70, 60, 50),
+            On = Color3.fromRGB(255, 186, 92),
+        },
+    },
+    Text = {
+        Title = "Light switch",
+        Brighter = "Brighter",
+        Dimmer = "Dimmer",
+        Level = "Lights %d%%",
+        Off = "Lights off",
+        AtMax = "As bright as it goes",
+        AtMin = "Already off",
+        Codes = {
+            Busy = "Slow down a little.",
+            NoLot = "Stand by the switch.",
+            Far = "Stand by the switch.",
+            NotYours = "Only the owner's helpers can do that.",
+        },
+    },
+    Verbs = {Up = "LightsUp", Down = "LightsDown", Level = "LightsLevel"},
+}

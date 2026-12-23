@@ -1,0 +1,97 @@
+game:GetService("ReplicatedStorage")
+
+local CollectionService = game:GetService("CollectionService")
+local Trove = require(script.Parent.Trove)
+local u15 = {}
+u15.__index = u15
+
+function u15.new(a1, a2, a3, a4)
+    -- Line: 10
+    -- upvalues: u15 (val), Trove (val)
+    -- types: a1: string, a3: userdata, a4: boolean?
+    local v1 = setmetatable(
+        {},
+        u15
+    )
+    v1.tag = a1
+    v1.constructor = a2
+    v1._started = false
+    v1._trove = Trove.new()
+    v1._objectToClass = {}
+
+    if not a4 then
+        v1:Start()
+    end
+
+    return v1
+end
+
+function u15:_add(a2) -- Line: 26
+    if type(self.constructor) == "function" then
+        self._objectToClass[a2] = (self.constructor(a2))
+        return
+    end
+
+    if self.constructor.new then
+        self._objectToClass[a2] = (self.constructor.new(a2))
+        return
+    end
+
+    warn("no valid constructor!")
+end
+
+function u15:_remove(a2) -- Line: 36
+    local v1 = self._objectToClass[a2]
+
+    if not v1 then
+        return
+    end
+
+    if v1.clean then
+        v1:Clean()
+        return
+    end
+
+    if v1.destroy then
+        v1:Destroy()
+        return
+    end
+
+    error("No valid cleaning method!")
+end
+
+function u15:Start() -- Line: 49; upvalues: CollectionService (val)
+    if self._started then
+        return
+    end
+
+    self._started = true
+
+    for i, j in CollectionService:GetTagged(self.tag) do
+        task.spawn(self._add, self, j)
+    end
+
+    self._trove:Connect(
+        CollectionService:GetInstanceAddedSignal(self.tag),
+        function(a1) -- Line: 57; upvalues: self (val)
+            self:_add(a1)
+        end
+    )
+
+    self._trove:Connect(
+        CollectionService:GetInstanceRemovedSignal(self.tag),
+        function(a1) -- Line: 61; upvalues: self (val)
+            self:_remove(a1)
+        end
+    )
+end
+
+function u15.Stop(a1) -- Line: 66
+    if not a1._started then
+        return
+    end
+
+    a1._trove:Clean()
+end
+
+return u15

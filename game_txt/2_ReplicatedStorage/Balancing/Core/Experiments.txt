@@ -1,0 +1,50 @@
+return {
+    Keys = {
+        TrainSkip = {Key = "TrainSkip", Default = false, Attribute = "TrainSkip", Test = "TrainSkipTest"},
+        ApartmentSign = {
+            Key = "ApartmentSign",
+            Default = "Cash2x",
+            Attribute = "ApartmentSign",
+            Test = "ApartmentSignTest",
+            Values = {"Cash2x", "OP"},
+        },
+        AffordOffer = {Key = "AffordOffer", Default = false, Attribute = "AffordOffer", Test = "AffordOfferTest"},
+        Contracts = {Key = "Contracts", Default = true, Attribute = "Contracts", Test = "ContractsTest"},
+        Rocket = {
+            Key = "Rocket",
+            Default = true,
+            Attribute = "Rocket",
+            Test = "RocketTest",
+            TestPlace = true,
+        },
+        RocketFlight = {
+            Key = "RocketFlight",
+            Default = false,
+            Attribute = "RocketFlightOn",
+            Test = "RocketFlightTest",
+            TestPlace = false,
+        },
+        MobileRevamp = {
+            Key = "MobileRevamp",
+            Default = false,
+            Attribute = "MobileRevamp",
+            Test = "MobileRevampTest",
+            TestPlace = true,
+        },
+        NextComputer = {
+            Key = "NextComputer",
+            Default = false,
+            Attribute = "NextComputer",
+            Test = "NextComputerTest",
+            TestPlace = true,
+        },
+    },
+    Gates = {
+        TrainSkipGen = 2,
+        ApartmentSignTier = "Apartment",
+        NextComputerGen = 1,
+        NextComputerTier = "Garage",
+        MobileDevices = {Phone = true, Tablet = true},
+    },
+    Fetch = {Seconds = 5, Tries = 3},
+}

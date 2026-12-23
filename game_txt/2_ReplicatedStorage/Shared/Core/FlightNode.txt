@@ -1,0 +1,204 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Machine = require(ReplicatedStorage.Shared.Core.Machine)
+local u13 = table.freeze({Power = true, Network = true, Coolant = true})
+local u22 = table.freeze({"NotHeld", "NotANode", "NotComplete", "NotHandBuilt", "KeepsLocked", "Busy"})
+
+function build(a1) -- Line: 51; upvalues: u22 (val), u13 (val), build (val)
+    local u1 = {Codes = u22}
+
+    local function isTree(a1) -- Line: 55
+        local v1 = false
+
+        if type(a1) == "table" then
+            v1 = false
+
+            if type(a1.Case) == "table" then
+                v1 = type(a1.Case.Id) == "string"
+            end
+        end
+
+        return v1
+    end
+
+    function u1.Complete(a1_2) -- Line: 59; upvalues: a1 (val), u13 (upval)
+        local v1 = false
+
+        if type(a1_2) == "table" then
+            v1 = false
+
+            if type(a1_2.Case) == "table" then
+                v1 = type(a1_2.Case.Id) == "string"
+            end
+        end
+
+        if not v1 then
+            return false
+        end
+
+        local success, err = pcall(a1.BootCheck, a1_2, u13)
+
+        return success and err == true
+    end
+
+    function u1.Exclusive(a1_2) -- Line: 67; upvalues: a1 (val)
+        local v1 = false
+
+        if type(a1_2) == "table" then
+            v1 = false
+
+            if type(a1_2.Case) == "table" then
+                v1 = type(a1_2.Case.Id) == "string"
+            end
+        end
+
+        if not v1 then
+            return false
+        end
+
+        v1 = a1.Part(a1_2.Case.Id)
+
+        if type(v1) == "table" and v1.Exclusive == true then
+            return true
+        end
+
+        local success, err = pcall(a1.Sockets, a1_2)
+
+        if success and type(err) == "table" then
+            local Id_2
+            local v2 = nil
+            local v3 = nil
+
+            for i, j in err, v2, v3 do
+                Id_2 = type(j) == "table"
+                    and not (type(j.Part) ~= "table") and j.Part.Id
+                    or nil
+                v1 = if type(Id_2) ~= "string" then nil else a1.Part(Id_2)
+
+                if type(v1) == "table" and v1.Exclusive == true then
+                    return true
+                end
+            end
+
+            return false
+        end
+
+        return false
+    end
+
+    local function accepted(a1, a2) -- Line: 89
+        if type(a1) == "string" and type(a2) == "table" then
+            for i, j in a2 do
+                if j == a1 then
+                    return true
+                end
+            end
+
+            return false
+        end
+
+        return false
+    end
+
+    function u1.Check(a1, a2) -- Line: 101; upvalues: u1 (val)
+        if type(a1) ~= "table" then
+            return false, "NotHeld"
+        end
+
+        if a1.Count == 1
+            and a1.Cart ~= true
+            and a1.Fork ~= true
+            and a1.Own == true
+            and a1.Held == true then
+            local Tree = a1.Tree
+            local v1 = false
+
+            if type(Tree) == "table" then
+                v1 = false
+
+                if type(Tree.Case) == "table" then
+                    v1 = type(Tree.Case.Id) == "string"
+                end
+            end
+
+            if v1 then
+                local Look
+                local PartId = a1.PartId
+
+                if type(PartId) == "string" then
+                    if type(a2) == "table" then
+                        for i, j in a2 do
+                            if j == PartId then
+                                if Tree.Case.Id == a1.PartId then
+                                    if not u1.Complete(Tree) then
+                                        return false, "NotComplete"
+                                    end
+
+                                    if Tree.Class ~= nil then
+                                        return false, "NotHandBuilt"
+                                    end
+
+                                    Look = a1.Look
+
+                                    if type(Look) == "string" and Look ~= "" then
+                                        return false, "KeepsLocked"
+                                    end
+
+                                    if a1.Locked ~= true and not u1.Exclusive(Tree) then
+                                        if a1.Busy == true then
+                                            return false, "Busy"
+                                        end
+
+                                        return true, nil
+                                    end
+
+                                    return false, "KeepsLocked"
+                                end
+
+                                return false, "NotANode"
+                            end
+                        end
+                    end
+                end
+
+                if false then
+                    if not u1.Complete(Tree) then
+                        return false, "NotComplete"
+                    end
+
+                    if Tree.Class ~= nil then
+                        return false, "NotHandBuilt"
+                    end
+
+                    Look = a1.Look
+
+                    if type(Look) == "string" and Look ~= "" then
+                        return false, "KeepsLocked"
+                    end
+
+                    if a1.Locked ~= true and not u1.Exclusive(Tree) then
+                        if a1.Busy == true then
+                            return false, "Busy"
+                        end
+
+                        return true, nil
+                    end
+
+                    return false, "KeepsLocked"
+                end
+            end
+
+            return false, "NotANode"
+        end
+
+        return false, "NotHeld"
+    end
+
+    function u1.With(a1) -- Line: 128; upvalues: build (upval)
+        return build(a1)
+    end
+
+    return u1
+end
+
+return (build(Machine))

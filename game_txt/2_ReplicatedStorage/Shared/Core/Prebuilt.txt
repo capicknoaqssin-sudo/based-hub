@@ -1,0 +1,107 @@
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Hardware = require(ReplicatedStorage.Balancing.Core.Hardware)
+local Shop = require(ReplicatedStorage.Balancing.Core.Shop)
+local Machines = require(ReplicatedStorage.Balancing.Core.Machines)
+local u20 = {}
+
+local function tables(a1) -- Line: 30; upvalues: Hardware (val), Shop (val), Machines (val)
+    local v1
+    local Hardware_2 = (if type(a1) ~= "table" then {} else a1).Hardware or Hardware
+    local Shop_2 = v1.Shop or Shop
+    local Machines_2 = v1.Machines or Machines
+
+    return Hardware_2, Shop_2, Machines_2
+end
+
+function u20.Parts(a1, a2) -- Line: 35; upvalues: Hardware (val), Shop (val), Machines (val); types: a1: string
+    local v1
+
+    if (if type(a2) ~= "table" then {} else a2).Hardware then end
+
+    if v1.Shop then end
+
+    local Machines_2 = v1.Machines or Machines
+    local v2 = Machines_2.Classes[a1]
+
+    if not v2 then
+        return nil
+    end
+
+    local v3 = {v2.Case}
+
+    for i, j in v2.Parts do
+        table.insert(v3, j.Part)
+    end
+
+    return v3
+end
+
+function u20.Price(a1, a2)
+    -- Line: 48
+    -- upvalues: Hardware (val), Shop (val), Machines (val), u20 (val)
+    -- types: a1: string
+    local v1
+    local Hardware_2 = (if type(a2) ~= "table" then {} else a2).Hardware or Hardware
+    local Shop_2 = v1.Shop or Shop
+
+    if v1.Machines then end
+
+    v1 = u20.Parts(a1, a2)
+    local Prebuilt = Shop_2.Prebuilt
+
+    if v1 and Prebuilt then
+        local v2, v3, v4
+        local v5 = {}
+
+        for i, j in Hardware_2.Parts do
+            v5[j.Id] = j.Price
+        end
+
+        local v6 = 0
+        local v7 = nil
+        local v8 = nil
+
+        for k, n in v1, v7, v8 do
+            v2 = v5[n]
+            v4 = tostring(n)
+            v3 = ("Prebuilt: %* has a part with no price (%*)"):format(v9, v4)
+
+            assert(type(v2) == "number", v3)
+
+            v6 = v6 + v2
+        end
+
+        v1 = Prebuilt.RoundTo or 1
+
+        return math.ceil(v6 * Prebuilt.Markup / v1 - 1e-09) * v1, v6
+    end
+
+    return nil, nil
+end
+
+function u20.Item(a1, a2) -- Line: 71; upvalues: Hardware (val), Shop (val), Machines (val); types: a1: string
+    local v1
+
+    if (if type(a2) ~= "table" then {} else a2).Hardware then end
+
+    local Shop_2 = v1.Shop or Shop
+
+    if v1.Machines then end
+
+    local Prebuilt = Shop_2.Prebuilt
+
+    return Prebuilt and Prebuilt.Items and Prebuilt.Items[a1] or nil
+end
+
+function u20.ItemPrice(a1, a2) -- Line: 77; upvalues: u20 (val); types: a1: string
+    local v1 = u20.Item(a1, a2)
+
+    if not v1 then
+        return nil, nil
+    end
+
+    return u20.Price(v1.Class, a2)
+end
+
+return u20

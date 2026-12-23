@@ -1,0 +1,366 @@
+return {
+    Enabled = true,
+    Slot = 30,
+    Quiet = {2, 6},
+    Silent = 0.1,
+    Settle = 12,
+    Alone = 0.35,
+    Line = {Base = 1.8, PerChar = 0.055, Max = 5.5, Gap = 0.6},
+    HotC = 30,
+    CoolC = 24,
+    Sites = {BigWarehouse = "the big warehouse", DesertHall = "the desert hall"},
+    Bubble = {
+        Distance = 60,
+        MaxShown = 2,
+        Width = 240,
+        Height = 120,
+        MaxText = 214,
+        TextSize = 15,
+        NameSize = 11,
+        PadX = 11,
+        PadY = 7,
+        Gap = 2,
+        Corner = 8,
+        Tail = 10,
+        Alpha = 0.06,
+        Reveal = 38,
+        Pop = 0.16,
+        Scale = 0.85,
+        Offset = {0, 2.5, 0},
+    },
+    Exchanges = {
+        {
+            Lines = {{"A", "Coffee's actually good today."}, {"B", "Don't say that. You'll jinx the machine."}},
+        },
+        {
+            Lines = {
+                {"A", "How long have we got?"},
+                {"B", "Until something beeps."},
+                {"A", "So, four minutes."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "{OTHER}, did you label those cables?"},
+                {"B", "I labelled them 'cable'."},
+                {"A", "Helpful."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Heard {BOSS} wants more racks."},
+                {"B", "{BOSS} always wants more racks."},
+                {"A", "Fair."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "What's {MODEL} like to talk to?"},
+                {"B", "Smarter than my group chat."},
+                {"A", "Low bar."},
+                {"B", "Still counts."},
+            },
+        },
+        {
+            Lines = {{"A", "Any plans for the weekend?"}, {"B", "Sleep. Then more sleep."}, {"A", "Ambitious."}},
+        },
+        {
+            Lines = {
+                {"A", "My commute took an hour today."},
+                {"B", "You live ten minutes away."},
+                {"A", "Traffic. Also I stopped for snacks."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Who keeps taking the blue mug?"},
+                {"B", "No idea."},
+                {"A", "{OTHER}. It's in your hand."},
+                {"B", "That is a coincidence."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "These fans are so loud."},
+                {"B", "What?"},
+                {"A", "I said these fans are..."},
+                {"B", "Joking. I heard you."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "I dreamt about patch leads last night."},
+                {"B", "Good dream or bad dream?"},
+                {"A", "They were all the right length."},
+                {"B", "Good dream."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Do you think the servers get lonely?"},
+                {"B", "There's hundreds of them."},
+                {"A", "Lonely in a crowd, though."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "I counted the racks this morning."},
+                {"B", "And?"},
+                {"A", "Lost count. Started again. Lost count."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Ever wonder what all this compute is for?"},
+                {"B", "Paying us, mostly."},
+                {"A", "Good answer."},
+            },
+        },
+        {Lines = {{"A", "{BOSS} said hi to me today."}, {"B", "Big day for you."}, {"A", "Huge."}}},
+        {
+            Lines = {
+                {"A", "Liquid cooling still scares me."},
+                {"B", "Water and electronics. Best friends."},
+                {"A", "Said nobody, ever."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "I tried to explain my job to my mum."},
+                {"B", "How'd that go?"},
+                {"A", "She thinks I fix toasters now."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Is it lunch yet?"},
+                {"B", "It's always lunch somewhere."},
+                {"A", "I like the way you think, {OTHER}."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Saw a rack blink red earlier."},
+                {"B", "Bad?"},
+                {"A", "It was my reflection."},
+                {"B", "Worse, then."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "A visitor asked me where the cloud is."},
+                {"B", "What did you say?"},
+                {"A", "I pointed up."},
+                {"B", "Technically right."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "One more coffee and I'll hear colours."},
+                {"B", "Two more and you'll fix the network."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Rack, cable, node, repeat."},
+                {"B", "You make it sound like a dance."},
+                {"A", "It is a dance, {OTHER}. A slow one."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Do you ever just listen to the hum?"},
+                {"B", "Every day. It never stops."},
+                {"A", "Relaxing, though."},
+                {"B", "If you say so."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "I found a screw in my pocket."},
+                {"B", "From what?"},
+                {"A", "That's the scary part."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "{OTHER}, you've got thermal paste on your nose."},
+                {"B", "How long has that been there?"},
+                {"A", "Since this morning."},
+                {"B", "And you're telling me now?"},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Okay, who stacked boxes by the door?"},
+                {"B", "Not me."},
+                {"C", "Not me."},
+                {"A", "So the boxes did it themselves."},
+                {"C", "Honestly? Probably."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Pizza on Friday?"},
+                {"B", "Only if it's not pineapple."},
+                {"C", "It's always pineapple."},
+                {"B", "Then I'm out."},
+                {"A", "More for us."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Rate the coffee out of ten."},
+                {"B", "Six."},
+                {"C", "Four."},
+                {"A", "So a five. Same as yesterday."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Team photo later?"},
+                {"B", "Only if I can hold a cable."},
+                {"C", "We're always holding a cable."},
+                {"A", "That's the brand, {OTHER}."},
+            },
+        },
+        {
+            Needs = {"Run"},
+            Lines = {
+                {"A", "{NEXT} still training?"},
+                {"B", "Yep. Don't touch anything."},
+                {"A", "I wasn't going to."},
+                {"B", "You looked like you were."},
+            },
+        },
+        {
+            Needs = {"Run"},
+            Lines = {
+                {"A", "The run's going well, I think."},
+                {"B", "You think?"},
+                {"A", "Nothing's on fire. That's my measure."},
+            },
+        },
+        {
+            Needs = {"Run"},
+            Lines = {
+                {"A", "When {NEXT} ships, is there cake?"},
+                {"B", "There's always cake."},
+                {"A", "There was no cake last time."},
+                {"B", "There was cake. I ate it."},
+            },
+        },
+        {
+            Needs = {"NoRun"},
+            Lines = {{"A", "Quiet with no run going."}, {"B", "Too quiet."}, {"A", "Don't say that."}},
+        },
+        {
+            Needs = {"NoRun"},
+            Lines = {
+                {"A", "{BOSS} hasn't started the next run yet."},
+                {"B", "Waiting for more racks, probably."},
+                {"A", "Of course."},
+            },
+        },
+        {
+            Lines = {
+                {"A", "{MODEL} told me a joke earlier."},
+                {"B", "Was it funny?"},
+                {"A", "It explained it for ten minutes."},
+                {"B", "So, no."},
+            },
+        },
+        {
+            Needs = {"Hot"},
+            Lines = {
+                {"A", "Is it me, or is it {TEMP} degrees in here?"},
+                {"B", "It is {TEMP} degrees in here."},
+                {"A", "Ah. Not me, then."},
+            },
+        },
+        {
+            Needs = {"Hot"},
+            Lines = {
+                {"A", "It's roasting today."},
+                {"B", "The cooling is trying its best."},
+                {"A", "So am I, {OTHER}. So am I."},
+            },
+        },
+        {
+            Needs = {"Cool"},
+            Lines = {{"A", "Nice and cool in here today."}, {"B", "The chillers are earning their keep."}},
+        },
+        {
+            Needs = {"Desert"},
+            Lines = {
+                {"A", "Drove past a cactus on the way in."},
+                {"B", "Just the one?"},
+                {"A", "It waved."},
+                {"B", "Easy on the coffee."},
+            },
+        },
+        {
+            Needs = {"Desert"},
+            Lines = {
+                {"A", "Out here you can hear the sand."},
+                {"B", "That's the cooling loop."},
+                {"A", "Oh. Even better."},
+            },
+        },
+        {
+            Needs = {"Desert"},
+            Lines = {
+                {"A", "Can't believe we built all this out here."},
+                {"B", "We didn't. The builders did."},
+                {"A", "We watched. That counts."},
+            },
+        },
+        {
+            Needs = {"Desert"},
+            Lines = {
+                {"A", "The drive out here is so long."},
+                {"B", "Bring a podcast."},
+                {"A", "I bring three."},
+            },
+        },
+        {
+            Needs = {"Warehouse"},
+            Lines = {
+                {"A", "This hall used to be empty, you know."},
+                {"B", "Now look at it."},
+                {"A", "Mostly cables."},
+            },
+        },
+        {
+            Needs = {"Warehouse"},
+            Lines = {
+                {"A", "Those stairs are my workout."},
+                {"B", "Take the long way round."},
+                {"A", "There's a long way?"},
+            },
+        },
+        {
+            Lines = {
+                {"A", "Do you like working at {SITE}?"},
+                {"B", "It's growing on me."},
+                {"A", "Like the cable mess."},
+            },
+        },
+    },
+    Solo = {
+        {Text = "Five more minutes."},
+        {Text = "Where did I leave my label maker?"},
+        {Text = "This mug is my best friend."},
+        {Text = "Is the machine making that noise on purpose?"},
+        {Text = "I should stretch. Later."},
+        {Text = "{BOSS} would want me rested. Probably."},
+        {Text = "Good coffee. Great coffee, even."},
+        {Text = "I wonder what {MODEL} dreams about."},
+        {Text = "Quiet day. I'll take it."},
+        {Text = "Note to self: bring snacks."},
+        {Text = "It's {TEMP} degrees. I'm melting.", Needs = {"Hot"}},
+        {Text = "Sand in my boots again.", Needs = {"Desert"}},
+        {Text = "Come on, {NEXT}. You've got this.", Needs = {"Run"}},
+        {Text = "Nice view of the hall from up here.", Needs = {"Warehouse"}},
+    },
+}

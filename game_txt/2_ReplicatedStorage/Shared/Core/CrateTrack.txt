@@ -1,0 +1,494 @@
+local build
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+function build(a1, a2) -- Line: 66; upvalues: build (val)
+    local u2 = {}
+    local Rarities = if type(a1) ~= "table" then
+        {}
+    else
+        if type(a1.Rarities) ~= "table" then {} else a1.Rarities
+
+    local function rarityOrder(a1) -- Line: 71; upvalues: Rarities (val)
+        local v1 = Rarities[a1]
+
+        if type(v1) == "table" and type(v1.Order) == "number" then
+            return v1.Order
+        end
+
+        return 0
+    end
+
+    local function weightOf(a1) -- Line: 76
+        local v1 = type(a1) == "table" and tonumber(a1.Weight) or 0
+
+        if v1 and v1 == v1 and v1 > 0 and v1 < (1 / 0) then
+            return v1
+        end
+
+        return 0
+    end
+
+    local function pityOf(a1) -- Line: 81
+        local Pity = false
+
+        if type(a1) == "table" then
+            Pity = a1.Pity
+        end
+
+        if type(Pity) == "table"
+            and type(Pity.Rarity) == "string"
+            and type(Pity.By) == "number"
+            and 1 <= Pity.By then
+            return Pity
+        end
+
+        return nil
+    end
+
+    local function whole(a1) -- Line: 89
+        local v1 = tonumber(a1)
+
+        if v1 and v1 == v1 and not (v1 < 0) then
+            return (math.floor((math.min(v1, 2147483648))))
+        end
+
+        return 0
+    end
+
+    local function viewOf(a1, a2_2) -- Line: 97; upvalues: a2 (val)
+        local v1
+
+        if type(if type(a1) ~= "string" then a1 else a2.Get(a1)) ~= "table" then
+            return nil
+        end
+
+        return a2.For(v1, a2_2) or v1
+    end
+
+    local function swrr(a1, a2, a3) -- Line: 108; types: a1: table, a2: table, a3: number
+        local v1 = {}
+
+        if #a2 ~= 0 and not (a3 <= 0) then
+            local v2, v3, v4, v5, v6, v7, v8, v9, v10
+            local v11 = 0
+            local v12 = nil
+            local v13 = nil
+            local v14, v15, v16 = a2, a1, a3
+
+            for i, j in a2, v12, v13 do
+                v3 = v15[j]
+                v4 = type(v3) == "table" and tonumber(v3.Weight) or 0
+                v11 = v11
+                    + (if not v4 then
+                        0
+                    else
+                        if v4 ~= v4 then
+                            0
+                        else
+                            if not (v4 > 0) then 0 else if not (v4 < (1 / 0)) then 0 else v4)
+            end
+
+            local v17 = {}
+
+            for k, n in v14 do
+                v17[n] = 0
+            end
+
+            for m = 1, v16 do
+                v10 = nil
+                v2 = (-1 / 0)
+                v4 = nil
+                v5 = nil
+
+                for i5, i6 in v14, v4, v5 do
+                    v6 = v17[i6]
+
+                    if not (v11 > 0) then
+                        v7 = 1
+                    else
+                        v8 = v15[i6]
+                        v9 = type(v8) == "table" and tonumber(v8.Weight) or 0
+                        v7 = if not v9 then
+                            0
+                        else
+                            if v9 ~= v9 then
+                                0
+                            else
+                                if not (v9 > 0) then 0 else if not (v9 < (1 / 0)) then 0 else v9
+                    end
+
+                    v17[i6] = v6 + v7
+                    v6 = v17[i6]
+
+                    if v2 + 1e-09 < v6 then
+                        v10 = i6
+                        v2 = v17[i6]
+                    end
+                end
+
+                v3 = v17[v10]
+                v17[v10] = v3 - (if not (v11 > 0) then #v14 else v11)
+                v1[m] = v10
+            end
+
+            return v1
+        end
+
+        return v1
+    end
+
+    local u23 = setmetatable(
+        {},
+        {__mode = "k"}
+    )
+
+    local function planOf(a1) -- Line: 140; upvalues: u23 (val), swrr (val)
+        local Pool_2 = if type(a1.Pool) ~= "table" then {} else a1.Pool
+        local Pity = false
+
+        if type(a1) == "table" then
+            Pity = a1.Pity
+        end
+
+        local v1 = if type(Pity) ~= "table" or type(Pity.Rarity) ~= "string" then
+            nil
+        else
+            if type(Pity.By) ~= "number" then
+                nil
+            else
+                if not (1 <= Pity.By) then nil else Pity
+        local v2 = if not v1 then 100 else math.floor(v1.By)
+        local v3 = u23[Pool_2]
+
+        if v3 and v3.Cycle == v2 then
+            local Rarity_2 = v3.Rarity
+
+            if Rarity_2 == (v1 and v1.Rarity) then
+                return v3
+            end
+        end
+
+        local v4 = {}
+        local v5 = {}
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in Pool_2, v6, v7 do
+            if type(j) == "table" and type(j.Part) == "string" then
+                if not v1 or j.Rarity ~= v1.Rarity then
+                    v3 = type(j) == "table" and tonumber(j.Weight) or 0
+
+                    if 0
+                        < (if not v3 then
+                            0
+                        else
+                            if v3 ~= v3 then
+                                0
+                            else
+                                if not (v3 > 0) then 0 else if not (v3 < (1 / 0)) then 0 else v3) then
+                        table.insert(v5, i)
+                    end
+                else
+                    table.insert(v4, i)
+                end
+            end
+        end
+
+        local v8 = {Cycle = v2, Rarity = v1 and v1.Rarity, Pity = v4, Seq = {}}
+
+        if #v5 == 0 then
+            v8.Seq = swrr(Pool_2, v4, v2)
+            v8.Pity = {}
+        elseif not (#v4 > 0) then
+            v8.Seq = swrr(Pool_2, v5, v2)
+        else
+            v8.Seq = swrr(Pool_2, v5, v2 - 1)
+        end
+
+        u23[Pool_2] = v8
+
+        return v8
+    end
+
+    local function indexAt(a1, a2) -- Line: 172; upvalues: planOf (val); types: a2: number
+        local v1 = planOf(a1)
+        local Cycle = v1.Cycle
+        local v2 = a2 // Cycle
+        local v3 = a2 % Cycle + 1
+
+        if v3 == Cycle and #v1.Pity > 0 then
+            return v1.Pity[v2 % #v1.Pity + 1]
+        end
+
+        return v1.Seq[v3]
+    end
+
+    function u2.Cycle(a1) -- Line: 183; upvalues: a2 (val)
+        local v1 = if type(a1) ~= "string" then a1 else a2.Get(a1)
+        v1 = if type(v1) == "table" then a2.For(v1, nil) or v1 else nil
+
+        if v1 then
+            local v2
+            local Pity = false
+
+            if type(v2) == "table" then
+                Pity = v2.Pity
+            end
+
+            v1 = if type(Pity) ~= "table" or type(Pity.Rarity) ~= "string" then
+                nil
+            else
+                if type(Pity.By) ~= "number" then
+                    nil
+                else
+                    if not (1 <= Pity.By) then nil else Pity
+        end
+
+        if v1 then
+            return (math.floor(v1.By))
+        end
+
+        return 100
+    end
+
+    function u2.At(a1, a2_2, a3) -- Line: 189; upvalues: a2 (val), planOf (val)
+        local v1
+        local v2 = if type(a1) ~= "string" then a1 else a2.Get(a1)
+
+        if not (if type(v2) == "table" then a2.For(v2, a2_2) or v2 else nil) then
+            return nil
+        end
+
+        local v3 = tonumber(a3)
+        local v4 = if not v3 or v3 ~= v3 then
+            0
+        else
+            if not (v3 < 0) then math.floor((math.min(v3, 2147483648))) else 0
+        v3 = planOf(v1)
+        local Cycle = v3.Cycle
+        local v5 = v4 // Cycle
+        local v6 = v4 % Cycle + 1
+
+        if v6 == Cycle and #v3.Pity > 0 then
+            return v3.Pity[v5 % #v3.Pity + 1]
+        end
+
+        return v3.Seq[v6]
+    end
+
+    function u2.Next(a1, a2_2, a3, a4) -- Line: 197; upvalues: a2 (val), planOf (val)
+        local Cycle, v1, v2, v3, v4, v5
+        local v6 = {}
+        local v7 = if type(a1) ~= "string" then a1 else a2.Get(a1)
+
+        if not (if type(v7) == "table" then a2.For(v7, a2_2) or v7 else nil) then
+            return v6
+        end
+
+        local v8 = tonumber(a3)
+        v7 = if not v8 or v8 ~= v8 then
+            0
+        else
+            if not (v8 < 0) then math.floor((math.min(v8, 2147483648))) else 0
+        local v9 = tonumber(a4)
+        v8 = (if not v9 or v9 ~= v9 then
+            0
+        else
+            if not (v9 < 0) then math.floor((math.min(v9, 2147483648))) else 0)
+            - 1
+
+        for i = 0, v8 do
+            v9 = v7 + i
+            v2 = planOf(v5)
+            Cycle = v2.Cycle
+            v3 = v9 // Cycle
+            v4 = v9 % Cycle + 1
+            v1 = if v4 ~= Cycle then
+                v2.Seq[v4]
+            else
+                if not (#v2.Pity > 0) then
+                    v2.Seq[v4]
+                else
+                    v2.Pity[v3 % #v2.Pity + 1]
+
+            if not v1 then
+                return {}
+            end
+
+            v6[i + 1] = v1
+        end
+
+        return v6
+    end
+
+    function u2.Track(a1, a2) -- Line: 214; upvalues: u2 (val)
+        return u2.Next(a1, a2, 0, u2.Cycle(a1))
+    end
+
+    function u2.Best(a1, a2_2) -- Line: 218; upvalues: a2 (val), Rarities (val)
+        local v1, v2, v3
+        local v4 = if type(a1) ~= "string" then a1 else a2.Get(a1)
+
+        if not (if type(v4) == "table" then a2.For(v4, a2_2) or v4 else nil) then
+            return nil
+        end
+
+        local Pity = false
+
+        if type(v3) == "table" then
+            Pity = v3.Pity
+        end
+
+        v4 = if type(Pity) ~= "table" or type(Pity.Rarity) ~= "string" then
+            nil
+        else
+            if type(Pity.By) ~= "number" then
+                nil
+            else
+                if not (1 <= Pity.By) then nil else Pity
+
+        if v4 then
+            return v4.Rarity
+        end
+
+        local Rarity_2 = nil
+        local Order_4 = -1
+        local Pool = v3.Pool or {}
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in Pool, v5, v6 do
+            if type(j) == "table" then
+                v4 = type(j) == "table" and tonumber(j.Weight) or 0
+
+                if 0
+                    < (if not v4 then
+                        0
+                    else
+                        if v4 ~= v4 then
+                            0
+                        else
+                            if not (v4 > 0) then 0 else if not (v4 < (1 / 0)) then 0 else v4) then
+                    v2 = Rarities[j.Rarity]
+
+                    if Order_4
+                        < (if type(v2) ~= "table" then
+                            0
+                        else
+                            if type(v2.Order) ~= "number" then 0 else v2.Order) then
+                        Rarity_2 = j.Rarity
+                        v1 = Rarities[j.Rarity]
+                        Order_4 = if type(v1) ~= "table" then
+                            0
+                        else
+                            if type(v1.Order) ~= "number" then 0 else v1.Order
+                    end
+                end
+            end
+        end
+
+        return Rarity_2
+    end
+
+    function u2.UntilBest(a1, a2_2, a3) -- Line: 236; upvalues: a2 (val), u2 (val), planOf (val)
+        local v1 = if type(a1) ~= "string" then a1 else a2.Get(a1)
+        local v2 = if type(v1) == "table" then a2.For(v1, a2_2) or v1 else nil
+        v1 = u2.Best(a1, a2_2)
+
+        if v2 and v1 then
+            local Cycle, v3, v4, v5, v6, v7
+            local v8 = tonumber(a3)
+            local v9 = if not v8 or v8 ~= v8 then
+                0
+            else
+                if not (v8 < 0) then math.floor((math.min(v8, 2147483648))) else 0
+            local v10 = 2 * planOf(v2).Cycle - 1
+
+            for i = 0, v10 do
+                v4 = v9 + i
+                v5 = planOf(v2)
+                Cycle = v5.Cycle
+                v6 = v4 // Cycle
+                v7 = v4 % Cycle + 1
+                v3 = if v7 ~= Cycle then
+                    v5.Seq[v7]
+                else
+                    if not (#v5.Pity > 0) then
+                        v5.Seq[v7]
+                    else
+                        v5.Pity[v6 % #v5.Pity + 1]
+                v4 = v3 and v2.Pool[v3]
+
+                if v4 and v4.Rarity == v1 then
+                    return i + 1, v3
+                end
+            end
+
+            return nil, nil
+        end
+
+        return nil, nil
+    end
+
+    function u2.Group(a1, a2_2, a3) -- Line: 254; upvalues: a2 (val)
+        local v1 = {}
+        local v2 = if type(a1) ~= "string" then a1 else a2.Get(a1)
+        local v3 = if type(v2) == "table" then a2.For(v2, a2_2) or v2 else nil
+
+        if v3 and type(a3) == "table" then
+            local v4, v5
+            v2 = {}
+            local v6 = nil
+            local v7 = nil
+
+            for i, j in a3, v6, v7 do
+                v4 = v3.Pool[j]
+
+                if type(v4) == "table" then
+                    v5 = v2[j]
+
+                    if not v5 then
+                        v5 = {
+                            Count = 0,
+                            Index = j,
+                            Part = v4.Part,
+                            Rarity = v4.Rarity,
+                            Each = a2.CountOf(v4),
+                        }
+                        v2[j] = v5
+
+                        table.insert(v1, v5)
+                    end
+
+                    v5.Count = v5.Count + 1
+                end
+            end
+
+            return v1
+        end
+
+        return v1
+    end
+
+    function u2.Pos(a1) -- Line: 282
+        local v1 = tonumber(if type(a1) ~= "table" then nil else a1.Track)
+
+        if v1 and v1 == v1 and not (v1 < 0) then
+            return (math.floor((math.min(v1, 2147483648))))
+        end
+
+        return 0
+    end
+
+    function u2.Restricted(a1) -- Line: 286
+        return a1 ~= false
+    end
+
+    function u2.With(a1, a2_2) -- Line: 290; upvalues: build (upval), a2 (val)
+        return build(a1, a2.With(a1, a2_2))
+    end
+
+    return u2
+end
+
+return (build(require(ReplicatedStorage.Balancing.Core.RobuxShop), (require(ReplicatedStorage.Shared.Core.CrateRoll))))

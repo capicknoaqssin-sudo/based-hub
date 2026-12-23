@@ -1,0 +1,475 @@
+local build
+
+function build(a1) -- Line: 69; upvalues: build (val)
+    local u1 = {Data = a1}
+    local Rails = a1.Rails
+    local Snap = a1.Snap
+
+    local function text(a1_2) -- Line: 77; upvalues: a1 (val); types: a1_2: string
+        return a1.Reasons[a1_2] or a1_2
+    end
+
+    local function isRail(a1) -- Line: 81; upvalues: Rails (val)
+        local v1 = false
+
+        if type(a1) == "number" then
+            v1 = false
+
+            if a1 % 1 == 0 then
+                v1 = false
+
+                if a1 >= 1 then
+                    v1 = a1 <= Rails.Count
+                end
+            end
+        end
+
+        return v1
+    end
+
+    local function taken(a1, a2) -- Line: 85; types: a2: number
+        local Rails = false
+
+        if type(a1) == "table" then
+            Rails = a1.Rails
+        end
+
+        local v1 = false
+
+        if type(Rails) == "table" then
+            v1 = Rails[a2] ~= nil
+        end
+
+        return v1
+    end
+
+    function u1.Text(a1_2) -- Line: 90; upvalues: a1 (val); types: a1_2: string
+        return a1.Reasons[a1_2] or a1_2
+    end
+
+    local function railY(a1_2) -- Line: 97; upvalues: Rails (val), a1 (val); types: a1_2: number
+        return Rails.Bottom + a1.NodeSize[2] / 2 - a1.RackSize[2] / 2
+            + Rails.Pitch * (a1_2 - 1)
+    end
+
+    function u1.RailFrame(a1_2) -- Line: 101; upvalues: Rails (val), a1 (val); types: a1_2: number
+        local v1 = false
+
+        if type(a1_2) == "number" then
+            v1 = false
+
+            if a1_2 % 1 == 0 then
+                v1 = false
+
+                if a1_2 >= 1 then
+                    v1 = a1_2 <= Rails.Count
+                end
+            end
+        end
+
+        if not v1 then
+            return nil
+        end
+
+        return 0,
+            Rails.Bottom + a1.NodeSize[2] / 2 - a1.RackSize[2] / 2
+                + Rails.Pitch * (a1_2 - 1), Rails.NodeZ
+    end
+
+    function u1.RailAt(a1_2) -- Line: 108; upvalues: Rails (val), a1 (val); types: a1_2: number
+        if type(a1_2) ~= "number" then
+            return nil
+        end
+
+        local v1 = math.floor((a1_2 - (Rails.Bottom + a1.NodeSize[2] / 2 - a1.RackSize[2] / 2 + Rails.Pitch * 0)) / Rails.Pitch + 0.5)
+            + 1
+        local v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if v1 % 1 == 0 then
+                v2 = false
+
+                if v1 >= 1 then
+                    v2 = v1 <= Rails.Count
+                end
+            end
+        end
+
+        if v2 then
+            v2 = math.abs(a1_2 - (Rails.Bottom + a1.NodeSize[2] / 2 - a1.RackSize[2] / 2 + Rails.Pitch * (v1 - 1)))
+
+            if not (Rails.Pitch / 2 < v2) then
+                return v1
+            end
+        end
+
+        return nil
+    end
+
+    function u1.FreeRail(a1) -- Line: 119; upvalues: Rails (val)
+        local Rails_2, v1
+        local v2 = a1
+
+        for i = 1, Rails.Count do
+            Rails_2 = false
+
+            if type(v2) == "table" then
+                Rails_2 = v2.Rails
+            end
+
+            v1 = false
+
+            if type(Rails_2) == "table" then
+                v1 = Rails_2[i] ~= nil
+            end
+
+            if not v1 then
+                return i
+            end
+        end
+
+        return nil
+    end
+
+    function u1.CanRack(a1_2, a2, a3) -- Line: 128; upvalues: a1 (val), Rails (val)
+        if type(a2) == "table" and a2.Kind == "Case" and a2.Form == a1.NodeForm then
+            local Rails_2, v1
+
+            if a2.Liquid ~= true then
+                if type(a1_2) == "table" and a1_2.Bolted == true then
+                    v1 = false
+
+                    if type(a3) == "number" then
+                        v1 = false
+
+                        if a3 % 1 == 0 then
+                            v1 = false
+
+                            if a3 >= 1 then
+                                v1 = a3 <= Rails.Count
+                            end
+                        end
+                    end
+
+                    if not v1 then
+                        return false, "NoRail", a1.Reasons.NoRail or "NoRail"
+                    end
+
+                    Rails_2 = false
+
+                    if type(a1_2) == "table" then
+                        Rails_2 = a1_2.Rails
+                    end
+
+                    v1 = false
+
+                    if type(Rails_2) == "table" then
+                        v1 = Rails_2[a3] ~= nil
+                    end
+
+                    if v1 then
+                        return false, "RailTaken", a1.Reasons.RailTaken or "RailTaken"
+                    end
+
+                    return true
+                end
+
+                return false, "NotBolted", a1.Reasons.NotBolted or "NotBolted"
+            end
+
+            if type(a1_2) == "table" and a1_2.Liquid == true then
+                if type(a1_2) == "table" and a1_2.Bolted == true then
+                    v1 = false
+
+                    if type(a3) == "number" then
+                        v1 = false
+
+                        if a3 % 1 == 0 then
+                            v1 = false
+
+                            if a3 >= 1 then
+                                v1 = a3 <= Rails.Count
+                            end
+                        end
+                    end
+
+                    if not v1 then
+                        return false, "NoRail", a1.Reasons.NoRail or "NoRail"
+                    end
+
+                    Rails_2 = false
+
+                    if type(a1_2) == "table" then
+                        Rails_2 = a1_2.Rails
+                    end
+
+                    v1 = false
+
+                    if type(Rails_2) == "table" then
+                        v1 = Rails_2[a3] ~= nil
+                    end
+
+                    if v1 then
+                        return false, "RailTaken", a1.Reasons.RailTaken or "RailTaken"
+                    end
+
+                    return true
+                end
+
+                return false, "NotBolted", a1.Reasons.NotBolted or "NotBolted"
+            end
+
+            return false, "NeedsLiquidRack", a1.Reasons.NeedsLiquidRack or "NeedsLiquidRack"
+        end
+
+        return false, "NotANode", a1.Reasons.NotANode or "NotANode"
+    end
+
+    function u1.CanTake(a1_2) -- Line: 148; upvalues: Rails (val), a1 (val)
+        local Rails_2, v1
+        local v2 = a1_2
+
+        for i = 1, Rails.Count do
+            Rails_2 = false
+
+            if type(v2) == "table" then
+                Rails_2 = v2.Rails
+            end
+
+            v1 = false
+
+            if type(Rails_2) == "table" then
+                v1 = Rails_2[i] ~= nil
+            end
+
+            if v1 then
+                return false, "HasNodes", a1.Reasons.HasNodes or "HasNodes"
+            end
+        end
+
+        return true
+    end
+
+    function u1.CanSwap(a1_2, a2) -- Line: 157; upvalues: a1 (val); types: a2: boolean?
+        if not a2 then
+            return true
+        end
+
+        if type(a1_2) == "table" and a1_2.HotSwap == true then
+            return true
+        end
+
+        return false, "Racked", a1.Reasons.Racked or "Racked"
+    end
+
+    local function own(a1, a2) -- Line: 168; types: a2: number
+        if type(a1) == "number" and a1 == a1 and a1 >= 0 then
+            return a1
+        end
+
+        return a2
+    end
+
+    function u1.BayFrame(a1_2) -- Line: 172; upvalues: a1 (val)
+        local v1 = false
+
+        if type(a1_2) == "table" then
+            v1 = a1.Bays.Rows[a1_2.Row]
+        end
+
+        if v1 and type(a1_2.X) == "number" and type(a1_2.Z) == "number" then
+            local v2 = {X = a1_2.X}
+            local Z_2 = a1_2.Z
+            local Face = v1.Face
+            local Back = a1_2.Back
+            local Back_2 = a1.Bays.Back
+            v2.Z = Z_2
+                - Face
+                    * (if type(Back) ~= "number" then
+                        Back_2
+                    else
+                        if Back ~= Back then Back_2 else if not (Back >= 0) then Back_2 else Back)
+            v2.Yaw = if not (0 < v1.Face) then 180 else 0
+
+            return v2
+        end
+
+        return nil
+    end
+
+    function u1.BayAt(a1, a2, a3, a4)
+        -- Line: 184
+        -- upvalues: u1 (val), Snap (val)
+        -- types: a2: number, a3: number, a4: number?
+        if type(a1) == "table" and type(a2) == "number" and type(a3) == "number" then
+            local Distance, Snap_2, v1, v2
+            local v3 = nil
+            local v4 = nil
+            local v5 = (1 / 0)
+            local v6 = nil
+            local v7 = nil
+            local v8, v9 = a2, a3
+
+            for i, j in a1, v6, v7 do
+                v1 = u1.BayFrame(j)
+
+                if v1 and not j.Taken then
+                    v2 = math.sqrt((v8 - v1.X) ^ 2 + (v9 - v1.Z) ^ 2)
+                    Snap_2 = j.Snap
+                    Distance = Snap.Distance
+
+                    if v2
+                            <= (if type(Snap_2) ~= "number" then
+                                Distance
+                            else
+                                if Snap_2 ~= Snap_2 then
+                                    Distance
+                                else
+                                    if not (Snap_2 >= 0) then Distance else Snap_2)
+                        and v2 < v5 then
+                        v3 = j
+                        v4 = v1
+                        v5 = v2
+                    end
+                end
+            end
+
+            return v3, v4
+        end
+
+        return nil, nil
+    end
+
+    local function bayNumber(a1) -- Line: 202
+        return tonumber((string.match(tostring(a1.Bay), "(%d+)$"))) or (1 / 0)
+    end
+
+    function u1.ArriveOrder(a1_2) -- Line: 206; upvalues: a1 (val)
+        local v1 = {}
+
+        for i, j in if type(a1_2) ~= "table" then {} else a1_2 do
+            if type(j) == "table" and not j.Taken and a1.Bays.Rows[j.Row] then
+                table.insert(v1, j)
+            end
+        end
+
+        local Order = a1.Bays.Order
+
+        if not Order then
+            Order = {}
+        end
+
+        local function rank(a1) -- Line: 214; upvalues: Order (val)
+            return table.find(Order, a1.Row) or #Order + 1
+        end
+
+        table.sort(
+            v1,
+            function(a1, a2) -- Line: 217; upvalues: Order (val)
+                local v1 = a1.Live ~= false
+
+                if v1 ~= (a2.Live ~= false) then
+                    return v1
+                end
+
+                local v2 = table.find(Order, a1.Row) or #Order + 1
+                local v3 = table.find(Order, a2.Row) or #Order + 1
+
+                if v2 ~= v3 then
+                    return v2 < v3
+                end
+
+                local v4 = tonumber((string.match(tostring(a1.Bay), "(%d+)$"))) or (1 / 0)
+                local v5 = tonumber((string.match(tostring(a2.Bay), "(%d+)$"))) or (1 / 0)
+
+                if v4 ~= v5 then
+                    return v4 < v5
+                end
+
+                return (tostring(a1.Bay)) < tostring(a2.Bay)
+            end
+        )
+
+        return v1
+    end
+
+    local function upright(a1) -- Line: 237
+        local v1
+
+        if type(a1) ~= "table" then
+            return false
+        end
+
+        for i, j in {"X", "Y", "Z"} do
+            v1 = a1[j]
+
+            if type(v1) == "number" and v1 == v1 and math.abs(v1) ~= (1 / 0) then
+                continue
+            end
+
+            return false
+        end
+
+        local v2 = true
+
+        if a1.Yaw ~= nil then
+            v2 = type(a1.Yaw) == "number"
+        end
+
+        return v2
+    end
+
+    function u1.PlacedRail(a1_2, a2) -- Line: 250; upvalues: upright (val), a1 (val), u1 (val)
+        if upright(a1_2) and upright(a2) then
+            local v1 = math.rad(a1_2.Yaw or 0)
+            local v2 = a2.X - a1_2.X
+            local v3 = a2.Z - a1_2.Z
+            local v4 = v2 * math.cos(v1) - v3 * math.sin(v1)
+            local v5 = v2 * math.sin(v1) + v3 * math.cos(v1)
+            local RackSize = a1.RackSize
+            local v6 = math.abs(v4)
+
+            if not (RackSize[1] / 2 + 1e-06 < v6) then
+                v6 = math.abs(v5)
+
+                if not (RackSize[3] / 2 + 1e-06 < v6) then
+                    return u1.RailAt(a2.Y - a1_2.Y)
+                end
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    function u1.Totals(a1) -- Line: 269
+        local v1 = {Nodes = 0, Running = 0, Compute = 0, Draw = 0}
+        local v2 = if type(a1) ~= "table" then {} else a1
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in v2, v3, v4 do
+            v1.Nodes = v1.Nodes + 1
+
+            if j.Running then
+                v1.Running = v1.Running + 1
+            end
+
+            v1.Compute = v1.Compute + (tonumber(j.Compute) or 0)
+            v1.Draw = v1.Draw + (tonumber(j.Draw) or 0)
+        end
+
+        return v1
+    end
+
+    function u1.With(a1_2) -- Line: 282; upvalues: build (upval), a1 (val)
+        return build(a1_2 or a1)
+    end
+
+    return u1
+end
+
+return (build((require((game:GetService("ReplicatedStorage")).Balancing.Core.Racks))))

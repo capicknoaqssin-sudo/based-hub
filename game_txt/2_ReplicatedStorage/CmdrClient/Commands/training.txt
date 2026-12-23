@@ -1,0 +1,19 @@
+return {
+    Name = "training",
+    Description = "Training runs: start | finish | stretch [seconds] | glitch <kind> | grade <letter> | smarts | away <minutes>.",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "start | finish | stretch | glitch | grade | smarts | away",
+        },
+        {Type = "player", Name = "target", Description = "The player whose run it is"},
+        {
+            Type = "string",
+            Name = "value",
+            Description = "stretch: seconds left (default 120). glitch: LooseCord | PowerBlip. grade: S | A | B | C. away: minutes",
+            Optional = true,
+        },
+    },
+}

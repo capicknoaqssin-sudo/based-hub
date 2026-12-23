@@ -1,0 +1,4220 @@
+local copy
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Flight = require(ReplicatedStorage.Balancing.Core.Flight)
+local Rocket = require(ReplicatedStorage.Balancing.Core.Rocket)
+local Rocket_2 = require(ReplicatedStorage.Shared.Core.Rocket)
+local Defects = require(ReplicatedStorage.Shared.Core.Defects)
+local RocketVariants = require(ReplicatedStorage.Shared.Core.RocketVariants)
+local Manifest = require(ReplicatedStorage.Shared.Core.Manifest)
+local u35 = {Data = Flight}
+local u36 = {"EngineBay", "BoosterTanks", "Legs"}
+local u40 = {"Avionics", "PayloadBay"}
+
+local function finite(a1) -- Line: 81
+    if type(a1) == "number" and a1 == a1 and a1 > (-1 / 0) and a1 < (1 / 0) then
+        return a1
+    end
+
+    return nil
+end
+
+local function int(a1) -- Line: 88
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+
+    if v1 and v1 == math.floor(v1) then
+        return v1
+    end
+
+    return nil
+end
+
+local function whole(a1) -- Line: 93
+    local v1 = if type(a1) ~= "number" then
+        nil
+    else
+        if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1
+    return (math.max((if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1) or 0, 0))
+end
+
+local function list(a1) -- Line: 97
+    if type(a1) == "table" then
+        return a1
+    end
+
+    return {}
+end
+
+function copy(a1) -- Line: 101; upvalues: copy (val)
+    if type(a1) ~= "table" then
+        return a1
+    end
+
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[i] = (copy(j))
+    end
+
+    return v1
+end
+
+local function readVehicle(a1) -- Line: 114; upvalues: Rocket_2 (val)
+    local v1 = Rocket_2.Read(a1)
+    v1.Flights = v1.Flights or 0
+    local Manifest = v1.Manifest or {}
+    v1.Manifest = Manifest
+
+    return v1
+end
+
+local function F_(a1) -- Line: 121; upvalues: Flight (val)
+    local Flight_2 = (if type(a1) ~= "table" then {} else a1).Flight
+
+    if type(Flight_2) == "table" and type(Flight_2.Moments) == "table" then
+        return Flight_2
+    end
+
+    return Flight
+end
+
+local function R_(a1) -- Line: 126; upvalues: Rocket (val)
+    local Rocket_2 = (if type(a1) ~= "table" then {} else a1).Rocket
+
+    if type(Rocket_2) == "table" and type(Rocket_2.Severity) == "table" then
+        return Rocket_2
+    end
+
+    return Rocket
+end
+
+local function leverRules(a1) -- Line: 131; upvalues: Flight (val)
+    local v1 = {}
+    local Flight_2 = (if type(a1) ~= "table" then {} else a1).Flight
+    v1.Flight = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Moments) ~= "table" then Flight else Flight_2
+
+    return v1
+end
+
+local function sevRow(a1, a2) -- Line: 135
+    for i, j in a1.Severity do
+        if j.Id ~= a2 and i ~= a2 then
+            continue
+        end
+
+        return j, i
+    end
+
+    return nil, nil
+end
+
+local function sectionIndex(a1) -- Line: 144; upvalues: Rocket (val); types: a1: string
+    for i, j in Rocket.Sections do
+        if j.Id == a1 then
+            return i
+        end
+    end
+
+    return 0
+end
+
+local function moment(a1, a2) -- Line: 153
+    for i, j in a1.Moments do
+        if j.Id == a2 then
+            return j, i
+        end
+    end
+
+    return nil, nil
+end
+
+local function inList(a1, a2) -- Line: 162
+    local v1 = false
+
+    if type(a1) == "table" then
+        v1 = table.find(a1, a2) ~= nil
+    end
+
+    return v1
+end
+
+local function readLast(a1, a2) -- Line: 168
+    if type(a2) ~= "table" then
+        return nil
+    end
+
+    local N = a2.N
+    local v1 = if type(N) ~= "number" then
+        nil
+    else
+        if N ~= N then nil else if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N
+    local v2 = if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1
+
+    if v2 and not (v2 < 1) then
+        local T0 = a2.T0
+        local v3 = if type(T0) ~= "number" then
+            nil
+        else
+            if T0 ~= T0 then
+                nil
+            else
+                if not (T0 > (-1 / 0)) then nil else if not (T0 < (1 / 0)) then nil else T0
+
+        if v3 then
+            local End = a2.End
+            v3 = if type(End) ~= "number" then
+                nil
+            else
+                if End ~= End then
+                    nil
+                else
+                    if not (End > (-1 / 0)) then nil else if not (End < (1 / 0)) then nil else End
+
+            if v3 then
+                local Endings = a1.Endings
+                v3 = false
+
+                if type(Endings) == "table" then
+                    v3 = table.find(Endings, a2.Ending) ~= nil
+                end
+
+                if v3 then
+                    local v4
+                    v3 = nil
+
+                    if type(a2.Beats) == "table" then
+                        local Results, v5, v6
+                        v3 = {}
+                        local v7 = nil
+                        local v8 = nil
+
+                        for i, j in a2.Beats, v7, v8 do
+                            v6 = false
+
+                            if type(j) == "table" then
+                                for k, n in a1.Moments do
+                                    if n.Id == j.Moment then
+                                        if n then
+                                            Results = a1.Results
+                                            v5 = (if type(Results) ~= "table" then {} else Results)[j.Moment]
+                                            v4 = false
+
+                                            if type(v5) == "table" then
+                                                v4 = table.find(v5, j.Result) ~= nil
+                                            end
+
+                                            if v4 then
+                                                table.insert(
+                                                    v3,
+                                                    {Moment = j.Moment, Result = j.Result}
+                                                )
+                                            end
+                                        end
+
+                                        break
+                                    end
+                                end
+
+                                v6 = nil
+                            end
+
+                            if v6 then
+                                Results = a1.Results
+                                v5 = (if type(Results) ~= "table" then {} else Results)[j.Moment]
+                                v4 = false
+
+                                if type(v5) == "table" then
+                                    v4 = table.find(v5, j.Result) ~= nil
+                                end
+
+                                if v4 then
+                                    table.insert(
+                                        v3,
+                                        {Moment = j.Moment, Result = j.Result}
+                                    )
+                                end
+                            end
+                        end
+                    end
+
+                    v1 = {N = v2, T0 = a2.T0, End = a2.End, Ending = a2.Ending}
+                    v1.Cargo = if type(a2.Cargo) ~= "string" then "None" else a2.Cargo
+                    v1.Booster = if type(a2.Booster) ~= "string" then "Spent" else a2.Booster
+                    local Pallets = a2.Pallets
+                    v4 = if type(Pallets) ~= "number" then
+                        nil
+                    else
+                        if Pallets ~= Pallets then
+                            nil
+                        else
+                            if not (Pallets > (-1 / 0)) then
+                                nil
+                            else
+                                if not (Pallets < (1 / 0)) then nil else Pallets
+                    v1.Pallets = math.max((if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4) or 0, 0)
+                    local Delivered = a2.Delivered
+                    v4 = if type(Delivered) ~= "number" then
+                        nil
+                    else
+                        if Delivered ~= Delivered then
+                            nil
+                        else
+                            if not (Delivered > (-1 / 0)) then
+                                nil
+                            else
+                                if not (Delivered < (1 / 0)) then nil else Delivered
+                    v1.Delivered = math.max((if not v4 then nil else if v4 ~= math.floor(v4) then nil else v4) or 0, 0)
+                    local Paid = a2.Paid
+                    v1.Paid = math.max((if type(Paid) ~= "number" then nil else if Paid ~= Paid then nil else if not (Paid > (-1 / 0)) then nil else if not (Paid < (1 / 0)) then nil else Paid) or 0, 0)
+                    local Report = a2.Report
+                    local v9 = if type(Report) ~= "number" then
+                        nil
+                    else
+                        if Report ~= Report then
+                            nil
+                        else
+                            if not (Report > (-1 / 0)) then nil else if not (Report < (1 / 0)) then nil else Report
+                    v1.Report = if not v9 then nil else if v9 ~= math.floor(v9) then nil else v9
+                    v1.Beats = v3
+
+                    return v1
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+function u35.Read(a1, a2) -- Line: 201; upvalues: Flight (val), Manifest (val), readLast (val)
+    local v1, v2, v3, v4
+    local Flight_2 = (if type(a2) ~= "table" then {} else a2).Flight
+    local Seed = (if type(a1) ~= "table" then {} else a1).Seed
+    local v5 = if type(Seed) ~= "number" then
+        nil
+    else
+        if Seed ~= Seed then
+            nil
+        else
+            if not (Seed > (-1 / 0)) then nil else if not (Seed < (1 / 0)) then nil else Seed
+    local v6 = if not v5 then nil else if v5 ~= math.floor(v5) then nil else v5
+    local v7 = {
+        V = 1,
+        Seed = if not v6 then 0 else if not (v6 >= 1) then 0 else if not (v6 <= 2147483647) then 0 else v6,
+    }
+    local Learn = v2.Learn
+    local v8 = if type(Learn) ~= "number" then
+        nil
+    else
+        if Learn ~= Learn then
+            nil
+        else
+            if not (Learn > (-1 / 0)) then nil else if not (Learn < (1 / 0)) then nil else Learn
+    v7.Learn = math.max((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0)
+    local Practices = v2.Practices
+    v8 = if type(Practices) ~= "number" then
+        nil
+    else
+        if Practices ~= Practices then
+            nil
+        else
+            if not (Practices > (-1 / 0)) then nil else if not (Practices < (1 / 0)) then nil else Practices
+    v7.Practices = math.max((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0)
+    local Landings = v2.Landings
+    v8 = if type(Landings) ~= "number" then
+        nil
+    else
+        if Landings ~= Landings then
+            nil
+        else
+            if not (Landings > (-1 / 0)) then nil else if not (Landings < (1 / 0)) then nil else Landings
+    v7.Landings = math.max((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0)
+    local Hits = v2.Hits
+    v8 = if type(Hits) ~= "number" then
+        nil
+    else
+        if Hits ~= Hits then
+            nil
+        else
+            if not (Hits > (-1 / 0)) then nil else if not (Hits < (1 / 0)) then nil else Hits
+    v7.Hits = math.max((if not v8 then nil else if v8 ~= math.floor(v8) then nil else v8) or 0, 0)
+    v7.Record = {}
+    v7.Letters = Manifest.ReadLetters(v2.Letters, a2)
+    v7.Last = readLast(if type(Flight_2) ~= "table" then Flight else if type(Flight_2.Moments) ~= "table" then Flight else Flight_2, v2.Last)
+    local Practice = v2.Practice
+
+    if type(Practice) == "table" then
+        local Size = Practice.Size
+        v5 = if type(Size) ~= "number" then
+            nil
+        else
+            if Size ~= Size then
+                nil
+            else
+                if not (Size > (-1 / 0)) then nil else if not (Size < (1 / 0)) then nil else Size
+        local Work = Practice.Work
+        v3 = if type(Work) ~= "number" then
+            nil
+        else
+            if Work ~= Work then
+                nil
+            else
+                if not (Work > (-1 / 0)) then nil else if not (Work < (1 / 0)) then nil else Work
+
+        if v5 and v5 > 0 and v3 and v3 > 0 then
+            v4 = {Size = v5, Work = v3}
+            local Done = Practice.Done
+            v4.Done = math.clamp((if type(Done) ~= "number" then nil else if Done ~= Done then nil else if not (Done > (-1 / 0)) then nil else if not (Done < (1 / 0)) then nil else Done) or 0, 0, v3)
+            local T0 = Practice.T0
+            v4.T0 = (if type(T0) ~= "number" then
+                nil
+            else
+                if T0 ~= T0 then
+                    nil
+                else
+                    if not (T0 > (-1 / 0)) then nil else if not (T0 < (1 / 0)) then nil else T0)
+                or 0
+            v4.Due = if Practice.Due ~= true then nil else true
+            v7.Practice = v4
+        end
+    end
+
+    local Record = v2.Record
+    v5 = if type(Record) ~= "table" then {} else Record
+    v3 = nil
+    v4 = nil
+
+    for i, j in v5, v3, v4 do
+        if j == 0 or j == 1 then
+            table.insert(v7.Record, j)
+        end
+    end
+
+    while true do
+        if not (v1.Record.Keep < #v7.Record) then
+            break
+        end
+
+        table.remove(v7.Record, 1)
+    end
+
+    return v7
+end
+
+function u35.Moment(a1) -- Line: 241; upvalues: moment (val), Flight (val)
+    return moment(Flight, a1)
+end
+
+function u35.Stress(a1, a2) -- Line: 245; upvalues: Flight (val)
+    return 1
+        + Flight.Fires.Over
+            * (math.max(((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0) - ((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or Flight.Bay.Rated), 0))
+end
+
+function u35.Miss(a1, a2) -- Line: 250; upvalues: Flight (val)
+    local Miss = Flight.Miss
+    local Learn = (if type(a1) ~= "table" then {} else a1).Learn
+    local v1 = if type(Learn) ~= "number" then
+        nil
+    else
+        if Learn ~= Learn then
+            nil
+        else
+            if not (Learn > (-1 / 0)) then nil else if not (Learn < (1 / 0)) then nil else Learn
+    local v2 = math.max(Miss.Start * Miss.Halve ^ (math.max((if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1) or 0, 0)), Miss.Floor)
+    local Miss_2 = (if type(a2) ~= "table" then {} else a2).Miss
+
+    return (math.clamp(v2 * ((if type(Miss_2) ~= "number" then nil else if Miss_2 ~= Miss_2 then nil else if not (Miss_2 > (-1 / 0)) then nil else if not (Miss_2 < (1 / 0)) then nil else Miss_2) or 1), 0, Flight.Fires.Cap))
+end
+
+function u35.Price(a1, a2, a3) -- Line: 257; upvalues: Flight (val)
+    local v1
+    local Flight_2 = (if type(a2) ~= "table" then {} else a2).Flight
+    local v2 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Moments) ~= "table" then Flight else Flight_2
+    local Rated = (if type(a1) ~= "table" then {} else a1).Rated
+    local v3 = math.max(((if type(a3) ~= "number" then nil else if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3) or 0) - ((if type(Rated) ~= "number" then nil else if Rated ~= Rated then nil else if not (Rated > (-1 / 0)) then nil else if not (Rated < (1 / 0)) then nil else Rated) or (1 / 0)), 0)
+    local Propellant = v2.Propellant
+    local Fuel = v1.Fuel
+    local v4 = Propellant
+        + ((if type(Fuel) ~= "number" then
+            nil
+        else
+            if Fuel ~= Fuel then
+                nil
+            else
+                if not (Fuel > (-1 / 0)) then nil else if not (Fuel < (1 / 0)) then nil else Fuel)
+            or 0)
+    local OverFuel = v2.OverFuel
+
+    return (math.max(0, v4 + v3 * ((if type(OverFuel) ~= "number" then nil else if OverFuel ~= OverFuel then nil else if not (OverFuel > (-1 / 0)) then nil else if not (OverFuel < (1 / 0)) then nil else OverFuel) or 0)))
+end
+
+function u35.Curve(a1) -- Line: 264; upvalues: Flight (val)
+    local Curve = Flight.Curve
+    return (math.max(Curve.Step ^ math.max((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, 0), Curve.Floor))
+end
+
+function u35.RecordPay(a1, a2) -- Line: 269; upvalues: Manifest (val), Flight (val)
+    local RecordPay = Manifest.RecordPay
+    local Record = (if type(a1) ~= "table" then {} else a1).Record
+    local v1 = {}
+    local Flight_2 = (if type(a2) ~= "table" then {} else a2).Flight
+    v1.Flight = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Moments) ~= "table" then Flight else Flight_2
+
+    return RecordPay(Record, v1)
+end
+
+local function loading(a1) -- Line: 275
+    for i, j in a1.Queue do
+        if j.Kind == "Load" then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function allOnPad(a1) -- Line: 284; upvalues: Rocket (val)
+    local v1
+
+    for i, j in Rocket.Sections do
+        v1 = a1.Sections[j.Id]
+
+        if v1 and not (v1.Done <= 0) and v1.At == "Pad" then
+            continue
+        end
+
+        return false
+    end
+
+    return true
+end
+
+function u35.CanLaunch(a1, a2, a3)
+    -- Line: 294
+    -- upvalues: Rocket_2 (val), RocketVariants (val), Flight (val), u35 (val), allOnPad (val), Rocket (val)
+    local v1 = if type(a3) ~= "table" then {} else a3
+    local v2 = Rocket_2.Read(a1)
+    v2.Flights = v2.Flights or 0
+    local Manifest = v2.Manifest or {}
+    v2.Manifest = Manifest
+    local Levers = RocketVariants.Levers
+    local Rules = v1.Rules
+    local v3 = {}
+    local Flight_2 = (if type(Rules) ~= "table" then {} else Rules).Flight
+    v3.Flight = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Moments) ~= "table" then Flight else Flight_2
+    local v4 = Levers(v2, v3)
+    local v5 = u35.Price(v4, v1.Rules, #v2.Manifest)
+
+    if v2.Flight then
+        return false, "Flying", nil, v5
+    end
+
+    if v2.Fire then
+        return false, "Firing", nil, v5
+    end
+
+    local Moving = Rocket_2.Moving
+    local Now = v1.Now
+
+    if Moving(v2, (if type(Now) ~= "number" then nil else if Now ~= Now then nil else if not (Now > (-1 / 0)) then nil else if not (Now < (1 / 0)) then nil else Now) or 0) then
+        return false, "Moving", nil, v5
+    end
+
+    if not allOnPad(v2) then
+        return false, "NotOnPad", nil, v5
+    end
+
+    if v2.Damaged.Pad then
+        return false, "PadDamaged", nil, v5
+    end
+
+    if #v2.Computers < Rocket.Computers.Min then
+        return false, "FewComputers", nil, v5
+    end
+
+    for i, j in v2.Queue do
+        if j.Kind == "Load" then
+            if true then
+                return false, "Loading", nil, v5
+            end
+
+            if v4.Most < #v2.Manifest then
+                return false, "OverBay", #v2.Manifest - v4.Most, v5
+            end
+
+            if (if type(v1.Cash) ~= "number" then
+                0
+            else
+                if v1.Cash ~= v1.Cash then 0 else v1.Cash)
+                < v5 then
+                return false, "CantAfford", (Rocket_2.Money(v5)), v5
+            end
+
+            return true, nil, nil, v5
+        end
+    end
+
+    if false then
+        return false, "Loading", nil, v5
+    end
+
+    if v4.Most < #v2.Manifest then
+        return false, "OverBay", #v2.Manifest - v4.Most, v5
+    end
+
+    if (if type(v1.Cash) ~= "number" then
+        0
+    else
+        if v1.Cash ~= v1.Cash then 0 else v1.Cash)
+        < v5 then
+        return false, "CantAfford", (Rocket_2.Money(v5)), v5
+    end
+
+    return true, nil, nil, v5
+end
+
+local function candidates(a1, a2, a3, a4) -- Line: 333; upvalues: copy (val); types: a4: string
+    local v1
+    local v2 = {}
+    local v3 = {}
+
+    for i, j in a2.Issues do
+        if j.Section == a4 then
+            table.insert(v3, j)
+        end
+    end
+
+    table.sort(
+        v3,
+        function(a1, a2) -- Line: 341
+            return a1.N < a2.N
+        end
+    )
+
+    for k, n in v3 do
+        table.insert(
+            v2,
+            {Section = a4, Issue = n.N, Sev = n.Sev}
+        )
+    end
+
+    local v4 = a3.Hidden[a4]
+    v3 = copy(
+        if type(v4) ~= "table" then {} else v4
+    )
+
+    table.sort(
+        v3,
+        function(a1, a2) -- Line: 348
+            return a1.Id < a2.Id
+        end
+    )
+
+    v4 = nil
+    local v5 = nil
+    local v6, v7 = a1, a4
+
+    for m, i5 in v3, v4, v5 do
+        v1 = v6.Severity[i5.Sev]
+        table.insert(
+            v2,
+            {Section = v7, Id = i5.Id, Sev = if not v1 then "Minor" else v1.Id}
+        )
+    end
+
+    return v2
+end
+
+local function serious(a1) -- Line: 358
+    local v1 = true
+
+    if a1 ~= "Major" then
+        v1 = a1 == "Critical"
+    end
+
+    return v1
+end
+
+local function firstOf(a1, a2) -- Line: 362; types: a1: table, a2: function
+    for i, j in a1 do
+        if a2(j) then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function plant(a1, a2, a3, a4) -- Line: 372; upvalues: Defects (val); types: a3: string, a4: string
+    local Hidden, v1, v2
+    local v3 = nil
+
+    for i, j in a1.Severity, nil, v3 do
+        if j.Id == a4 then
+            v1 = i
+        elseif i ~= a4 then
+            continue
+        else
+            v1 = i
+        end
+
+        a2.Next = a2.Next + 1
+        v2 = {
+            Slice = 0,
+            Id = a2.Next,
+            Sev = v1 or 1,
+            Kind = Defects.Rows(a3, "Work")[1] or 1,
+            Src = table.find(a1.Sources, "Work") or 4,
+        }
+        Hidden = a2.Hidden
+        v3 = a2.Hidden[a3] or {}
+        Hidden[a3] = v3
+
+        table.insert(a2.Hidden[a3], v2)
+
+        return {Section = a3, Id = v2.Id, Sev = a4}
+    end
+
+    a2.Next = a2.Next + 1
+    v2 = {
+        Slice = 0,
+        Id = a2.Next,
+        Sev = 1,
+        Kind = Defects.Rows(a3, "Work")[1] or 1,
+        Src = table.find(a1.Sources, "Work") or 4,
+    }
+    Hidden = a2.Hidden
+    v3 = a2.Hidden[a3] or {}
+    Hidden[a3] = v3
+
+    table.insert(a2.Hidden[a3], v2)
+
+    return {Section = a3, Id = v2.Id, Sev = a4}
+end
+
+local u71 = {
+    Scrub = {"Ignition", "Scrub", "Major"},
+    PadBlast = {"Ignition", "Blast", "Critical"},
+    Breakup = {"MaxStress", "Breakup", "Major"},
+    NoSeparation = {"Separation", "Fail", "Major"},
+    NoOrbit = {"Orbit", "Fail", "Major"},
+    LandingLost = {"Landing", "Lost", "Major"},
+    DoorStuck = {"Release", "Stuck", "Major"},
+}
+
+function u35.Roll(a1, a2, a3, a4, a5, a6)
+    -- Line: 398
+    -- upvalues: Flight (val), Rocket (val), Rocket_2 (val), u35 (val), RocketVariants (val), candidates (val)
+    -- upvalues: Defects (val), u71 (val), plant (val), u36 (val), u40 (val)
+    local Flight_2, Flight_3, Levers, Manifest, Moments_10, Moments_11, Moments_3, Moments_4, Moments_5, Moments_6,
+        Moments_7, Moments_8, Moments_9, Now, Rocket_3, Rules, Rules_2, Rules_3, Sections, Seed, Sev, Sev_2, Sev_3,
+        Sev_4, Sev_5, u27, u3852, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18,
+        v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40,
+        v41, v42, v43, v44, v45, wentAt
+    local dispatch = 0
+
+    while true do
+        if dispatch < 246 then
+            if dispatch < 110 then
+                if dispatch < 33 then
+                    if dispatch < 15 then
+                        if dispatch < 7 then
+                            if dispatch < 3 then
+                                if dispatch < 1 then
+                                    dispatch = if type(a5) ~= "table" then 2 else 1
+                                else
+                                    v43 = if dispatch < 2 then a5 else {}
+                                    dispatch = 3
+                                end
+                            elseif dispatch < 5 then
+                                if dispatch < 4 then
+                                    Rules = v43.Rules
+                                    dispatch = if type(Rules) ~= "table" then 5 else 4
+                                else
+                                    v45 = Rules
+                                    dispatch = 6
+                                end
+                            elseif dispatch < 6 then
+                                v45 = {}
+                                dispatch = 6
+                            else
+                                Flight_2 = v45.Flight
+                                dispatch = if type(Flight_2) ~= "table" then 9 else 7
+                            end
+                        elseif dispatch < 11 then
+                            if dispatch < 9 then
+                                if dispatch < 8 then
+                                    dispatch = if type(Flight_2.Moments) ~= "table" then 9 else 8
+                                else
+                                    u27 = Flight_2
+                                    dispatch = 10
+                                end
+                            elseif dispatch < 10 then
+                                u27 = Flight
+                                dispatch = 10
+                            else
+                                Rules_2 = v43.Rules
+                                dispatch = if type(Rules_2) ~= "table" then 12 else 11
+                            end
+                        elseif dispatch < 13 then
+                            v1 = if dispatch < 12 then Rules_2 else {}
+                            dispatch = 13
+                        elseif dispatch < 14 then
+                            Rocket_3 = v1.Rocket
+                            dispatch = if type(Rocket_3) ~= "table" then 16 else 14
+                        else
+                            dispatch = if type(Rocket_3.Severity) ~= "table" then 16 else 15
+                        end
+                    elseif dispatch < 24 then
+                        if dispatch < 18 then
+                            if dispatch < 16 then
+                                v44 = Rocket_3
+                                dispatch = 17
+                            elseif dispatch < 17 then
+                                v44 = Rocket
+                                dispatch = 17
+                            else
+                                v45 = Rocket_2.Read(a1)
+                                v45.Flights = v45.Flights or 0
+                                Manifest = v45.Manifest
+                                dispatch = if Manifest then 19 else 18
+                            end
+                        elseif dispatch < 20 then
+                            if dispatch < 19 then
+                                Manifest = {}
+                                dispatch = 19
+                            else
+                                v45.Manifest = Manifest
+                                v1 = Rocket_2.ReadSecret(a2)
+                                v2 = u35.Read(a4, v43.Rules)
+                                dispatch = if not v45.Flight then 21 else 20
+                            end
+                        elseif dispatch < 21 then
+                            return nil, "Flying"
+                        else
+                            Sections = Rocket.Sections
+                            v4 = nil
+                            v5 = nil
+                            local dispatchExit = nil
+
+                            for i8, i9 in Sections, v4, v5 do
+                                local dispatch2 = 22
+
+                                while true do
+                                    if not (dispatch2 < 23) then
+                                        if v8.Done <= 0 then
+                                            return nil, "NotOnPad"
+                                        end
+
+                                        break
+                                    end
+
+                                    v8 = v45.Sections[i9.Id]
+
+                                    if not v8 then
+                                        return nil, "NotOnPad"
+                                    else
+                                        dispatch2 = 23
+                                    end
+                                end
+
+                                if dispatchExit then
+                                    break
+                                end
+                            end
+
+                            dispatch = 26
+                        end
+                    elseif dispatch < 29 then
+                        if dispatch < 27 then
+                            if dispatch < 26 then
+                                return nil, "NotOnPad"
+                            else
+                                dispatch = if type(a6) ~= "table" then 28 else 27
+                            end
+                        else
+                            v3 = if dispatch < 28 then a6 else nil
+                            dispatch = 29
+                        end
+                    elseif dispatch < 31 then
+                        if dispatch < 30 then
+                            Seed = v1.Seed
+                            v5 = v45.Flights + 1
+                            v6 = v45.Tests + 1
+                            Levers = RocketVariants.Levers
+                            v8 = v45
+                            Rules_3 = v43.Rules
+                            v9 = {}
+                            dispatch = if type(Rules_3) ~= "table" then 31 else 30
+                        else
+                            v12 = Rules_3
+                            dispatch = 32
+                        end
+                    elseif dispatch < 32 then
+                        v12 = {}
+                        dispatch = 32
+                    else
+                        Flight_3 = v12.Flight
+                        dispatch = if type(Flight_3) ~= "table" then 35 else 33
+                    end
+                elseif dispatch < 74 then
+                    if dispatch < 40 then
+                        if dispatch < 36 then
+                            if dispatch < 34 then
+                                dispatch = if type(Flight_3.Moments) ~= "table" then 35 else 34
+                            else
+                                v11 = if dispatch < 35 then Flight_3 else Flight
+                                dispatch = 36
+                            end
+                        elseif dispatch < 38 then
+                            if dispatch < 37 then
+                                v9.Flight = v11
+                                v7 = Levers(v8, v9)
+                                v8 = #v45.Manifest
+                                v9 = u35.Stress(v8, v7.Rated)
+                                dispatch = if v43.Pad == true then 38 else 37
+                            else
+                                v10 = false
+                                dispatch = 39
+                            end
+                        elseif dispatch < 39 then
+                            v10 = true
+                            dispatch = 39
+                        else
+                            v11 = u35.Miss(v2, v7)
+                            v2 = #v45.Computers
+                            Now = v43.Now
+                            dispatch = if type(Now) ~= "number" then 44 else 40
+                        end
+                    elseif dispatch < 44 then
+                        if dispatch < 42 then
+                            dispatch = if dispatch < 41 then
+                                if Now ~= Now then 44 else 41
+                            else
+                                if not (Now > (-1 / 0)) then 44 else 42
+                        elseif dispatch < 43 then
+                            dispatch = if not (Now < (1 / 0)) then 44 else 43
+                        else
+                            v13 = Now
+                            dispatch = 45
+                        end
+                    elseif not (dispatch < 72) then
+                        dispatch = if dispatch < 73 then
+                            if not v3 then 105 else 73
+                        else
+                            if v3.Ending == nil then 105 else 74
+                    elseif dispatch < 45 then
+                        v13 = nil
+                        dispatch = 45
+                    else
+                        v12 = v13 or 0
+                        u3852 = {}
+                        Moments_3 = u27.Moments
+                        v15 = nil
+                        v16 = nil
+                        local dispatchExit2 = nil
+
+                        for i10, i11 in Moments_3, v15, v16 do
+                            local dispatch3 = 46
+
+                            while true do
+                                if dispatch3 < 48 then
+                                    if dispatch3 < 47 then
+                                        u3852[i10] = {}
+                                        dispatch3 = if i11.Id ~= "Landing" then 48 else 47
+                                    elseif not v10 then
+                                        break
+                                    else
+                                        dispatch3 = 48
+                                    end
+                                elseif dispatch3 < 49 then
+                                    dispatch3 = if i11.Id ~= "Release" then 50 else 49
+                                else
+                                    if not (dispatch3 < 50) then
+                                        v19 = v7["Fires_" .. i11.Section] or 1
+                                        local dispatchExit3 = nil
+
+                                        for i12, i13 in candidates(v44, v45, v1, i11.Section) do
+                                            local dispatch4 = 51
+
+                                            while true do
+                                                if dispatch4 < 62 then
+                                                    if dispatch4 < 58 then
+                                                        if dispatch4 < 56 then
+                                                            v26 = i13.Sev
+                                                            v27 = v44.Severity
+                                                            v28 = nil
+                                                            v29 = nil
+                                                            local dispatchExit4 = nil
+
+                                                            for i14, i15 in v27, v28, v29 do
+                                                                local dispatch5 = 52
+
+                                                                while true do
+                                                                    if dispatch5 < 53 then
+                                                                        dispatch5 = if i15.Id == v26 then
+                                                                            54
+                                                                        else
+                                                                            53
+                                                                    else
+                                                                        if not (dispatch5 < 54) then
+                                                                            v25 = i15
+                                                                            dispatchExit4 = 57
+                                                                            break
+                                                                        end
+
+                                                                        if i14 ~= v26 then
+                                                                            break
+                                                                        else
+                                                                            dispatch5 = 54
+                                                                        end
+                                                                    end
+                                                                end
+
+                                                                if dispatchExit4 then
+                                                                    break
+                                                                end
+                                                            end
+
+                                                            dispatch4 = if dispatchExit4 == 57 then 57 else 56
+                                                        elseif dispatch4 < 57 then
+                                                            v25 = nil
+                                                            dispatch4 = 57
+                                                        else
+                                                            v31 = v25
+                                                            dispatch4 = if not v31 then 59 else 58
+                                                        end
+                                                    elseif not (dispatch4 < 60) then
+                                                        dispatch4 = if dispatch4 < 61 then
+                                                            if v31 ~= v31 then 64 else 61
+                                                        else
+                                                            if not (v31 > (-1 / 0)) then 64 else 62
+                                                    elseif dispatch4 < 59 then
+                                                        v31 = v25.Fires
+                                                        dispatch4 = 59
+                                                    else
+                                                        dispatch4 = if type(v31) ~= "number" then 64 else 60
+                                                    end
+                                                elseif dispatch4 < 66 then
+                                                    if dispatch4 < 64 then
+                                                        if dispatch4 < 63 then
+                                                            dispatch4 = if not (v31 < (1 / 0)) then 64 else 63
+                                                        else
+                                                            v30 = v31
+                                                            dispatch4 = 65
+                                                        end
+                                                    elseif dispatch4 < 65 then
+                                                        v30 = nil
+                                                        dispatch4 = 65
+                                                    else
+                                                        v26 = math.min((v30 or 0) * v9 * v19, u27.Fires.Cap)
+                                                        dispatch4 = if not i13.Issue then 67 else 66
+                                                    end
+                                                elseif not (dispatch4 < 68) then
+                                                    if not (dispatch4 < 69) then
+                                                        table.insert(u3852[i10], i13)
+                                                        break
+                                                    end
+
+                                                    if not (Defects.Draw(Seed, 10, v5, i10, v25) < v26) then
+                                                        break
+                                                    else
+                                                        dispatch4 = 69
+                                                    end
+                                                else
+                                                    v25 = if dispatch4 < 67 then
+                                                        1000000 + i13.Issue
+                                                    else
+                                                        i13.Id
+                                                    dispatch4 = 68
+                                                end
+                                            end
+
+                                            if dispatchExit3 then
+                                                break
+                                            end
+                                        end
+
+                                        if not dispatchExit3 then end
+
+                                        break
+                                    end
+
+                                    if v8 == 0 then
+                                        break
+                                    else
+                                        dispatch3 = 50
+                                    end
+                                end
+                            end
+
+                            if dispatchExit2 then
+                                break
+                            end
+                        end
+
+                        dispatch = 72
+                    end
+                elseif dispatch < 87 then
+                    if dispatch < 80 then
+                        if not (dispatch < 78) then
+                            dispatch = if dispatch < 79 then
+                                if v9[1] ~= "Landing" then 80 else 79
+                            else
+                                if v3.Cause == "Program" then 105 else 80
+                        elseif dispatch < 77 then
+                            v14 = u3852
+                            v15 = nil
+                            v16 = nil
+                            local dispatchExit5 = nil
+
+                            for i16 in v14, v15, v16 do
+                                local dispatch6 = 75
+
+                                while true do
+                                    u3852[i16] = {}
+                                    break
+                                end
+
+                                if dispatchExit5 then
+                                    break
+                                end
+                            end
+
+                            dispatch = 77
+                        else
+                            v9 = u71[v3.Ending]
+                            dispatch = if not v9 then 105 else 78
+                        end
+                    elseif dispatch < 82 then
+                        dispatch = if dispatch < 81 then
+                            if v9[1] ~= "Release" then 82 else 81
+                        else
+                            if v8 == 0 then 105 else 82
+                    elseif dispatch < 86 then
+                        v16 = v9[1]
+                        Moments_4 = u27.Moments
+                        v18 = nil
+                        v19 = nil
+                        local dispatchExit6 = nil
+
+                        for i17, i18 in Moments_4, v18, v19 do
+                            local dispatch7 = 83
+
+                            while true do
+                                if not (dispatch7 < 84) then
+                                    v14 = i18
+                                    v15 = i17
+                                    dispatchExit6 = 87
+                                    break
+                                end
+
+                                if i18.Id ~= v16 then
+                                    break
+                                else
+                                    dispatch7 = 84
+                                end
+                            end
+
+                            if dispatchExit6 then
+                                break
+                            end
+                        end
+
+                        dispatch = if dispatchExit6 == 87 then 87 else 86
+                    else
+                        v14 = nil
+                        v15 = nil
+                        dispatch = 87
+                    end
+                elseif dispatch < 103 then
+                    if dispatch < 101 then
+                        if dispatch < 100 then
+                            v16 = v9[3]
+                            v17 = nil
+                            local dispatchExit7 = nil
+
+                            for i19, i20 in candidates(v44, v45, v1, v14.Section) do
+                                local dispatch8 = 88
+
+                                while true do
+                                    if dispatch8 < 93 then
+                                        if dispatch8 < 90 then
+                                            dispatch8 = if dispatch8 < 89 then
+                                                if v16 ~= "Critical" then 90 else 89
+                                            else
+                                                if i20.Sev == "Critical" then 98 else 90
+                                        elseif dispatch8 < 91 then
+                                            if v16 ~= "Major" then
+                                                break
+                                            else
+                                                dispatch8 = 91
+                                            end
+                                        elseif dispatch8 < 92 then
+                                            Sev = i20.Sev
+                                            v23 = true
+                                            dispatch8 = if Sev == "Major" then 95 else 92
+                                        else
+                                            dispatch8 = if Sev == "Critical" then 94 else 93
+                                        end
+                                    elseif dispatch8 < 96 then
+                                        if dispatch8 < 94 then
+                                            v23 = false
+                                            dispatch8 = 95
+                                        elseif dispatch8 < 95 then
+                                            v23 = true
+                                            dispatch8 = 95
+                                        elseif not v23 then
+                                            break
+                                        else
+                                            dispatch8 = 96
+                                        end
+                                    elseif dispatch8 < 97 then
+                                        dispatch8 = if v9[2] ~= "Scrub" then 98 else 97
+                                    else
+                                        if not (dispatch8 < 98) then
+                                            v17 = i20
+                                            dispatchExit7 = 100
+                                            break
+                                        end
+
+                                        if i20.Sev ~= "Major" then
+                                            break
+                                        else
+                                            dispatch8 = 98
+                                        end
+                                    end
+                                end
+
+                                if dispatchExit7 then
+                                    break
+                                end
+                            end
+
+                            if not dispatchExit7 then end
+
+                            dispatch = 100
+                        else
+                            v18 = v17
+                            dispatch = if v18 then 102 else 101
+                        end
+                    elseif dispatch < 102 then
+                        v18 = plant(v44, v1, v14.Section, v16)
+                        dispatch = 102
+                    else
+                        v17 = v18
+                        dispatch = if v9[1] ~= "Separation" then 104 else 103
+                    end
+                elseif dispatch < 105 then
+                    if dispatch < 104 then
+                        v17.Forced = true
+                        dispatch = 104
+                    else
+                        u3852[v15] = {v17}
+                        dispatch = 105
+                    end
+                elseif dispatch < 109 then
+                    function wentAt(a1) -- Line: 478; upvalues: u27 (val), u3852 (val); types: a1: string
+                        for i, j in u27.Moments do
+                            if j.Id == a1 then
+                                return u3852[i or 0] or {}
+                            end
+                        end
+
+                        return u3852[0] or {}
+                    end
+
+                    v15 = {}
+                    v16 = {}
+                    Moments_5 = u27.Moments
+                    v21 = nil
+                    v22 = nil
+                    local dispatchExit8 = nil
+
+                    for i21, i22 in Moments_5, v21, v22 do
+                        local dispatch9 = 106
+
+                        while true do
+                            if not (dispatch9 < 107) then
+                                v19 = i21
+                                dispatchExit8 = 110
+                                break
+                            end
+
+                            if i22.Id ~= "Ignition" then
+                                break
+                            else
+                                dispatch9 = 107
+                            end
+                        end
+
+                        if dispatchExit8 then
+                            break
+                        end
+                    end
+
+                    dispatch = if dispatchExit8 == 110 then 110 else 109
+                else
+                    v19 = nil
+                    dispatch = 110
+                end
+            elseif dispatch < 182 then
+                if dispatch < 140 then
+                    if dispatch < 129 then
+                        if dispatch < 119 then
+                            if dispatch < 111 then
+                                v17 = u3852[v19 or 0]
+                                dispatch = if v17 then 112 else 111
+                            elseif dispatch < 112 then
+                                v17 = {}
+                                dispatch = 112
+                            else
+                                function v19(a1) -- Line: 487
+                                    return a1.Sev == "Critical"
+                                end
+
+                                v20 = v17
+                                v21 = nil
+                                v22 = nil
+                                local dispatchExit9 = nil
+
+                                for i23, i24 in v20, v21, v22 do
+                                    local dispatch10 = 113
+
+                                    while true do
+                                        if dispatch10 < 115 then
+                                            if dispatch10 < 114 then
+                                                dispatch10 = if i24.Sev == "Critical" then 115 else 114
+                                            else
+                                                v25 = false
+                                                dispatch10 = 116
+                                            end
+                                        elseif dispatch10 < 116 then
+                                            v25 = true
+                                            dispatch10 = 116
+                                        else
+                                            if not (dispatch10 < 117) then
+                                                v18 = i24
+                                                dispatchExit9 = 120
+                                                break
+                                            end
+
+                                            if not v25 then
+                                                break
+                                            else
+                                                dispatch10 = 117
+                                            end
+                                        end
+                                    end
+
+                                    if dispatchExit9 then
+                                        break
+                                    end
+                                end
+
+                                dispatch = if dispatchExit9 == 120 then 120 else 119
+                            end
+                        elseif dispatch < 127 then
+                            if dispatch < 120 then
+                                v18 = nil
+                                dispatch = 120
+                            else
+                                function v20(a1) -- Line: 490
+                                    return a1.Sev == "Major"
+                                end
+
+                                v21 = v17
+                                v22 = nil
+                                v23 = nil
+                                local dispatchExit10 = nil
+
+                                for i25, i26 in v21, v22, v23 do
+                                    local dispatch11 = 121
+
+                                    while true do
+                                        if dispatch11 < 123 then
+                                            if dispatch11 < 122 then
+                                                dispatch11 = if i26.Sev == "Major" then 123 else 122
+                                            else
+                                                v26 = false
+                                                dispatch11 = 124
+                                            end
+                                        elseif dispatch11 < 124 then
+                                            v26 = true
+                                            dispatch11 = 124
+                                        else
+                                            if not (dispatch11 < 125) then
+                                                v19 = i26
+                                                dispatchExit10 = 128
+                                                break
+                                            end
+
+                                            if not v26 then
+                                                break
+                                            else
+                                                dispatch11 = 125
+                                            end
+                                        end
+                                    end
+
+                                    if dispatchExit10 then
+                                        break
+                                    end
+                                end
+
+                                dispatch = if dispatchExit10 == 128 then 128 else 127
+                            end
+                        elseif dispatch < 128 then
+                            v19 = nil
+                            dispatch = 128
+                        else
+                            dispatch = if not v18 then 130 else 129
+                        end
+                    elseif dispatch < 133 then
+                        if dispatch < 131 then
+                            if dispatch < 130 then
+                                v15.Ignition = "Blast"
+                                v16.Ignition = v18
+                                dispatch = 133
+                            else
+                                dispatch = if not v19 then 132 else 131
+                            end
+                        else
+                            if dispatch < 132 then
+                                v15.Ignition = "Scrub"
+                                v16.Ignition = v19
+                            else
+                                v15.Ignition = "Ok"
+                            end
+
+                            dispatch = 133
+                        end
+                    elseif dispatch < 138 then
+                        if dispatch < 137 then
+                            Moments_6 = u27.Moments
+                            v24 = nil
+                            v25 = nil
+                            local dispatchExit11 = nil
+
+                            for i27, i28 in Moments_6, v24, v25 do
+                                local dispatch12 = 134
+
+                                while true do
+                                    if not (dispatch12 < 135) then
+                                        v22 = i27
+                                        dispatchExit11 = 138
+                                        break
+                                    end
+
+                                    if i28.Id ~= "MaxStress" then
+                                        break
+                                    else
+                                        dispatch12 = 135
+                                    end
+                                end
+
+                                if dispatchExit11 then
+                                    break
+                                end
+                            end
+
+                            dispatch = if dispatchExit11 == 138 then 138 else 137
+                        else
+                            v22 = nil
+                            dispatch = 138
+                        end
+                    elseif dispatch < 139 then
+                        v20 = u3852[v22 or 0]
+                        dispatch = if v20 then 140 else 139
+                    else
+                        v20 = {}
+                        dispatch = 140
+                    end
+                elseif dispatch < 154 then
+                    if dispatch < 150 then
+                        if dispatch < 148 then
+                            function v21(a1) -- Line: 500
+                                local Sev = a1.Sev
+                                local v1 = true
+
+                                if Sev ~= "Major" then
+                                    v1 = Sev == "Critical"
+                                end
+
+                                return v1
+                            end
+
+                            v22 = v20
+                            v23 = nil
+                            v24 = nil
+                            local dispatchExit12 = nil
+
+                            for i29, i30 in v22, v23, v24 do
+                                local dispatch13 = 141
+
+                                while true do
+                                    if dispatch13 < 144 then
+                                        if dispatch13 < 142 then
+                                            Sev_2 = i30.Sev
+                                            v27 = true
+                                            dispatch13 = if Sev_2 == "Major" then 145 else 142
+                                        elseif dispatch13 < 143 then
+                                            dispatch13 = if Sev_2 == "Critical" then 144 else 143
+                                        else
+                                            v27 = false
+                                            dispatch13 = 145
+                                        end
+                                    elseif dispatch13 < 145 then
+                                        v27 = true
+                                        dispatch13 = 145
+                                    else
+                                        if not (dispatch13 < 146) then
+                                            v19 = i30
+                                            dispatchExit12 = 149
+                                            break
+                                        end
+
+                                        if not v27 then
+                                            break
+                                        else
+                                            dispatch13 = 146
+                                        end
+                                    end
+                                end
+
+                                if dispatchExit12 then
+                                    break
+                                end
+                            end
+
+                            dispatch = if dispatchExit12 == 149 then 149 else 148
+                        elseif dispatch < 149 then
+                            v19 = nil
+                            dispatch = 149
+                        else
+                            dispatch = if not v19 then 151 else 150
+                        end
+                    elseif dispatch < 152 then
+                        v20 = if dispatch < 151 then "Breakup" else "Ok"
+                        dispatch = 152
+                    elseif dispatch < 153 then
+                        v15.MaxStress = v20
+                        v16.MaxStress = v19
+                        v19 = u27.Computers.Absorb[math.clamp(v2, 1, 3)]
+                        dispatch = if v19 then 154 else 153
+                    else
+                        v19 = {}
+                        dispatch = 154
+                    end
+                elseif dispatch < 161 then
+                    if dispatch < 159 then
+                        if dispatch < 158 then
+                            v18 = nil
+                            v17 = nil
+                            Moments_7 = u27.Moments
+                            v26 = nil
+                            v27 = nil
+                            local dispatchExit13 = nil
+
+                            for i31, i32 in Moments_7, v26, v27 do
+                                local dispatch14 = 155
+
+                                while true do
+                                    if not (dispatch14 < 156) then
+                                        v24 = i31
+                                        dispatchExit13 = 159
+                                        break
+                                    end
+
+                                    if i32.Id ~= "Separation" then
+                                        break
+                                    else
+                                        dispatch14 = 156
+                                    end
+                                end
+
+                                if dispatchExit13 then
+                                    break
+                                end
+                            end
+
+                            dispatch = if dispatchExit13 == 159 then 159 else 158
+                        else
+                            v24 = nil
+                            dispatch = 159
+                        end
+                    elseif dispatch < 160 then
+                        v20 = u3852[v24 or 0]
+                        dispatch = if v20 then 161 else 160
+                    else
+                        v20 = {}
+                        dispatch = 161
+                    end
+                elseif dispatch < 180 then
+                    if dispatch < 179 then
+                        v21 = nil
+                        v22 = nil
+                        local dispatchExit14 = nil
+
+                        for i33, i34 in v20, v21, v22 do
+                            local dispatch15 = 162
+
+                            while true do
+                                if dispatch15 < 170 then
+                                    if dispatch15 < 166 then
+                                        if dispatch15 < 164 then
+                                            dispatch15 = if dispatch15 < 163 then
+                                                if i33 ~= 1 then 171 else 163
+                                            else
+                                                if i34.Forced then 171 else 164
+                                        elseif dispatch15 < 165 then
+                                            dispatch15 = if not (v2 >= 1) then 171 else 165
+                                        else
+                                            v26 = i34.Sev
+                                            v25 = false
+                                            dispatch15 = if type(v19) ~= "table" then 169 else 166
+                                        end
+                                    elseif dispatch15 < 168 then
+                                        if dispatch15 < 167 then
+                                            dispatch15 = if table.find(v19, v26) ~= nil then
+                                                168
+                                            else
+                                                167
+                                        else
+                                            v25 = false
+                                            dispatch15 = 169
+                                        end
+                                    elseif dispatch15 < 169 then
+                                        v25 = true
+                                        dispatch15 = 169
+                                    else
+                                        dispatch15 = if not v25 then 171 else 170
+                                    end
+                                elseif dispatch15 < 174 then
+                                    if dispatch15 < 172 then
+                                        if dispatch15 < 171 then
+                                            v18 = i34
+                                            break
+                                        else
+                                            v26 = i34.Sev
+                                            v25 = true
+                                            dispatch15 = if v26 == "Major" then 175 else 172
+                                        end
+                                    elseif dispatch15 < 173 then
+                                        dispatch15 = if v26 == "Critical" then 174 else 173
+                                    else
+                                        v25 = false
+                                        dispatch15 = 175
+                                    end
+                                elseif not (dispatch15 < 176) then
+                                    if not (dispatch15 < 177) then
+                                        v17 = i34
+                                        break
+                                    end
+
+                                    if v17 then
+                                        break
+                                    else
+                                        dispatch15 = 177
+                                    end
+                                elseif dispatch15 < 175 then
+                                    v25 = true
+                                    dispatch15 = 175
+                                elseif not v25 then
+                                    break
+                                else
+                                    dispatch15 = 176
+                                end
+                            end
+
+                            if dispatchExit14 then
+                                break
+                            end
+                        end
+
+                        dispatch = 179
+                    else
+                        dispatch = if not v17 then 181 else 180
+                    end
+                elseif dispatch < 181 then
+                    v20 = "Fail"
+                    dispatch = 184
+                else
+                    dispatch = if not v18 then 183 else 182
+                end
+            elseif dispatch < 210 then
+                if dispatch < 199 then
+                    if dispatch < 188 then
+                        if dispatch < 183 then
+                            v20 = "Saved"
+                            dispatch = 184
+                        elseif dispatch < 184 then
+                            v20 = "Ok"
+                            dispatch = 184
+                        else
+                            v15.Separation = v20
+                            v16.Separation = v17
+                            Moments_8 = u27.Moments
+                            v24 = nil
+                            v25 = nil
+                            local dispatchExit15 = nil
+
+                            for i35, i36 in Moments_8, v24, v25 do
+                                local dispatch16 = 185
+
+                                while true do
+                                    if not (dispatch16 < 186) then
+                                        v22 = i35
+                                        dispatchExit15 = 189
+                                        break
+                                    end
+
+                                    if i36.Id ~= "Orbit" then
+                                        break
+                                    else
+                                        dispatch16 = 186
+                                    end
+                                end
+
+                                if dispatchExit15 then
+                                    break
+                                end
+                            end
+
+                            dispatch = if dispatchExit15 == 189 then 189 else 188
+                        end
+                    elseif dispatch < 190 then
+                        if dispatch < 189 then
+                            v22 = nil
+                            dispatch = 189
+                        else
+                            v20 = u3852[v22 or 0]
+                            dispatch = if v20 then 191 else 190
+                        end
+                    elseif dispatch < 191 then
+                        v20 = {}
+                        dispatch = 191
+                    else
+                        function v21(a1) -- Line: 516
+                            local Sev = a1.Sev
+                            local v1 = true
+
+                            if Sev ~= "Major" then
+                                v1 = Sev == "Critical"
+                            end
+
+                            return v1
+                        end
+
+                        v22 = v20
+                        v23 = nil
+                        v24 = nil
+                        local dispatchExit16 = nil
+
+                        for i37, i38 in v22, v23, v24 do
+                            local dispatch17 = 192
+
+                            while true do
+                                if dispatch17 < 195 then
+                                    if dispatch17 < 193 then
+                                        Sev_3 = i38.Sev
+                                        v27 = true
+                                        dispatch17 = if Sev_3 == "Major" then 196 else 193
+                                    elseif dispatch17 < 194 then
+                                        dispatch17 = if Sev_3 == "Critical" then 195 else 194
+                                    else
+                                        v27 = false
+                                        dispatch17 = 196
+                                    end
+                                elseif dispatch17 < 196 then
+                                    v27 = true
+                                    dispatch17 = 196
+                                else
+                                    if not (dispatch17 < 197) then
+                                        v19 = i38
+                                        dispatchExit16 = 200
+                                        break
+                                    end
+
+                                    if not v27 then
+                                        break
+                                    else
+                                        dispatch17 = 197
+                                    end
+                                end
+                            end
+
+                            if dispatchExit16 then
+                                break
+                            end
+                        end
+
+                        dispatch = if dispatchExit16 == 200 then 200 else 199
+                    end
+                elseif dispatch < 203 then
+                    if dispatch < 201 then
+                        if dispatch < 200 then
+                            v19 = nil
+                            dispatch = 200
+                        else
+                            dispatch = if not v19 then 202 else 201
+                        end
+                    else
+                        v20 = if dispatch < 202 then "Fail" else "Ok"
+                        dispatch = 203
+                    end
+                elseif dispatch < 208 then
+                    if dispatch < 207 then
+                        v15.Orbit = v20
+                        v16.Orbit = v19
+                        Moments_9 = u27.Moments
+                        v24 = nil
+                        v25 = nil
+                        local dispatchExit17 = nil
+
+                        for i39, i40 in Moments_9, v24, v25 do
+                            local dispatch18 = 204
+
+                            while true do
+                                if not (dispatch18 < 205) then
+                                    v22 = i39
+                                    dispatchExit17 = 208
+                                    break
+                                end
+
+                                if i40.Id ~= "Release" then
+                                    break
+                                else
+                                    dispatch18 = 205
+                                end
+                            end
+
+                            if dispatchExit17 then
+                                break
+                            end
+                        end
+
+                        dispatch = if dispatchExit17 == 208 then 208 else 207
+                    else
+                        v22 = nil
+                        dispatch = 208
+                    end
+                elseif dispatch < 209 then
+                    v20 = u3852[v22 or 0]
+                    dispatch = if v20 then 210 else 209
+                else
+                    v20 = {}
+                    dispatch = 210
+                end
+            elseif dispatch < 231 then
+                if dispatch < 221 then
+                    if dispatch < 219 then
+                        if dispatch < 218 then
+                            function v21(a1) -- Line: 520
+                                local Sev = a1.Sev
+                                local v1 = true
+
+                                if Sev ~= "Major" then
+                                    v1 = Sev == "Critical"
+                                end
+
+                                return v1
+                            end
+
+                            v22 = v20
+                            v23 = nil
+                            v24 = nil
+                            local dispatchExit18 = nil
+
+                            for i41, i42 in v22, v23, v24 do
+                                local dispatch19 = 211
+
+                                while true do
+                                    if dispatch19 < 214 then
+                                        if dispatch19 < 212 then
+                                            Sev_4 = i42.Sev
+                                            v27 = true
+                                            dispatch19 = if Sev_4 == "Major" then 215 else 212
+                                        elseif dispatch19 < 213 then
+                                            dispatch19 = if Sev_4 == "Critical" then 214 else 213
+                                        else
+                                            v27 = false
+                                            dispatch19 = 215
+                                        end
+                                    elseif dispatch19 < 215 then
+                                        v27 = true
+                                        dispatch19 = 215
+                                    else
+                                        if not (dispatch19 < 216) then
+                                            v19 = i42
+                                            dispatchExit18 = 219
+                                            break
+                                        end
+
+                                        if not v27 then
+                                            break
+                                        else
+                                            dispatch19 = 216
+                                        end
+                                    end
+                                end
+
+                                if dispatchExit18 then
+                                    break
+                                end
+                            end
+
+                            dispatch = if dispatchExit18 == 219 then 219 else 218
+                        else
+                            v19 = nil
+                            dispatch = 219
+                        end
+                    elseif dispatch < 220 then
+                        dispatch = if not v19 then 221 else 220
+                    else
+                        v20 = "Stuck"
+                        dispatch = 222
+                    end
+                elseif dispatch < 226 then
+                    if dispatch < 222 then
+                        v20 = "Ok"
+                        dispatch = 222
+                    else
+                        v15.Release = v20
+                        v16.Release = v19
+                        v19 = false
+                        Moments_10 = u27.Moments
+                        v23 = nil
+                        v24 = nil
+                        local dispatchExit19 = nil
+
+                        for i43, i44 in Moments_10, v23, v24 do
+                            local dispatch20 = 223
+
+                            while true do
+                                if not (dispatch20 < 224) then
+                                    v21 = i43
+                                    dispatchExit19 = 227
+                                    break
+                                end
+
+                                if i44.Id ~= "Landing" then
+                                    break
+                                else
+                                    dispatch20 = 224
+                                end
+                            end
+
+                            if dispatchExit19 then
+                                break
+                            end
+                        end
+
+                        dispatch = if dispatchExit19 == 227 then 227 else 226
+                    end
+                elseif dispatch < 227 then
+                    v21 = nil
+                    dispatch = 227
+                else
+                    Moments_11 = u27.Moments
+                    v26 = nil
+                    v27 = nil
+                    local dispatchExit20 = nil
+
+                    for i45, i46 in Moments_11, v26, v27 do
+                        local dispatch21 = 228
+
+                        while true do
+                            if not (dispatch21 < 229) then
+                                v24 = i45
+                                dispatchExit20 = 232
+                                break
+                            end
+
+                            if i46.Id ~= "Landing" then
+                                break
+                            else
+                                dispatch21 = 229
+                            end
+                        end
+
+                        if dispatchExit20 then
+                            break
+                        end
+                    end
+
+                    dispatch = if dispatchExit20 == 232 then 232 else 231
+                end
+            elseif dispatch < 242 then
+                if dispatch < 233 then
+                    if dispatch < 232 then
+                        v24 = nil
+                        dispatch = 232
+                    else
+                        v22 = u3852[v24 or 0]
+                        dispatch = if v22 then 234 else 233
+                    end
+                elseif dispatch < 234 then
+                    v22 = {}
+                    dispatch = 234
+                else
+                    function v23(a1) -- Line: 527
+                        local Sev = a1.Sev
+                        local v1 = true
+
+                        if Sev ~= "Major" then
+                            v1 = Sev == "Critical"
+                        end
+
+                        return v1
+                    end
+
+                    v24 = v22
+                    v25 = nil
+                    v26 = nil
+                    local dispatchExit21 = nil
+
+                    for i47, i48 in v24, v25, v26 do
+                        local dispatch22 = 235
+
+                        while true do
+                            if dispatch22 < 238 then
+                                if dispatch22 < 236 then
+                                    Sev_5 = i48.Sev
+                                    v29 = true
+                                    dispatch22 = if Sev_5 == "Major" then 239 else 236
+                                elseif dispatch22 < 237 then
+                                    dispatch22 = if Sev_5 == "Critical" then 238 else 237
+                                else
+                                    v29 = false
+                                    dispatch22 = 239
+                                end
+                            elseif dispatch22 < 239 then
+                                v29 = true
+                                dispatch22 = 239
+                            else
+                                if not (dispatch22 < 240) then
+                                    v20 = i48
+                                    dispatchExit21 = 243
+                                    break
+                                end
+
+                                if not v29 then
+                                    break
+                                else
+                                    dispatch22 = 240
+                                end
+                            end
+                        end
+
+                        if dispatchExit21 then
+                            break
+                        end
+                    end
+
+                    dispatch = if dispatchExit21 == 243 then 243 else 242
+                end
+            elseif dispatch < 244 then
+                if dispatch < 243 then
+                    v20 = nil
+                    dispatch = 243
+                else
+                    dispatch = if not v3 then 248 else 244
+                end
+            elseif dispatch < 245 then
+                dispatch = if v3.Ending ~= "LandingLost" then 248 else 245
+            else
+                v15.Landing = "Lost"
+                dispatch = if not v20 then 247 else 246
+            end
+        elseif dispatch < 311 then
+            if dispatch < 276 then
+                if dispatch < 261 then
+                    if dispatch < 253 then
+                        if dispatch < 249 then
+                            if dispatch < 247 then
+                                v16.Landing = v20
+                                dispatch = 272
+                            elseif dispatch < 248 then
+                                v19 = true
+                                dispatch = 272
+                            else
+                                dispatch = if not v3 then 259 else 249
+                            end
+                        elseif dispatch < 251 then
+                            dispatch = if dispatch < 250 then
+                                if v3.Booster == nil then 259 else 250
+                            else
+                                if v3.Booster ~= "Home" then 252 else 251
+                        elseif dispatch < 252 then
+                            v22 = "Ok"
+                            dispatch = 255
+                        else
+                            dispatch = if v3.Booster ~= "Lost" then 254 else 253
+                        end
+                    elseif dispatch < 257 then
+                        if dispatch < 255 then
+                            v22 = if dispatch < 254 then "Lost" else "Spent"
+                            dispatch = 255
+                        elseif dispatch < 256 then
+                            v15.Landing = v22
+                            dispatch = if v3.Booster == "Lost" then 257 else 256
+                        else
+                            v19 = false
+                            dispatch = 258
+                        end
+                    elseif not (dispatch < 259) then
+                        dispatch = if dispatch < 260 then
+                            if not v3 then 265 else 260
+                        else
+                            if v3.Ending == nil then 265 else 261
+                    elseif dispatch < 258 then
+                        v19 = true
+                        dispatch = 258
+                    else
+                        dispatch = 272
+                    end
+                elseif dispatch < 268 then
+                    if dispatch < 264 then
+                        if dispatch < 262 then
+                            dispatch = if not v10 then 263 else 262
+                        else
+                            v22 = if dispatch < 263 then "Ok" else "Spent"
+                            dispatch = 264
+                        end
+                    elseif dispatch < 266 then
+                        if dispatch < 265 then
+                            v15.Landing = v22
+                            dispatch = 272
+                        else
+                            dispatch = if v10 then 267 else 266
+                        end
+                    elseif dispatch < 267 then
+                        v15.Landing = "Spent"
+                        dispatch = 272
+                    else
+                        dispatch = if not v20 then 269 else 268
+                    end
+                elseif dispatch < 272 then
+                    if dispatch < 270 then
+                        if dispatch < 269 then
+                            v15.Landing = "Lost"
+                            v16.Landing = v20
+                            dispatch = 272
+                        else
+                            dispatch = if not (Defects.Draw(Seed, 10, v5, v21 or 5, 0) < v11) then
+                                271
+                            else
+                                270
+                        end
+                    else
+                        if dispatch < 271 then
+                            v19 = true
+                            v15.Landing = "Lost"
+                        else
+                            v15.Landing = "Ok"
+                        end
+
+                        dispatch = 272
+                    end
+                elseif dispatch < 274 then
+                    if dispatch < 273 then
+                        v17 = {Ignition = true}
+                        dispatch = if v15.Ignition ~= "Ok" then 277 else 273
+                    else
+                        v17.MaxStress = true
+                        dispatch = if v15.MaxStress ~= "Ok" then 277 else 274
+                    end
+                elseif dispatch < 275 then
+                    v17.Separation = true
+                    v17.Landing = true
+                    dispatch = if v15.Separation == "Fail" then 277 else 275
+                else
+                    v17.Orbit = true
+                    dispatch = if v15.Orbit ~= "Ok" then 277 else 276
+                end
+            elseif dispatch < 295 then
+                if dispatch < 287 then
+                    if dispatch < 283 then
+                        if dispatch < 277 then
+                            v17.Release = true
+                            dispatch = 277
+                        elseif dispatch < 282 then
+                            v14 = {}
+                            v11 = 0
+                            v20 = u27.Moments
+                            v21 = nil
+                            v22 = nil
+                            local dispatchExit22 = nil
+
+                            for i49, i50 in v20, v21, v22 do
+                                local dispatch23 = 278
+
+                                while true do
+                                    if not (dispatch23 < 279) then
+                                        if not (dispatch23 < 280) then
+                                            u3852[i49] = {}
+                                            break
+                                        end
+
+                                        table.insert(
+                                            v14,
+                                            {
+                                                Moment = i50.Id,
+                                                Result = v15[i50.Id],
+                                                At = i50.At,
+                                                M = i49,
+                                            }
+                                        )
+
+                                        v11 = math.max(v11, i50.At)
+                                        break
+                                    end
+
+                                    dispatch23 = if not v17[i50.Id] then 280 else 279
+                                end
+
+                                if dispatchExit22 then
+                                    break
+                                end
+                            end
+
+                            dispatch = 282
+                        else
+                            table.sort(
+                                v14,
+                                function(a1, a2) -- Line: 578
+                                    if a1.At ~= a2.At then
+                                        return a1.At < a2.At
+                                    end
+
+                                    return a1.M < a2.M
+                                end
+                            )
+
+                            dispatch = if v15.Ignition ~= "Scrub" then 284 else 283
+                        end
+                    elseif dispatch < 285 then
+                        if dispatch < 284 then
+                            v20 = "Scrub"
+                            dispatch = 297
+                        else
+                            dispatch = if v15.Ignition ~= "Blast" then 286 else 285
+                        end
+                    elseif dispatch < 286 then
+                        v20 = "PadBlast"
+                        dispatch = 297
+                    else
+                        dispatch = if v15.MaxStress ~= "Breakup" then 288 else 287
+                    end
+                elseif dispatch < 291 then
+                    if dispatch < 289 then
+                        if dispatch < 288 then
+                            v20 = "Breakup"
+                            dispatch = 297
+                        else
+                            dispatch = if v15.Separation ~= "Fail" then 290 else 289
+                        end
+                    elseif dispatch < 290 then
+                        v20 = "NoSeparation"
+                        dispatch = 297
+                    else
+                        dispatch = if v15.Orbit ~= "Fail" then 292 else 291
+                    end
+                elseif dispatch < 293 then
+                    if dispatch < 292 then
+                        v20 = "NoOrbit"
+                        dispatch = 297
+                    else
+                        dispatch = if v15.Release ~= "Stuck" then 294 else 293
+                    end
+                elseif dispatch < 294 then
+                    v20 = "DoorStuck"
+                    dispatch = 297
+                else
+                    dispatch = if v15.Landing ~= "Lost" then 296 else 295
+                end
+            elseif dispatch < 303 then
+                if dispatch < 299 then
+                    if dispatch < 297 then
+                        v20 = if dispatch < 296 then "LandingLost" else "Home"
+                        dispatch = 297
+                    elseif dispatch < 298 then
+                        dispatch = if v8 ~= 0 then 299 else 298
+                    else
+                        v21 = "None"
+                        dispatch = 306
+                    end
+                elseif dispatch < 301 then
+                    dispatch = if dispatch < 300 then
+                        if v20 == "Scrub" then 301 else 300
+                    else
+                        if v20 ~= "DoorStuck" then 302 else 301
+                elseif dispatch < 302 then
+                    v21 = "Home"
+                    dispatch = 306
+                else
+                    dispatch = if not v17.Release then 305 else 303
+                end
+            elseif dispatch < 307 then
+                if dispatch < 305 then
+                    if dispatch < 304 then
+                        dispatch = if v15.Release ~= "Ok" then 305 else 304
+                    else
+                        v21 = "Delivered"
+                        dispatch = 306
+                    end
+                elseif dispatch < 306 then
+                    v21 = "Lost"
+                    dispatch = 306
+                else
+                    dispatch = if v20 ~= "Scrub" then 308 else 307
+                end
+            elseif dispatch < 309 then
+                if dispatch < 308 then
+                    v22 = "Home"
+                    dispatch = 316
+                else
+                    dispatch = if v20 == "PadBlast" then 310 else 309
+                end
+            elseif dispatch < 310 then
+                dispatch = if v20 ~= "Breakup" then 311 else 310
+            else
+                v22 = "Gone"
+                dispatch = 316
+            end
+        elseif dispatch < 345 then
+            if dispatch < 326 then
+                if dispatch < 318 then
+                    if dispatch < 314 then
+                        if dispatch < 312 then
+                            dispatch = if v15.Landing ~= "Ok" then 313 else 312
+                        elseif dispatch < 313 then
+                            v22 = "Home"
+                            dispatch = 316
+                        else
+                            dispatch = if v15.Landing ~= "Lost" then 315 else 314
+                        end
+                    elseif dispatch < 316 then
+                        v22 = if dispatch < 315 then "Lost" else "Spent"
+                        dispatch = 316
+                    elseif dispatch < 317 then
+                        v2 = nil
+                        v24 = {
+                            PadBlast = "Ignition",
+                            Scrub = "Ignition",
+                            Breakup = "MaxStress",
+                            NoSeparation = "Separation",
+                            NoOrbit = "Orbit",
+                            DoorStuck = "Release",
+                            LandingLost = "Landing",
+                        }
+                        v23 = v24[v20]
+                        dispatch = if not v23 then 322 else 317
+                    else
+                        v24 = v16[v23]
+                        dispatch = if not v24 then 319 else 318
+                    end
+                elseif dispatch < 322 then
+                    if dispatch < 320 then
+                        if dispatch < 319 then
+                            v2 = {
+                                Section = v24.Section,
+                                Id = v24.Id,
+                                Issue = v24.Issue,
+                                Moment = v23,
+                            }
+                            dispatch = 322
+                        else
+                            dispatch = if v23 ~= "Landing" then 322 else 320
+                        end
+                    elseif dispatch < 321 then
+                        dispatch = if not v19 then 322 else 321
+                    else
+                        v2 = {Section = "Legs", Moment = "Landing", Cause = "Program"}
+                        dispatch = 322
+                    end
+                elseif dispatch < 324 then
+                    if dispatch < 323 then
+                        v23 = nil
+                        dispatch = if v20 == "LandingLost" then 327 else 323
+                    else
+                        dispatch = if v22 ~= "Lost" then 327 else 324
+                    end
+                elseif dispatch < 325 then
+                    v19 = v16.Landing
+                    dispatch = if not v19 then 326 else 325
+                else
+                    v23 = {
+                        Moment = "Landing",
+                        Section = v19.Section,
+                        Id = v19.Id,
+                        Issue = v19.Issue,
+                    }
+                    dispatch = 327
+                end
+            elseif dispatch < 335 then
+                if dispatch < 329 then
+                    if dispatch < 327 then
+                        v23 = {Section = "Legs", Moment = "Landing", Cause = "Program"}
+                        dispatch = 327
+                    elseif dispatch < 328 then
+                        v16 = {}
+                        dispatch = if v20 == "Scrub" then 345 else 328
+                    else
+                        dispatch = if v22 ~= "Home" then 332 else 329
+                    end
+                elseif dispatch < 333 then
+                    if dispatch < 332 then
+                        v24 = u36
+                        v25 = nil
+                        v26 = nil
+                        local dispatchExit23 = nil
+
+                        for i51, i52 in v24, v25, v26 do
+                            local dispatch24 = 330
+
+                            while true do
+                                v16[i52] = "Landed"
+                                break
+                            end
+
+                            if dispatchExit23 then
+                                break
+                            end
+                        end
+
+                        if not dispatchExit23 then end
+
+                        dispatch = 332
+                    else
+                        v24 = v17.Orbit
+                        dispatch = if not v24 then 337 else 333
+                    end
+                elseif dispatch < 334 then
+                    v24 = false
+                    dispatch = if v15.Orbit ~= "Ok" then 337 else 334
+                else
+                    dispatch = if v15.Separation ~= "Fail" then 336 else 335
+                end
+            elseif dispatch < 341 then
+                if dispatch < 337 then
+                    v24 = not (dispatch < 336)
+                    dispatch = 337
+                elseif dispatch < 338 then
+                    dispatch = if not v24 then 341 else 338
+                else
+                    v25 = u40
+                    v26 = nil
+                    v27 = nil
+                    local dispatchExit24 = nil
+
+                    for i53, i54 in v25, v26, v27 do
+                        local dispatch25 = 339
+
+                        while true do
+                            v16[i54] = "Floor"
+                            break
+                        end
+
+                        if dispatchExit24 then
+                            break
+                        end
+                    end
+
+                    if not dispatchExit24 then end
+
+                    dispatch = 341
+                end
+            elseif dispatch < 343 then
+                dispatch = if dispatch < 342 then
+                    if not v7.Home then 345 else 342
+                else
+                    if not v17.Orbit then 345 else 343
+            elseif dispatch < 344 then
+                dispatch = if v15.Orbit ~= "Ok" then 345 else 344
+            else
+                v16.UpperStage = "Floor"
+                dispatch = 345
+            end
+        elseif dispatch < 407 then
+            if dispatch < 382 then
+                if dispatch < 367 then
+                    if dispatch < 352 then
+                        v15 = {}
+                        v24 = {}
+                        v25 = u27.Moments
+                        v26 = nil
+                        v27 = nil
+                        local dispatchExit25 = nil
+
+                        for i55 in v25, v26, v27 do
+                            local dispatch26 = 346
+
+                            while true do
+                                v30 = u3852[i55]
+                                v31 = nil
+                                v32 = nil
+                                local dispatchExit26 = nil
+
+                                for i56, i57 in v30, v31, v32 do
+                                    local dispatch27 = 347
+
+                                    while true do
+                                        if dispatch27 < 348 then
+                                            dispatch27 = if not i57.Id then 349 else 348
+                                        else
+                                            if not (dispatch27 < 349) then
+                                                table.insert(
+                                                    v15,
+                                                    {Section = i57.Section, Id = i57.Id, Issue = i57.Issue, Sev = i57.Sev}
+                                                )
+                                                break
+                                            end
+
+                                            v24[i57.Id] = true
+                                            dispatch27 = 349
+                                        end
+                                    end
+
+                                    if dispatchExit26 then
+                                        break
+                                    end
+                                end
+
+                                if not dispatchExit26 then end
+
+                                break
+                            end
+
+                            if dispatchExit25 then
+                                break
+                            end
+                        end
+
+                        dispatch = 352
+                    elseif dispatch < 366 then
+                        v25 = {}
+                        v26 = Rocket.Sections
+                        v27 = nil
+                        v28 = nil
+                        local dispatchExit27 = nil
+
+                        for i58, i59 in v26, v27, v28 do
+                            local dispatch28 = 353
+
+                            while true do
+                                if dispatch28 < 356 then
+                                    if dispatch28 < 354 then
+                                        v31 = i59.Id
+
+                                        if not v16[v31] then
+                                            break
+                                        else
+                                            dispatch28 = 354
+                                        end
+                                    elseif dispatch28 < 355 then
+                                        v32 = {}
+                                        v36 = v1.Hidden[v31]
+                                        dispatch28 = if type(v36) ~= "table" then 356 else 355
+                                    else
+                                        v33 = v36
+                                        dispatch28 = 357
+                                    end
+                                elseif not (dispatch28 < 361) then
+                                    if not (dispatch28 < 362) then
+                                        v25[v31] = {}
+                                        v34 = v33
+                                        v35 = nil
+                                        v36 = nil
+                                        local dispatchExit29 = nil
+
+                                        for i62, i63 in v34, v35, v36 do
+                                            local dispatch30 = 363
+
+                                            while true do
+                                                table.insert(v25[v31], i63.Id)
+                                                break
+                                            end
+
+                                            if dispatchExit29 then
+                                                break
+                                            end
+                                        end
+
+                                        if not dispatchExit29 then end
+
+                                        break
+                                    end
+
+                                    v33 = Defects.Find(Seed, v6, v32, u27.HomeFind, false, v31)
+
+                                    if not (#v33 > 0) then
+                                        break
+                                    else
+                                        dispatch28 = 362
+                                    end
+                                elseif dispatch28 < 357 then
+                                    v33 = {}
+                                    dispatch28 = 357
+                                else
+                                    v34 = nil
+                                    v35 = nil
+                                    local dispatchExit28 = nil
+
+                                    for i60, i61 in v33, v34, v35 do
+                                        local dispatch29 = 358
+
+                                        while true do
+                                            if not (dispatch29 < 359) then
+                                                table.insert(v32, i61)
+                                                break
+                                            end
+
+                                            if v24[i61.Id] then
+                                                break
+                                            else
+                                                dispatch29 = 359
+                                            end
+                                        end
+
+                                        if dispatchExit28 then
+                                            break
+                                        end
+                                    end
+
+                                    dispatch28 = 361
+                                end
+                            end
+
+                            if dispatchExit27 then
+                                break
+                            end
+                        end
+
+                        dispatch = 366
+                    else
+                        v24 = {}
+                        v26 = {}
+                        dispatch = if v20 == "Scrub" then 380 else 367
+                    end
+                elseif dispatch < 380 then
+                    if dispatch < 368 then
+                        dispatch = if v22 ~= "Home" then 380 else 368
+                    else
+                        v27 = u36
+                        v28 = nil
+                        v29 = nil
+                        local dispatchExit30 = nil
+
+                        for i64, i65 in v27, v28, v29 do
+                            local dispatch31 = 369
+
+                            while true do
+                                if dispatch31 < 374 then
+                                    if dispatch31 < 371 then
+                                        if dispatch31 < 370 then
+                                            v36 = u27.Wear
+                                            dispatch31 = if type(v36) ~= "table" then 371 else 370
+                                        else
+                                            v35 = v36
+                                            dispatch31 = 372
+                                        end
+                                    elseif dispatch31 < 372 then
+                                        v35 = {}
+                                        dispatch31 = 372
+                                    elseif dispatch31 < 373 then
+                                        v34 = v35[i65]
+                                        dispatch31 = if type(v34) ~= "number" then 377 else 373
+                                    else
+                                        dispatch31 = if v34 ~= v34 then 377 else 374
+                                    end
+                                elseif dispatch31 < 376 then
+                                    dispatch31 = if dispatch31 < 375 then
+                                        if not (v34 > (-1 / 0)) then 377 else 375
+                                    else
+                                        if not (v34 < (1 / 0)) then 377 else 376
+                                else
+                                    if dispatch31 < 377 then
+                                        v33 = v34
+                                    else
+                                        if not (dispatch31 < 378) then
+                                            v26[i65] = v33 or 0
+                                            break
+                                        end
+
+                                        v33 = nil
+                                    end
+
+                                    dispatch31 = 378
+                                end
+                            end
+
+                            if dispatchExit30 then
+                                break
+                            end
+                        end
+
+                        if not dispatchExit30 then end
+
+                        dispatch = 380
+                    end
+                elseif dispatch < 381 then
+                    dispatch = if not v16.UpperStage then 389 else 381
+                else
+                    v29 = v7.Wear
+                    dispatch = if type(v29) ~= "number" then 386 else 382
+                end
+            elseif dispatch < 386 then
+                if dispatch < 384 then
+                    dispatch = if dispatch < 383 then
+                        if v29 ~= v29 then 386 else 383
+                    else
+                        if not (v29 > (-1 / 0)) then 386 else 384
+                elseif dispatch < 385 then
+                    dispatch = if not (v29 < (1 / 0)) then 386 else 385
+                else
+                    v28 = v29
+                    dispatch = 387
+                end
+            elseif dispatch < 388 then
+                if dispatch < 387 then
+                    v28 = nil
+                    dispatch = 387
+                else
+                    dispatch = if not (0 < (v28 or 0)) then 389 else 388
+                end
+            elseif dispatch < 389 then
+                v26.UpperStage = v7.Wear
+                dispatch = 389
+            else
+                v27 = Rocket.Sections
+                v28 = nil
+                v29 = nil
+                local dispatchExit31 = nil
+
+                for i66, i67 in v27, v28, v29 do
+                    local dispatch32 = 390
+
+                    while true do
+                        if dispatch32 < 395 then
+                            if dispatch32 < 391 then
+                                v32 = i67.Id
+
+                                if not v26[v32] then
+                                    break
+                                else
+                                    dispatch32 = 391
+                                end
+                            else
+                                v34 = Rocket.Sections
+                                v35 = nil
+                                v36 = nil
+                                local dispatchExit32 = nil
+
+                                for i68, i69 in v34, v35, v36 do
+                                    local dispatch33 = 392
+
+                                    while true do
+                                        if not (dispatch33 < 393) then
+                                            v33 = i68
+                                            dispatchExit32 = 396
+                                            break
+                                        end
+
+                                        if i69.Id ~= v32 then
+                                            break
+                                        else
+                                            dispatch33 = 393
+                                        end
+                                    end
+
+                                    if dispatchExit32 then
+                                        break
+                                    end
+                                end
+
+                                dispatch32 = if dispatchExit32 == 396 then 396 else 395
+                            end
+                        elseif dispatch32 < 396 then
+                            v33 = 0
+                            dispatch32 = 396
+                        else
+                            if not (dispatch32 < 397) then
+                                v24[v32] = {}
+                                v37 = v36
+                                local dispatchExit33 = nil
+
+                                for i70 = 1, v37 do
+                                    local dispatch34 = 398
+
+                                    while true do
+                                        if not (dispatch34 < 403) then
+                                            if not (dispatch34 < 404) then
+                                                v40 = {}
+                                                break
+                                            end
+
+                                            v40 = v34.Kinds
+
+                                            if v40 then
+                                                break
+                                            else
+                                                dispatch34 = 404
+                                            end
+                                        elseif dispatch34 < 402 then
+                                            v35 = Defects.Draw(Seed, 10, v5, v33 + 200, i70)
+                                            v38 = 0
+                                            v39 = #v44.Severity
+                                            v40 = v44.Severity
+                                            v41 = nil
+                                            v42 = nil
+                                            local dispatchExit34 = nil
+
+                                            for i71, i72 in v40, v41, v42 do
+                                                local dispatch35 = 399
+
+                                                while true do
+                                                    if not (dispatch35 < 400) then
+                                                        v39 = i71
+                                                        dispatchExit34 = 402
+                                                        break
+                                                    end
+
+                                                    v38 = v38 + i72.Share
+
+                                                    if not (v35 < v38) then
+                                                        break
+                                                    else
+                                                        dispatch35 = 400
+                                                    end
+                                                end
+
+                                                if dispatchExit34 then
+                                                    break
+                                                end
+                                            end
+
+                                            if not dispatchExit34 then end
+
+                                            dispatch34 = 402
+                                        else
+                                            dispatch34 = if not v34 then 404 else 403
+                                        end
+                                    end
+
+                                    if dispatchExit33 then
+                                        break
+                                    end
+
+                                    v38 = #v40
+                                    v40 = math.clamp(math.floor((Defects.Draw(Seed, 10, v5, v33 + 300, i70)) * v38) + 1, 1, (math.max(v38, 1)))
+
+                                    table.insert(
+                                        v24[v32],
+                                        {Sev = v39, Kind = v40}
+                                    )
+                                end
+
+                                if not dispatchExit33 then end
+
+                                break
+                            end
+
+                            v34 = Rocket_2.Section(v32)
+                            v35 = v26[v32]
+                            v36 = Defects.Count(Defects.Draw(Seed, 10, v5, v33 + 100, 0), v35)
+
+                            if not (v36 > 0) then
+                                break
+                            else
+                                dispatch32 = 397
+                            end
+                        end
+                    end
+
+                    if dispatchExit31 then
+                        break
+                    end
+                end
+
+                dispatch = 407
+            end
+        elseif dispatch < 415 then
+            if dispatch < 411 then
+                if dispatch < 409 then
+                    dispatch = if dispatch < 408 then
+                        if not v3 then 410 else 408
+                    else
+                        if not v3.Fast then 410 else 409
+                else
+                    v26 = if dispatch < 410 then 3 else u27.Countdown
+                    dispatch = 411
+                end
+            elseif dispatch < 413 then
+                dispatch = if dispatch < 412 then
+                    if not v3 then 414 else 412
+                else
+                    if not v3.Fast then 414 else 413
+            else
+                v4 = if dispatch < 414 then 0.1 else 1
+                dispatch = 415
+            end
+        elseif dispatch < 419 then
+            if dispatch < 417 then
+                if dispatch < 416 then
+                    v3 = {N = v5, T = v6, T0 = v12}
+                    v3.End = v12 + v26 + v11 * v4 + u27.Hush
+                    v3.Countdown = v26
+                    v3.Scale = v4
+                    v3.Pallets = v8
+                    v3.Beats = {}
+                    v3.Ending = v20
+                    v3.Cargo = v21
+                    v3.Booster = v22
+                    v3.Culprit = v2
+                    v3.LandCulprit = v23
+                    v3.Went = v15
+                    dispatch = if not v18 then 418 else 416
+                else
+                    dispatch = if not v17.Separation then 418 else 417
+                end
+            else
+                v27 = if dispatch < 418 then {Id = v18.Id, Issue = v18.Issue} else nil
+                dispatch = 419
+            end
+        elseif not (dispatch < 421) then
+            if not (dispatch < 424) then
+                v45.Flights = v5
+                v45.Tests = v6
+                v45.Flight = {N = v5, T0 = v12, Pallets = v8}
+
+                return v3, v45, v1
+            end
+
+            v3.Learn = v27
+            v3.Paid = u35.Price(v7, v43.Rules, v8)
+            v3.ScrubCost = u27.ScrubCost
+            v27 = v14
+            v28 = nil
+            v29 = nil
+            local dispatchExit35 = nil
+
+            for i73, i74 in v27, v28, v29 do
+                local dispatch36 = 422
+
+                while true do
+                    table.insert(
+                        v3.Beats,
+                        {Moment = i74.Moment, Result = i74.Result}
+                    )
+                    break
+                end
+
+                if dispatchExit35 then
+                    break
+                end
+            end
+
+            dispatch = 424
+        elseif dispatch < 420 then
+            v3.Saved = v27
+            v3.Finds = v25
+            v3.Wear = v24
+            v3.Home = v16
+            v27 = false
+            dispatch = if v17.Landing ~= true then 421 else 420
+        else
+            v27 = v10
+            dispatch = 421
+        end
+    end
+end
+
+function u35.Beats(a1, a2) -- Line: 777; upvalues: Flight (val)
+    local v1, v2, v3
+    local T0 = (if type(a1) ~= "table" then {} else a1).T0
+    local v4 = if type(T0) ~= "number" then
+        nil
+    else
+        if T0 ~= T0 then nil else if not (T0 > (-1 / 0)) then nil else if not (T0 < (1 / 0)) then nil else T0
+    local v5 = {}
+
+    if not v4 then
+        return v5
+    end
+
+    local Countdown = v3.Countdown
+    local Countdown_2 = (if type(Countdown) ~= "number" then
+        nil
+    else
+        if Countdown ~= Countdown then
+            nil
+        else
+            if not (Countdown > (-1 / 0)) then nil else if not (Countdown < (1 / 0)) then nil else Countdown)
+        or Flight.Countdown
+    local Scale = v3.Scale
+    local v6 = (if type(Scale) ~= "number" then
+        nil
+    else
+        if Scale ~= Scale then
+            nil
+        else
+            if not (Scale > (-1 / 0)) then nil else if not (Scale < (1 / 0)) then nil else Scale)
+        or 1
+    local v7 = (if type(a2) ~= "number" then
+        nil
+    else
+        if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2)
+        or (-1 / 0)
+    local Beats = v3.Beats
+    local v8 = if type(Beats) ~= "table" then {} else Beats
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in v8, v9, v10 do
+        v1 = false
+
+        if type(j) == "table" then
+            for k, n in Flight.Moments do
+                if n.Id == j.Moment then
+                    v1 = n
+
+                    if v1 then
+                        v2 = v4 + Countdown_2 + v1.At * v6
+
+                        if v2 - 1e-09 <= v7 then
+                            table.insert(
+                                v5,
+                                {Moment = j.Moment, Result = j.Result, T = v2}
+                            )
+                        end
+                    end
+
+                    break
+                end
+            end
+
+            v1 = nil
+        end
+
+        if v1 then
+            v2 = v4 + Countdown_2 + v1.At * v6
+
+            if v2 - 1e-09 <= v7 then
+                table.insert(
+                    v5,
+                    {Moment = j.Moment, Result = j.Result, T = v2}
+                )
+            end
+        end
+    end
+
+    return v5
+end
+
+local function variantOf(a1, a2) -- Line: 801; upvalues: RocketVariants (val); types: a2: string
+    return RocketVariants.Of(a1, a2)
+end
+
+local function addFlights(a1, a2, a3) -- Line: 805; types: a2: string, a3: string
+    local v1 = a1[a2]
+    v1.Flights = v1.Flights + 1
+
+    if a3 ~= "Standard" then
+        v1 = a1[a2]
+        local By = a1[a2].By or {}
+        v1.By = By
+        local By_2 = a1[a2].By
+        local v2 = a1[a2].By[a3] or {Tests = 0, Reports = 0, Losses = 0, Flights = 0}
+        By_2[a3] = v2
+        v1 = a1[a2].By[a3]
+        v1.Flights = v1.Flights + 1
+    end
+end
+
+function u35.Settle(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 814
+    -- upvalues: Rocket_2 (val), u35 (val), Manifest (val), Flight (val), Rocket (val), RocketVariants (val)
+    -- upvalues: Defects (val), u36 (val), addFlights (val)
+    local v1
+    local v2 = Rocket_2.Read(a1)
+    v2.Flights = v2.Flights or 0
+    local Manifest_2 = v2.Manifest or {}
+    v2.Manifest = Manifest_2
+    local u2253 = Rocket_2.ReadSecret(a2)
+    local v3 = Rocket_2.ReadHeritage(a3)
+    local v4 = u35.Read(a4)
+    local v5 = Manifest.ReadStation(a5)
+    local v6 = Flight
+    local v7 = Rocket
+    local v8 = if type(a6) ~= "table" then nil else a6
+    local v9 = {
+        Pay = 0,
+        Refund = 0,
+        Ending = "Void",
+        Cargo = "None",
+        Booster = "Spent",
+        Delivered = 0,
+        Modules = {Was = v5.Modules, Now = v5.Modules},
+    }
+    v9.Found = {}
+    local v10 = v8
+
+    if v10 then
+        local N = v8.N
+        v1 = if type(N) ~= "number" then
+            nil
+        else
+            if N ~= N then nil else if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N
+        v10 = if not v1 then nil else if v1 ~= math.floor(v1) then nil else v1
+    end
+
+    if v8 and v10 and v2.Flight and v2.Flight.N == v10 then
+        local Endings = v6.Endings
+        local v11 = false
+
+        if type(Endings) == "table" then
+            v11 = table.find(Endings, v8.Ending) ~= nil
+        end
+
+        if v11 then
+            local v12, v13, v14, v15, v16, v17, v18, v19, v20, v21
+            v11 = (if type(a7) ~= "number" then
+                nil
+            else
+                if a7 ~= a7 then
+                    nil
+                else
+                    if not (a7 > (-1 / 0)) then nil else if not (a7 < (1 / 0)) then nil else a7)
+                or 0
+            v1 = v8.Ending == "Scrub"
+            local T = v8.T
+            local v22 = if type(T) ~= "number" then
+                nil
+            else
+                if T ~= T then
+                    nil
+                else
+                    if not (T > (-1 / 0)) then nil else if not (T < (1 / 0)) then nil else T
+            local Tests = (if not v22 then nil else if v22 ~= math.floor(v22) then nil else v22)
+                or v2.Tests
+            local Ending_2 = v8.Ending
+            local Cargo = v8.Cargo
+            local Booster = v8.Booster
+            v9.Ending = Ending_2
+            v9.Cargo = Cargo
+            v9.Booster = Booster
+            v2.Flight = nil
+            local v23 = {}
+
+            for i, j in v7.Sections do
+                v23[j.Id] = (RocketVariants.Of(v2, j.Id))
+            end
+
+            local Home = v8.Home
+            v22 = if type(Home) ~= "table" then {} else Home
+            local Culprit = v8.Culprit
+            local v24 = if type(Culprit) ~= "table" then {} else Culprit
+            local v25 = nil
+
+            if not v1 and type(v8.Culprit) == "table" and v8.Culprit.Section then
+                v12 = false
+
+                if v8.Ending ~= "DoorStuck" then
+                    v12 = v8.Ending ~= "Home"
+                end
+
+                if v12 then
+                    v25 = if v24.Cause ~= "Program" then
+                        Rocket_2.Inner.Culprit(v2, u2253, v24)
+                    else
+                        {Section = "Legs", Cause = "Program"}
+                end
+            end
+
+            if not v1
+                and not v25
+                and type(v8.LandCulprit) == "table"
+                and v8.Booster == "Lost" then
+                local LandCulprit_2 = v8.LandCulprit
+                v25 = if LandCulprit_2.Cause ~= "Program" then
+                    Rocket_2.Inner.Culprit(v2, u2253, LandCulprit_2)
+                else
+                    {Section = "Legs", Cause = "Program"}
+                v24 = LandCulprit_2
+            end
+
+            v12 = 0
+            local v26 = v25 and v2.Sections[v25.Section]
+
+            if v26 then
+                v12 = v26.Insp + Rocket_2.Inner.Points(v26.Hand)
+            end
+
+            local v27 = nil
+
+            if v25 then
+                v27 = if v25.Cause ~= "Program" then
+                    Defects.Catch(v25, v26, "Flight")
+                else
+                    "Practice"
+            end
+
+            v26 = {}
+
+            local function takeHidden(a1, a2) -- Line: 903; upvalues: u2253 (val); types: a1: string
+                local v1 = u2253.Hidden[a1]
+
+                for i, j in if type(v1) ~= "table" then {} else v1 do
+                    if j.Id == a2 then
+                        return table.remove(u2253.Hidden[a1], i)
+                    end
+                end
+
+                return nil
+            end
+
+            local Saved = v8.Saved
+            local Id = (if type(Saved) ~= "table" then {} else Saved).Id
+
+            if not v1 then
+                local Went_2 = v8.Went
+                v13 = if type(Went_2) ~= "table" then {} else Went_2
+                v14 = nil
+                v15 = nil
+
+                for k, n in v13, v14, v15 do
+                    if n.Id and v22[n.Section] and v2.Sections[n.Section] then
+                        v18 = takeHidden(n.Section, n.Id)
+
+                        if v18 then
+                            v19 = if n.Id ~= Id then "Flight" else "Computers"
+                            table.insert(v26, (Rocket_2.Inner.AddIssue(v2, n.Section, v18, v19, Tests)))
+                        end
+                    end
+                end
+
+                v13 = {}
+                local Finds = v8.Finds
+                v14 = if type(Finds) ~= "table" then {} else Finds
+                v15 = nil
+                v16 = nil
+
+                for m, i5 in v14, v15, v16 do
+                    if v22[m] and v2.Sections[m] then
+                        for i6, i7 in if type(i5) ~= "table" then {} else i5 do
+                            v20 = takeHidden(m, i7)
+
+                            if v20 then
+                                table.insert(
+                                    v13,
+                                    {Section = m, Defect = v20}
+                                )
+                            end
+                        end
+                    end
+                end
+
+                table.sort(
+                    v13,
+                    function(a1, a2) -- Line: 942
+                        return a1.Defect.Id < a2.Defect.Id
+                    end
+                )
+
+                for i8, i9 in v13 do
+                    table.insert(v26, (Rocket_2.Inner.AddIssue(v2, i9.Section, i9.Defect, "Flight", Tests)))
+                end
+            else
+                local Went = v8.Went
+
+                for i10, i11 in if type(Went) ~= "table" then {} else Went do
+                    if i11.Id and i11.Section == "EngineBay" and i11.Sev == "Major" then
+                        v18 = takeHidden("EngineBay", i11.Id)
+
+                        if v18 then
+                            table.insert(v26, (Rocket_2.Inner.AddIssue(v2, "EngineBay", v18, "Flight", Tests)))
+                        end
+                    end
+                end
+            end
+
+            if not v1 then
+                local Hidden, Id_2, Id_3, Wear, Wear_2, v28, v29, v30, v31, v32, v33, v34
+                v14 = nil
+                v15 = nil
+
+                for i12, i13 in v7.Sections, v14, v15 do
+                    Id_3 = i13.Id
+                    v29 = v2.Sections[Id_3]
+
+                    if v29 then
+                        v28 = v22[Id_3]
+
+                        if not v28 then
+                            v9.Refund = v9.Refund + Rocket_2.Inner.Remove(v2, u2253, Id_3)
+
+                            if Id_3 == "EngineBay" then
+                                v2.Rocket = v2.Rocket + 1
+                            end
+                        else
+                            v29.At = v28
+
+                            if v28 == "Landed" then
+                                v29.Flown = (v29.Flown or 0) + 1
+                            end
+
+                            if v28 == "Landed" or Id_3 == "UpperStage" then
+                                Wear_2 = v2.Wear or {EngineBay = 0, BoosterTanks = 0, Legs = 0}
+                                v2.Wear = Wear_2
+                                v2.Wear[Id_3] = (v2.Wear[Id_3] or 0) + 1
+                            end
+                        end
+                    end
+                end
+
+                v14 = nil
+                v15 = nil
+
+                for i14, i15 in v7.Sections, v14, v15 do
+                    Id_2 = i15.Id
+
+                    if v2.Sections[Id_2] and v22[Id_2] then
+                        Wear = v8.Wear
+                        v32 = (if type(Wear) ~= "table" then {} else Wear)[Id_2]
+                        v19 = if type(v32) ~= "table" then {} else v32
+                        v30 = nil
+                        v31 = nil
+
+                        for i16, i17 in v19, v30, v31 do
+                            u2253.Next = u2253.Next + 1
+                            Hidden = u2253.Hidden
+                            v21 = u2253.Hidden[Id_2] or {}
+                            Hidden[Id_2] = v21
+                            v21 = u2253.Hidden[Id_2]
+                            v33 = {
+                                Slice = 0,
+                                Id = u2253.Next,
+                                Sev = i17.Sev,
+                                Kind = i17.Kind,
+                            }
+                            v34 = table.find(v7.Sources, "Wear") or #v7.Sources
+                            v33.Src = v34
+
+                            table.insert(v21, v33)
+                        end
+                    end
+                end
+
+                v13 = false
+
+                for i18, i19 in u36 do
+                    if v2.Sections[i19] then
+                        v13 = true
+                    end
+                end
+
+                if not v13 then
+                    for i20 = #v2.Queue, 1, -1 do
+                        v17 = v2.Queue[i20]
+
+                        if v17.Kind == "Refurbish" then
+                            v9.Refund = v9.Refund + ((v17.Work or 0) <= 0 and v17.Paid or 0)
+                            v9.Refurbish = {Back = v18}
+
+                            table.remove(v2.Queue, i20)
+                        end
+                    end
+                end
+
+                v2.Ready = 0
+            end
+
+            v13 = v26
+            v14 = nil
+            v15 = nil
+
+            for i21, i22 in v13, v14, v15 do
+                table.insert(v9.Found, i22.N)
+            end
+
+            if v25 then
+                v2.Report = v2.Report + 1
+                v26 = false
+                local Beats = v8.Beats
+
+                for i23, i24 in if type(Beats) ~= "table" then {} else Beats do
+                    if i24.Moment == "Orbit" and i24.Result == "Ok" then
+                        v26 = true
+                    end
+                end
+
+                v13 = {}
+                v15 = nil
+                v16 = nil
+
+                for i25, i26 in v7.Sections, v15, v16 do
+                    if not v22[i26.Id] and not v2.Sections[i26.Id] then
+                        if i26.Id ~= "UpperStage" or not v26 then
+                            table.insert(v13, i26.Id)
+                        end
+                    end
+                end
+
+                v26 = {}
+                v14 = false
+
+                for i27, i28 in v13 do
+                    if v23[i28] ~= "Standard" then
+                        v26[i28] = v23[i28]
+                        v14 = true
+                    end
+                end
+
+                if v25.Section and v23[v25.Section] ~= "Standard" then
+                    v26[v25.Section] = v23[v25.Section]
+                    v14 = true
+                end
+
+                v15 = {
+                    Test = "Flight",
+                    Read = 0,
+                    N = v2.Report,
+                    At = math.floor(v11),
+                    Flight = v10,
+                    Moment = v24.Moment,
+                    Rocket = v2.Rocket,
+                    Section = v25.Section,
+                    Kind = v25.Kind,
+                    Sev = v25.Sev,
+                    Src = v25.Src,
+                    Pace = v25.Pace,
+                    Care = v25.Care,
+                    Who = v25.Who,
+                    Title = v25.Title,
+                    Lot = v25.Lot,
+                    Company = v25.Company,
+                    Check = v25.Check,
+                    Known = v25.Known,
+                    Cause = v25.Cause,
+                    Catch = v27,
+                    Looks = v12,
+                    Lost = v13,
+                    Damaged = if v8.Ending ~= "PadBlast" then
+                        if v8.Booster ~= "Lost" then nil else "Landing"
+                    else
+                        "Pad",
+                    Var = if not v14 then nil else v26,
+                }
+                table.insert(v2.Reports, 1, v15)
+
+                while true do
+                    if not (v7.Reports.Keep < #v2.Reports) then
+                        break
+                    end
+
+                    table.remove(v2.Reports)
+                end
+
+                v9.Report = v15.N
+            end
+
+            if v8.Ending == "PadBlast" then
+                v2.Damaged.Pad = true
+            end
+
+            if v8.Booster == "Lost" then
+                v2.Damaged.Landing = true
+            end
+
+            if not v1 then
+                local Id_5
+                v27 = false
+                local Beats_2 = v8.Beats
+
+                for i29, i30 in if type(Beats_2) ~= "table" then {} else Beats_2 do
+                    if i30.Moment == "MaxStress" and i30.Result == "Ok" then
+                        v27 = true
+                    end
+                end
+
+                v14 = nil
+                v15 = nil
+
+                for i31, i32 in v7.Sections, v14, v15 do
+                    Id_5 = i32.Id
+
+                    if v2.Sections[Id_5] or Id_5 == "UpperStage" and v27 then
+                        addFlights(v3, Id_5, v23[Id_5])
+                    end
+                end
+            end
+
+            if v8.Learn == true then
+                v4.Learn = v4.Learn + 1
+                v4.Landings = v4.Landings + 1
+
+                if v8.Booster == "Home" then
+                    v4.Hits = v4.Hits + 1
+                end
+            end
+
+            local Pallets = v8.Pallets
+            v24 = if type(Pallets) ~= "number" then
+                nil
+            else
+                if Pallets ~= Pallets then
+                    nil
+                else
+                    if not (Pallets > (-1 / 0)) then nil else if not (Pallets < (1 / 0)) then nil else Pallets
+            v25 = math.max((if not v24 then nil else if v24 ~= math.floor(v24) then nil else v24) or 0, 0)
+
+            if not v1 and v6.Record.MinPallets <= v25 then
+                table.insert(v4.Record, if v8.Cargo ~= "Delivered" then 0 else 1)
+
+                while true do
+                    if not (v6.Record.Keep < #v4.Record) then
+                        break
+                    end
+
+                    table.remove(v4.Record, 1)
+                end
+            end
+
+            v22 = Manifest.Slots(v2)
+
+            if v8.Cargo == "Delivered" then
+                local Bank, Flown, K
+                v14 = nil
+                v15 = nil
+
+                for i37, i38 in v22, v14, v15 do
+                    if i38.K == "Client" then
+                        for i39, i40 in v4.Letters.Signed do
+                            if i40.N == i38.L then
+                                Flown = i40.Flown
+                                v20 = i40.Flown + 1
+                                i40.Flown = math.min(v20, i40.Pallets)
+
+                                if Flown < i40.Flown then
+                                    v9.Pay = v9.Pay + i40.Rate
+                                end
+                            end
+                        end
+                    elseif v5.Bank[i38.K] ~= nil then
+                        Bank = v5.Bank
+                        K = i38.K
+                        Bank[K] = Bank[K] + 1
+                    end
+                end
+
+                v9.Delivered = #v22
+                v2.Manifest = {}
+                v5.Modules = Manifest.Modules(v5.Bank)
+                v9.Modules.Now = v5.Modules
+            elseif v8.Cargo == "Lost" then
+                v14 = nil
+                v15 = nil
+
+                for i33, i34 in v22, v14, v15 do
+                    if i34.K == "Client" then
+                        for i35, i36 in v4.Letters.Signed do
+                            if i36.N == i34.L then
+                                v20 = i36.Lost + 1
+                                v21 = i36.Pallets - i36.Flown
+                                i36.Lost = math.min(v20, v21)
+                            end
+                        end
+                    end
+                end
+
+                v2.Manifest = {}
+            end
+
+            if v1 then
+                local Refund = v9.Refund
+                local Paid = v8.Paid
+                v17 = (if type(Paid) ~= "number" then
+                    nil
+                else
+                    if Paid ~= Paid then
+                        nil
+                    else
+                        if not (Paid > (-1 / 0)) then nil else if not (Paid < (1 / 0)) then nil else Paid)
+                    or 0
+                local ScrubCost = v8.ScrubCost
+                v9.Refund = Refund
+                    + math.max(0, v17 - ((if type(ScrubCost) ~= "number" then nil else if ScrubCost ~= ScrubCost then nil else if not (ScrubCost > (-1 / 0)) then nil else if not (ScrubCost < (1 / 0)) then nil else ScrubCost) or v6.ScrubCost))
+            end
+
+            v22 = {}
+            local Beats_3 = v8.Beats
+
+            for i41, i42 in if type(Beats_3) ~= "table" then {} else Beats_3 do
+                table.insert(
+                    v22,
+                    {Moment = i42.Moment, Result = i42.Result}
+                )
+            end
+
+            v13 = {N = v10}
+            local T0 = v8.T0
+            v13.T0 = (if type(T0) ~= "number" then
+                nil
+            else
+                if T0 ~= T0 then
+                    nil
+                else
+                    if not (T0 > (-1 / 0)) then nil else if not (T0 < (1 / 0)) then nil else T0)
+                or v11
+            local End = v8.End
+            v13.End = (if type(End) ~= "number" then
+                nil
+            else
+                if End ~= End then
+                    nil
+                else
+                    if not (End > (-1 / 0)) then nil else if not (End < (1 / 0)) then nil else End)
+                or v11
+            v13.Ending = v8.Ending
+            v13.Cargo = v8.Cargo
+            v13.Booster = v8.Booster
+            v13.Pallets = v25
+            v13.Delivered = v9.Delivered
+            local Paid_2 = v8.Paid
+            v13.Paid = (if type(Paid_2) ~= "number" then
+                nil
+            else
+                if Paid_2 ~= Paid_2 then
+                    nil
+                else
+                    if not (Paid_2 > (-1 / 0)) then nil else if not (Paid_2 < (1 / 0)) then nil else Paid_2)
+                or 0
+            v13.Report = v9.Report
+            v13.Beats = v22
+            v4.Last = v13
+
+            return v2, u2253, v3, v4, v5, v9
+        end
+    end
+
+    if v2.Flight then
+        v2.Flight = nil
+    end
+
+    return v2, u2253, v3, v4, v5, v9
+end
+
+local function separationOk(a1, a2, a3, a4) -- Line: 1187; types: a1: number, a2: number, a3: number, a4: number
+    local v1 = a1 + a2 + a3
+
+    if a4 >= 3 then
+        if v1 <= 0 then
+            return 1
+        end
+
+        if a1 <= 1e-12 then
+            return (math.exp(-v1)) * (v1 + 1)
+        end
+
+        return (math.exp(-v1)) * (v1 / a1 * (math.exp(a1) - 1) + 1)
+    end
+
+    if a4 ~= 2 then
+        return (math.exp(-(a2 + a3)))
+    end
+
+    local v2 = a1 + a2
+
+    if v1 <= 0 then
+        return 1
+    end
+
+    if a1 <= 1e-12 then
+        return (math.exp(-v1)) * (v2 + 1)
+    end
+
+    return (math.exp(-v1)) * (v2 / a1 * (math.exp(a1) - 1) + 1)
+end
+
+function u35.Odds(a1, a2, a3, a4)
+    -- Line: 1212
+    -- upvalues: Flight (val), Rocket (val), Rocket_2 (val), u35 (val), RocketVariants (val), Defects (val)
+    -- upvalues: separationOk (val)
+    local Id, Sev, Wear, Wear_2, Wear_3, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13
+    local Rules = (if type(a4) ~= "table" then {} else a4).Rules
+    local Flight_2 = (if type(Rules) ~= "table" then {} else Rules).Flight
+    local v14 = if type(Flight_2) ~= "table" then
+        Flight
+    else
+        if type(Flight_2.Moments) ~= "table" then Flight else Flight_2
+    local v15 = Rocket
+    local v16 = Rocket_2.Read(a1)
+    v16.Flights = v16.Flights or 0
+    local Manifest = v16.Manifest or {}
+    v16.Manifest = Manifest
+    local v17 = u35.Read(a3, v13.Rules)
+    local Levers = RocketVariants.Levers
+    local Rules_2 = v13.Rules
+    local v18 = {}
+    local Flight_3 = (if type(Rules_2) ~= "table" then {} else Rules_2).Flight
+    v18.Flight = if type(Flight_3) ~= "table" then
+        Flight
+    else
+        if type(Flight_3.Moments) ~= "table" then Flight else Flight_3
+    local v19 = Levers(v16, v18)
+    local v20 = #v16.Manifest
+    v18 = u35.Stress(v20, v19.Rated)
+    local v21 = v13.Pad == true
+    local v22 = u35.Miss(v17, v19)
+    v17 = #v16.Computers
+    local v23 = 1 - v14.HomeFind
+    local u547 = {}
+    local v24 = nil
+    local v25 = nil
+
+    for i, j in v15.Sections, v24, v25 do
+        Id = j.Id
+        v1 = v16.Sections[Id]
+        v2 = {0, 0, 0}
+
+        if v1 then
+            v3 = Defects.Expect(
+                Id,
+                v1,
+                nil,
+                {Mistakes = v19["Mistakes_" .. Id], Find = v19.Find}
+            )
+            v4 = v23 ^ (v1.Flown or 0)
+            Wear = v16.Wear
+            v5 = (if type(Wear) ~= "table" then {} else Wear)[Id] or 0
+
+            if Id ~= "UpperStage" then
+                Wear_3 = v14.Wear
+                v8 = (if type(Wear_3) ~= "table" then {} else Wear_3)[Id]
+                v6 = (if type(v8) ~= "number" then
+                    nil
+                else
+                    if v8 ~= v8 then
+                        nil
+                    else
+                        if not (v8 > (-1 / 0)) then nil else if not (v8 < (1 / 0)) then nil else v8)
+                    or 0
+            else
+                Wear_2 = v19.Wear
+                v6 = (if type(Wear_2) ~= "number" then
+                    nil
+                else
+                    if Wear_2 ~= Wear_2 then
+                        nil
+                    else
+                        if not (Wear_2 > (-1 / 0)) then nil else if not (Wear_2 < (1 / 0)) then nil else Wear_2)
+                    or 0
+            end
+
+            v7 = v6 * (1 - v23 ^ v5) / math.max(v14.HomeFind, 1e-09)
+
+            for k, n in v15.Severity do
+                v6 = (v3[k].Seen + v3[k].Load) * v4 + v7 * n.Share
+                v5 = math.min(n.Fires * v18 * (v19["Fires_" .. Id] or 1), v14.Fires.Cap)
+                v2[k] = v2[k] + v6 * v5
+            end
+
+            v9 = nil
+            v10 = nil
+
+            for m, i5 in v16.Issues, v9, v10 do
+                if i5.Section == Id then
+                    Sev = i5.Sev
+
+                    for i6, i7 in v15.Severity do
+                        if i7.Id == Sev then
+                            v11 = i7
+                            v12 = i6
+                        elseif i6 ~= Sev then
+                            continue
+                        else
+                            v11 = i7
+                            v12 = i6
+                        end
+
+                        if v11 and v12 then
+                            v2[v12] = v2[v12]
+                                + math.min(v11.Fires * v18 * (v19["Fires_" .. Id] or 1), v14.Fires.Cap)
+                        end
+
+                        break
+                    end
+
+                    v11 = nil
+                    v12 = nil
+
+                    if v11 and v12 then
+                        v2[v12] = v2[v12]
+                            + math.min(v11.Fires * v18 * (v19["Fires_" .. Id] or 1), v14.Fires.Cap)
+                    end
+                end
+            end
+        end
+
+        u547[Id] = v2
+    end
+
+    local function fails(a1) -- Line: 1252; upvalues: u547 (val); types: a1: string
+        local v1 = u547[a1]
+        return v1[2] + v1[3]
+    end
+
+    local Avionics = u547.Avionics
+    v15 = separationOk(Avionics[1], Avionics[2], Avionics[3], v17)
+    local EngineBay = u547.EngineBay
+    local v26 = EngineBay[2] + EngineBay[3]
+    local BoosterTanks = u547.BoosterTanks
+    local v27 = v26 + (BoosterTanks[2] + BoosterTanks[3])
+    local UpperStage = u547.UpperStage
+    local v28 = v27 + (UpperStage[2] + UpperStage[3])
+    local PayloadBay = u547.PayloadBay
+    v18 = math.exp(-(v28 + (PayloadBay[2] + PayloadBay[3]))) * v15
+    v15 = 0
+
+    if v21 then
+        local EngineBay_2 = u547.EngineBay
+        v27 = EngineBay_2[2] + EngineBay_2[3]
+        local BoosterTanks_2 = u547.BoosterTanks
+        v28 = v27 + (BoosterTanks_2[2] + BoosterTanks_2[3])
+        local Legs = u547.Legs
+        v15 = (math.exp(-(v28 + (Legs[2] + Legs[3])))) * (1 - v22)
+    end
+
+    v23 = RocketVariants.All(v16)
+
+    if not v21 then
+        table.insert(v23, v14.Text.SheetNoPad)
+    end
+
+    return {
+        Cargo = math.floor((math.clamp(v18, 0, 1)) * 100 + 0.5),
+        Booster = math.floor((math.clamp(v15, 0, 1)) * 100 + 0.5),
+        CargoP = math.clamp(v18, 0, 1),
+        BoosterP = math.clamp(v15, 0, 1),
+        Miss = v22,
+        Rated = v19.Rated,
+        Most = v19.Most,
+        Aboard = v20,
+        Price = u35.Price(v19, v13.Rules, v20),
+        Pad = v21,
+        Lines = v23,
+    }
+end
+
+function u35.Short(a1) -- Line: 1285
+    local v1 = math.max((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, 0)
+
+    local function trim(a1, a2) -- Line: 1287; types: a1: number, a2: string
+        return string.gsub(string.format("%.1f", math.floor(a1 * 10 + 0.5) / 10), "%.0$", "")
+            .. a2
+    end
+
+    if v1 >= 1000000000000 then
+        return string.gsub(string.format("%.1f", math.floor(v1 / 1000000000000 * 10 + 0.5) / 10), "%.0$", "")
+            .. "T"
+    end
+
+    if v1 >= 1000000000 then
+        return string.gsub(string.format("%.1f", math.floor(v1 / 1000000000 * 10 + 0.5) / 10), "%.0$", "")
+            .. "B"
+    end
+
+    if v1 >= 1000000 then
+        return string.gsub(string.format("%.1f", math.floor(v1 / 1000000 * 10 + 0.5) / 10), "%.0$", "")
+            .. "M"
+    end
+
+    if v1 >= 1000 then
+        return string.gsub(string.format("%.1f", math.floor(v1 / 1000 * 10 + 0.5) / 10), "%.0$", "")
+            .. "K"
+    end
+
+    return (tostring((math.floor(v1 + 0.5))))
+end
+
+function u35.PracticeSize(a1, a2) -- Line: 1304; upvalues: Flight (val)
+    local Flight_2 = (if type(a2) ~= "table" then {} else a2).Flight
+    local Practice = (if type(Flight_2) ~= "table" then Flight else if type(Flight_2.Moments) ~= "table" then Flight else Flight_2).Practice
+    local v1 = math.max((if type(a1) ~= "number" then nil else if a1 ~= a1 then nil else if not (a1 > (-1 / 0)) then nil else if not (a1 < (1 / 0)) then nil else a1) or 0, 0)
+    local MinTF = Practice.MinTF
+    local v2 = math.max((if type(MinTF) ~= "number" then nil else if MinTF ~= MinTF then nil else if not (MinTF > (-1 / 0)) then nil else if not (MinTF < (1 / 0)) then nil else MinTF) or 0, 0)
+
+    if not (v1 <= 0) and not (v1 < v2) then
+        return (math.min(math.max(Practice.Share * v1, v2), v1))
+    end
+
+    return 0
+end
+
+function u35.CanPractice(a1, a2) -- Line: 1314; upvalues: u35 (val), Flight (val)
+    local v1 = if type(a2) ~= "table" then {} else a2
+    local v2 = u35.Read(a1)
+
+    if v2.Practice then
+        return false, "Practicing"
+    end
+
+    if (u35.Miss(v2, nil)) <= Flight.Miss.Floor + 1e-09 then
+        return false, "Learned"
+    end
+
+    if not ((u35.PracticeSize(v1.Compute, v1.Rules)) <= 0) then
+        return true
+    end
+
+    local Short = u35.Short
+    local Rules = v1.Rules
+    local Flight_2 = (if type(Rules) ~= "table" then {} else Rules).Flight
+
+    return false, "LowCompute",
+        Short((if type(Flight_2) ~= "table" then Flight else if type(Flight_2.Moments) ~= "table" then Flight else Flight_2).Practice.MinTF)
+end
+
+function u35.StartPractice(a1, a2, a3, a4) -- Line: 1329; upvalues: u35 (val), Flight (val)
+    local v1 = u35.Read(a1)
+    local v2 = u35.PracticeSize(a2, a4)
+
+    if not v1.Practice and not (v2 <= 0) then
+        local v3 = {Done = 0, Size = v2, Work = v2 * Flight.Practice.Minutes}
+        v3.T0 = (if type(a3) ~= "number" then
+            nil
+        else
+            if a3 ~= a3 then
+                nil
+            else
+                if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+            or 0
+        v1.Practice = v3
+
+        return v1
+    end
+
+    return v1
+end
+
+function u35.PracticeAdd(a1, a2) -- Line: 1339; upvalues: u35 (val)
+    local v1 = u35.Read(a1)
+    local Practice = v1.Practice
+    local v2 = math.max((if type(a2) ~= "number" then nil else if a2 ~= a2 then nil else if not (a2 > (-1 / 0)) then nil else if not (a2 < (1 / 0)) then nil else a2) or 0, 0)
+
+    if Practice and not Practice.Due then
+        local v3 = math.min(v2, Practice.Work - Practice.Done)
+        Practice.Done = Practice.Done + v3
+
+        return v1, v3
+    end
+
+    return v1, 0
+end
+
+function u35.Practiced(a1, a2, a3, a4) -- Line: 1351; upvalues: Rocket_2 (val), u35 (val), Flight (val), Defects (val)
+    local v1 = Rocket_2.Read(a1)
+    v1.Flights = v1.Flights or 0
+    local Manifest = v1.Manifest or {}
+    v1.Manifest = Manifest
+    local v2 = Rocket_2.ReadSecret(a2)
+    local v3 = u35.Read(a3)
+    local Practice = v3.Practice
+
+    if Practice and not (Practice.Done < Practice.Work - 1e-09) then
+        if v1.Flight then
+            Practice.Due = true
+            return v1, v2, v3, nil
+        end
+
+        v3.Practice = nil
+        v3.Learn = v3.Learn + 1
+        v3.Practices = v3.Practices + 1
+        local v4 = {}
+        local Avionics = v1.Sections.Avionics
+
+        if Avionics then
+            local AddIssue, Tests
+            Avionics.Sims = (Avionics.Sims or 0) + 1
+            v1.Tests = v1.Tests + 1
+            local Find = Flight.Practice.Find
+            local Find_2 = (if type(a4) ~= "table" then {} else a4).Find
+            local v5 = math.min(Find * ((if type(Find_2) ~= "number" then nil else if Find_2 ~= Find_2 then nil else if not (Find_2 > (-1 / 0)) then nil else if not (Find_2 < (1 / 0)) then nil else Find_2) or 1), Flight.Fires.Cap)
+            local v6, v7 = Defects.Find(
+                v2.Seed,
+                v1.Tests,
+                v2.Hidden.Avionics or {},
+                v5,
+                false,
+                "Avionics"
+            )
+            v2.Hidden.Avionics = v7
+
+            for i, j in v6 do
+                AddIssue = Rocket_2.Inner.AddIssue
+                Tests = v1.Tests
+
+                table.insert(v4, (AddIssue(v1, "Avionics", j, "Practice", Tests)))
+            end
+        end
+
+        return v1, v2, v3, v4
+    end
+
+    return v1, v2, v3, nil
+end
+
+function u35.Wire(a1, a2, a3) -- Line: 1383; upvalues: Flight (val), u35 (val), Manifest (val)
+    local Beats_2, Flight_4, Last, N_4, Pallets_2, T0_3, format_2, v1, v2
+    local v3 = if type(a2) ~= "table" then {} else a2
+    local v4 = {}
+
+    if v3.Open ~= true then
+        return v4
+    end
+
+    local Attributes = Flight.Attributes
+    local v5 = (if type(a3) ~= "number" then
+        nil
+    else
+        if a3 ~= a3 then nil else if not (a3 > (-1 / 0)) then nil else if not (a3 < (1 / 0)) then nil else a3)
+        or 0
+    local v6 = u35.Read(a1)
+    local Vehicle = v3.Vehicle
+    local Flight_2 = (if type(Vehicle) ~= "table" then {} else Vehicle).Flight
+    local Pending = v3.Pending
+
+    if type(Flight_2) ~= "table" then
+        if v6.Last
+            and v6.Last.End - 1e-09 <= v5
+            and v5 <= v6.Last.End + Flight.Linger then
+            Last = v6.Last
+            Flight_4 = Attributes.Flight
+            format_2 = string.format
+            N_4 = Last.N
+            T0_3 = Last.T0
+            Pallets_2 = Last.Pallets
+            v2 = if type(Pallets_2) ~= "number" then
+                nil
+            else
+                if Pallets_2 ~= Pallets_2 then
+                    nil
+                else
+                    if not (Pallets_2 > (-1 / 0)) then nil else if not (Pallets_2 < (1 / 0)) then nil else Pallets_2
+            v4[Flight_4] = (format_2("%d;%.3f;%d", N_4, T0_3, (math.max((if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2) or 0, 0))))
+            v1 = {}
+            Beats_2 = Last.Beats
+
+            for i, j in if type(Beats_2) ~= "table" then {} else Beats_2 do
+                table.insert(v1, (("%*:%*"):format(j.Moment, j.Result)))
+            end
+
+            if #v1 > 0 then
+                v4[Attributes.Beats] = (("%*;"):format(Last.N)) .. table.concat(v1, ";")
+            end
+
+            v4[Attributes.End] = (string.format("%d;%s;%s;%s;%.3f", Last.N, Last.Ending, Last.Cargo, Last.Booster, Last.End))
+        end
+    elseif type(Pending) == "table" then
+        local N = Flight_2.N
+        local v7 = if type(N) ~= "number" then
+            nil
+        else
+            if N ~= N then nil else if not (N > (-1 / 0)) then nil else if not (N < (1 / 0)) then nil else N
+        local v8 = if not v7 then nil else if v7 ~= math.floor(v7) then nil else v7
+
+        if not v8 then
+            if v6.Last
+                and v6.Last.End - 1e-09 <= v5
+                and v5 <= v6.Last.End + Flight.Linger then
+                Last = v6.Last
+                Flight_4 = Attributes.Flight
+                format_2 = string.format
+                N_4 = Last.N
+                T0_3 = Last.T0
+                Pallets_2 = Last.Pallets
+                v2 = if type(Pallets_2) ~= "number" then
+                    nil
+                else
+                    if Pallets_2 ~= Pallets_2 then
+                        nil
+                    else
+                        if not (Pallets_2 > (-1 / 0)) then
+                            nil
+                        else
+                            if not (Pallets_2 < (1 / 0)) then nil else Pallets_2
+                v4[Flight_4] = (format_2("%d;%.3f;%d", N_4, T0_3, (math.max((if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2) or 0, 0))))
+                v1 = {}
+                Beats_2 = Last.Beats
+
+                for m, i5 in if type(Beats_2) ~= "table" then {} else Beats_2 do
+                    table.insert(v1, (("%*:%*"):format(i5.Moment, i5.Result)))
+                end
+
+                if #v1 > 0 then
+                    v4[Attributes.Beats] = (("%*;"):format(Last.N)) .. table.concat(v1, ";")
+                end
+
+                v4[Attributes.End] = (string.format("%d;%s;%s;%s;%.3f", Last.N, Last.Ending, Last.Cargo, Last.Booster, Last.End))
+            end
+        elseif Pending.N == Flight_2.N then
+            local T0 = Flight_2.T0
+            v8 = if type(T0) ~= "number" then
+                nil
+            else
+                if T0 ~= T0 then
+                    nil
+                else
+                    if not (T0 > (-1 / 0)) then nil else if not (T0 < (1 / 0)) then nil else T0
+
+            if v8 then
+                local Flight_3 = Attributes.Flight
+                local format = string.format
+                local N_2 = Flight_2.N
+                local T0_2 = Flight_2.T0
+                local Pallets = Flight_2.Pallets
+                local v9 = if type(Pallets) ~= "number" then
+                    nil
+                else
+                    if Pallets ~= Pallets then
+                        nil
+                    else
+                        if not (Pallets > (-1 / 0)) then nil else if not (Pallets < (1 / 0)) then nil else Pallets
+                v4[Flight_3] = (format("%d;%.3f;%d", N_2, T0_2, (math.max((if not v9 then nil else if v9 ~= math.floor(v9) then nil else v9) or 0, 0))))
+                v8 = {}
+
+                for i10, i11 in u35.Beats(Pending, v5) do
+                    table.insert(v8, (("%*:%*"):format(i11.Moment, i11.Result)))
+                end
+
+                if #v8 > 0 then
+                    v4[Attributes.Beats] = (("%*;"):format(Flight_2.N)) .. table.concat(v8, ";")
+                end
+            elseif v6.Last
+                and v6.Last.End - 1e-09 <= v5
+                and v5 <= v6.Last.End + Flight.Linger then
+                Last = v6.Last
+                Flight_4 = Attributes.Flight
+                format_2 = string.format
+                N_4 = Last.N
+                T0_3 = Last.T0
+                Pallets_2 = Last.Pallets
+                v2 = if type(Pallets_2) ~= "number" then
+                    nil
+                else
+                    if Pallets_2 ~= Pallets_2 then
+                        nil
+                    else
+                        if not (Pallets_2 > (-1 / 0)) then
+                            nil
+                        else
+                            if not (Pallets_2 < (1 / 0)) then nil else Pallets_2
+                v4[Flight_4] = (format_2("%d;%.3f;%d", N_4, T0_3, (math.max((if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2) or 0, 0))))
+                v1 = {}
+                Beats_2 = Last.Beats
+
+                for i8, i9 in if type(Beats_2) ~= "table" then {} else Beats_2 do
+                    table.insert(v1, (("%*:%*"):format(i9.Moment, i9.Result)))
+                end
+
+                if #v1 > 0 then
+                    v4[Attributes.Beats] = (("%*;"):format(Last.N)) .. table.concat(v1, ";")
+                end
+
+                v4[Attributes.End] = (string.format("%d;%s;%s;%s;%.3f", Last.N, Last.Ending, Last.Cargo, Last.Booster, Last.End))
+            end
+        elseif v6.Last
+            and v6.Last.End - 1e-09 <= v5
+            and v5 <= v6.Last.End + Flight.Linger then
+            Last = v6.Last
+            Flight_4 = Attributes.Flight
+            format_2 = string.format
+            N_4 = Last.N
+            T0_3 = Last.T0
+            Pallets_2 = Last.Pallets
+            v2 = if type(Pallets_2) ~= "number" then
+                nil
+            else
+                if Pallets_2 ~= Pallets_2 then
+                    nil
+                else
+                    if not (Pallets_2 > (-1 / 0)) then nil else if not (Pallets_2 < (1 / 0)) then nil else Pallets_2
+            v4[Flight_4] = (format_2("%d;%.3f;%d", N_4, T0_3, (math.max((if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2) or 0, 0))))
+            v1 = {}
+            Beats_2 = Last.Beats
+
+            for i6, i7 in if type(Beats_2) ~= "table" then {} else Beats_2 do
+                table.insert(v1, (("%*:%*"):format(i7.Moment, i7.Result)))
+            end
+
+            if #v1 > 0 then
+                v4[Attributes.Beats] = (("%*;"):format(Last.N)) .. table.concat(v1, ";")
+            end
+
+            v4[Attributes.End] = (string.format("%d;%s;%s;%s;%.3f", Last.N, Last.Ending, Last.Cargo, Last.Booster, Last.End))
+        end
+    elseif v6.Last
+        and v6.Last.End - 1e-09 <= v5
+        and v5 <= v6.Last.End + Flight.Linger then
+        Last = v6.Last
+        Flight_4 = Attributes.Flight
+        format_2 = string.format
+        N_4 = Last.N
+        T0_3 = Last.T0
+        Pallets_2 = Last.Pallets
+        v2 = if type(Pallets_2) ~= "number" then
+            nil
+        else
+            if Pallets_2 ~= Pallets_2 then
+                nil
+            else
+                if not (Pallets_2 > (-1 / 0)) then nil else if not (Pallets_2 < (1 / 0)) then nil else Pallets_2
+        v4[Flight_4] = (format_2("%d;%.3f;%d", N_4, T0_3, (math.max((if not v2 then nil else if v2 ~= math.floor(v2) then nil else v2) or 0, 0))))
+        v1 = {}
+        Beats_2 = Last.Beats
+
+        for k, n in if type(Beats_2) ~= "table" then {} else Beats_2 do
+            table.insert(v1, (("%*:%*"):format(n.Moment, n.Result)))
+        end
+
+        if #v1 > 0 then
+            v4[Attributes.Beats] = (("%*;"):format(Last.N)) .. table.concat(v1, ";")
+        end
+
+        v4[Attributes.End] = (string.format("%d;%s;%s;%s;%.3f", Last.N, Last.Ending, Last.Cargo, Last.Booster, Last.End))
+    end
+
+    if v6.Practice then
+        local Practice = v6.Practice
+        local v10 = math.clamp(math.floor(100 * Practice.Done / Practice.Work + 1e-09), 0, 100)
+        v5 = math.max(0, (Practice.Work - Practice.Done) / Practice.Size * 60)
+        v4[Attributes.Practice] = (("%*;%*"):format(v10, (math.ceil(v5 - 1e-09))))
+    end
+
+    local Modules = Manifest.ReadStation(v3.Station).Modules
+
+    if Modules > 0 then
+        v4[Attributes.Modules] = Modules
+    end
+
+    return v4
+end
+
+return u35

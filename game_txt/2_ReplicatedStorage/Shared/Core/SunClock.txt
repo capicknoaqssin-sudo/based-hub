@@ -1,0 +1,79 @@
+local u0 = {}
+
+function u0.At(a1, a2) -- Line: 21; types: a1: number, a2: table?
+    local v1 = a1 % 24
+
+    if a2 and not (#a2 < 2) then
+        local v2, v3, v4, v5
+        local v6 = #a2 - 1
+        local v7 = a2
+
+        for i = 1, v6 do
+            v2 = v7[i]
+            v3 = v7[i + 1]
+
+            if v2[1] <= v1 and v1 <= v3[1] then
+                v4 = v3[1] - v2[1]
+                v5 = if not (v4 > 0) then 0 else (v1 - v2[1]) / v4
+
+                return v2[2] + (v3[2] - v2[2]) * v5
+            end
+        end
+
+        return v1
+    end
+
+    return v1
+end
+
+function u0.Mix(a1, a2, a3) -- Line: 39; upvalues: u0 (val); types: a1: number, a2: table?, a3: number
+    local v1 = a1 % 24
+
+    if a3 <= 0 then
+        return v1
+    end
+
+    local v2 = u0.At(v1, a2)
+
+    if a3 >= 1 then
+        return v2
+    end
+
+    return v1 + (v2 - v1) * a3
+end
+
+function u0.Valid(a1) -- Line: 53
+    if type(a1) == "table" and not (#a1 < 2) then
+        if a1[1][1] == 0
+            and a1[1][2] == 0
+            and a1[#a1][1] == 24
+            and a1[#a1][2] == 24 then
+            local v1, v2, v3
+            local v4 = #a1
+
+            for i = 2, v4 do
+                v1 = a1[i - 1]
+                v2 = a1[i]
+                v3 = v2[1]
+
+                if v1[1] < v3 then
+                    v3 = v2[2]
+
+                    if v1[2] < v3 then
+                        continue
+                    end
+                end
+
+                return false
+            end
+
+            return true
+        end
+
+        return false
+    end
+
+    return false
+end
+
+return u0

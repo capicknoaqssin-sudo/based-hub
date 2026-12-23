@@ -1,0 +1,59 @@
+local u0 = {}
+
+local function bounds(a1) -- Line: 17
+    local v1
+    local Min_2 = if type(
+        (if type(a1) ~= "table" then {} else a1).Min
+    ) ~= "number" then
+        60
+    else
+        v1.Min
+    local Max_2 = if type(v1.Max) ~= "number" then 100 else v1.Max
+
+    if Max_2 < Min_2 then
+        local v2 = Max_2
+        Max_2 = Min_2
+        Min_2 = v2
+    end
+
+    if type(v1.Default) == "number" then
+        return Min_2, Max_2, (math.clamp(v1.Default, Min_2, Max_2))
+    end
+
+    return Min_2, Max_2, (math.clamp(70, Min_2, Max_2))
+end
+
+function u0.Degrees(a1, a2) -- Line: 28; upvalues: bounds (val)
+    local v1, v2, v3 = bounds(a2)
+
+    if type(a1) == "number" and a1 == a1 then
+        return (math.floor(v1 + (v2 - v1) * (math.clamp(a1, 0, 1)) + 0.5))
+    end
+
+    return v3
+end
+
+function u0.Share(a1, a2) -- Line: 36; upvalues: bounds (val)
+    local v1, v2, v3 = bounds(a2)
+    local v4 = if type(a1) ~= "number" then v3 else if a1 ~= a1 then v3 else a1
+
+    if v2 - v1 < 1e-06 then
+        return 0
+    end
+
+    return (math.clamp((v4 - v1) / (v2 - v1), 0, 1))
+end
+
+function u0.Label(a1, a2) -- Line: 45; upvalues: u0 (val)
+    return (tostring((u0.Degrees(a1, a2)))) .. "°"
+end
+
+function u0.Frame(a1, a2) -- Line: 49; upvalues: bounds (val)
+    local v1
+    local v2 = if type(a2) ~= "table" then {} else a2
+    _, _, v1 = bounds(a2)
+
+    return (math.max((if type(a1) ~= "number" then v1 else if a1 ~= a1 then v1 else a1) - (if type(v2.FrameZoom) ~= "number" then 20 else v2.FrameZoom), if type(v2.FrameMin) ~= "number" then 40 else v2.FrameMin))
+end
+
+return u0

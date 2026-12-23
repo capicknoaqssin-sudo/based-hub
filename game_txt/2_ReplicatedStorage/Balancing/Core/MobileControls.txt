@@ -1,0 +1,24 @@
+return {
+    Tap = {Button = 28, Place = 28, Repeat = 0.8, Breakers = 64},
+    Pull = {
+        Small = 2.4,
+        Degrees = 3.5,
+        Cone = 3.5,
+        Points = 24,
+        Radius = 24,
+        ButtonDegrees = 4,
+        ButtonTapDegrees = 6,
+    },
+    AutoJump = false,
+    AutoPlug = {
+        Reach = 7,
+        Delay = 0.4,
+        Every = 0.1,
+        MaxLoad = 0.6,
+        Wall = 5,
+        Leads = {PowerLead = true, PowerLeadLong = true, NetLead = true, NetLeadLong = true},
+    },
+    Guard = {Hold = 0.45, FocusDelay = 0.15},
+    Buttons = {Setting = "TouchButtons", Default = 2, Min = 44, Scale = {0.85, 1, 1.2}},
+    Text = {HoldRunning = "It is on. Keep holding to take it out.", FocusHold = "Hold a part to take it out"},
+}

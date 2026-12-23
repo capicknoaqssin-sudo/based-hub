@@ -1,0 +1,487 @@
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Ui = require(ReplicatedStorage.Balancing.Core.Ui)
+local Colors = Ui.Colors
+local Fonts = Ui.Fonts
+local u17 = {Colors = Colors, Fonts = Fonts, Alpha = Ui.Alpha}
+
+function u17.corner(a1, a2) -- Line: 36; upvalues: Ui (val); types: a1: userdata, a2: number?
+    local UICorner = Instance.new("UICorner")
+    local v1 = Ui.Radius.Pill <= (a2 or Ui.Radius.Card) and UDim.new(1, 0)
+        or UDim.new(0, a2 or Ui.Radius.Card)
+    UICorner.CornerRadius = v1
+    UICorner.Parent = a1
+
+    return UICorner
+end
+
+function u17.padding(a1, a2, a3) -- Line: 44; types: a1: userdata, a2: number, a3: number?
+    local UIPadding = Instance.new("UIPadding")
+    UIPadding.PaddingLeft = UDim.new(0, a2)
+    UIPadding.PaddingRight = UDim.new(0, a2)
+    UIPadding.PaddingTop = UDim.new(0, a3 or 0)
+    UIPadding.PaddingBottom = UDim.new(0, a3 or 0)
+    UIPadding.Parent = a1
+
+    return UIPadding
+end
+
+function u17.list(a1, a2, a3, a4) -- Line: 54; types: a1: userdata, a2: boolean, a3: number
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.FillDirection = a2 and Enum.FillDirection.Horizontal
+        or Enum.FillDirection.Vertical
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Padding = UDim.new(0, a3)
+    UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+    UIListLayout.HorizontalAlignment = a4 or Enum.HorizontalAlignment.Center
+    UIListLayout.Parent = a1
+
+    return UIListLayout
+end
+
+function u17.gradient(a1, a2) -- Line: 66; types: a1: userdata, a2: number?
+    local UIGradient = Instance.new("UIGradient")
+    local v1 = a2 or 0.66
+    UIGradient.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(v1, v1, v1))
+    UIGradient.Rotation = 90
+    UIGradient.Parent = a1
+
+    return UIGradient
+end
+
+function u17.panel(a1, a2, a3, a4)
+    -- Line: 75
+    -- upvalues: Colors (val), Ui (val), u17 (val)
+    -- types: a1: string, a2: userdata?, a3: number?, a4: number?
+    local Frame = Instance.new("Frame")
+    Frame.Name = a1
+    Frame.BackgroundColor3 = Colors.Ink
+    Frame.BackgroundTransparency = a3 or Ui.Alpha.Hud
+    Frame.BorderSizePixel = 0
+
+    u17.corner(Frame, a4)
+    u17.gradient(Frame)
+
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Name = "Edge"
+    UIStroke.Color = Colors.Edge
+    UIStroke.Transparency = Ui.Alpha.Edge
+    UIStroke.Thickness = 1
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = Frame
+    Frame.Parent = a2
+
+    return Frame
+end
+
+function u17.text(a1, a2, a3)
+    -- Line: 109
+    -- upvalues: Fonts (val), Colors (val)
+    -- types: a1: string, a2: userdata, a3: table
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = a1
+    TextLabel.BackgroundTransparency = 1
+    local Font = a3.Font or Fonts.Heavy
+    TextLabel.FontFace = Font
+    local Color = a3.Color or Colors.Text
+    TextLabel.TextColor3 = Color
+    TextLabel.TextSize = a3.TextSize
+    TextLabel.Text = a3.Text or ""
+    TextLabel.RichText = a3.Rich == true
+    local AlignX = a3.AlignX or Enum.TextXAlignment.Center
+    TextLabel.TextXAlignment = AlignX
+    local Anchor = a3.Anchor or Vector2.zero
+    TextLabel.AnchorPoint = Anchor
+    local Size = a3.Size or UDim2.new(0, 0, 0, a3.TextSize + 4)
+    TextLabel.Size = Size
+
+    if a3.Position then
+        TextLabel.Position = a3.Position
+    end
+
+    if a3.AutoX then
+        TextLabel.AutomaticSize = Enum.AutomaticSize.X
+    end
+
+    TextLabel.LayoutOrder = a3.Order or 0
+
+    if a3.Stroke then
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Color = Colors.InkDeep
+        UIStroke.Thickness = a3.Stroke
+        UIStroke.Transparency = 0.25
+        UIStroke.Parent = TextLabel
+    end
+
+    TextLabel.Parent = a2
+
+    return TextLabel
+end
+
+function u17.keyCap(a1, a2, a3, a4)
+    -- Line: 142
+    -- upvalues: Colors (val), u17 (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number?
+    local v1 = math.max(2, (math.floor(a3 * 0.09)))
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Key"
+    Frame.BackgroundTransparency = 1
+    Frame.Size = UDim2.fromOffset(a4 or a3, a3 + v1)
+    Frame.AutomaticSize = Enum.AutomaticSize.X
+    Frame.LayoutOrder = 1
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Name = "Face"
+    Frame_2.BackgroundColor3 = Colors.Key
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Size = UDim2.fromOffset(a4 or a3, a3)
+    Frame_2.AutomaticSize = Enum.AutomaticSize.X
+    Frame_2.ZIndex = 2
+
+    u17.corner(Frame_2, (math.floor(a3 * 0.26)))
+    u17.padding(Frame_2, (math.floor(a3 * 0.26)))
+    u17.gradient(Frame_2, 0.9)
+
+    local v2 = u17.text(
+        "Label",
+        Frame_2,
+        {
+            Text = a2,
+            TextSize = math.floor(a3 * 0.5),
+            Color = Colors.KeyText,
+            Size = UDim2.new(0, 0, 1, 0),
+        }
+    )
+    v2.AutomaticSize = Enum.AutomaticSize.X
+    v2.ZIndex = 3
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+    UIListLayout.Parent = Frame_2
+    Frame_2.Parent = Frame
+    local Frame_3 = Instance.new("Frame")
+    Frame_3.Name = "Base"
+    Frame_3.BackgroundColor3 = Colors.KeyBase
+    Frame_3.BorderSizePixel = 0
+    Frame_3.Size = UDim2.new(1, 0, 0, a3)
+    Frame_3.Position = UDim2.fromOffset(0, v1)
+    Frame_3.ZIndex = 1
+
+    u17.corner(Frame_3, (math.floor(a3 * 0.26)))
+
+    Frame_3.Parent = Frame
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function u17.chip(a1, a2, a3, a4, a5)
+    -- Line: 190
+    -- upvalues: u17 (val), Ui (val), Colors (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: number, a5: userdata?
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Chip"
+    Frame.BackgroundColor3 = a3
+    Frame.BorderSizePixel = 0
+    Frame.Size = UDim2.fromOffset(0, a4)
+    Frame.AutomaticSize = Enum.AutomaticSize.X
+
+    u17.corner(Frame, Ui.Radius.Pill)
+    u17.padding(Frame, (math.floor(a4 * 0.45)))
+    u17.gradient(Frame, 0.85)
+
+    u17.text(
+        "Text",
+        Frame,
+        {
+            AutoX = true,
+            Text = a2,
+            TextSize = math.floor(a4 * 0.5),
+            Color = a5 or Colors.KeyText,
+            Size = UDim2.new(0, 0, 1, 0),
+        }
+    )
+
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function darker(a1, a2) -- Line: 211; types: a1: userdata, a2: number
+    return Color3.new(a1.R * a2, a1.G * a2, a1.B * a2)
+end
+
+function u17.button(a1, a2, a3, a4, a5)
+    -- Line: 217
+    -- upvalues: u17 (val), Ui (val), Fonts (val), Colors (val), TweenService (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number?
+    local Frame = Instance.new("Frame")
+    Frame.Name = a2
+    Frame.BackgroundTransparency = 1
+    Frame.Size = UDim2.fromOffset(a4.X, a4.Y + 4)
+    Frame.LayoutOrder = a5 or 0
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Name = "Base"
+    Frame_2.BackgroundColor3 = Color3.new(a3.R * 0.62, a3.G * 0.62, a3.B * 0.62)
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Size = UDim2.fromOffset(a4.X, a4.Y)
+    Frame_2.Position = UDim2.fromOffset(0, 4)
+
+    u17.corner(Frame_2, Ui.Radius.Card)
+
+    Frame_2.Parent = Frame
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "Face"
+    TextButton.Text = a2
+    TextButton.FontFace = Fonts.Heavy
+    TextButton.TextSize = math.floor(a4.Y * 0.36)
+    TextButton.TextColor3 = Colors.Text
+    TextButton.BackgroundColor3 = a3
+    TextButton.AutoButtonColor = false
+    TextButton.BorderSizePixel = 0
+    TextButton.Size = UDim2.fromOffset(a4.X, a4.Y)
+    TextButton.ZIndex = 2
+
+    u17.corner(TextButton, Ui.Radius.Card)
+    u17.gradient(TextButton, 0.82)
+
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+    UIStroke.Color = Color3.new(a3.R * 0.4, a3.G * 0.4, a3.B * 0.4)
+    UIStroke.Thickness = 1.5
+    UIStroke.Transparency = 0.35
+    UIStroke.Parent = TextButton
+    TextButton.Parent = Frame
+    local u91 = TweenInfo.new(0.07, Enum.EasingStyle.Quad)
+
+    TextButton.MouseEnter:Connect(function() -- Line: 256; upvalues: TweenService (upval), TextButton (val), u91 (val)
+        TweenService:Create(
+            TextButton,
+            u91,
+            {Position = UDim2.fromOffset(0, -1)}
+        ):Play()
+    end)
+
+    TextButton.MouseLeave:Connect(function() -- Line: 259; upvalues: TweenService (upval), TextButton (val), u91 (val)
+        TweenService:Create(
+            TextButton,
+            u91,
+            {Position = UDim2.fromOffset(0, 0)}
+        ):Play()
+    end)
+
+    TextButton.MouseButton1Down:Connect(function()
+        -- Line: 262
+        -- upvalues: TweenService (upval), TextButton (val), u91 (val)
+        TweenService:Create(
+            TextButton,
+            u91,
+            {Position = UDim2.fromOffset(0, 4)}
+        ):Play()
+    end)
+
+    TextButton.MouseButton1Up:Connect(function()
+        -- Line: 265
+        -- upvalues: TweenService (upval), TextButton (val), u91 (val)
+        TweenService:Create(
+            TextButton,
+            u91,
+            {Position = UDim2.fromOffset(0, 0)}
+        ):Play()
+    end)
+
+    Frame.Parent = a1
+
+    return TextButton
+end
+
+function u17.window(a1, a2, a3)
+    -- Line: 289
+    -- upvalues: u17 (val), Ui (val), Colors (val), Fonts (val)
+    -- types: a1: string, a2: userdata?, a3: table
+    local v1 = u17.panel(a1, a2, Ui.Alpha.Card, 20)
+    v1.Size = UDim2.fromOffset(a3.Width, 0)
+    v1.AutomaticSize = Enum.AutomaticSize.Y
+
+    u17.padding(v1, 8, 8)
+    u17.list(v1, false, 0)
+
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Header"
+    Frame.BackgroundColor3 = Color3.new(1, 1, 1)
+    Frame.BorderSizePixel = 0
+    Frame.Size = UDim2.new(1, 0, 0, 58)
+    Frame.LayoutOrder = 1
+
+    u17.corner(Frame, 14)
+
+    local UIGradient = Instance.new("UIGradient")
+    local Accent = a3.Accent or ColorSequence.new(Colors.Accent, Colors.AccentHot)
+    UIGradient.Color = Accent
+    UIGradient.Rotation = 0
+    UIGradient.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Name = "Sheen"
+    Frame_2.BackgroundColor3 = Color3.new(1, 1, 1)
+    Frame_2.BackgroundTransparency = 0.82
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Size = UDim2.new(1, 0, 0.5, 0)
+
+    u17.corner(Frame_2, 14)
+
+    local UIGradient_2 = Instance.new("UIGradient")
+    UIGradient_2.Rotation = 90
+    UIGradient_2.Transparency = NumberSequence.new(0, 1)
+    UIGradient_2.Parent = Frame_2
+    Frame_2.Parent = Frame
+    local text = u17.text
+    local v2 = {TextSize = 28, Text = a3.Title, Font = Fonts.Headline}
+    local TitleColor = a3.TitleColor or Colors.InkDeep
+    v2.Color = TitleColor
+    v2.AlignX = Enum.TextXAlignment.Left
+    v2.Size = UDim2.new(0.62, -22, 1, 0)
+    v2.Position = UDim2.fromOffset(22, 0)
+
+    text("Title", Frame, v2)
+
+    local Frame_3 = Instance.new("Frame")
+    Frame_3.Name = "Right"
+    Frame_3.BackgroundTransparency = 1
+    Frame_3.AnchorPoint = Vector2.new(1, 0.5)
+    Frame_3.Position = UDim2.new(1, if not a3.Close then -14 else -9, 0.5, 0)
+    Frame_3.Size = UDim2.new(0.38, 0, 1, 0)
+    Frame_3.Parent = Frame
+    local v3 = u17.list(Frame_3, true, 10, Enum.HorizontalAlignment.Right)
+    v3.VerticalAlignment = Enum.VerticalAlignment.Center
+
+    if a3.Subtitle then
+        v3 = u17.chip(Frame_3, a3.Subtitle, Colors.InkDeep, 30, Colors.Text)
+        v3.Name = "Subtitle"
+        v3.BackgroundTransparency = 0.25
+        v3.LayoutOrder = 1
+    end
+
+    local v4 = nil
+
+    if a3.Close then
+        local TextButton = Instance.new("TextButton")
+        TextButton.Name = "Close"
+        TextButton.Text = "X"
+        TextButton.FontFace = Fonts.Heavy
+        TextButton.TextSize = 20
+        TextButton.TextColor3 = Colors.Text
+        TextButton.BackgroundColor3 = Colors.InkDeep
+        TextButton.BackgroundTransparency = 0.15
+        TextButton.AutoButtonColor = true
+        TextButton.Size = UDim2.fromOffset(40, 40)
+        TextButton.LayoutOrder = 2
+
+        u17.corner(TextButton, 10)
+
+        TextButton.Parent = Frame_3
+        v4 = TextButton
+    end
+
+    Frame.Parent = v1
+    local v5 = Instance.new("Frame")
+    v5.Name = "Body"
+    v5.BackgroundTransparency = 1
+    v5.Size = UDim2.new(1, 0, 0, 0)
+    v5.AutomaticSize = Enum.AutomaticSize.Y
+    v5.LayoutOrder = 2
+
+    u17.padding(v5, 18, 16)
+    u17.list(v5, false, a3.BodyGap or 12)
+
+    v5.Parent = v1
+
+    return v1, v5, Frame, v4
+end
+
+function u17.tile(a1, a2, a3, a4, a5, a6)
+    -- Line: 378
+    -- upvalues: u17 (val), Colors (val)
+    -- types: a1: userdata, a2: string, a3: string, a4: number, a5: userdata?, a6: number?
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Tile" .. a4
+    Frame.BackgroundColor3 = Color3.new(1, 1, 1)
+    Frame.BackgroundTransparency = 0.95
+    Frame.BorderSizePixel = 0
+    Frame.Size = UDim2.new(a6 or 0.25, -8, 0, 74)
+    Frame.LayoutOrder = a4
+
+    u17.corner(Frame, 12)
+
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Colors.Edge
+    UIStroke.Transparency = 0.9
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = Frame
+
+    u17.text(
+        "Value",
+        Frame,
+        {
+            TextSize = 27,
+            Text = a2,
+            Color = a5 or Colors.Text,
+            Size = UDim2.new(1, -12, 0, 32),
+            Position = UDim2.new(0.5, 0, 0, 10),
+            Anchor = Vector2.new(0.5, 0),
+        }
+    )
+
+    u17.text(
+        "Label",
+        Frame,
+        {
+            TextSize = 13,
+            Text = string.upper(a3),
+            Color = Colors.Muted,
+            Size = UDim2.new(1, -12, 0, 16),
+            Position = UDim2.new(0.5, 0, 0, 46),
+            Anchor = Vector2.new(0.5, 0),
+        }
+    )
+
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function u17.divider(a1, a2) -- Line: 413; upvalues: Colors (val); types: a1: userdata, a2: number
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Divider"
+    Frame.BackgroundColor3 = Colors.Edge
+    Frame.BackgroundTransparency = 0.88
+    Frame.BorderSizePixel = 0
+    Frame.Size = UDim2.new(1, 0, 0, 1)
+    Frame.LayoutOrder = a2
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function u17.pop(a1, a2, a3)
+    -- Line: 426
+    -- upvalues: TweenService (val)
+    -- types: a1: userdata, a2: number?, a3: number?
+    local PopScale = a1:FindFirstChild("PopScale")
+
+    if not PopScale then
+        local UIScale = Instance.new("UIScale")
+        UIScale.Name = "PopScale"
+        UIScale.Parent = a1
+        PopScale = UIScale
+    end
+
+    assert(PopScale)
+
+    PopScale.Scale = a2 or 1.25
+    TweenService:Create(
+        PopScale,
+        TweenInfo.new(a3 or 0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Scale = 1}
+    ):Play()
+end
+
+return u17

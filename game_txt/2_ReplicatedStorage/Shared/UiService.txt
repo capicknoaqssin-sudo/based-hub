@@ -1,0 +1,995 @@
+local u96
+local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
+local TintColor = Lighting.ColorCorrection.TintColor
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Spring = require(script:WaitForChild("Spring"))
+local Trove = require(script.Trove)
+local Spring_2 = require(ReplicatedStorage.Shared.Spring)
+local MiscUtil = require(ReplicatedStorage.Shared.MiscUtil)
+local CameraFov = require(ReplicatedStorage.Shared.CameraFov)
+local Observe = require(ReplicatedStorage.Shared.RBXUtil.Observe)
+local LocalPlayer = Players.LocalPlayer
+local u71 = {}
+local u72 = {}
+local u73 = {}
+
+local function DetectPhone() -- Line: 42; upvalues: MiscUtil (val)
+    if MiscUtil:GetDevice() ~= "Mobile" then
+        return false
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = if not CurrentCamera then Vector2.zero else CurrentCamera.ViewportSize
+    local v1 = false
+
+    if 1 < ViewportSize.X then
+        v1 = false
+
+        if 1 < ViewportSize.Y then
+            v1 = (math.min(ViewportSize.X, ViewportSize.Y)) < 500
+        end
+    end
+
+    return v1
+end
+
+if MiscUtil:GetDevice() == "Mobile" then
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = if not CurrentCamera then Vector2.zero else CurrentCamera.ViewportSize
+    u96 = false
+
+    if 1 < ViewportSize.X then
+        u96 = false
+
+        if 1 < ViewportSize.Y then
+            u96 = (math.min(ViewportSize.X, ViewportSize.Y)) < 500
+        end
+    end
+else
+    u96 = false
+end
+
+function u71.IsPhone(a1) -- Line: 53; upvalues: u96 (val)
+    return u96
+end
+
+local function MobileAttribute(a1, a2) -- Line: 60; upvalues: u96 (val); types: a1: userdata, a2: string
+    if u96 then
+        local Attribute = a1:GetAttribute("Phone" .. a2)
+
+        if Attribute ~= nil then
+            return Attribute
+        end
+    end
+
+    return a1:GetAttribute("Mobile" .. a2)
+end
+
+local function GetMobileScale(a1) -- Line: 71; upvalues: MiscUtil (val), u96 (val); types: a1: userdata
+    local Attribute_2
+
+    if MiscUtil:GetDevice() ~= "Mobile" then
+        return 1
+    end
+
+    if not u96 then
+        Attribute_2 = a1:GetAttribute("MobileScale")
+    else
+        local Attribute = a1:GetAttribute("PhoneScale")
+        Attribute_2 = if Attribute == nil then a1:GetAttribute("MobileScale") else Attribute
+    end
+
+    return Attribute_2 or 1
+end
+
+local u105 = {}
+local u106 = {}
+
+local function dequeueDeferred(a1) -- Line: 88; upvalues: u105 (val); types: a1: userdata
+    local v1 = table.find(u105, a1)
+
+    if v1 then
+        table.remove(u105, v1)
+    end
+end
+
+local function enqueueDeferred(a1) -- Line: 95; upvalues: u105 (val); types: a1: userdata
+    if not table.find(u105, a1) then
+        u105[#u105 + 1] = a1
+    end
+end
+
+local function RegisterFrame(a1, a2, a3)
+    -- Line: 101
+    -- upvalues: u72 (val), u71 (val)
+    -- types: a1: userdata, a2: boolean?, a3: string?
+    if not a1:IsA("GuiObject") then
+        return
+    end
+
+    if not a1:FindFirstChildOfClass("UIScale") then
+        local UIScale = Instance.new("UIScale")
+        UIScale.Parent = a1
+        UIScale.Scale = 1
+    end
+
+    a1:AddTag("UiServiceFrame")
+
+    u72[a1] = false
+    u71:ToggleFrame(a1, a2 or false, a3)
+end
+
+function u71.Bounce(a1, a2, a3, a4, a5)
+    -- Line: 118
+    -- upvalues: Spring (val), RunService (val), MiscUtil (val), u96 (val)
+    -- types: a1: table, a2: userdata, a3: boolean?, a4: number?, a5: number?
+    local v1
+
+    if not a2:FindFirstChildOfClass("UIScale") then
+        local UIScale = Instance.new("UIScale")
+        UIScale.Parent = a2
+        UIScale.Scale = 1
+    end
+
+    Spring.stop(a2)
+    Spring.stop(a2:FindFirstChildOfClass("UIScale"))
+    RunService.RenderStepped:Wait()
+
+    local UIScale_2 = a2:FindFirstChildOfClass("UIScale")
+    UIScale_2.Scale = a5 or 1.2
+
+    if MiscUtil:GetDevice() == "Mobile" then
+        local Attribute_2
+
+        if not u96 then
+            Attribute_2 = a2:GetAttribute("MobileScale")
+        else
+            local Attribute = a2:GetAttribute("PhoneScale")
+            Attribute_2 = if Attribute == nil then a2:GetAttribute("MobileScale") else Attribute
+        end
+
+        v1 = Attribute_2 or 1
+    else
+        v1 = 1
+    end
+
+    Spring.target(
+        a2:FindFirstChildOfClass("UIScale"),
+        0.6,
+        2.5,
+        {Scale = v1}
+    )
+
+    if a3 then
+        a2.Rotation = a4 or 15
+        Spring.target(
+            a2,
+            0.6,
+            2.5,
+            {Rotation = 0}
+        )
+    end
+end
+
+function u71.IsFrameToggled(a1, a2) -- Line: 143; upvalues: u72 (val); types: a1: table, a2: userdata
+    return u72[a2]
+end
+
+function u71.ToggleFrame(a1, a2, a3, a4, a5)
+    -- Line: 147
+    -- upvalues: u72 (val), RegisterFrame (val), u105 (val), TweenService (val), MiscUtil (val), u96 (val), u106 (val)
+    -- upvalues: u73 (val), u71 (val), Spring (val), Spring_2 (val), Lighting (val), LocalPlayer (val), CameraFov (val)
+    -- upvalues: TintColor (val)
+    -- types: a1: table, a2: userdata, a3: boolean?, a4: string?
+    local u64
+
+    if not a2:IsA("GuiObject") then
+        return
+    end
+
+    if u72[a2] == nil then
+        RegisterFrame(a2, if a3 == nil then true else a3, a4)
+        return
+    end
+
+    if not a2:GetAttribute("Origin") then
+        a2:SetAttribute("Origin", a2.Position)
+    end
+
+    if not a2:GetAttribute("Motive") then
+        a2:SetAttribute("Motive", a2.Position + (UDim2.fromScale(0, 0.15)))
+    end
+
+    local function toggleClosed() -- Line: 171; upvalues: u72 (upval), a2 (val), u105 (upval), TweenService (upval)
+        u72[a2] = false
+        local v1 = table.find(u105, a2)
+
+        if v1 then
+            table.remove(u105, v1)
+        end
+
+        TweenService:Create(
+            a2,
+            TweenInfo.new(0.1),
+            {Position = a2:GetAttribute("Motive")}
+        ):Play()
+
+        TweenService:Create(
+            a2.UIScale,
+            TweenInfo.new(0.15),
+            {Scale = 0}
+        ):Play()
+
+        task.delay(
+            0.1,
+            function() -- Line: 181; upvalues: u72 (upval), a2 (upval)
+                if u72[a2] == false then
+                    a2.Visible = false
+                end
+            end
+        )
+    end
+
+    if MiscUtil:GetDevice() == "Mobile" then
+        local Attribute_2
+
+        if not u96 then
+            Attribute_2 = a2:GetAttribute("MobileScale")
+        else
+            local Attribute = a2:GetAttribute("PhoneScale")
+            Attribute_2 = if Attribute == nil then a2:GetAttribute("MobileScale") else Attribute
+        end
+
+        u64 = Attribute_2 or 1
+    else
+        u64 = 1
+    end
+
+    local function toggleOpen()
+        -- Line: 191
+        -- upvalues: u106 (upval), a2 (val), u105 (upval), u73 (upval), u72 (upval), u71 (upval), TweenService (upval)
+        -- upvalues: u64 (val), a4 (val), Spring (upval)
+        u106[a2] = (os.clock())
+        local v1 = table.find(u105, a2)
+
+        if v1 then
+            table.remove(u105, v1)
+        end
+
+        if table.find(u73, a2) then
+            local v2
+            v1 = nil
+            local v3 = nil
+
+            for i, j in u73, v1, v3 do
+                if j ~= a2 and u72[j] ~= false and not j:GetAttribute("NoBlurEffect") then
+                    v2 = true
+
+                    if j:GetAttribute("Popup") ~= true then
+                        v2 = os.clock() - (u106[j] or 0) < 1.25
+                    end
+
+                    u71:ToggleFrame(j, false, "SkipAnimation", true)
+
+                    if v2 and not table.find(u105, j) then
+                        u105[#u105 + 1] = j
+                    end
+                end
+            end
+        end
+
+        TweenService:Create(
+            a2.UIScale,
+            TweenInfo.new(0),
+            {Scale = u64}
+        ):Play()
+
+        u72[a2] = true
+        a2.Visible = true
+
+        if not a4 then
+            a2.Position = a2:GetAttribute("Motive")
+            TweenService:Create(
+                a2,
+                TweenInfo.new(0.4, Enum.EasingStyle.Back),
+                {Position = a2:GetAttribute("Origin")}
+            ):Play()
+
+            return
+        end
+
+        if a4 == "BigBounce" then
+            TweenService:Create(
+                a2,
+                TweenInfo.new(0),
+                {Position = a2:GetAttribute("Origin")}
+            ):Play()
+
+            Spring.stop(a2.UIScale)
+
+            a2.UIScale.Scale = 0.7
+            Spring.target(
+                a2.UIScale,
+                0.2,
+                2,
+                {Scale = u64}
+            )
+
+            return
+        end
+
+        if a4 == "PushDown" then
+            Spring.target(
+                a2.UIScale,
+                0.2,
+                2,
+                {Scale = u64}
+            )
+            return
+        end
+
+        if a4 == "SkipAnimation" then end
+    end
+
+    if a3 == nil then
+        if u72[a2] ~= false then
+            toggleClosed()
+        else
+            toggleOpen()
+        end
+    elseif a3 ~= false then
+        toggleOpen()
+    else
+        toggleClosed()
+    end
+
+    if a5 and u72[a2] == true then
+        a2:SetAttribute("NoBlurEffect", true)
+    end
+
+    if not a5 then
+        local v1 = false
+
+        for i, j in u73 do
+            if u72[j] == true and not j:GetAttribute("NoBlurEffect") then
+                v1 = true
+                break
+            end
+        end
+
+        local v2 = TweenInfo.new(0.2)
+        Spring_2.stop(workspace.CurrentCamera, "FieldOfView")
+
+        if not v1 then
+            LocalPlayer:SetAttribute("InFrame", false)
+
+            TweenService:Create(
+                workspace.CurrentCamera,
+                v2,
+                {FieldOfView = CameraFov.Get()}
+            ):Play()
+
+            TweenService:Create(
+                Lighting.Blur,
+                v2,
+                {Size = 0}
+            ):Play()
+
+            TweenService:Create(
+                Lighting.ColorCorrection,
+                v2,
+                {TintColor = TintColor}
+            ):Play()
+        else
+            Lighting.Blur.Enabled = true
+            LocalPlayer:SetAttribute("InFrame", true)
+
+            TweenService:Create(
+                Lighting.Blur,
+                v2,
+                {Size = 10}
+            ):Play()
+
+            TweenService:Create(
+                workspace.CurrentCamera,
+                v2,
+                {FieldOfView = CameraFov.Frame()}
+            ):Play()
+
+            TweenService:Create(
+                Lighting.ColorCorrection,
+                v2,
+                {TintColor = Color3.fromRGB(112, 112, 112)}
+            ):Play()
+        end
+
+        if not v1 and #u105 > 0 then
+            local u235 = u105[1]
+            task.defer(function()
+                -- Line: 322
+                -- upvalues: u105 (upval), u235 (val), u73 (upval), u72 (upval), u71 (upval)
+                if u105[1] ~= u235 then
+                    return
+                end
+
+                for i, j in u73 do
+                    if u72[j] == true and not j:GetAttribute("NoBlurEffect") then
+                        return
+                    end
+                end
+
+                local v1 = table.find(u105, u235)
+
+                if v1 then
+                    table.remove(u105, v1)
+                end
+
+                u71:ToggleFrame(u235, true)
+            end)
+        end
+    end
+end
+
+function u71.CloseAllFrames(a1) -- Line: 341; upvalues: u105 (val), u73 (val), u72 (val), u71 (val)
+    table.clear(u105)
+
+    for i, j in u73 do
+        if u72[j] == true and not j:GetAttribute("NoBlurEffect") then
+            u71:ToggleFrame(j, false)
+        end
+    end
+end
+
+function u71.InitializeFrames(a1, a2) -- Line: 350; upvalues: RegisterFrame (val), u73 (val)
+    if typeof(a2) ~= "table" then
+        a2 = {a2}
+    end
+
+    for i, j in a2 do
+        if j:IsA("GuiObject") then
+            RegisterFrame(j)
+
+            u73[#u73 + 1] = j
+        end
+    end
+end
+
+local u135 = nil
+
+function u71.Transition(a1, a2, a3, a4)
+    -- Line: 365
+    -- upvalues: u135 (ref), LocalPlayer (val), TweenService (val)
+    -- types: a1: table, a2: string, a3: string, a4: userdata?
+    if not u135 then
+        u135 = script.Transition:Clone()
+        u135.Parent = LocalPlayer.PlayerGui
+        u135.Main.Size = UDim2.new(3, 0, 3, 0)
+        u135.Enabled = true
+    end
+
+    if a3 == "In" then
+        TweenService:Create(
+            u135.Main,
+            TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.In),
+            {Size = UDim2.fromScale(0.0008, 0.0008)}
+        ):Play()
+        return
+    end
+
+    if a3 == "Out" then
+        TweenService:Create(
+            u135.Main,
+            TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+            {Size = UDim2.fromScale(3, 3)}
+        ):Play()
+        return
+    end
+
+    if a3 ~= "InOut" then
+        warn((tostring(a3)) .. " not recongnized for transition!")
+        return
+    end
+
+    TweenService:Create(
+        u135.Main,
+        TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.In),
+        {Size = UDim2.fromScale(0.0008, 0.0008)}
+    ):Play()
+
+    task.wait(0.7)
+
+    if a4 then
+        a4()
+    end
+
+    task.wait(0.3)
+
+    TweenService:Create(
+        u135.Main,
+        TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+        {Size = UDim2.fromScale(3, 3)}
+    ):Play()
+end
+
+local u137 = {}
+
+local function isTouchNeighbour(a1, a2) -- Line: 414; types: a1: userdata, a2: boolean
+    if a1:IsA("GuiObject") and a1.Visible then
+        local v1 = a2
+
+        if not v1 then
+            v1 = a1:IsA("GuiButton")
+
+            if not v1 then
+                v1 = true
+
+                if a1:FindFirstChildOfClass("TextButton") == nil then
+                    v1 = a1:FindFirstChildOfClass("ImageButton") ~= nil
+                end
+            end
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+local function capTouchGrowth(a1, a2, a3)
+    -- Line: 426
+    -- upvalues: isTouchNeighbour (val)
+    -- types: a1: userdata, a2: number, a3: number
+    local AbsolutePosition_2, X_6, Y, v1
+    local Parent = a1.Parent
+
+    if not Parent then
+        return a2, a3
+    end
+
+    local v2 = true
+
+    if Parent:FindFirstChildOfClass("UIListLayout") == nil then
+        v2 = Parent:FindFirstChildOfClass("UIGridLayout") ~= nil
+    end
+
+    local AbsolutePosition = a1.AbsolutePosition
+    local v3 = a1.AbsolutePosition + a1.AbsoluteSize
+    local v4, v5, v6 = a2, a3, a1
+
+    for i, j in Parent:GetChildren() do
+        if j ~= v6 and isTouchNeighbour(j, v2) then
+            AbsolutePosition_2 = j.AbsolutePosition
+            v1 = AbsolutePosition_2 + j.AbsoluteSize
+
+            if AbsolutePosition_2.Y < v3.Y + v5 then
+                Y = v1.Y
+
+                if AbsolutePosition.Y - v5 < Y then
+                    if v3.X <= AbsolutePosition_2.X then
+                        v4 = math.min(v4, (AbsolutePosition_2.X - v3.X) / 2)
+                    elseif v1.X <= AbsolutePosition.X then
+                        v4 = math.min(v4, (AbsolutePosition.X - v1.X) / 2)
+                    end
+                end
+            end
+
+            if AbsolutePosition_2.X < v3.X + v4 then
+                X_6 = v1.X
+
+                if AbsolutePosition.X - v4 < X_6 then
+                    if v3.Y <= AbsolutePosition_2.Y then
+                        v5 = math.min(v5, (AbsolutePosition_2.Y - v3.Y) / 2)
+                    elseif v1.Y <= AbsolutePosition.Y then
+                        v5 = math.min(v5, (AbsolutePosition.Y - v1.Y) / 2)
+                    end
+                end
+            end
+        end
+    end
+
+    return v4, v5
+end
+
+function u71.HandleButtonAnimations(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 460
+    -- upvalues: u71 (val), Trove (val), MiscUtil (val), capTouchGrowth (val), LocalPlayer (val), SoundService (val)
+    -- upvalues: TweenService (val), GuiService (val), UserInputService (val), u137 (val)
+    -- types: a1: table, a2: userdata, a3: function, a4: function, a5: function, a7: number
+    u71:StopHandlingButtonAnimations(a2)
+
+    local v1 = Trove.new()
+
+    if not a2:FindFirstChildOfClass("UIScale") then
+        local UIScale = Instance.new("UIScale")
+        UIScale.Scale = 1
+        UIScale.Parent = a2
+    end
+
+    if not a2:FindFirstChildOfClass("TextButton") then
+        local v2 = v1:Add((Instance.new("TextButton")))
+        v2.Size = UDim2.fromScale(1, 1)
+        v2.Parent = a2
+        v2.Name = "Button"
+        v2.Transparency = 1
+        v2.Active = true
+        v2.ZIndex = 99
+
+        v2:SetAttribute("Hitbox", true)
+    end
+
+    local TextButton = a2:FindFirstChildOfClass("TextButton")
+
+    if TextButton:GetAttribute("Hitbox") and MiscUtil:GetDevice() == "Mobile" then
+        TextButton.AnchorPoint = Vector2.new(0.5, 0.5)
+        TextButton.Position = UDim2.fromScale(0.5, 0.5)
+
+        local function fitHitbox() -- Line: 504; upvalues: a2 (val), capTouchGrowth (upval), TextButton (val)
+            local AbsoluteSize = a2.AbsoluteSize
+
+            if not (AbsoluteSize.X < 1) and not (AbsoluteSize.Y < 1) then
+                local v1 = math.max(0, (44 - AbsoluteSize.X) / 2)
+                local v2 = math.max(0, (44 - AbsoluteSize.Y) / 2)
+
+                if v1 > 0 or v2 > 0 then
+                    local v3, v4 = capTouchGrowth(a2, v1, v2)
+                    v1 = v3
+                    v2 = v4
+                end
+
+                TextButton.Size = UDim2.fromScale(1 + v1 * 2 / AbsoluteSize.X, 1 + v2 * 2 / AbsoluteSize.Y)
+            end
+        end
+
+        fitHitbox()
+
+        v1:Add(
+            (task.defer(function() -- Line: 519; upvalues: TextButton (val), fitHitbox (val)
+                if TextButton.Parent then
+                    fitHitbox()
+                end
+            end))
+        )
+
+        v1:Connect(a2:GetPropertyChangedSignal("AbsoluteSize"), fitHitbox)
+        v1:Connect(a2:GetPropertyChangedSignal("AbsolutePosition"), fitHitbox)
+    end
+
+    TextButton.Selectable = true
+
+    if not a7 then
+        a7 = 0.2
+    end
+
+    local function quiet() -- Line: 542; upvalues: a2 (val), LocalPlayer (upval)
+        local Attribute = a2:GetAttribute("QuietWhen")
+        local v1 = false
+
+        if typeof(Attribute) == "string" then
+            v1 = LocalPlayer:GetAttribute(Attribute) == true
+        end
+
+        return v1
+    end
+
+    local function down()
+        -- Line: 547
+        -- upvalues: a2 (val), LocalPlayer (upval), SoundService (upval), TweenService (upval), a7 (ref), a5 (val)
+        local UIScale = a2:FindFirstChildOfClass("UIScale")
+
+        if not UIScale then
+            return
+        end
+
+        local Attribute = a2:GetAttribute("QuietWhen")
+        local v1 = false
+
+        if typeof(Attribute) == "string" then
+            v1 = LocalPlayer:GetAttribute(Attribute) == true
+        end
+
+        if not v1 then
+            SoundService.SFX.UiSounds.Click3:Play()
+        end
+
+        TweenService:Create(
+            UIScale,
+            TweenInfo.new(0.08),
+            {Scale = 1 - a7}
+        ):Play()
+
+        if a5 then
+            a5()
+        end
+    end
+
+    local function up()
+        -- Line: 562
+        -- upvalues: a2 (val), TweenService (upval), LocalPlayer (upval), SoundService (upval), a4 (val)
+        local UIScale = a2:FindFirstChildOfClass("UIScale")
+
+        if not UIScale then
+            return
+        end
+
+        TweenService:Create(
+            UIScale,
+            TweenInfo.new(0.1),
+            {Scale = 1}
+        ):Play()
+
+        local v1 = a2:GetAttribute("QuietWhen")
+        local v2 = false
+
+        if typeof(v1) == "string" then
+            v2 = LocalPlayer:GetAttribute(v1) == true
+        end
+
+        if not v2 then
+            SoundService.SFX.UiSounds.Click2:Play()
+        end
+
+        if a4 then
+            a4()
+        end
+    end
+
+    local function enter() -- Line: 578; upvalues: a2 (val), SoundService (upval), TweenService (upval), a7 (ref)
+        local UIScale = a2:FindFirstChildOfClass("UIScale")
+
+        if not UIScale then
+            return
+        end
+
+        SoundService.SFX.UiSounds.Hover1:Play()
+        a2:SetAttribute("Hovering", true)
+
+        TweenService:Create(
+            UIScale,
+            TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+            {Scale = a7 + 1}
+        ):Play()
+    end
+
+    local function leave() -- Line: 592; upvalues: a2 (val), TweenService (upval)
+        if a2 then
+            a2:SetAttribute("Hovering", nil)
+
+            if a2:FindFirstChild("UIScale") then
+                TweenService:Create(
+                    a2.UIScale,
+                    TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+                    {Scale = 1}
+                ):Play()
+            end
+        end
+    end
+
+    local u117 = 0
+
+    v1:Connect(TextButton.MouseEnter, enter)
+    v1:Connect(TextButton.MouseLeave, leave)
+    v1:Connect(TextButton.MouseButton1Down, down)
+    v1:Connect(TextButton.MouseButton1Up, up)
+
+    v1:Connect(
+        TextButton.MouseButton1Click,
+        function() -- Line: 610; upvalues: u117 (ref), a3 (val)
+            if os.clock() - u117 < 0.05 then
+                return
+            end
+
+            u117 = os.clock()
+
+            if a3 then
+                a3()
+            end
+        end
+    )
+
+    v1:Connect(TextButton.SelectionGained, enter)
+    v1:Connect(TextButton.SelectionLost, leave)
+
+    v1:Connect(
+        TextButton.Activated,
+        function(a1)
+            -- Line: 631
+            -- upvalues: down (val), u117 (ref), a3 (val), a2 (val), up (val), GuiService (upval), TextButton (val)
+            -- upvalues: TweenService (upval), a7 (ref)
+            -- types: a1: userdata?
+            if a1 and a1.KeyCode == Enum.KeyCode.ButtonA then
+                down()
+
+                if not (os.clock() - u117 < 0.05) then
+                    u117 = os.clock()
+
+                    if a3 then
+                        a3()
+                    end
+                end
+
+                task.delay(
+                    0.1,
+                    function()
+                        -- Line: 638
+                        -- upvalues: a2 (upval), up (upval), GuiService (upval), TextButton (upval)
+                        -- upvalues: TweenService (upval), a7 (upval)
+                        if not a2.Parent then
+                            return
+                        end
+
+                        up()
+
+                        if GuiService.SelectedObject == TextButton and a2:FindFirstChild("UIScale") then
+                            TweenService:Create(
+                                a2.UIScale,
+                                TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+                                {Scale = a7 + 1}
+                            ):Play()
+                        end
+                    end
+                )
+            end
+        end
+    )
+
+    v1:Add(leave)
+
+    local function isButtonVisible() -- Line: 656; upvalues: a2 (val)
+        local Parent = a2
+
+        while Parent ~= nil do
+            if Parent:IsA("GuiObject") and Parent.Visible == false then
+                return false
+            end
+
+            if Parent:IsA("LayerCollector") and Parent.Enabled == false then
+                return false
+            end
+
+            Parent = Parent.Parent
+        end
+
+        return true
+    end
+
+    if a6 ~= nil then
+        v1:Connect(
+            UserInputService.InputBegan,
+            function(a1, a2) -- Line: 675; upvalues: isButtonVisible (val), a6 (val), down (val)
+                if a2 == true or isButtonVisible() == false then
+                    return
+                end
+
+                if a1.KeyCode == a6 then
+                    down()
+                end
+            end
+        )
+
+        v1:Connect(
+            UserInputService.InputEnded,
+            function(a1, a2) -- Line: 688; upvalues: isButtonVisible (val), a6 (val), a3 (val), up (val)
+                if a2 == true or isButtonVisible() == false then
+                    return
+                end
+
+                if a6 ~= nil and a1.KeyCode == a6 then
+                    a3()
+                    up()
+                end
+            end
+        )
+    end
+
+    u137[a2] = v1
+    a2.Destroying:Once(function() -- Line: 705; upvalues: u71 (upval), a2 (val)
+        u71:StopHandlingButtonAnimations(a2)
+    end)
+end
+
+function u71.StopHandlingButtonAnimations(a1, a2) -- Line: 710; upvalues: u137 (val); types: a1: table, a2: userdata
+    if u137[a2] then
+        u137[a2]:Clean()
+
+        u137[a2] = nil
+    end
+end
+
+if MiscUtil:GetDevice() == "Mobile" then
+    local v1 = {LocalPlayer.PlayerGui}
+    Observe:ObserveTag(
+        "Mobile Rescale",
+        function(a1) -- Line: 737; upvalues: u96 (val); types: a1: userdata
+            local UIScale = a1:FindFirstChildWhichIsA("UIScale")
+
+            if not UIScale then
+                UIScale = Instance.new("UIScale")
+                UIScale.Scale = 1
+                UIScale.Parent = a1
+            end
+
+            if not a1:GetAttribute("MobileScale") then
+                a1:SetAttribute("MobileScale", 1.3)
+            end
+
+            local Attribute = if not u96 then nil else a1:GetAttribute("PhoneScale")
+
+            if Attribute then
+                a1:SetAttribute("MobileScale", Attribute)
+            end
+
+            UIScale.Scale = a1:GetAttribute("MobileScale")
+        end,
+        v1
+    )
+
+    v1 = {LocalPlayer.PlayerGui}
+    Observe:ObserveTag(
+        "Mobile Resize",
+        function(a1) -- Line: 767; upvalues: u96 (val); types: a1: userdata
+            local Attribute_2, Attribute_4
+
+            if not u96 then
+                Attribute_2 = a1:GetAttribute("MobileResizeX")
+            else
+                local Attribute = a1:GetAttribute("PhoneResizeX")
+                Attribute_2 = if Attribute == nil then a1:GetAttribute("MobileResizeX") else Attribute
+            end
+
+            if not u96 then
+                Attribute_4 = a1:GetAttribute("MobileResizeY")
+            else
+                local Attribute_3 = a1:GetAttribute("PhoneResizeY")
+                Attribute_4 = if Attribute_3 == nil then a1:GetAttribute("MobileResizeY") else Attribute_3
+            end
+
+            local Size = a1.Size
+            a1.Size = UDim2.new(if Attribute_2 == nil then Size.X.Scale else Attribute_2, Size.X.Offset, if Attribute_4 == nil then Size.Y.Scale else Attribute_4, Size.Y.Offset)
+        end,
+        v1
+    )
+
+    v1 = {LocalPlayer.PlayerGui}
+    Observe:ObserveTag(
+        "Mobile Reposition",
+        function(a1) -- Line: 785; upvalues: u96 (val); types: a1: userdata
+            local Attribute_2, Attribute_4
+
+            if not u96 then
+                Attribute_2 = a1:GetAttribute("MobileReposX")
+            else
+                local Attribute = a1:GetAttribute("PhoneReposX")
+                Attribute_2 = if Attribute == nil then a1:GetAttribute("MobileReposX") else Attribute
+            end
+
+            if not u96 then
+                Attribute_4 = a1:GetAttribute("MobileReposY")
+            else
+                local Attribute_3 = a1:GetAttribute("PhoneReposY")
+                Attribute_4 = if Attribute_3 == nil then a1:GetAttribute("MobileReposY") else Attribute_3
+            end
+
+            local Position = a1.Position
+            local v1 = UDim2.new(if Attribute_2 == nil then Position.X.Scale else Attribute_2, Position.X.Offset, if Attribute_4 == nil then Position.Y.Scale else Attribute_4, Position.Y.Offset)
+            local v2 = v1 - Position
+            a1.Position = v1
+
+            if a1:GetAttribute("Origin") then
+                a1:SetAttribute("Origin", (a1:GetAttribute("Origin")) + v2)
+            end
+
+            if a1:GetAttribute("Motive") then
+                a1:SetAttribute("Motive", (a1:GetAttribute("Motive")) + v2)
+            end
+        end,
+        v1
+    )
+end
+
+return u71

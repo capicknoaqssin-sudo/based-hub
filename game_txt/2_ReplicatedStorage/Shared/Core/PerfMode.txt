@@ -1,0 +1,56 @@
+return {
+    Preset = function(a1, a2, a3) -- Line: 24; types: a2: boolean
+        local Light
+        local v1 = {}
+        local Rows = a1.Mode.Rows
+        local v2 = nil
+        local v3 = nil
+        local v4, v5 = a2, a3
+
+        for i, j in Rows, v2, v3 do
+            Light = if not v4 then
+                if type(v5) ~= "table" then nil else v5[j.Setting]
+            else
+                j.Light
+
+            if Light ~= nil then
+                v1[j.Setting] = Light
+            end
+        end
+
+        return v1
+    end,
+    Ends = function(a1, a2, a3) -- Line: 35
+        for i, j in a1.Mode.Rows do
+            if j.Setting == a2 then
+                return a3 ~= j.Light
+            end
+        end
+
+        return false
+    end,
+    AllLight = function(a1, a2) -- Line: 44; types: a2: function
+        for i, j in a1.Mode.Rows do
+            if (a2(j.Setting)) ~= j.Light then
+                return false
+            end
+        end
+
+        return true
+    end,
+    Bands = function(a1, a2, a3) -- Line: 53; types: a3: string
+        local Cables = a1.Cables
+
+        if a2 ~= Cables.Near and a2 ~= Cables.Hand then
+            return nil, nil
+        end
+
+        local Desktop = Cables.Bands[a3] or Cables.Bands.Desktop
+        local Desktop_2 = Cables.Heads[a3] or Cables.Heads.Desktop
+
+        return Desktop, Desktop_2
+    end,
+    HandOnly = function(a1, a2) -- Line: 63
+        return a2 == a1.Cables.Hand
+    end,
+}

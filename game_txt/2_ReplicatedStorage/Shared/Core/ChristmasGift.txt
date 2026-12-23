@@ -1,0 +1,95 @@
+local u0 = {}
+
+local function finite(a1) -- Line: 13
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = math.abs(a1) ~= (1 / 0)
+        end
+    end
+
+    return v1
+end
+
+function u0.Inside(a1, a2, a3) -- Line: 17
+    if a3 == "Inside" then
+        return true
+    end
+
+    if a3 == "Outside" then
+        return false
+    end
+
+    local Window = not (type(a2) ~= "table") and a2.Window or nil
+
+    if type(Window) == "table" then
+        local v1 = false
+
+        if type(a1) == "number" then
+            v1 = false
+
+            if a1 == a1 then
+                v1 = math.abs(a1) ~= (1 / 0)
+            end
+        end
+
+        if v1 then
+            local From = Window.From
+            v1 = false
+
+            if type(From) == "number" then
+                v1 = false
+
+                if From == From then
+                    v1 = math.abs(From) ~= (1 / 0)
+                end
+            end
+
+            if v1 then
+                local To = Window.To
+                v1 = false
+
+                if type(To) == "number" then
+                    v1 = false
+
+                    if To == To then
+                        v1 = math.abs(To) ~= (1 / 0)
+                    end
+                end
+
+                if v1 then
+                    v1 = false
+
+                    if Window.From <= a1 then
+                        v1 = a1 < Window.To
+                    end
+
+                    return v1
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+function u0.Due(a1, a2, a3, a4) -- Line: 30; upvalues: u0 (val)
+    if type(a2) == "table" and a2.Enabled ~= false then
+        if type(a2.Vehicle) == "string" and a2.Vehicle ~= "" then
+            if a3 == true then
+                return false
+            end
+
+            return u0.Inside(a1, a2, a4)
+        end
+
+        return false
+    end
+
+    return false
+end
+
+return u0

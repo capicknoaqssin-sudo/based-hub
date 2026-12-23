@@ -1,0 +1,195 @@
+local u0 = {}
+
+local function num(a1, a2) -- Line: 51; types: a2: number
+    if type(a1) == "number" and a1 == a1 then
+        return a1
+    end
+
+    return a2
+end
+
+function u0.Score(a1, a2, a3, a4) -- Line: 55; types: a1: table, a2: table, a3: string
+    local H, H_2, W, W_2, X, X_2, v1, v2
+    local v3 = true
+
+    if a3 ~= "Up" then
+        v3 = a3 == "Down"
+    end
+
+    local v4 = true
+
+    if a3 ~= "Down" then
+        v4 = a3 == "Right"
+    end
+
+    if not v3 and a3 ~= "Left" and a3 ~= "Right" then
+        return nil
+    end
+
+    if not v3 then
+        v1 = a1.X + a1.W / 2
+        v2 = a2.X + a2.W / 2
+        X = a1.Y
+        X_2 = a2.Y
+        W = a1.H
+        W_2 = a2.H
+        H = a1.W
+        H_2 = a2.W
+    else
+        v1 = a1.Y + a1.H / 2
+        v2 = a2.Y + a2.H / 2
+        X = a1.X
+        X_2 = a2.X
+        W = a1.W
+        W_2 = a2.W
+        H = a1.H
+        H_2 = a2.H
+    end
+
+    v3 = if not v4 then v1 - v2 else v2 - v1
+    local Ahead = a4 and a4.Ahead
+
+    if v3
+        <= math.max(if type(Ahead) ~= "number" then 6 else if Ahead ~= Ahead then 6 else Ahead, (math.min(H, H_2)) / 2) then
+        return nil
+    end
+
+    local v5 = math.max(0, X - (X_2 + W_2), X_2 - (X + W))
+    local Across = a4 and a4.Across
+
+    return v3
+        + v5 * (if type(Across) ~= "number" then 1.5 else if Across ~= Across then 1.5 else Across)
+end
+
+function u0.Pick(a1, a2, a3, a4) -- Line: 80; upvalues: u0 (val); types: a1: table, a2: string, a3: table
+    local v1
+    local v2 = nil
+    local v3 = (1 / 0)
+
+    for i, j in a3 do
+        v1 = u0.Score(a1, j, a2, a4)
+
+        if v1 and v1 < v3 then
+            v2 = i
+            v3 = v1
+        end
+    end
+
+    return v2
+end
+
+function u0.Nearest(a1, a2, a3) -- Line: 91; types: a1: table, a2: table
+    local v1
+    local Across = a3 and a3.Across
+    local v2 = if type(Across) ~= "number" then 1.5 else if Across ~= Across then 1.5 else Across
+    local v3 = a1.X + a1.W / 2
+    local v4 = a1.Y + a1.H / 2
+    local v5 = nil
+    local v6 = (1 / 0)
+
+    for i, j in a2 do
+        v1 = (math.abs(j.Y + j.H / 2 - v4))
+            + math.max(0, a1.X - (j.X + j.W), j.X - (a1.X + a1.W))
+                * v2
+            + math.abs(j.X + j.W / 2 - v3) * 0.001
+
+        if v1 < v6 then
+            v5 = i
+            v6 = v1
+        end
+    end
+
+    return v5
+end
+
+function u0.Reveal(a1, a2, a3, a4) -- Line: 106; types: a1: number, a2: number, a3: number, a4: number
+    if a1 < a4 then
+        return a1 - a4
+    end
+
+    local v1 = a1 + a2
+
+    if a3 - a4 < v1 then
+        return (math.min(a1 + a2 - a3 + a4, a1 - a4))
+    end
+
+    return 0
+end
+
+function u0.Out(a1, a2, a3, a4) -- Line: 115; types: a1: number, a2: number, a3: number, a4: string
+    if a4 == "Down" then
+        return (math.max(0, a1 + a2 - a3))
+    end
+
+    if a4 == "Up" then
+        return (math.max(0, -a1))
+    end
+
+    return 0
+end
+
+function u0.InView(a1, a2, a3) -- Line: 124; types: a1: number, a2: number, a3: number
+    local v1 = a1 + a2 / 2
+    local v2 = false
+
+    if v1 >= 0 then
+        v2 = v1 <= a3
+    end
+
+    return v2
+end
+
+function u0.CanMove(a1, a2) -- Line: 129; types: a1: table?, a2: string
+    if not a1 then
+        return false
+    end
+
+    if a2 == "Down" then
+        return a1.Pos < a1.Most - 0.5
+    end
+
+    if a2 == "Up" then
+        return 0.5 < a1.Pos
+    end
+
+    return false
+end
+
+function u0.Step(a1, a2) -- Line: 141; types: a1: table
+    local Step = a2 and a2.Step
+    local v1 = if type(Step) ~= "number" then 60 else if Step ~= Step then 60 else Step
+    local View = a1.View
+    local Page = a2 and a2.Page
+
+    return (math.max(v1, View * (if type(Page) ~= "number" then 0.8 else if Page ~= Page then 0.8 else Page)))
+end
+
+function u0.Choose(a1, a2, a3, a4, a5) -- Line: 145; upvalues: u0 (val); types: a1: string, a2: table?, a4: table?
+    if a2 and u0.CanMove(a2, a1) then
+        if a3 and a3.Inside then
+            local Out = a3.Out
+            local View = a2.View
+            local Skip = a5 and a5.Skip
+
+            if Out
+                <= View
+                    * (if type(Skip) ~= "number" then 1.25 else if Skip ~= Skip then 1.25 else Skip) then
+                return "Select", nil
+            end
+        end
+
+        return "Scroll", "Own"
+    end
+
+    if a3 then
+        return "Select", nil
+    end
+
+    if a4 and u0.CanMove(a4, a1) then
+        return "Scroll", "Other"
+    end
+
+    return "None", nil
+end
+
+return u0

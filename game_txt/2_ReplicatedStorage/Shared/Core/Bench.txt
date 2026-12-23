@@ -1,0 +1,379 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Bench = require(ReplicatedStorage.Balancing.Core.Bench)
+local Training = require(ReplicatedStorage.Shared.Core.Training)
+local u15 = {}
+local u16 = {}
+
+for i, j in Bench.Scores do
+    u16[j.Key] = j
+end
+
+local u27 = {}
+
+for k, n in Bench.Gens do
+    u27[n.Gen] = n
+end
+
+local u42 = table.clone(Bench.Rivals)
+table.sort(
+    u42,
+    function(a1, a2) -- Line: 87
+        return a2.Smarts < a1.Smarts
+    end
+)
+
+u15.Data = Bench
+u15.Rivals = u42
+u15.Places = #u42 + 1
+
+local function isNumber(a1) -- Line: 95
+    local v1 = false
+
+    if type(a1) == "number" then
+        v1 = false
+
+        if a1 == a1 then
+            v1 = false
+
+            if a1 > (-1 / 0) then
+                v1 = a1 < (1 / 0)
+            end
+        end
+    end
+
+    return v1
+end
+
+function u15.Score(a1) -- Line: 99; upvalues: u16 (val); types: a1: string
+    return u16[a1]
+end
+
+function u15.Unlocked(a1) -- Line: 103; upvalues: Bench (val); types: a1: number
+    local v1 = {}
+    local v2 = false
+
+    if type(a1) == "number" then
+        v2 = false
+
+        if a1 == a1 then
+            v2 = false
+
+            if a1 > (-1 / 0) then
+                v2 = a1 < (1 / 0)
+            end
+        end
+    end
+
+    if not v2 then
+        return v1
+    end
+
+    for i, j in Bench.Scores do
+        if j.From <= a1 then
+            table.insert(v1, j.Key)
+        end
+    end
+
+    return v1
+end
+
+function u15.NewScores(a1) -- Line: 116; upvalues: Bench (val); types: a1: number
+    local v1 = {}
+
+    for i, j in Bench.Scores do
+        if j.From == a1 then
+            table.insert(v1, j.Key)
+        end
+    end
+
+    return v1
+end
+
+function u15.NextScore(a1) -- Line: 126; upvalues: Bench (val); types: a1: number
+    local v1 = nil
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in Bench.Scores, v2, v3 do
+        if a1 < j.From then
+            if v1 == nil or j.From < v1.From then
+                v1 = j
+            end
+        end
+    end
+
+    return v1
+end
+
+function u15.Bonus(a1) -- Line: 136; upvalues: Bench (val); types: a1: string?
+    if a1 ~= nil then
+        return Bench.Bonus[a1] or 0
+    end
+
+    return 0
+end
+
+function u15.Scores(a1, a2)
+    -- Line: 140
+    -- upvalues: u27 (val), u15 (val), Bench (val)
+    -- types: a1: number, a2: string?
+    local v1
+    local v2 = {}
+    local v3 = u27[a1]
+
+    if not v3 then
+        return v2
+    end
+
+    local v4 = u15.Bonus(a2)
+
+    for i, j in u15.Unlocked(a1) do
+        v1 = (v3[j] or 0) + v4
+        v2[j] = (math.clamp(v1, Bench.Min, Bench.Max))
+    end
+
+    return v2
+end
+
+function u15.At(a1, a2, a3, a4)
+    -- Line: 153
+    -- upvalues: u15 (val), Bench (val)
+    -- types: a1: number, a2: string?, a3: number, a4: number
+    local Min
+    local v1 = u15.Scores(a1, a2)
+    local v2 = u15.Scores(a3, nil)
+    local v3 = false
+
+    if type(a4) == "number" then
+        v3 = false
+
+        if a4 == a4 then
+            v3 = false
+
+            if a4 > (-1 / 0) then
+                v3 = a4 < (1 / 0)
+            end
+        end
+    end
+
+    local v4 = if not v3 then 0 else math.clamp(a4, 0, 1)
+    v3 = {}
+
+    for i, j in u15.Unlocked(a3) do
+        Min = v1[j] or Bench.Min
+        v3[j] = Min + ((v2[j] or Min) - Min) * v4
+    end
+
+    return v3
+end
+
+function u15.Smarts(a1) -- Line: 165; upvalues: Bench (val); types: a1: table
+    local v1 = 0
+
+    for i, j in a1 do
+        v1 = v1 + j
+    end
+
+    return v1 * Bench.Scale
+end
+
+function u15.ShippedSmarts(a1, a2) -- Line: 173; upvalues: u15 (val); types: a1: number, a2: string?
+    return u15.Smarts(u15.Scores(a1, a2))
+end
+
+function u15.Live(a1) -- Line: 177; upvalues: u15 (val), Training (val)
+    local Run = a1.Run
+    local v1 = if not Run then
+        u15.Scores(a1.Gen, a1.Grade)
+    else
+        if not Run.Active then
+            u15.Scores(a1.Gen, a1.Grade)
+        else
+            u15.At(a1.Gen, a1.Grade, Run.Gen, Training.Progress(Run))
+
+    return v1, u15.Smarts(v1)
+end
+
+function u15.ShareAt(a1, a2, a3, a4)
+    -- Line: 185
+    -- upvalues: u15 (val)
+    -- types: a1: number, a2: string?, a3: number, a4: number
+    local v1 = u15.Smarts(u15.At(a1, a2, a3, 0))
+    local v2 = u15.Smarts(u15.At(a1, a2, a3, 1))
+
+    if a4 <= v1 then
+        return 0
+    end
+
+    if not (v2 < a4) and not (v2 <= v1) then
+        return (a4 - v1) / (v2 - v1)
+    end
+
+    return nil
+end
+
+function u15.SecondsTo(a1, a2, a3) -- Line: 198; upvalues: u15 (val); types: a3: number
+    local Run = a1.Run
+
+    if Run and Run.Active and not (Run.Size <= 0) and a2 and 0 < a2.TrainPerSecond then
+        local v1 = u15.ShareAt(a1.Gen, a1.Grade, Run.Gen, a3)
+
+        if v1 == nil then
+            return nil
+        end
+
+        return (math.max(v1 * Run.Size - Run.Done, 0)) / a2.TrainPerSecond
+    end
+
+    return nil
+end
+
+function u15.Rank(a1) -- Line: 210; upvalues: u42 (val); types: a1: number
+    local v1 = 1
+    local v2 = nil
+
+    for i, j in u42 do
+        if a1 < j.Smarts then
+            v1 = v1 + 1
+            v2 = j
+        end
+    end
+
+    return v1, v2
+end
+
+function u15.NextRival(a1) -- Line: 221; upvalues: u15 (val); types: a1: number
+    local v1
+    _, v1 = u15.Rank(a1)
+
+    if not v1 then
+        return nil, 0
+    end
+
+    return v1, v1.Smarts - a1
+end
+
+function u15.Passed(a1, a2) -- Line: 229; upvalues: u42 (val); types: a1: number, a2: number
+    local v1
+    local v2 = {}
+    local v3, v4 = a1, a2
+
+    for i = #u42, 1, -1 do
+        v1 = u42[i]
+
+        if v3 < v1.Smarts and v1.Smarts <= v4 then
+            table.insert(v2, v1)
+        end
+    end
+
+    return v2
+end
+
+function u15.Ladder(a1) -- Line: 240; upvalues: u42 (val), Bench (val); types: a1: number
+    local u53 = {}
+    local v1 = false
+
+    local function add(a1) -- Line: 243; upvalues: u53 (val)
+        a1.Place = #u53 + 1
+        table.insert(u53, a1)
+    end
+
+    local v2 = nil
+    local v3 = nil
+    local v4 = a1
+
+    for i, j in u42, v2, v3 do
+        if not v1 and j.Smarts <= v4 then
+            v1 = true
+            table.insert(
+                u53,
+                {
+                    You = true,
+                    Smarts = v4,
+                    Color = Bench.You.Color,
+                    Badge = Bench.You.Badge,
+                    Place = #u53 + 1,
+                }
+            )
+        end
+
+        table.insert(
+            u53,
+            {
+                Name = j.Name,
+                Lab = j.Lab,
+                Smarts = j.Smarts,
+                Color = j.Color,
+                Badge = j.Badge,
+                Place = #u53 + 1,
+            }
+        )
+    end
+
+    if not v1 then
+        table.insert(
+            u53,
+            {
+                You = true,
+                Smarts = v4,
+                Color = Bench.You.Color,
+                Badge = Bench.You.Badge,
+                Place = #u53 + 1,
+            }
+        )
+    end
+
+    return u53
+end
+
+function u15.Sooner(a1, a2, a3) -- Line: 260; upvalues: Training (val); types: a3: number
+    local SecondsLeft = Training.Rates(a1, a2).SecondsLeft
+
+    if SecondsLeft ~= nil then
+        local v1 = false
+
+        if type(a3) == "number" then
+            v1 = false
+
+            if a3 == a3 then
+                v1 = false
+
+                if a3 > (-1 / 0) then
+                    v1 = a3 < (1 / 0)
+                end
+            end
+        end
+
+        if v1 then
+            v1 = table.clone(a2)
+            local Compute = a2.Compute
+            local v2 = false
+
+            if type(Compute) == "number" then
+                v2 = false
+
+                if Compute == Compute then
+                    v2 = false
+
+                    if Compute > (-1 / 0) then
+                        v2 = Compute < (1 / 0)
+                    end
+                end
+            end
+
+            v1.Compute = (if not v2 then 0 else math.max(a2.Compute, 0))
+                + math.max(a3, 0)
+            local SecondsLeft_2 = Training.Rates(a1, v1).SecondsLeft
+
+            if SecondsLeft_2 == nil then
+                return nil
+            end
+
+            return math.max(SecondsLeft - SecondsLeft_2, 0) / 60
+        end
+    end
+
+    return nil
+end
+
+return u15

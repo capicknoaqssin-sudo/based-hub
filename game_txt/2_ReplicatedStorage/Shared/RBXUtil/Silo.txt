@@ -1,0 +1,162 @@
+local Util = require(script.Util)
+local TableWatcher = require(script.TableWatcher)
+local u8 = {}
+u8.__index = u8
+
+function u8.new(a1, a2) -- Line: 78; upvalues: u8 (val), Util (val), TableWatcher (val); types: a2: table?
+    local v1 = setmetatable(
+        {},
+        u8
+    )
+    v1._State = Util.DeepFreeze(Util.DeepCopy(a1))
+    v1._Modifiers = {}
+    v1._Dispatching = false
+    v1._Parent = v1
+    v1._Subscribers = {}
+    v1.Actions = {}
+    local _pairs = pairs
+
+    for k, v in _pairs(
+        a2 or {}
+    ) do
+        v1._Modifiers[k] = function(a1, a2) -- Line: 91; upvalues: TableWatcher (upval), v (val)
+            local v1 = TableWatcher(a1)
+            v(v1, a2)
+
+            return v1()
+        end
+
+        v1.Actions[k] = function(a1) -- Line: 99; upvalues: k (val)
+            return {Name = k, Payload = a1}
+        end
+    end
+
+    return v1
+end
+
+function u8.combine(a1, a2) -- Line: 115; upvalues: u8 (val), Util (val)
+    local v1 = {}
+
+    for k, v in pairs(a1) do
+        if v._Dispatching then
+            error("cannot combine silos from a modifier", 2)
+        end
+
+        v1[k] = (v:GetState())
+    end
+
+    local v2 = u8.new(
+        Util.Extend(
+            v1,
+            a2 or {}
+        )
+    )
+
+    for k2, i in pairs(v3) do
+        i._Parent = v2
+
+        for k3, j in pairs(i._Modifiers) do
+            v1 = k2 .. "/" .. k3
+
+            v2._Modifiers[v1] = function(a1, a2) -- Line: 133; upvalues: Util (upval), k2 (val), j (val)
+                local Extend = Util.Extend
+                local v1 = {}
+                v1[k2] = (j(a1[k2], a2))
+
+                return Extend(a1, v1)
+            end
+        end
+
+        for k4 in pairs(i.Actions) do
+            local u77 = k2 .. "/" .. k4
+
+            i.Actions[k4] = function(a1) -- Line: 143; upvalues: u77 (val)
+                return {Name = u77, Payload = a1}
+            end
+        end
+    end
+
+    return v2
+end
+
+function u8:GetState() -- Line: 162
+    if self._Parent ~= self then
+        error("can only get state from top-level silo", 2)
+    end
+
+    return self._State
+end
+
+function u8.Dispatch(a1, a2) -- Line: 176; upvalues: Util (val); types: a1: table, a2: table
+    if a1._Dispatching then
+        error("cannot dispatch from a modifier", 2)
+    end
+
+    if a1._Parent ~= a1 then
+        error("can only dispatch from top-level silo", 2)
+    end
+
+    a1._Dispatching = true
+    local _State = a1._State
+    local v1 = _State
+    local v2 = a1._Modifiers[a2.Name]
+
+    if v2 then
+        v1 = v2(v1, a2.Payload)
+    end
+
+    a1._Dispatching = false
+
+    if v1 ~= _State then
+        a1._State = Util.DeepFreeze(v1)
+
+        for i, v in ipairs(a1._Subscribers) do
+            v(v1, _State)
+        end
+    end
+end
+
+function u8:Subscribe(a2) -- Line: 220; types: self: table, a2: function
+    if self._Dispatching then
+        error("cannot subscribe from within a modifier", 2)
+    end
+
+    if self._Parent ~= self then
+        error("can only subscribe on top-level silo", 2)
+    end
+
+    if table.find(self._Subscribers, a2) then
+        error("cannot subscribe same function more than once", 2)
+    end
+
+    table.insert(self._Subscribers, a2)
+
+    return function() -- Line: 234; upvalues: self (val), a2 (val)
+        local v1 = table.find(self._Subscribers, a2)
+
+        if not v1 then
+            return
+        end
+
+        table.remove(self._Subscribers, v1)
+    end
+end
+
+function u8.Watch(a1, a2, a3) -- Line: 261; types: a1: table, a2: function, a3: function
+    local u7 = a2(a1:GetState())
+    local v1 = a1:Subscribe(function(a1) -- Line: 264; upvalues: a2 (val), u7 (ref), a3 (val)
+        local v1 = a2(a1)
+
+        if v1 == u7 then
+            return
+        end
+
+        a3(v1)
+    end)
+
+    a3(u7)
+
+    return v1
+end
+
+return u8

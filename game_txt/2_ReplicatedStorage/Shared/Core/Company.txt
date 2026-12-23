@@ -1,0 +1,264 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Company = require(ReplicatedStorage.Balancing.Core.Company)
+local u10 = {}
+local u11 = {}
+local v1 = #Company.Punctuation
+
+for i = 1, v1 do
+    u11[(string.byte(Company.Punctuation, i))] = true
+end
+
+local function Allowed(a1) -- Line: 53; upvalues: u11 (val); types: a1: number
+    if not (a1 < 128) then
+        if not (a1 < 161) and a1 ~= 173 then
+            if a1 >= 8192 and a1 <= 8207 then
+                return false
+            end
+
+            if a1 >= 8232 and a1 <= 8239 then
+                return false
+            end
+
+            if a1 >= 8288 and a1 <= 8303 then
+                return false
+            end
+
+            if a1 ~= 12288 and a1 ~= 65279 then
+                if a1 >= 57344 and a1 <= 63743 then
+                    return false
+                end
+
+                return true
+            end
+
+            return false
+        end
+
+        return false
+    end
+
+    local v1 = true
+
+    if a1 ~= 32 then
+        if a1 >= 48 then
+            v1 = true
+
+            if not (a1 <= 57) then
+                if a1 >= 65 then
+                    v1 = true
+
+                    if not (a1 <= 90) then
+                        if not (a1 >= 97) then
+                            v1 = u11[a1] == true
+                        else
+                            v1 = true
+
+                            if not (a1 <= 122) then
+                                v1 = u11[a1] == true
+                            end
+                        end
+                    end
+                elseif not (a1 >= 97) then
+                    v1 = u11[a1] == true
+                else
+                    v1 = true
+
+                    if not (a1 <= 122) then
+                        v1 = u11[a1] == true
+                    end
+                end
+            end
+        elseif a1 >= 65 then
+            v1 = true
+
+            if not (a1 <= 90) then
+                if not (a1 >= 97) then
+                    v1 = u11[a1] == true
+                else
+                    v1 = true
+
+                    if not (a1 <= 122) then
+                        v1 = u11[a1] == true
+                    end
+                end
+            end
+        elseif not (a1 >= 97) then
+            v1 = u11[a1] == true
+        else
+            v1 = true
+
+            if not (a1 <= 122) then
+                v1 = u11[a1] == true
+            end
+        end
+    end
+
+    return v1
+end
+
+function u10.Clean(a1) -- Line: 76
+    if type(a1) ~= "string" then
+        return ""
+    end
+
+    return (string.gsub(string.gsub(string.gsub(string.gsub(string.gsub(string.gsub(a1, " ", " "), "%s+", " "), "%c", ""), "  +", " "), "^ +", ""), " +$", ""))
+end
+
+function u10.Check(a1) -- Line: 89; upvalues: Allowed (val), Company (val)
+    if type(a1) ~= "string" then
+        return false, "Short"
+    end
+
+    local v1 = utf8.len(a1)
+
+    if v1 == nil then
+        return false, "Chars"
+    end
+
+    for i, j in utf8.codes(a1) do
+        if not Allowed(j) then
+            return false, "Chars"
+        end
+    end
+
+    if v1 < Company.MinLength then
+        return false, "Short"
+    end
+
+    if Company.MaxLength < v1 then
+        return false, "Long"
+    end
+
+    return true, nil
+end
+
+local function TierOf(a1) -- Line: 111
+    local Premises = false
+
+    if type(a1) == "table" then
+        Premises = a1.Premises
+    end
+
+    local Tier = false
+
+    if type(Premises) == "table" then
+        Tier = Premises.Tier
+    end
+
+    if type(Tier) == "string" then
+        return Tier
+    end
+
+    return nil
+end
+
+function u10.PastGarage(a1, a2) -- Line: 117; upvalues: Company (val); types: a2: table?
+    local v1
+
+    if type(a1) ~= "table" then
+        return false
+    end
+
+    if type(a1.At) == "string" and a1.At ~= Company.StreetSite then
+        return true
+    end
+
+    local Premises = false
+
+    if type(a1) == "table" then
+        Premises = a1.Premises
+    end
+
+    local Tier = false
+
+    if type(Premises) == "table" then
+        Tier = Premises.Tier
+    end
+
+    if (if type(Tier) ~= "string" then nil else Tier) == nil then
+        return false
+    end
+
+    local v2 = a2 and table.find(a2, Company.AskFromTier)
+
+    if a2 ~= nil and v2 ~= nil then
+        local v3 = table.find(a2, v1)
+        local v4 = true
+
+        if v3 ~= nil then
+            v4 = v2 <= v3
+        end
+
+        return v4
+    end
+
+    return v1 ~= Company.GarageTier
+end
+
+function u10.ShouldAsk(a1, a2, a3) -- Line: 136; upvalues: Company (val), u10 (val); types: a2: table?, a3: number?
+    if Company.Enabled and type(a1) == "table" and type(a1.Company) == "table" then
+        local Company_3 = a1.Company
+
+        if Company_3.Name == "" and (tonumber(Company_3.Asked) or 0) == 0 then
+            return u10.PastGarage(a1, a2)
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function u10.Display(a1, a2, a3) -- Line: 147; upvalues: Company (val); types: a2: string?, a3: table?
+    local Company_2 = false
+
+    if type(a1) == "table" then
+        Company_2 = a1.Company
+    end
+
+    if type(Company_2) == "table"
+        and type(Company_2.Name) == "string"
+        and Company_2.Name ~= "" then
+        return Company_2.Name
+    end
+
+    local Fallback = a2 or Company.Text.Fallback
+    local Premises = false
+
+    if type(a1) == "table" then
+        Premises = a1.Premises
+    end
+
+    local Tier = false
+
+    if type(Premises) == "table" then
+        Tier = Premises.Tier
+    end
+
+    local v1 = if type(Tier) ~= "string" then nil else Tier
+
+    if v1 ~= nil and v1 ~= Company.GarageTier and a3 ~= nil then
+        local v2 = a3[v1]
+
+        if type(v2) == "string" and v2 ~= "" then
+            return v2
+        end
+
+        return Fallback
+    end
+
+    return Fallback
+end
+
+function u10.RateOk(a1, a2, a3) -- Line: 161; types: a2: number, a3: number
+    local v1 = tonumber(a1) or 0
+    local v2 = true
+
+    if not (v1 <= 0) then
+        v2 = a3 <= a2 - v1
+    end
+
+    return v2
+end
+
+return u10

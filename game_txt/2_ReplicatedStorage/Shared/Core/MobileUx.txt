@@ -1,0 +1,68 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Device = require(ReplicatedStorage.Shared.Core.Device)
+local Signal = require(ReplicatedStorage.Shared.RBXUtil.Signal)
+local Experiments = require(ReplicatedStorage.Balancing.Core.Experiments)
+local u30 = {}
+u30.Changed = Signal.new()
+local Attribute = Experiments.Keys.MobileRevamp.Attribute
+local LocalPlayer = Players.LocalPlayer
+local u37 = false
+
+local function read() -- Line: 34; upvalues: LocalPlayer (val), Attribute (val), Device (val)
+    local v1 = false
+
+    if LocalPlayer ~= nil then
+        v1 = false
+
+        if LocalPlayer:GetAttribute(Attribute) == true then
+            v1 = Device.IsTouchOnly()
+        end
+    end
+
+    return v1
+end
+
+local function refresh() -- Line: 38; upvalues: LocalPlayer (val), Attribute (val), Device (val), u37 (ref), u30 (val)
+    local v1 = false
+
+    if LocalPlayer ~= nil then
+        v1 = false
+
+        if LocalPlayer:GetAttribute(Attribute) == true then
+            v1 = Device.IsTouchOnly()
+        end
+    end
+
+    if v1 ~= u37 then
+        u37 = v1
+        u30.Changed:Fire()
+    end
+end
+
+function u30.On() -- Line: 46; upvalues: u37 (ref)
+    return u37
+end
+
+function u30.Phone() -- Line: 50; upvalues: u37 (ref), Device (val)
+    return u37 and Device.IsPhone()
+end
+
+if RunService:IsClient() and LocalPlayer then
+    local v1 = false
+
+    if LocalPlayer ~= nil then
+        v1 = false
+
+        if LocalPlayer:GetAttribute(Attribute) == true then
+            v1 = Device.IsTouchOnly()
+        end
+    end
+
+    u37 = v1
+    ;(LocalPlayer:GetAttributeChangedSignal(Attribute)):Connect(refresh)
+    Device.Changed:Connect(refresh)
+end
+
+return u30

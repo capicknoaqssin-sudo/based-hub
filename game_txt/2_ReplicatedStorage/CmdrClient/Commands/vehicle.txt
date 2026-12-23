@@ -1,0 +1,19 @@
+return {
+    Name = "vehicle",
+    Description = "Trucks: status | give | take | bring | dealer | spawn | drive | clear | forklift | forkdrive | forkclear <player> [id].",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "status | give | take | bring | dealer | spawn | drive | clear | forklift | forkdrive | forkclear",
+        },
+        {Type = "player", Name = "target", Description = "The player"},
+        {
+            Type = "string",
+            Name = "id",
+            Description = "give / take: the catalog id (Kelpie)",
+            Optional = true,
+        },
+    },
+}

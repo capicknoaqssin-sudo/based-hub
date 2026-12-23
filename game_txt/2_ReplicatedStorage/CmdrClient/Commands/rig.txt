@@ -1,0 +1,19 @@
+return {
+    Name = "rig",
+    Description = "Open-frame rig: give | kit <player> [gpuId].",
+    Group = "DefaultAdmin",
+    Args = {
+        {
+            Type = "string",
+            Name = "action",
+            Description = "give (built) or kit (the frame and sixteen loose parts)",
+        },
+        {Type = "player", Name = "target", Description = "The player who gets the rig"},
+        {
+            Type = "string",
+            Name = "gpuId",
+            Description = "A GPU id for all six cards (default GpuWorkstation)",
+            Optional = true,
+        },
+    },
+}

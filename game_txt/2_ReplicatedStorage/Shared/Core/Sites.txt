@@ -1,0 +1,363 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Sites = require(ReplicatedStorage.Balancing.Core.Sites)
+local u10 = {}
+local u11 = {
+    Lot = true,
+    Premises = true,
+    Summary = true,
+    Owned = true,
+    Build = true,
+}
+local u12 = {Owned = true, Build = true}
+
+local function Finite(a1) -- Line: 66
+    local v1 = tonumber(a1)
+
+    if v1 ~= nil and v1 == v1 and not (v1 < 0) and v1 ~= (1 / 0) then
+        return v1
+    end
+
+    return 0
+end
+
+function u10.Ids() -- Line: 74; upvalues: Sites (val)
+    return table.clone(Sites.Order)
+end
+
+function u10.Known(a1) -- Line: 78; upvalues: Sites (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = false
+
+        if table.find(Sites.Order, a1) ~= nil then
+            v1 = type(Sites.Sites[a1]) == "table"
+        end
+    end
+
+    return v1
+end
+
+function u10.Row(a1) -- Line: 82; upvalues: u10 (val), Sites (val)
+    if u10.Known(a1) then
+        return Sites.Sites[a1]
+    end
+
+    return nil
+end
+
+function u10.Name(a1) -- Line: 86; upvalues: u10 (val)
+    local v1 = u10.Row(a1)
+
+    if v1 and type(v1.Name) == "string" then
+        return v1.Name
+    end
+
+    return (tostring(a1))
+end
+
+function u10.Path(a1, a2) -- Line: 91; upvalues: u10 (val), u11 (val), u12 (val)
+    local v1 = u10.Row(a1)
+
+    if v1 and type(a2) == "string" and u11[a2] then
+        local Saved = v1.Saved
+
+        if type(Saved) == "table" and type(Saved[a2]) == "table" then
+            return table.clone(Saved[a2])
+        end
+
+        if v1.Owned == true and u12[a2] then
+            return nil
+        end
+
+        return {"Sites", a1, a2}
+    end
+
+    return nil
+end
+
+function u10.Get(a1, a2) -- Line: 106; types: a2: table?
+    if type(a1) == "table" and type(a2) == "table" then
+        local v1 = a1
+
+        for i, j in a2 do
+            if type(v1) ~= "table" then
+                return nil
+            end
+
+            v1 = v1[j]
+        end
+
+        return v1
+    end
+
+    return nil
+end
+
+function u10.Owns(a1, a2) -- Line: 120; upvalues: u10 (val)
+    local v1 = u10.Row(a2)
+
+    if not v1 then
+        return false
+    end
+
+    if v1.Owned == true then
+        return true
+    end
+
+    v1 = u10.Get(a1, u10.Path(a2, "Owned"))
+    local v2 = false
+
+    if type(v1) == "number" then
+        v2 = false
+
+        if v1 == v1 then
+            v2 = v1 > 0
+        end
+    end
+
+    return v2
+end
+
+function u10.Live(a1) -- Line: 132; upvalues: u10 (val), Sites (val)
+    local At = if type(a1) ~= "table" then nil else a1.At
+
+    if u10.Known(At) and u10.Owns(a1, At) then
+        return At
+    end
+
+    return Sites.Default
+end
+
+function u10.NewSummary(a1, a2, a3, a4) -- Line: 140
+    local v1 = {}
+    local v2 = tonumber(a1)
+    v1.Compute = if v2 == nil then
+        0
+    else
+        if v2 ~= v2 then 0 else if v2 < 0 then 0 else if v2 ~= (1 / 0) then v2 else 0
+    v2 = tonumber(a2)
+    v1.Watts = if v2 == nil then
+        0
+    else
+        if v2 ~= v2 then 0 else if v2 < 0 then 0 else if v2 ~= (1 / 0) then v2 else 0
+    v2 = tonumber(a3)
+    v1.BillPerMin = if v2 == nil then
+        0
+    else
+        if v2 ~= v2 then 0 else if v2 < 0 then 0 else if v2 ~= (1 / 0) then v2 else 0
+    local v3 = tonumber(a4)
+    v1.At = math.floor(if v3 == nil then 0 else if v3 ~= v3 then 0 else if v3 < 0 then 0 else if v3 ~= (1 / 0) then v3 else 0)
+
+    return v1
+end
+
+function u10.Summary(a1) -- Line: 149; upvalues: u10 (val)
+    local v1 = if type(a1) ~= "table" then {} else a1
+    return u10.NewSummary(v1.Compute, v1.Watts, v1.BillPerMin, v1.At)
+end
+
+function u10.SummaryOf(a1, a2) -- Line: 154; upvalues: u10 (val)
+    return u10.Summary(u10.Get(a1, u10.Path(a2, "Summary")))
+end
+
+function u10.Away(a1, a2) -- Line: 158; upvalues: Sites (val), u10 (val)
+    local v1 = {}
+
+    for i, j in Sites.Order do
+        if j ~= a2 and u10.Known(j) and u10.Owns(a1, j) then
+            table.insert(
+                v1,
+                {Id = j, Summary = u10.SummaryOf(a1, j)}
+            )
+        end
+    end
+
+    return v1
+end
+
+function u10.Total(a1, a2) -- Line: 168; upvalues: u10 (val)
+    local v1, v2
+    local v3 = {}
+    local v4 = tonumber(
+        (if type(a1) ~= "table" then {} else a1).Compute
+    )
+    v3.Compute = if v4 == nil then
+        0
+    else
+        if v4 ~= v4 then 0 else if v4 < 0 then 0 else if v4 ~= (1 / 0) then v4 else 0
+    v4 = tonumber(v1.Watts)
+    v3.Watts = if v4 == nil then
+        0
+    else
+        if v4 ~= v4 then 0 else if v4 < 0 then 0 else if v4 ~= (1 / 0) then v4 else 0
+    v4 = tonumber(v1.BillPerMin)
+    v3.BillPerMin = if v4 == nil then
+        0
+    else
+        if v4 ~= v4 then 0 else if v4 < 0 then 0 else if v4 ~= (1 / 0) then v4 else 0
+    local v5 = if type(a2) ~= "table" then {} else a2
+    local v6 = nil
+    v4 = nil
+
+    for i, j in v5, v6, v4 do
+        v2 = u10.Summary(if type(j) ~= "table" then j else if type(j.Summary) ~= "table" then j else j.Summary)
+        v3.Compute = v3.Compute + v2.Compute
+        v3.Watts = v3.Watts + v2.Watts
+        v3.BillPerMin = v3.BillPerMin + v2.BillPerMin
+    end
+
+    return v3
+end
+
+function u10.AwayTotal(a1, a2) -- Line: 185; upvalues: u10 (val)
+    return u10.Total(nil, u10.Away(a1, a2))
+end
+
+function u10.TierAt(a1, a2) -- Line: 189; upvalues: u10 (val)
+    local v1 = u10.Get(a1, u10.Path(a2, "Premises"))
+    local Tier = if type(v1) ~= "table" then nil else v1.Tier
+
+    if type(Tier) == "string" and Tier ~= "" then
+        return Tier
+    end
+
+    return nil
+end
+
+function u10.Tiers(a1, a2) -- Line: 195; upvalues: Sites (val), u10 (val)
+    local Tier_2, v1
+    local v2 = {}
+    local Order = Sites.Order
+    local v3 = nil
+    local v4 = nil
+    local v5, v6 = a1, a2
+
+    for i, j in Order, v3, v4 do
+        v1 = u10.Row(j)
+
+        if v1 and u10.Owns(v5, j) then
+            if v1.Owned == true or type(v6) ~= "table" or v6[j] == true then
+                Tier_2 = u10.TierAt(v5, j)
+                    or (if type(v1.Tier) ~= "string" then nil else v1.Tier)
+
+                if Tier_2 then
+                    v2[Tier_2] = true
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function u10.RegionAt(a1) -- Line: 213; upvalues: Sites (val), u10 (val)
+    local v1 = nil
+    local v2 = nil
+
+    if typeof(a1) == "Vector3" or type(a1) == "table" then
+        v1 = tonumber(a1.X)
+        v2 = tonumber(a1.Z)
+    end
+
+    if v1 ~= nil and v2 ~= nil then
+        local Center, v3, v4, v5, v6
+        local v7 = nil
+        local v8 = (1 / 0)
+        local v9 = nil
+        local v10 = nil
+
+        for i, j in Sites.Order, v9, v10 do
+            v3 = u10.Row(j)
+            Center = v3 and v3.Center
+
+            if Center ~= nil then
+                v5 = v1 - Center.X
+                v6 = v2 - Center.Z
+                v4 = v5 * v5 + v6 * v6
+
+                if v4 < v8 then
+                    v7 = j
+                    v8 = v4
+                end
+            end
+        end
+
+        return v7
+    end
+
+    return nil
+end
+
+function u10.OrderSite(a1) -- Line: 237; upvalues: u10 (val), Sites (val)
+    local Site = if type(a1) ~= "table" then nil else a1.Site
+
+    if u10.Known(Site) then
+        return Site
+    end
+
+    return Sites.Default
+end
+
+function u10.StarterKit(a1) -- Line: 242; upvalues: u10 (val)
+    local v1 = u10.Row(a1)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1.StarterKit == true
+    end
+
+    return v2
+end
+
+function u10.Text(a1) -- Line: 247; upvalues: Sites (val); types: a1: string
+    return Sites.Text[a1] or a1
+end
+
+local function Refuse(a1) -- Line: 251; upvalues: u10 (val); types: a1: string
+    return false, a1, u10.Text(a1)
+end
+
+function u10.CanTravel(a1, a2, a3, a4) -- Line: 255; upvalues: u10 (val), Refuse (val)
+    local v1 = if type(a4) ~= "table" then {} else a4
+
+    if not u10.Known(a3) then
+        return Refuse("Unknown")
+    end
+
+    if a2 == a3 then
+        return Refuse("Same")
+    end
+
+    if not u10.Owns(a1, a3) then
+        return Refuse("NotOwned")
+    end
+
+    if v1.Loaded ~= true then
+        return Refuse("NotLoaded")
+    end
+
+    if v1.Travelling == true then
+        return Refuse("Travelling")
+    end
+
+    if v1.Moving == true then
+        return Refuse("Moving")
+    end
+
+    if v1.Restoring == true then
+        return Refuse("Busy")
+    end
+
+    if v1.Electrician == true then
+        return Refuse("Electrician")
+    end
+
+    if v1.HasPlot ~= true then
+        return Refuse("NoPlot")
+    end
+
+    return true, nil, nil
+end
+
+return u10

@@ -1,0 +1,32 @@
+return {
+    Name = "spectate",
+    Description = "Watch another player's camera. Run it with no player to stop (or press X in game).",
+    Group = "DefaultDebug",
+    Aliases = {"spec"},
+    Args = {
+        {
+            Type = "player",
+            Name = "target",
+            Description = "The player to spectate. Omit to stop spectating.",
+            Optional = true,
+        },
+    },
+    ClientRun = function(a1, a2) -- Line: 17; types: a2: userdata?
+        local v1, v2
+        local Client = game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("Client")
+        local SpectateController = require(Client.StateManager).require("SpectateController")
+
+        if not SpectateController then
+            return "SpectateController isn't loaded."
+        end
+
+        if a2 then
+            v1, v2 = SpectateController.Spectate(a2)
+            return v2
+        end
+
+        v1, v2 = SpectateController.Stop()
+
+        return v2
+    end,
+}

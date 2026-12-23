@@ -1,0 +1,180 @@
+local RunService = game:GetService("RunService")
+local Promise = require(script.Parent.Promise)
+local u10 = {Error = {Unparented = "Unparented", ParentChanged = "ParentChanged"}}
+
+local function PromiseWatchAncestry(a1, a2) -- Line: 40; upvalues: Promise (val), u10 (val); types: a1: userdata
+    local race = Promise.race
+    local v1 = {}
+    local v2 = Promise.fromEvent(
+        a1.AncestryChanged,
+        function(a1, a2) -- Line: 43
+            return a2 == nil
+        end
+    )
+    v1[1] = a2
+    v1[2] = v2:andThen(function() -- Line: 45; upvalues: Promise (upval), u10 (upval)
+        return Promise.reject(u10.Error.Unparented)
+    end)
+
+    return race(v1)
+end
+
+function u10.Child(a1, a2, a3)
+    -- Line: 61
+    -- upvalues: Promise (val), PromiseWatchAncestry (val)
+    -- types: a1: userdata, a2: string, a3: number?
+    local v1 = a1:FindFirstChild(a2)
+
+    if v1 then
+        return Promise.resolve(v1)
+    end
+
+    return PromiseWatchAncestry(
+        a1,
+        (Promise.fromEvent(
+            a1.ChildAdded,
+            function(a1) -- Line: 68; upvalues: a2 (val)
+                return a1.Name == a2
+            end
+        )):timeout(a3 or 60)
+    )
+end
+
+function u10.Children(a1, a2, a3)
+    -- Line: 92
+    -- upvalues: u10 (val), Promise (val)
+    -- types: a1: userdata, a2: table, a3: number?
+    local v1 = table.create(#a2)
+
+    for i, v in ipairs(a2) do
+        v1[i] = (u10.Child(a1, v, a3))
+    end
+
+    return (Promise.all(v1)):andThen(function(a1_2) -- Line: 97; upvalues: a1 (val), Promise (upval), u10 (upval)
+        for i, v in ipairs(a1_2) do
+            if v.Parent ~= a1 then
+                return Promise.reject(u10.Error.ParentChanged)
+            end
+        end
+
+        return a1_2
+    end)
+end
+
+function u10.Descendant(a1, a2, a3)
+    -- Line: 120
+    -- upvalues: Promise (val), PromiseWatchAncestry (val)
+    -- types: a1: userdata, a2: string, a3: number?
+    local v1 = a1:FindFirstChild(a2, true)
+
+    if v1 then
+        return Promise.resolve(v1)
+    end
+
+    return PromiseWatchAncestry(
+        a1,
+        (Promise.fromEvent(
+            a1.DescendantAdded,
+            function(a1) -- Line: 127; upvalues: a2 (val)
+                return a1.Name == a2
+            end
+        )):timeout(a3 or 60)
+    )
+end
+
+function u10.Descendants(a1, a2, a3)
+    -- Line: 151
+    -- upvalues: u10 (val), Promise (val)
+    -- types: a1: userdata, a2: table, a3: number?
+    local v1 = table.create(#a2)
+
+    for i, v in ipairs(a2) do
+        v1[i] = (u10.Descendant(a1, v, a3))
+    end
+
+    return (Promise.all(v1)):andThen(function(a1_2) -- Line: 156; upvalues: a1 (val), Promise (upval), u10 (upval)
+        for i, v in ipairs(a1_2) do
+            if not v:IsDescendantOf(a1) then
+                return Promise.reject(u10.Error.ParentChanged)
+            end
+        end
+
+        return a1_2
+    end)
+end
+
+function u10.PrimaryPart(a1, a2)
+    -- Line: 177
+    -- upvalues: Promise (val), PromiseWatchAncestry (val)
+    -- types: a1: userdata, a2: number?
+    local PrimaryPart = a1.PrimaryPart
+
+    if PrimaryPart then
+        return (Promise.resolve(PrimaryPart))
+    end
+
+    return (PromiseWatchAncestry(
+        a1,
+        (((Promise.fromEvent(
+            a1:GetPropertyChangedSignal("PrimaryPart"),
+            function() -- Line: 184; upvalues: PrimaryPart (ref), a1 (val)
+                PrimaryPart = a1.PrimaryPart
+                return PrimaryPart ~= nil
+            end
+        )):andThen(function() -- Line: 188; upvalues: PrimaryPart (ref)
+            return PrimaryPart
+        end)):timeout(a2 or 60))
+    ))
+end
+
+function u10.ObjectValue(a1, a2)
+    -- Line: 205
+    -- upvalues: Promise (val), PromiseWatchAncestry (val)
+    -- types: a1: userdata, a2: number?
+    local Value = a1.Value
+
+    if Value then
+        return (Promise.resolve(Value))
+    end
+
+    return (PromiseWatchAncestry(
+        a1,
+        (((Promise.fromEvent(
+            a1.Changed,
+            function(a1) -- Line: 212; upvalues: Value (ref)
+                return a1 ~= nil
+            end
+        )):andThen(function() -- Line: 216; upvalues: Value (ref)
+            return Value
+        end)):timeout(a2 or 60))
+    ))
+end
+
+function u10.Custom(a1, a2)
+    -- Line: 235
+    -- upvalues: Promise (val), RunService (val)
+    -- types: a1: function, a2: number?
+    local v1 = a1()
+
+    if v1 ~= nil then
+        return Promise.resolve(v1)
+    end
+
+    return Promise.new(function(a1_2, a2, a3) -- Line: 240; upvalues: a1 (val), RunService (upval)
+        local u3 = nil
+        u3 = (RunService.Heartbeat:Connect(function() -- Line: 245; upvalues: a1 (upval), u3 (ref), a1_2 (val)
+            local v1 = a1()
+
+            if v1 ~= nil then
+                u3:Disconnect()
+                a1_2(v1)
+            end
+        end))
+
+        a3(function() -- Line: 242; upvalues: u3 (ref)
+            u3:Disconnect()
+        end)
+    end):timeout(a2 or 60)
+end
+
+return u10

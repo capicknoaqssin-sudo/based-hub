@@ -1,0 +1,15 @@
+return {
+    Name = "skin",
+    Description = "Premises skins: give | take | equip <player> <id> | status <player> | list.",
+    Group = "DefaultAdmin",
+    Args = {
+        {Type = "string", Name = "action", Description = "give | take | equip | status | list"},
+        {Type = "player", Name = "target", Description = "The player (not for list)", Optional = true},
+        {
+            Type = "string",
+            Name = "id",
+            Description = "give, take, equip: a skin id (SW1, BW2 ...)",
+            Optional = true,
+        },
+    },
+}

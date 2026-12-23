@@ -1,0 +1,130 @@
+local Players = game:GetService("Players")
+local Signal = require(script.Parent.Parent.Parent.Signal)
+
+require(script.Parent.Parent.Types)
+
+local u18 = {}
+u18.__index = u18
+
+function u18.new(a1, a2, a3, a4) -- Line: 25; upvalues: u18 (val), Signal (val); types: a1: userdata, a2: string
+    local u7 = setmetatable(
+        {},
+        u18
+    )
+    u7._re = Instance.new("RemoteEvent")
+    u7._re.Name = a2
+    u7._re.Parent = a1
+
+    if not a4 or not (#a4 > 0) then
+        u7._hasOutbound = false
+    else
+        u7._hasOutbound = true
+        u7._outbound = a4
+    end
+
+    if a3 and #a3 > 0 then
+        u7._directConnect = false
+        u7._signal = Signal.new()
+
+        u7._re.OnServerEvent:Connect(function(a1, ...) -- Line: 44; upvalues: a3 (val), u7 (val)
+            local v1 = table.pack(...)
+
+            for i, v in ipairs(a3) do
+                if not table.pack(v(a1, v1))[1] then
+                    return
+                end
+
+                v1.n = #v1
+            end
+
+            u7._signal:Fire(a1, (table.unpack(v1, 1, v1.n)))
+        end)
+
+        return u7
+    end
+
+    u7._directConnect = true
+
+    return u7
+end
+
+function u18:Connect(a2) -- Line: 68
+    if self._directConnect then
+        return self._re.OnServerEvent:Connect(a2)
+    end
+
+    return self._signal:Connect(a2)
+end
+
+function u18:_processOutboundMiddleware(a2, ...) -- Line: 76; types: self: table, a2: userdata?
+    local v1
+
+    if not self._hasOutbound then
+        return ...
+    end
+
+    local v2 = table.pack(...)
+
+    for i, v in ipairs(self._outbound) do
+        v1 = table.pack(v(a2, v2))
+
+        if not v1[1] then
+            return table.unpack(v1, 2, v1.n)
+        end
+
+        v2.n = #v2
+    end
+
+    return table.unpack(v2, 1, v2.n)
+end
+
+function u18:Fire(a2, ...) -- Line: 101; types: self: table, a2: userdata
+    self._re:FireClient(a2, (self:_processOutboundMiddleware(a2, ...)))
+end
+
+function u18.FireAll(a1, ...) -- Line: 114
+    a1._re:FireAllClients((a1:_processOutboundMiddleware(nil, ...)))
+end
+
+function u18.FireExcept(a1, a2, ...) -- Line: 129; types: a1: table, a2: userdata
+    a1:FireFilter(
+        function(a1) -- Line: 130; upvalues: a2 (val)
+            return a1 ~= a2
+        end,
+        ...
+    )
+end
+
+function u18:FireFilter(a2, ...) -- Line: 159; upvalues: Players (val); types: self: table, a2: function
+    local _re, v1
+
+    for i, v in ipairs(Players:GetPlayers()) do
+        if a2(v, ...) then
+            _re = self._re
+            v1 = self:_processOutboundMiddleware(nil, ...)
+
+            _re:FireClient(v, v1)
+        end
+    end
+end
+
+function u18.FireFor(a1, a2, ...) -- Line: 183; types: a1: table, a2: table
+    local _re, v1
+
+    for i, v in ipairs(a2) do
+        _re = a1._re
+        v1 = a1:_processOutboundMiddleware(nil, ...)
+
+        _re:FireClient(v, v1)
+    end
+end
+
+function u18:Destroy() -- Line: 192
+    self._re:Destroy()
+
+    if self._signal then
+        self._signal:Destroy()
+    end
+end
+
+return u18

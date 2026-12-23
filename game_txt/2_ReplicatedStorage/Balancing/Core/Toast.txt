@@ -1,0 +1,20 @@
+return {
+    Phone = {
+        TextSize = 13,
+        MaxWidth = 260,
+        PadX = 12,
+        PadY = 5,
+        Radius = 10,
+        Transparency = 0.18,
+        Gap = 6,
+        Margin = 6,
+        Stack = 0.35,
+        Lowest = 0.6,
+        MaxVisible = 2,
+        EnterFrom = -0.5,
+        Every = 0.2,
+        DisplayOrder = 9,
+        Color = Color3.fromRGB(12, 14, 21),
+    },
+    Desktop = {FrameDisplayOrder = 9},
+}

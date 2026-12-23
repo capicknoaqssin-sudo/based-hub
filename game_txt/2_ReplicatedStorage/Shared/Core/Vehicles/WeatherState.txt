@@ -1,0 +1,17 @@
+return {
+    Current = function() -- Line: 10
+        return "Clear"
+    end,
+    Rain = function() -- Line: 14
+        return 0
+    end,
+    Wetness = function() -- Line: 18
+        return 0
+    end,
+    GripWetness = function() -- Line: 22
+        return 0
+    end,
+    Covered = function(a1) -- Line: 26; types: a1: vector
+        return false
+    end,
+}
