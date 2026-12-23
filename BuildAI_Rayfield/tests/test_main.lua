@@ -1292,4 +1292,61 @@ test("manual missing uplink lead is ordered once, not delegated to street shop",
   eq(bought, 1)
 end)
 
+test("server orders batch twenty ready-built nodes in one shop request", function()
+  local _, internals = loadFresh()
+  local BA = internals.B.BuildAI
+  BA.mayBuy = function() return true end
+  BA.orderRoom = function() return 12 end
+  BA.maxBuyQuantity = function() return 50 end
+  BA.price = function() return 1 end
+  local quantities = {}
+  BA.call = function(remote, action, id, qty)
+    eq(remote, "ShopIntent")
+    eq(action, "Buy")
+    eq(id, "NodeGenABuilt")
+    quantities[#quantities + 1] = qty
+    return true, "order"
+  end
+  local ok, _, _, bought = BA.buy("NodeGenABuilt", 20)
+  check(ok)
+  eq(bought, 20)
+  listEq(quantities, { 20 })
+  quantities = {}
+  BA.orderRoom = function() return 2 end
+  ok, _, _, bought = BA.buy("NodeGenABuilt", 120)
+  check(ok)
+  eq(bought, 100, "honors both the per-order cap and pending slots")
+  listEq(quantities, { 50, 50 })
+  quantities = {}
+  BA.orderRoom = function() return 12 end
+  ok, _, _, bought = BA.buy("NodeGenABuilt", 53)
+  check(ok)
+  eq(bought, 53)
+  listEq(quantities, { 50, 3 })
+end)
+
+test("manual bulk plans twenty ready-built nodes for five eligible bays without double counting stock", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  BA.price = function() return 1 end
+  BA.cable = function() return nil end
+  K.rackIn = function() return nil end
+  D.fiberLit = function(_, bay) return bay.bay ~= "A6" end
+  local bays = {}
+  for i = 1, 7 do bays[i] = { bay = "A" .. i, live = true } end
+  local recipe = { kind = "GenA", fiber = true, rack = "RackR4L", readyItem = "NodeGenABuilt", nodeItem = "NodeGenABuilt",
+    nodeCase = "NodeGenA", nodeParts = {}, nodeCount = 4, needs = { RackR4L = 1, NodeGenABuilt = 4 } }
+  local W = { racks = {}, machines = {}, loose = {}, packs = {}, boxes = {}, leadBoxes = {}, cables = {} }
+  local missing, _, n = D.manualBulkNeed(W, bays[1], recipe, bays, { manualShare = 100 })
+  eq(n, 5)
+  eq(missing.NodeGenABuilt, 20)
+  eq(missing.RackR4L, 5)
+  W.machines = { { uid = "loose", id = "NodeGenA", state = "Loose" }, { uid = "installed", id = "NodeGenA", state = "Racked", racked = true, bay = "A2" } }
+  W.racks = { { uid = "enclosed", id = "RackR4L", state = "Loose", enclosed = true } }
+  missing, _, n = D.manualBulkNeed(W, bays[1], recipe, bays, { manualShare = 100 })
+  eq(n, 5)
+  eq(missing.NodeGenABuilt, 18)
+  eq(missing.RackR4L, 4)
+end)
+
 runTests()

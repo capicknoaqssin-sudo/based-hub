@@ -2022,10 +2022,13 @@ function BA.mayBuy(id, count)
   if not (BA.cable(id) or (item and item.Source == "Device")) then return true end
   local now = os.clock()
   if BA.stopped[id] and now < BA.stopped[id] then return false end
-  local W = BA.W or BA.scan()
+  local activeLot = BA.activeLot()
+  local W = BA.W
+  if activeLot and (not W or W.lot ~= activeLot) then W = BA.scan(activeLot) end
+  W = W or BA.scan()
   local log = BA.ledger[id]
-  if not log or now - log.at > 600 then
-    log = { at = now, times = {}, used = inUse(W, id) }
+  if not log or log.lot ~= W.lot or now - log.at > 600 then
+    log = { at = now, times = {}, used = inUse(W, id), lot = W.lot }
     BA.ledger[id] = log
   end
   local used, landed = inUse(W, id) - log.used, 0
@@ -2040,18 +2043,33 @@ function BA.mayBuy(id, count)
   end
   return true, log
 end
+function BA.maxBuyQuantity()
+  local context = BA.unlockContext()
+  local tier = context and context.Premises or BA.topPremises()
+  local economy = BA.core("Economy")
+  local direct = economy and tonumber((BA.ask(economy.MaxQuantity, tier)))
+  if direct and direct >= 1 then return math.floor(direct) end
+  local balancing = BA.bal("Economy")
+  local delivery = balancing and balancing.Delivery or {}
+  local byTier = delivery.MaxByTier or {}
+  return math.max(1, math.floor(tonumber(byTier[tier]) or tonumber(delivery.MaxQuantity)
+    or ({ Garage = 10, Apartment = 10, SmallWarehouse = 25, BigWarehouse = 50, DesertHall = 50 })[tier] or 10))
+end
 function BA.buy(id, count)
-  count = count or 1
+  count = math.floor(tonumber(count) or 1)
+  if count < 1 then return false, "BadQuantity", "Quantity must be positive", 0 end
   local help = BA.help
   if help and not BA.may("Order") then return false, "Off:Order", "Orders are off on this lot", 0 end
   local fine, log = BA.mayBuy(id, count)
   if not fine then return false, "Stopped", "not again for now", 0 end
-  if BA.orderRoom() < 1 then return false, "TooManyOrders", "Too many orders on the way", 0 end
-  local item, row = BA.shop()[id], BA.row(id)
-  local single = item and (item.Source == "Cable" or item.Source == "Device" or item.Source == "Built") or BA.cable(id) ~= nil or (row ~= nil and row.Box == "Crate")
+  local slots = BA.orderRoom()
+  if slots < 1 then return false, "TooManyOrders", "Too many orders on the way", 0 end
+  local limit = BA.maxBuyQuantity()
   local got, order, text = 0, nil, nil
-  while got < count do
-    local batch = single and not (BA.cable(id) and count >= 4) and 1 or count
+  while got < count and slots > 0 do
+    -- The game validates quantity per order, not per product type. Built nodes
+    -- use pallets/containers and can be bought in the same batch as other SKUs.
+    local batch = math.min(count - got, limit)
     local ok, value, why = BA.call("ShopIntent", "Buy", id, batch, help and help.owner or nil)
     if not ok then
       if got == 0 then return false, value, why, 0 end
@@ -2059,6 +2077,7 @@ function BA.buy(id, count)
       break
     end
     order = value
+    slots -= 1
     got += batch
     BA.did.bought = (BA.did.bought or 0) + batch
     BA.spent = (BA.spent or 0) + BA.price(id) * batch
@@ -3249,19 +3268,23 @@ end
 function D.manualNodeUnassigned(machine)
   return not machine.racked and (machine.bay == nil or machine.bay == "")
 end
-function D.manualMissing(W, recipe, bay)
+function D.manualMissing(W, recipe, bay, group)
   local have, missing = {}, {}
+  local function owns(name) return name == bay.bay or (group and group[name] == true) end
   local function add(id, count) if id then have[id] = (have[id] or 0) + (count or 1) end end
   local own = {}
   for _, rack in ipairs(W.racks or {}) do
-    if rack.bolted and rack.bay == bay.bay then add(rack.id) own[rack.uid] = true end
-    if not rack.bolted and not rack.enclosed and (rack.state == "Loose" or rack.state == "Held") then add(rack.id) end
+    if rack.bolted and owns(rack.bay) then add(rack.id) own[rack.uid] = true end
+    -- Delivered racks may still be inside a truck or wrapped pallet; count
+    -- their actual entries, even before they can be picked up.
+    if not rack.bolted and (rack.state == "Loose" or rack.state == "Held" or rack.enclosed)
+      and (not rack.bay or rack.bay == "" or owns(rack.bay)) then add(rack.id) end
   end
   for _, machine in ipairs(W.machines or {}) do
-    if D.manualNodeMatches(machine, recipe) and (machine.bay == bay.bay or D.manualNodeUnassigned(machine)) then
+    if D.manualNodeMatches(machine, recipe) and (owns(machine.bay) or D.manualNodeUnassigned(machine)) then
       -- Convert delivered chassis back to the shop SKU for inventory accounting.
       add(recipe.nodeItem or recipe.nodeCase)
-      if machine.bay == bay.bay then own[machine.uid] = true end
+      if owns(machine.bay) then own[machine.uid] = true end
       if #(recipe.nodeParts or {}) > 0 then
         local sockets = {}
         for _, socket in ipairs(BA.sockets(BA.machineOf(machine.model))) do sockets[socket.Path] = socket end
@@ -3293,6 +3316,33 @@ function D.manualMissing(W, recipe, bay)
   local price = 0
   for id, count in pairs(missing) do price += BA.price(id) * count end
   return missing, price
+end
+-- A rolling order window: buy for up to five compatible bays (20 ready-built
+-- servers at four per rack), while reserving/assembling only the current bay.
+function D.manualBulkNeed(W, bay, recipe, bays, O)
+  if not (recipe.readyItem and recipe.nodeItem == recipe.readyItem and recipe.nodeCount and recipe.nodeCount > 0) then
+    local missing, price = D.manualMissing(W, recipe, bay)
+    return missing, price, 1
+  end
+  local group = { [bay.bay] = true }
+  local n = 1
+  local K = BA.racks
+  for _, other in ipairs(bays or {}) do
+    if n >= 5 then break end
+    if not group[other.bay] and other.live and not other.taken and D.manualOwn(other.bay, bays, O.manualShare)
+      and not D.manualWork_[other.bay] and not D.manual_[other.bay]
+      and not (D.ordered_[other.bay] and os.clock() - D.ordered_[other.bay] < 300)
+      and (not recipe.fiber or D.fiberLit(W, other)) and not K.rackIn(W, other.bay) then
+      local assigned = false
+      for _, rack in ipairs(W.racks or {}) do if rack.bay == other.bay then assigned = true break end end
+      if not assigned then group[other.bay], n = true, n + 1 end
+    end
+  end
+  local bulk = table.clone(recipe)
+  bulk.needs = {}
+  for id, count in pairs(recipe.needs or {}) do bulk.needs[id] = count * n end
+  local missing, price = D.manualMissing(W, bulk, bay, group)
+  return missing, price, n
 end
 function D.manualAffordable(price, O)
   return price <= BA.cash() * (1 - (O.desertKeep or 10) / 100)
@@ -3337,7 +3387,7 @@ function D.manualStep(W, bay, recipe, physicalOnly)
   if not rack then
     local loose
     for _, entry in ipairs(W.racks or {}) do
-      if entry.id == recipe.rack and not entry.bolted and not entry.enclosed and (entry.state == "Loose" or entry.state == "Held")
+      if entry.id == recipe.rack and not entry.bolted and not entry.enclosed and not (W.covered or {})[entry.uid] and (entry.state == "Loose" or entry.state == "Held")
         and (not entry.bay or entry.bay == "" or entry.bay == bay.bay) then loose = entry break end
     end
     if not loose then
@@ -3462,7 +3512,7 @@ function D.manualPhysicalReady(W, bay, recipe)
   local rack = K.rackIn(W, bay.bay)
   if not rack then
     for _, entry in ipairs(W.racks or {}) do
-      if entry.id == recipe.rack and not entry.bolted and not entry.enclosed and (entry.state == "Loose" or entry.state == "Held")
+      if entry.id == recipe.rack and not entry.bolted and not entry.enclosed and not (W.covered or {})[entry.uid] and (entry.state == "Loose" or entry.state == "Held")
         and (not entry.bay or entry.bay == "" or entry.bay == bay.bay) then
         if not K.bayOk(bay.bay) then return false end
         if recipe.liquid and not K.loopLive(W, bay) then return false end
@@ -3591,6 +3641,7 @@ function D.manualJob(W)
     return nil
   end
   local missing, price = D.manualMissing(W, recipe, bay)
+  local orderMissing, _, bulkBays = D.manualBulkNeed(W, bay, recipe, bays, O)
   local physical = D.manualPhysicalReady(W, bay, recipe)
   local service = false
   local rackOnBay = BA.racks.rackIn(W, bay.bay)
@@ -3641,7 +3692,7 @@ function D.manualJob(W)
     D.manualPending_[bay.bay] = pending
     for id, record in pairs(pending) do
       if record then
-        local nowMissing = missing[id] or 0
+        local nowMissing = (record.bulk and orderMissing[id] or missing[id]) or 0
         local arrived = math.max(0, record.missing - nowMissing)
         record.remaining = math.max(0, (record.remaining or record.missing) - arrived)
         record.missing = nowMissing
@@ -3649,7 +3700,7 @@ function D.manualJob(W)
         if nowMissing == 0 or record.remaining == 0 then pending[id] = nil
         elseif os.clock() - record.at >= 180 then
           pending[id] = nil
-          return manualFail(bay, "waiting for " .. id .. " on the desert lot; if delivered elsewhere, print Economy.Orders and both lots' Objects")
+          if missing[id] then return manualFail(bay, "waiting for " .. id .. " on the desert lot; if delivered elsewhere, print Economy.Orders and both lots' Objects") end
         end
       end
     end
@@ -3663,7 +3714,7 @@ function D.manualJob(W)
     end
     if opened then BA.note("Opened desert deliveries for bay " .. bay.bay .. ".") end
     local ids = {}
-    for id in pairs(missing) do ids[#ids + 1] = id end
+    for id in pairs(orderMissing) do ids[#ids + 1] = id end
     table.sort(ids, function(a, b)
       if a == recipe.rack then return b ~= recipe.rack end
       if b == recipe.rack then return false end
@@ -3675,21 +3726,22 @@ function D.manualJob(W)
     local coming = BA.coming()
     for _, id in ipairs(ids) do
       if not pending[id] then
-        local amount = math.min(math.max(0, missing[id] - (coming[id] or 0)), math.floor(budget / math.max(1, BA.price(id))))
+        local amount = math.min(math.max(0, orderMissing[id] - (coming[id] or 0)), math.floor(budget / math.max(1, BA.price(id))), BA.maxBuyQuantity())
         if amount > 0 and BA.buyable(id) and BA.orderRoom() > 0 then
           local ok, value, text, bought = BA.buy(id, amount)
           if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
           bought = tonumber(bought) or amount
           if bought <= 0 then return manualFail(bay, "Shop confirmed no units of " .. id) end
           budget -= bought * BA.price(id)
-          pending[id] = { at = os.clock(), missing = missing[id], remaining = bought }
-          BA.note(string.format("Manual desert install: bought %d %s for bay %s.", bought, id, bay.bay))
+          pending[id] = { at = os.clock(), missing = orderMissing[id], remaining = bought, bulk = bulkBays > 1 }
+          BA.note(string.format("Manual bulk: bought %d %s for up to %d bays (starting %s).", bought, id, bulkBays, bay.bay))
         end
       end
     end
-    if next(pending) ~= nil or next(missing) ~= nil then
-      -- deliveries still coming: poll again shortly, nothing to assemble yet
-      D.manualReason = next(pending) and ("Bay " .. bay.bay .. " waiting for deliveries; mounting available parts") or ("Bay " .. bay.bay .. " waiting for stock, shop unlock or cash")
+    if next(missing) ~= nil then
+      -- A single bay may be assembled/wired as soon as its own supplies are
+      -- available; never wait for every other bay's bulk orders to land.
+      D.manualReason = next(pending) and ("Bay " .. bay.bay .. " waiting for deliveries (bulk); mounting available parts") or ("Bay " .. bay.bay .. " waiting for stock, shop unlock or cash")
       D.wait.manual = os.clock() + 1
       return
     end
