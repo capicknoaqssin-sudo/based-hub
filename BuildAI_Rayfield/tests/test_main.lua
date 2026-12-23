@@ -813,7 +813,7 @@ test("LOOP4 manual purchase respects cash reserve and only missing stock", funct
   check(string.find(D.manualReason or "", "Keep back", 1, true) ~= nil)
 end)
 
-test("LOOP4 liquid manual install waits for the selected pod loop", function()
+test("LOOP4 liquid manual buys before loop, assembles after loop live", function()
   local _, internals = loadFresh()
   local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
   D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
@@ -822,15 +822,28 @@ test("LOOP4 liquid manual install waits for the selected pod loop", function()
   D.bays = function() return { { bay = "C1", pod = 3, live = true } } end
   D.manualRecipe = function() return { kind = "Liquid", liquid = true, needs = { Rack = 1 } } end
   D.bestManualKind = function() return "Liquid" end
-  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  local W = { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} }
+  BA.scan = function() return W end
   K.rackIn = function() return nil end
   K.loopLive = function() return false end
   BA.cash = function() return 100 end
   BA.price = function() return 1 end
-  eq(D.manualJob(), nil)
-  check(string.find(D.manualReason or "", "pod 3", 1, true) ~= nil)
+  BA.buyable = function() return true end
+  local bought, stepped = 0, false
+  BA.buy = function() bought += 1 return true end
+  D.manualStep = function(_, bay) stepped = true D.manualWork_[bay.bay] = nil return true end
+  local job = D.manualJob()
+  check(job ~= nil, "buying proceeds before the loop is live")
+  job.run()
+  eq(bought, 1, "rack is bought up front")
+  eq(stepped, false, "assembly waits for the loop")
+  W.loose = { { id = "Rack", uid = "r1", state = "Loose" } }
   K.loopLive = function() return true end
-  check(D.manualJob() ~= nil, "live loop unblocks manual assembly")
+  D.wait.manual = 0
+  local job2 = D.manualJob()
+  check(job2 ~= nil)
+  job2.run()
+  eq(stepped, true, "live loop unblocks manual assembly")
 end)
 
 test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", function()
@@ -857,7 +870,7 @@ test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", fu
     { id = "DesertPod3", ready = true, price = 100000000, job = { Name = "Pod 3 wiring", Premises = "DesertHall", Requires = {} } },
   }, {} end
   eq(D.loopPod(), 3, "empty manual liquid bay must signal its pod to the electrician")
-  eq(D.manualJob(), nil, "manual still waits until the loop is live")
+  check(D.manualJob() ~= nil, "manual buying proceeds while the loop is ordered")
   local job = X.nextJob({ jobShare = 0.5, jobsAlways = false })
   eq(job and job.id, "DesertPod3", "electrician receives the pod prerequisite order")
   D.O.manualInstall = false
@@ -872,7 +885,7 @@ test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
   local _, internals = loadFresh()
   local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
   BA.bal = function(name)
-    if name == "Staff" then return { Kinds = { GenA = { TF = 102400, Fiber = true, Parts = { RackR4L = 1, NodeGenABuilt = 4, CoolantHose = 1, RackCord = 1, PatchPower = 4, FiberLead = 4 } } } } end
+    if name == "Staff" then return { KindOrder = { "GenA" }, Kinds = { GenA = { TF = 102400, Fiber = true, Parts = { RackR4L = 1, NodeGenABuilt = 4, CoolantHose = 1, RackCord = 1, PatchPower = 4, FiberLead = 4 } } } } end
     if name == "Shop" then return { Prebuilt = { Items = { NodeGenABuilt = { Class = "GenANode", Price = 40300000 } } } } end
     return nil
   end
@@ -888,9 +901,12 @@ test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
   eq(recipe.fiber, true)
   BA.buyable = function() return false end
   local locked = D.manualRecipe("GenA")
-  eq(locked.nodeCase, "NodeGenA", "locked ready-built falls back to case plus parts")
-  eq(locked.needs.NodeGenA, 4)
-  eq(locked.needs.RAMX, 4)
+  eq(locked.nodeCase, "NodeGenABuilt", "recipe still buys the ready-built whole")
+  eq(locked.needs.NodeGenABuilt, 4)
+  eq(locked.needs.NodeGenA, nil, "never buys case and socket parts separately")
+  BA.data = function() return { Sites = { Desert = { FiberRows = "A" } } } end
+  local W = { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} }
+  eq(D.bestManualKind(W, { bay = "A1", row = "A" }), nil, "locked ready-built excludes the kind instead of assembling parts")
 end)
 
 test("LOOP4 manual buys every missing item in one run", function()

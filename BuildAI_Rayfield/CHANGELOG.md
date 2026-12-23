@@ -335,10 +335,13 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   compartilham um scan só por avaliação. Treze testes novos cobrem configuração,
   exclusão de baias, caixa, loop, sequência física, recuo, a regressão do pod
   manual vazio, fibra por fileira e o poll de entrega.
-  Terceira correção: quando o nó ready-built está comprável na loja, a receita
-  manual o compra inteiro (ex.: Corbel R4L + A8 ready-built) em vez de expandir
-  em gabinete e peças; travado, mantém o fallback de montar das peças. Também
-  corrige a detecção do rack da receita (RackCord não sobrescreve mais o rack).
+  Terceira correção: a receita manual sempre compra o nó ready-built inteiro
+  (ex.: Corbel R4L + A8 ready-built da loja) — nunca gabinete/peças separadas
+  para montar o nó; travado na loja, o kind é excluído em vez de montar das
+  peças. Também corrige a detecção do rack da receita (RackCord não sobrescreve
+  mais o rack). E a compra da montagem manual não espera mais o liquid loop:
+  compra e parafusa o rack antes, pausando só na etapa do coolant até o loop
+  do pod ficar vivo.
   Quarta correção: a compra manual pede todos os itens que faltam de uma vez
   (todas as ids, contagem cheia, uma rodada) em vez de um id por entrega, e a
   montagem roda em sequência com rescan entre passos na mesma execução.

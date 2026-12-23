@@ -3102,8 +3102,9 @@ function D.manualCandidate(W, bays, share)
   end
   return nil
 end
--- Staff recipes include ready-built nodes. Their shop unlock still needs HandBuilt, so expand each
--- prebuilt node into the class's case and socket parts for the manual path.
+-- Staff recipes include ready-built nodes: the manual path buys them whole (never
+-- case/socket parts separately). A locked ready-built excludes the kind in
+-- bestManualKind via the buyable check on missing parts.
 function D.manualRecipe(kind)
   local staff = BA.bal("Staff")
   local row = staff and staff.Kinds and staff.Kinds[kind]
@@ -3116,18 +3117,11 @@ function D.manualRecipe(kind)
     local count = tonumber(amount)
     if type(id) ~= "string" or not count or count < 1 then return nil, "Invalid Staff recipe for " .. tostring(kind) end
     local item = items[id]
-    if item and item.Class and BA.buyable(id) then
-      -- ready-built node itself is on sale: buy it whole and slide it in, no case/parts assembly
+    if item and item.Class then
+      -- ready-built node is bought whole and slid in: never buy its case/socket parts separately
       if recipe.nodeCase and recipe.nodeCase ~= id then return nil, "Mixed node classes in " .. tostring(kind) end
       recipe.nodeCase, recipe.nodeParts, recipe.nodeCount = id, {}, recipe.nodeCount + count
       add(id, count)
-    elseif item and item.Class then
-      local class = BA.classes()[item.Class]
-      if not (class and class.case and type(class.parts) == "table") then return nil, "No class parts for " .. id end
-      if recipe.nodeCase and recipe.nodeCase ~= class.case then return nil, "Mixed node classes in " .. tostring(kind) end
-      recipe.nodeCase, recipe.nodeParts, recipe.nodeCount = class.case, class.parts, recipe.nodeCount + count
-      add(class.case, count)
-      for _, part in ipairs(class.parts) do add(part.Part, count) end
     else
       add(id, count)
       local part = BA.row(id)
@@ -3319,10 +3313,6 @@ function D.manualJob(W)
   if D.manualWork_[bay.bay] then kind = D.manualWork_[bay.bay].kind else kind, blocked = D.bestManualKind(W, bay) end
   local recipe, why = kind and D.manualRecipe(kind)
   if not recipe then D.manualReason = blocked or why or "No manual Staff recipe is available; print Staff.Kinds and Shop.Prebuilt.Items" return nil end
-  if recipe.liquid and not BA.racks.loopLive(W, bay) then
-    D.manualReason = "Bay " .. bay.bay .. " waits for desert pod " .. tostring(bay.pod or "?") .. " liquid loop (Electrician)"
-    return nil
-  end
   if recipe.fiber and not D.fiberLit(W, bay) then
     D.manualReason = "Bay " .. bay.bay .. " waits for fiber in row " .. tostring(D.fiberRow(bay) or "?") .. ": lay it from a fiber drum"
     return nil
@@ -3380,7 +3370,16 @@ function D.manualJob(W)
     -- assemble in one run: rescan between steps so each step sees the last one land
     local steps = 0
     while steps < 40 do
-      local ok, why = D.manualStep(BA.scan(W.lot), bay, recipe)
+      local W2 = BA.scan(W.lot)
+      if recipe.liquid and not BA.racks.loopLive(W2, bay) then
+        local rack = BA.racks.rackIn(W2, bay.bay)
+        if rack and rack.bolted then
+          D.manualReason = "Bay " .. bay.bay .. " waits for desert pod " .. tostring(bay.pod or "?") .. " liquid loop (Electrician)"
+          D.wait.manual = os.clock() + 6
+          return
+        end
+      end
+      local ok, why = D.manualStep(W2, bay, recipe)
       if not ok then
         if why then manualFail(bay, why) end
         return
