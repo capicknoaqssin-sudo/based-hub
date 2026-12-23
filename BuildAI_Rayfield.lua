@@ -3121,6 +3121,23 @@ function D.manualCandidate(W, bays, share)
   end
   return nil
 end
+-- A manual bay whose rack is already bolted (a reload mid-install loses the in-memory work state):
+-- resume it when the best kind's recipe rack is the one standing there. Technicians skip manual
+-- bays while manual install is on, so a bolted rack in one is ours to finish, never theirs.
+function D.manualResume(W, bays, share)
+  local K = BA.racks
+  for _, bay in ipairs(bays or {}) do
+    if D.manualOwn(bay.bay, bays, share) and bay.live and not bay.taken then
+      local rack = K and K.rackIn(W, bay.bay)
+      if rack then
+        local kind = D.bestManualKind(W, bay)
+        local recipe = kind and D.manualRecipe(kind)
+        if recipe and recipe.rack == rack.id then return bay, kind end
+      end
+    end
+  end
+  return nil
+end
 -- Staff recipes include ready-built nodes: the manual path buys them whole (never
 -- case/socket parts separately). A locked ready-built excludes the kind in
 -- bestManualKind via the buyable check on missing parts.
@@ -3326,6 +3343,14 @@ function D.manualJob(W)
   local bays = D.bays()
   local bay
   for _, entry in ipairs(bays) do if D.manualWork_[entry.bay] and D.manualGuard(entry.bay, W) then bay = entry break end end
+  if not bay then
+    local resumed, resumedKind = D.manualResume(W, bays, O.manualShare)
+    if resumed then
+      bay = resumed
+      D.manual_[bay.bay] = os.clock()
+      D.manualWork_[bay.bay] = { kind = resumedKind }
+    end
+  end
   bay = bay or D.manualCandidate(W, bays, O.manualShare)
   if not bay then D.manualReason = "No free manual bay; check bay share, assignments and Staff orders" return nil end
   local kind, blocked

@@ -881,6 +881,23 @@ test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", fu
   eq(D.loopPod(), nil, "non-liquid manual kind needs no loop order")
 end)
 
+test("LOOP4 manual resume retakes a bolted rack bay after reload", function()
+  local _, internals = loadFresh()
+  local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
+  local bays = { { bay = "A1", live = true }, { bay = "A2", live = true } }
+  local W = { racks = { { id = "RackR4L", uid = "r1", bolted = true, bay = "A2" } },
+    machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, cables = {}, used = {} }
+  D.manualRecipe = function(kind) return { kind = kind, rack = "RackR4L", needs = { RackR4L = 1 } } end
+  D.bestManualKind = function() return "GenA" end
+  local bay, kind = D.manualResume(W, bays, 100)
+  check(bay and bay.bay == "A2", "bolted rack bay is resumed")
+  eq(kind, "GenA")
+  eq(D.manualResume(W, bays, 0), nil, "no manual share, no resume")
+  W.racks[1].id = "OtherRack"
+  eq(D.manualResume(W, bays, 100), nil, "a foreign rack is not resumed")
+  eq(BA.racks.rackIn(W, "A2").id, "OtherRack")
+end)
+
 test("BA.holding sees the held item on the desert lot", function()
   local _, internals = loadFresh()
   local BA = internals.B.BuildAI

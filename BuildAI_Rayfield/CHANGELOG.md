@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 50 testes simulados + checagens estáticas + benchmarks
+- Validação: 51 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -349,8 +349,10 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   lá — a varredura da rua não enxergava o item segurado no deserto, então
   take/put-down da montagem manual julgavam as mãos sempre vazias (o cabo
   tirado da caixa era mandado pegar de novo estando na mão) e a montagem
-  parava com as peças no chão depois da compra.
-  50 testes e checagens estáticas passam.
+  parava com as peças no chão depois da compra. E a retomada: baia manual
+  com rack já parafusado (reload no meio da montagem) é retomada e terminada
+  em vez de ignorada como ocupada.
+  51 testes e checagens estáticas passam.
 
 ## Compatibilidade
 
