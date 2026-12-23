@@ -2180,7 +2180,7 @@ function BA.retryAll()
   table.clear(BA.ledger)
   local G, K, R = BA.rigs, BA.racks, BA.runner
   for _, part in ipairs({ G or {}, K or {}, R or {}, BA.layout or {}, BA.checks or {}, BA.desert or {} }) do
-    for _, name in ipairs({ "wait", "refused", "fails", "blocked", "noReach", "idBad", "bad", "failed", "bayBad", "since", "manualShopWait_" }) do
+    for _, name in ipairs({ "wait", "refused", "fails", "blocked", "noReach", "idBad", "bad", "failed", "bayBad", "since", "manualShopWait_", "manualBayWait_", "manualBoxWait_" }) do
       if type(part[name]) == "table" then table.clear(part[name]) end
     end
   end
@@ -3127,6 +3127,7 @@ end
 
 -- Manual installation owns an evenly spread share of the bay names. Occupancy never changes the partition.
 D.manual_, D.manualWork_, D.manualPending_ = {}, {}, {}
+D.manualBayWait_, D.manualBoxWait_ = {}, {}
 function D.manualOwn(name, bays, share)
   local names = {}
   for _, bay in ipairs(bays or {}) do names[#names + 1] = bay.bay end
@@ -3151,6 +3152,7 @@ function D.manualCandidate(W, bays, share)
     local assigned = false
     for _, rack in ipairs(W.racks or {}) do if rack.bay == bay.bay then assigned = true break end end
     if D.manualOwn(bay.bay, bays, share) and bay.live and not bay.taken and not assigned
+      and os.clock() >= (D.manualBayWait_[bay.bay] or 0) and (not K or K.bayOk(bay.bay))
       and not (K and K.rackIn(W, bay.bay)) and not D.manualGuard(bay.bay, W)
       and not (D.ordered_[bay.bay] and os.clock() - D.ordered_[bay.bay] < 300) then return bay end
   end
@@ -3332,6 +3334,7 @@ function D.manualBulkNeed(W, bay, recipe, bays, O)
   for _, other in ipairs(bays or {}) do
     if n >= 5 then break end
     if not group[other.bay] and other.live and not other.taken and D.manualOwn(other.bay, bays, O.manualShare)
+      and os.clock() >= (D.manualBayWait_[other.bay] or 0) and K.bayOk(other.bay)
       and not D.manualWork_[other.bay] and not D.manual_[other.bay]
       and not (D.ordered_[other.bay] and os.clock() - D.ordered_[other.bay] < 300)
       and (not recipe.fiber or D.fiberLit(W, other)) and not K.rackIn(W, other.bay) then
@@ -3354,6 +3357,41 @@ local function manualFail(bay, reason)
   D.wait.manual = os.clock() + 4
   BA.note("Manual desert install: " .. D.manualReason .. ".")
   return false
+end
+-- A rejected empty bay must not monopolize the next ten minutes of manual work.
+function D.manualDeferBay(bay, reason)
+  D.manualBayWait_[bay.bay] = os.clock() + 45
+  D.manual_[bay.bay], D.manualWork_[bay.bay], D.manualPending_[bay.bay] = nil, nil, nil
+  D.manualReason = "Bay " .. bay.bay .. ": " .. tostring(reason) .. "; trying another bay"
+  D.wait.manual = os.clock() + 0.3
+  BA.note("Manual desert install: " .. D.manualReason)
+  return false
+end
+-- Open only the outermost, accessible package. An OpenBox can remove the uid or
+-- change its children. Never issue a second OpenBox against that same snapshot.
+function D.manualDeliveryBox(W, recipe)
+  local selected, rank
+  for _, box in ipairs(W.boxes or {}) do
+    local priority = box.role == "Container" and 3 or box.role == "Pallet" and 2 or (box.contains and recipe.needs[box.contains] and 1 or 0)
+    if priority > 0 and not box.enclosed and not (W.covered or {})[box.uid] and not box.open and not box.flat
+      and os.clock() >= (D.manualBoxWait_[box.uid] or 0) and (not selected or priority > rank) then
+      selected, rank = box, priority
+    end
+  end
+  return selected
+end
+function D.manualOpenDelivery(W, bay, recipe)
+  local box = D.manualDeliveryBox(W, recipe)
+  if not box then return false end
+  local ok, value, why = BA.openBox(box)
+  D.manualBoxWait_[box.uid] = os.clock() + (ok and 2 or 8)
+  if ok then
+    BA.note("Opened " .. tostring(box.role or "box") .. " for desert bay " .. bay.bay .. "; refreshing stock")
+  else
+    BA.note("Deferred delivery " .. tostring(box.uid) .. ": " .. tostring(why or value) .. "; refreshing stock")
+  end
+  D.wait.manual = os.clock() + 0.3
+  return true
 end
 -- Exactly one supported physical step per job. The desert scan remains local and never replaces BA.W.
 function D.manualNetKind(W, machine, recipe)
@@ -3408,13 +3446,32 @@ function D.manualStep(W, bay, recipe, physicalOnly)
     end
     local marker
     for _, entry in ipairs(K.bays(W)) do if entry.bay == bay.bay then marker = entry break end end
+    if not marker then return D.manualDeferBay(bay, "rack marker is missing") end
+    if not marker.live or not K.bayOk(bay.bay) then return D.manualDeferBay(bay, "rack bay is not available") end
+    if not K.dropOf(W, marker) then return D.manualDeferBay(bay, "power drop is missing") end
+    if recipe.liquid and not K.loopLive(W, marker) then return D.manualDeferBay(bay, "coolant loop is not live") end
     local view = BA.controller("RackView")
-    local spot = marker and view and BA.ask(view.BayFor, loose.model, CFrame.new(marker.pos))
-    if not (marker and K.bayOk(bay.bay) and K.dropOf(W, marker) and type(spot) == "table"
-      and typeof(spot.CFrame) == "CFrame" and (not spot.Bay or spot.Bay == bay.bay)) then
-      return manualFail(bay, "no valid RackView placement/drop; print bay Pod, Live, Bay and the RackView.BayFor result")
+    if not view or type(view.BayFor) ~= "function" then return D.manualDeferBay(bay, "RackView.BayFor unavailable") end
+    local function valid(spot)
+      return type(spot) == "table" and typeof(spot.CFrame) == "CFrame" and (not spot.Bay or spot.Bay == bay.bay)
     end
-    if not K.bolt(W, loose, marker, spot, true) then return manualFail(bay, "rack bolt refused; inspect the last PartIntent PutDown result") end
+    local target = marker.part and marker.part.CFrame or CFrame.new(marker.pos)
+    local spot, reason = BA.ask(view.BayFor, loose.model, target)
+    if not valid(spot) then
+      -- RackView can depend on the held model and nearby streamed bay. Retry
+      -- after taking the rack and walking to the actual marker, not a guessed frame.
+      if not BA.take(loose) then return D.manualDeferBay(bay, "rack would not roll") end
+      K.standBy(marker.pos, marker.front, 4)
+      spot, reason = BA.ask(view.BayFor, loose.model, target)
+      if not valid(spot) then spot, reason = BA.ask(view.BayFor, loose.model, CFrame.new(marker.pos)) end
+      if not valid(spot) then
+        local size = BA.layout and BA.layout.sizeOf(loose.model) or Vector3.new(4.2, 6.4, 4)
+        BA.putDown(K.aside(BA.scan(W.lot), size, nil))
+        return D.manualDeferBay(bay, "RackView did not snap (" .. tostring(reason or (type(spot) == "table" and spot.Bay) or "no frame") .. ")")
+      end
+    end
+    if not K.bolt(W, loose, marker, spot, true) then return D.manualDeferBay(bay, "rack bolt refused") end
+    D.manualBayWait_[bay.bay] = nil
     return true
   end
   if physicalOnly then return D.manualPlaceNode(W, bay, recipe, rack) end
@@ -3687,6 +3744,7 @@ function D.manualJob(W)
     D.manual_[bay.bay] = D.manual_[bay.bay] or os.clock()
     D.manualWork_[bay.bay] = { kind = kind, recipe = recipe }
     D.wait.manual = os.clock() + 0.3
+    if not physical and D.manualOpenDelivery(W, bay, recipe) then return end
     if physical then
       local progressedAny = false
       for _ = 1, 6 do
@@ -3706,7 +3764,7 @@ function D.manualJob(W)
     end
     if service then
       local worked = D.manualStep(BA.scan(W.lot), bay, recipe)
-      if worked then return end
+      if worked or not D.manualWork_[bay.bay] then return end
     end
     local pending = D.manualPending_[bay.bay] or {}
     D.manualPending_[bay.bay] = pending
@@ -3724,18 +3782,7 @@ function D.manualJob(W)
         end
       end
     end
-    local opened = false
-    for _, box in ipairs(W.boxes or {}) do
-      if (box.contains and recipe.needs[box.contains]) or box.role == "Pallet" or box.role == "Container" then
-        local ok, value, text = BA.openBox(box)
-        if not ok then return manualFail(bay, "box " .. tostring(box.uid) .. " would not open: " .. tostring(text or value)) end
-        opened = true
-      end
-    end
-    if opened then
-      BA.note("Opened desert deliveries for bay " .. bay.bay .. ".")
-      return -- rescan newly accessible stock before buying again
-    end
+    if D.manualOpenDelivery(BA.scan(W.lot), bay, recipe) then return end
     local ids = {}
     for id in pairs(orderMissing) do ids[#ids + 1] = id end
     table.sort(ids, function(a, b)
@@ -3773,7 +3820,6 @@ function D.manualJob(W)
       D.wait.manual = os.clock() + 1
       return
     end
-    if opened then return end
     D.manualReason = nil
     -- assemble in one run: rescan between steps so each step sees the last one land
     local steps = 0

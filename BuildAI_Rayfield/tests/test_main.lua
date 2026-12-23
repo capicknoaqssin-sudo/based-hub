@@ -1375,4 +1375,39 @@ test("bulk fiber in boxes is accounted for before any node is wired", function()
   check(BA.mayBuy("FiberLead", 1), "visible late delivery releases the local hold")
 end)
 
+test("manual deliveries open container before enclosed pallets and refresh between requests", function()
+  local _, internals = loadFresh()
+  local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
+  local truck = { uid = "truck", role = "Container" }
+  local pallet = { uid = "pallet", role = "Pallet", enclosed = truck }
+  local crate = { uid = "crate", role = "Crate", contains = "NodeGenA", enclosed = pallet }
+  local W = { boxes = { crate, pallet, truck }, covered = {} }
+  local recipe = { needs = { NodeGenA = 4 } }
+  local opened = {}
+  BA.openBox = function(box) opened[#opened + 1] = box.uid return true end
+  check(D.manualOpenDelivery(W, { bay = "I3" }, recipe))
+  listEq(opened, { "truck" })
+  check(not D.manualOpenDelivery(W, { bay = "I3" }, recipe), "stale scan must not reopen truck or enclosed boxes")
+  W.boxes, pallet.enclosed = { crate, pallet }, nil
+  check(D.manualOpenDelivery(W, { bay = "I3" }, recipe))
+  listEq(opened, { "truck", "pallet" })
+  W.boxes, crate.enclosed = { crate }, nil
+  check(D.manualOpenDelivery(W, { bay = "I3" }, recipe))
+  listEq(opened, { "truck", "pallet", "crate" })
+end)
+
+test("invalid empty bay releases work and does not block next bay", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  local bays = { { bay = "I3", live = true }, { bay = "I4", live = true } }
+  local W = { racks = {} }
+  K.rackIn = function() return nil end
+  D.manual_.I3, D.manualWork_.I3, D.manualPending_.I3 = 1, { kind = "GenA" }, {}
+  eq(D.manualDeferBay(bays[1], "no frame"), false)
+  eq(D.manualWork_.I3, nil)
+  eq(D.manualCandidate(W, bays, 100).bay, "I4")
+  D.manualBayWait_.I3 = 0
+  eq(D.manualCandidate(W, bays, 100).bay, "I3")
+end)
+
 runTests()
