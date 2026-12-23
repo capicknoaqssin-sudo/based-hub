@@ -868,6 +868,31 @@ test("LOOP4 empty manual liquid bay signals its pod loop (no circular wait)", fu
   eq(D.loopPod(), nil, "non-liquid manual kind needs no loop order")
 end)
 
+test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
+  local _, internals = loadFresh()
+  local BA, D = internals.B.BuildAI, internals.B.BuildAI.desert
+  BA.bal = function(name)
+    if name == "Staff" then return { Kinds = { GenA = { TF = 102400, Fiber = true, Parts = { RackR4L = 1, NodeGenABuilt = 4, CoolantHose = 1, RackCord = 1, PatchPower = 4, FiberLead = 4 } } } } end
+    if name == "Shop" then return { Prebuilt = { Items = { NodeGenABuilt = { Class = "GenANode", Price = 40300000 } } } } end
+    return nil
+  end
+  BA.classes = function() return { GenANode = { case = "NodeGenA", parts = { { Part = "RAMX", Socket = "S1" } } } } end
+  BA.buyable = function(id) return id == "NodeGenABuilt" end
+  local recipe = D.manualRecipe("GenA")
+  check(recipe ~= nil)
+  eq(recipe.nodeCase, "NodeGenABuilt", "ready-built node is bought whole")
+  eq(recipe.needs.NodeGenABuilt, 4)
+  eq(recipe.needs.NodeGenA, nil, "case is not bought separately")
+  eq(recipe.nodeParts[1], nil, "no socket parts to assemble")
+  eq(recipe.rack, "RackR4L")
+  eq(recipe.fiber, true)
+  BA.buyable = function() return false end
+  local locked = D.manualRecipe("GenA")
+  eq(locked.nodeCase, "NodeGenA", "locked ready-built falls back to case plus parts")
+  eq(locked.needs.NodeGenA, 4)
+  eq(locked.needs.RAMX, 4)
+end)
+
 test("LOOP4 fiber kinds only go to lit rows (technicians and manual)", function()
   local _, internals = loadFresh()
   local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks

@@ -3116,7 +3116,12 @@ function D.manualRecipe(kind)
     local count = tonumber(amount)
     if type(id) ~= "string" or not count or count < 1 then return nil, "Invalid Staff recipe for " .. tostring(kind) end
     local item = items[id]
-    if item and item.Class then
+    if item and item.Class and BA.buyable(id) then
+      -- ready-built node itself is on sale: buy it whole and slide it in, no case/parts assembly
+      if recipe.nodeCase and recipe.nodeCase ~= id then return nil, "Mixed node classes in " .. tostring(kind) end
+      recipe.nodeCase, recipe.nodeParts, recipe.nodeCount = id, {}, recipe.nodeCount + count
+      add(id, count)
+    elseif item and item.Class then
       local class = BA.classes()[item.Class]
       if not (class and class.case and type(class.parts) == "table") then return nil, "No class parts for " .. id end
       if recipe.nodeCase and recipe.nodeCase ~= class.case then return nil, "Mixed node classes in " .. tostring(kind) end
@@ -3126,7 +3131,7 @@ function D.manualRecipe(kind)
     else
       add(id, count)
       local part = BA.row(id)
-      if (part and part.Kind == "Rack") or string.match(id, "^Rack") then recipe.rack = id end
+      if (part and part.Kind == "Rack") or (not recipe.rack and id ~= "RackCord" and string.match(id, "^Rack")) then recipe.rack = id end
     end
   end
   if not (recipe.rack and recipe.nodeCase and recipe.nodeCount > 0) then

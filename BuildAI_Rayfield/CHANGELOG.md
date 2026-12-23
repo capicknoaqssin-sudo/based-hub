@@ -20,7 +20,7 @@ original; "rev." ao revisado.
 - Segurança: Rayfield pinado por commit e validado, analytics desligados,
   fail-closed em qualquer falha de carga; nenhuma API nova de executor,
   nenhuma evasão de anticheat; whitelist de remotes intocada.
-- Validação: 46 testes simulados + checagens estáticas + benchmarks
+- Validação: 47 testes simulados + checagens estáticas + benchmarks
   antes/depois sob o mesmo cenário (sem alegação de ganho em aparelho).
 
 ---
@@ -332,10 +332,14 @@ todas as abas/elementos (o Rayfield não expõe build preguiçoso; custo é upst
   e motivo visível; entrega manual pendente é sondada a cada 6 s por até 180 s
   em vez de falhar em 45 s, compra a quantidade que falta de uma vez, a
   partição de baias é intercalada (não um bloco prefixo) e manual+technicians
-  compartilham um scan só por avaliação. Dez testes novos cobrem configuração,
+  compartilham um scan só por avaliação. Onze testes novos cobrem configuração,
   exclusão de baias, caixa, loop, sequência física, recuo, a regressão do pod
-  manual vazio, fibra por fileira e o poll de entrega; 46 testes e checagens
-  estáticas passam.
+  manual vazio, fibra por fileira e o poll de entrega.
+  Terceira correção: quando o nó ready-built está comprável na loja, a receita
+  manual o compra inteiro (ex.: Corbel R4L + A8 ready-built) em vez de expandir
+  em gabinete e peças; travado, mantém o fallback de montar das peças. Também
+  corrige a detecção do rack da receita (RackCord não sobrescreve mais o rack).
+  47 testes e checagens estáticas passam.
 
 ## Compatibilidade
 
