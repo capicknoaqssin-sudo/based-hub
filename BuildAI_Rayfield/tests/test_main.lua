@@ -893,6 +893,55 @@ test("LOOP4 manual recipe buys ready-built node whole when on sale", function()
   eq(locked.needs.RAMX, 4)
 end)
 
+test("LOOP4 manual buys every missing item in one run", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "GenA" end
+  D.manualRecipe = function() return { kind = "GenA", liquid = false, rack = "RackR4L", nodeCase = "NodeGenABuilt", nodeCount = 4, needs = { RackR4L = 1, NodeGenABuilt = 4 } } end
+  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  BA.cash = function() return 1000000000 end
+  BA.price = function() return 1 end
+  BA.buyable = function() return true end
+  local buys = {}
+  BA.buy = function(id, count) buys[id] = count return true end
+  local job = D.manualJob()
+  check(job ~= nil)
+  job.run()
+  eq(buys.RackR4L, 1, "rack bought in the same run")
+  eq(buys.NodeGenABuilt, 4, "all missing nodes bought in the same run, not one delivery at a time")
+  check(D.manualPending_.A1.RackR4L ~= nil and D.manualPending_.A1.NodeGenABuilt ~= nil, "every bought id is pending together")
+end)
+
+test("LOOP4 manual assembles in a loop within one run", function()
+  local _, internals = loadFresh()
+  local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
+  D.O = { manualInstall = true, manualShare = 100, desertKeep = 0 }
+  D.hallBuilt = function() return true end
+  D.lot = function() return {} end
+  D.bays = function() return { { bay = "A1", live = true } } end
+  D.bestManualKind = function() return "Datacenter" end
+  D.manualRecipe = function() return { kind = "Datacenter", liquid = false, rack = "Rack", needs = {} } end
+  BA.scan = function() return { racks = {}, machines = {}, loose = {}, boxes = {}, packs = {}, leadBoxes = {}, used = {} } end
+  K.rackIn = function() return nil end
+  BA.cash = function() return 100 end
+  BA.price = function() return 1 end
+  local calls = 0
+  D.manualStep = function(_, bay)
+    calls += 1
+    if calls == 3 then D.manualWork_[bay.bay] = nil end
+    return true
+  end
+  local job = D.manualJob()
+  check(job ~= nil)
+  job.run()
+  eq(calls, 3, "steps loop inside one run until the bay completes")
+end)
+
 test("LOOP4 fiber kinds only go to lit rows (technicians and manual)", function()
   local _, internals = loadFresh()
   local BA, D, K = internals.B.BuildAI, internals.B.BuildAI.desert, internals.B.BuildAI.racks
@@ -955,7 +1004,7 @@ test("LOOP4 manual delivery pending polls short, then fails late", function()
   check(job2 ~= nil)
   job2.run()
   check(D.wait.manual < os.clock() + 45, "fresh pending delivery polls short")
-  check(string.find(D.manualReason or "", "waiting for Rack", 1, true) ~= nil)
+  check(string.find(D.manualReason or "", "waiting for deliveries", 1, true) ~= nil, "fresh pending delivery polls short")
   D.manualPending_.A1.Rack.at = os.clock() - 999
   D.wait.manual = 0
   local job3 = D.manualJob()

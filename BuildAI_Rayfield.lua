@@ -3336,54 +3336,58 @@ function D.manualJob(W)
   return { score = 31, name = "Install " .. kind .. " in desert bay " .. bay.bay, run = function()
     D.manual_[bay.bay] = D.manual_[bay.bay] or os.clock()
     D.manualWork_[bay.bay] = { kind = kind }
-    D.wait.manual = os.clock() + 6
+    D.wait.manual = os.clock() + 1
     local pending = D.manualPending_[bay.bay] or {}
     D.manualPending_[bay.bay] = pending
     for id, record in pairs(pending) do
       if record then
         if (missing[id] or 0) < record.missing then pending[id] = nil
-        elseif os.clock() - record.at < 180 then
-          -- delivery still on its way: poll short instead of failing the bay for 45 s
-          D.manualReason = "Bay " .. bay.bay .. " waiting for " .. id .. " delivery on the desert lot"
-          D.wait.manual = os.clock() + 6
-          return
-        else
+        elseif os.clock() - record.at >= 180 then
           pending[id] = nil
           return manualFail(bay, "waiting for " .. id .. " on the desert lot; if delivered elsewhere, print Economy.Orders and both lots' Objects")
         end
       end
     end
+    local opened = false
     for _, box in ipairs(W.boxes or {}) do
       if (box.contains and recipe.needs[box.contains]) or box.role == "Pallet" or box.role == "Container" then
         local ok, value, text = BA.openBox(box)
         if not ok then return manualFail(bay, "box " .. tostring(box.uid) .. " would not open: " .. tostring(text or value)) end
-        BA.note("Opened a desert delivery for bay " .. bay.bay .. ".")
-        return
+        opened = true
       end
     end
+    if opened then BA.note("Opened desert deliveries for bay " .. bay.bay .. ".") end
     local ids = {}
     for id in pairs(missing) do ids[#ids + 1] = id end
     table.sort(ids)
     for _, id in ipairs(ids) do
-      if not BA.buyable(id) then return manualFail(bay, id .. " is locked in Shop; print Shop.Items[" .. id .. "]") end
-      for _, box in ipairs(W.boxes or {}) do
-        if box.contains == id or box.role == "Pallet" or box.role == "Container" then
-          local ok, value, text = BA.openBox(box)
-          if not ok then return manualFail(bay, "box " .. tostring(box.uid) .. " would not open: " .. tostring(text or value)) end
-          BA.note("Opened desert delivery for " .. id .. ".")
-          return
-        end
+      if not pending[id] then
+        if not BA.buyable(id) then return manualFail(bay, id .. " is locked in Shop; print Shop.Items[" .. id .. "]") end
+        local ok, value, text = BA.buy(id, missing[id])
+        if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
+        pending[id] = { at = os.clock(), missing = missing[id] }
+        BA.note(string.format("Manual desert install: bought %d %s for bay %s.", missing[id], id, bay.bay))
       end
-      local ok, value, text = BA.buy(id, missing[id])
-      if not ok then return manualFail(bay, "Shop refused " .. id .. ": " .. tostring(text or value)) end
-      pending[id] = { at = os.clock(), missing = missing[id] }
-      D.manualReason = "Bay " .. bay.bay .. " waiting for " .. id .. " delivery on the desert lot"
-      BA.note(string.format("Manual desert install: bought %d %s for bay %s.", missing[id], id, bay.bay))
+    end
+    if next(pending) ~= nil then
+      -- deliveries still coming: poll again shortly, nothing to assemble yet
+      D.manualReason = "Bay " .. bay.bay .. " waiting for deliveries on the desert lot"
+      D.wait.manual = os.clock() + 6
       return
     end
+    if opened then return end
     D.manualReason = nil
-    local ok, why = D.manualStep(W, bay, recipe)
-    if not ok and why then manualFail(bay, why) end
+    -- assemble in one run: rescan between steps so each step sees the last one land
+    local steps = 0
+    while steps < 40 do
+      local ok, why = D.manualStep(BA.scan(W.lot), bay, recipe)
+      if not ok then
+        if why then manualFail(bay, why) end
+        return
+      end
+      steps += 1
+      if not D.manualWork_[bay.bay] then break end
+    end
   end }
 end
 
